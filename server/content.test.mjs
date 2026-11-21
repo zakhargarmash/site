@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {openDatabase} from './database.mjs';
 import {handleApi} from './api.mjs';
+import {presenceAt} from './content.mjs';
 test('content privacy, sampled variants, authenticated editing, conflicts, restore and media',async()=>{
  const DB=openDatabase(':memory:'),env={DB,ALLOW_LOCAL_SETUP:true};let cookie='';
  async function call(path,method='GET',data,anonymous=false){const headers={};if(method!=='GET')Object.assign(headers,{'content-type':'application/json',origin:'https://site.test','X-SPM-Request':'1'});if(cookie&&!anonymous)headers.cookie=cookie;const r=await handleApi(new Request('https://site.test/api'+path,{method,headers,body:data?JSON.stringify(data):undefined}),env);if(r.headers.get('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0];return {r,data:r.headers.get('content-type')?.startsWith('application/json')?await r.json():await r.arrayBuffer()}}
@@ -24,4 +25,10 @@ test('content privacy, sampled variants, authenticated editing, conflicts, resto
   const image=await call('/admin/media','POST',{name:'pixel.png',mime:'image/png',data:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII='});assert.equal(image.r.status,201);
   const file=await call('/media/'+image.data.id,'GET',undefined,true);assert.equal(file.r.status,200);assert.equal(file.r.headers.get('content-type'),'image/png');
  }finally{DB.close()}
+});
+
+test('status follows Moscow time of day',()=>{
+ const at=h=>presenceAt('Очередь в МФЦ',new Date(Date.UTC(2026,10,22,(h-3+24)%24)));
+ assert.equal(at(2).title,'В сети');assert.equal(at(7).title,'Не в сети');
+ assert.equal(at(15).title,'В игре');assert.equal(at(15).line,'● Очередь в МФЦ');
 });
