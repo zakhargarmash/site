@@ -16,11 +16,14 @@ export function validateContent(data){
  quotes:list(data.quotes,100).map(v=>text(v,2000)),playing:list(data.playing,100).map(v=>text(v,200)),achievementCount:number(data.achievementCount,1,20),achievements:list(data.achievements,60).map(a=>({name:text(a.name,100),joke:text(a.joke,500),icon:asset(a.icon)}))};
 }
 export async function readContent(db){const row=await db.prepare('SELECT revision,body FROM site_content WHERE id=1').bind().first();return {revision:row.revision,content:JSON.parse(row.body)}}
+const nightLines=['лучше бы спал','смотрит в потолок','думает о жизни. зря','придумал гениальную идею. забудет к утру','листает ленту третий час','«ещё одно видео и спать»','слушает, как гудит холодильник','проверяет, закрыта ли дверь'];
+const morningLines=['спит наконец','видит сны про баги','перезагружается','не беспокоить: заряжается','спит. дверь, кажется, закрыта','выключен до 9:00'];
+const pick=items=>items[crypto.getRandomValues(new Uint32Array(1))[0]%items.length];
 export function presenceAt(playing,now=new Date()){
  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',hour:'numeric',hourCycle:'h23'}).format(now));
- if(hour<6)return {state:'online',title:'В сети',line:'лучше бы спал'};
- if(hour<9)return {state:'offline',title:'Не в сети',line:'спит наконец'};
- return {state:'playing',title:playing?'В игре':'',line:playing?'● '+playing:''};
+ if(hour<6)return {state:'online',title:'Сейчас в сети',line:pick(nightLines)};
+ if(hour<9)return {state:'offline',title:'Сейчас не в сети',line:pick(morningLines)};
+ return {state:'playing',title:playing?'Сейчас в игре':'',line:playing||''};
 }
 export function publicContent(content,now=new Date()){
  const pool=content.friends.items.map(f=>({...f}));
