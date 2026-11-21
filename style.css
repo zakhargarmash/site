@@ -32,97 +32,54 @@ input::placeholder,textarea::placeholder{color:#77828d;opacity:1}
 @media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr) 268px}}@media(max-width:760px){.page-layout{grid-template-columns:minmax(0,1fr)}body.inner-page main{margin-top:24px}.page-screen>h1{font-size:26px}.catalog-item{gap:12px}.article-layout{margin-top:18px}#article-title{font-size:26px}}
 .empty.panel-body{padding:20px 16px;margin:0}
 .brand-logo{display:block;width:40px;height:40px;flex-shrink:0;image-rendering:pixelated}.brand{gap:10px}@media(max-width:400px){.brand-logo{width:32px;height:32px}}
-/* Personal Steam profile mood: sunny background and translucent navy panels. */
-body:not(.inner-page){background:#1c3847}body:not(.inner-page) .scene{position:absolute;inset:79px 0 auto;height:1200px;background:linear-gradient(to bottom,transparent 55%,#1c3847 100%),url('assets/profile-coast.webp') center top/cover no-repeat}body:not(.inner-page) .scene>*{display:none}body:not(.inner-page) .profile-header{background:#1b2838c9}body:not(.inner-page) .panel{background:#101e2bdd}body:not(.inner-page) .panel h2{background:linear-gradient(90deg,#3c517bd9,#536486c2)}body:not(.inner-page) .sidebar{background:#162938e0}body:not(.inner-page) .featured,body:not(.inner-page) .project{background-color:#182b30ed}.avatar-slot{position:relative;width:166px;height:167px;isolation:isolate}.avatar-slot .avatar{width:100%;height:100%}.avatar-frame{position:absolute;width:132.5%;height:132.5%;left:-16.25%;top:-16.25%;object-fit:contain;pointer-events:none;z-index:1}.personal-description h2{line-height:1.5;font-size:18px}.personal-description .panel-body p{margin:0;padding:14px;background:#131c2abf;color:#c6d4df;font-size:15px;line-height:1.5}.achievement-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 12px}.achievement-entry{background:transparent;color:#c6d4df;padding:0;text-align:center}.achievement-entry span{display:block;margin-top:10px;font-size:12px;line-height:1.4}.achievement-entry:hover{color:#66c0f4}.achievement-entry .achievement{object-fit:contain}.profile-header{padding-top:32px;padding-bottom:32px}.personal-description{margin-top:0}@media(max-width:1100px){.avatar-slot{width:140px;height:150px}}@media(max-width:760px){.avatar-slot{width:90px;height:100px}body:not(.inner-page) .scene{top:110px}.profile-header{padding-top:26px}.achievement-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.personal-description h2{font-size:16px}}
-@media(max-width:760px){body:not(.inner-page) .scene{background-image:linear-gradient(to bottom,transparent 55%,#1c3847 100%),url("assets/profile-coast-mobile.webp")}}
-
-@media(min-width:761px){.profile-header{column-gap:34px}}
-/* Background supplied by the owner; navigation follows the Steam right column. */
-body:not(.inner-page) .scene{height:1400px;top:79px;background:#152c39;pointer-events:none}
-body:not(.inner-page) .scene::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 65%,#1c3847)}
-body:not(.inner-page) .scene>.profile-background{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
-body:not(.inner-page) .profile-header{background:transparent;padding-left:16px;padding-right:16px}
-.profile-header .level{border-color:#527a36;border-radius:50%;min-width:40px;width:40px}
-.profile-navigation{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:26px 0 10px}
-.profile-navigation a{display:block;color:#e4e6e8;font-size:20px;font-weight:normal;letter-spacing:0;line-height:1.35;padding:14px 8px;text-decoration:none;box-shadow:none}
-.profile-navigation a:hover,.profile-navigation a.active{color:white;background:#ffffff14;box-shadow:none}
-.profile-navigation a[aria-current=page]{color:#66c0f4}
-.motion-toggle{font-size:12px;margin:6px 0 0;padding:8px}
-@media(max-width:760px){header{height:79px}.header-inner{height:79px;display:flex;padding:0}body:not(.inner-page) .scene{top:79px;height:1250px}.profile-navigation{margin-top:16px}.profile-navigation a{font-size:18px}.profile-header{padding-left:16px;padding-right:16px}}
-
-body:not(.inner-page) .profile-header{background:linear-gradient(100deg,#23334188,#233341aa)}.bio h1,.bio p,.bio .online,.level-title{text-shadow:0 1px 3px #0009}.bio p{color:#edf0f2}
-/* Show the complete supplied 16:9 artwork, without cropping or zooming. */
-body:not(.inner-page) .scene{height:auto;aspect-ratio:16/9;min-height:0}
-body:not(.inner-page) .scene>.profile-background{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
-body:not(.inner-page) .scene::after{display:none}
-@media(max-width:760px){body:not(.inner-page) .scene{height:auto}}
-
-/* Profile polish compared directly with the owner's open Steam profile. */
+/* Unified spacing and responsive profile presentation. Content stays in HTML. */
+:root{--space:12px;--section-gap:12px;--profile-side:288px}
+main,.main-column,.bio,.identity,aside,.panel,.page-layout>*,.layout>*{min-width:0}
+body:not(.inner-page){background:#1c3847}
 body:not(.inner-page) main{margin-top:0}
-[data-screen="profile"]{padding:24px 12px 12px;background:linear-gradient(100deg,rgba(92,88,137,.70) 0%,rgba(128,124,109,.57) 53%,rgba(187,151,61,.65) 100%);min-height:1000px}
-body:not(.inner-page) .profile-header{padding:12px 0 24px;min-height:214px;background:transparent;grid-template-columns:190px minmax(0,1fr) 288px;column-gap:24px}
-.avatar-slot{margin-left:10px;margin-top:0}
-.bio h1{font-size:24px;line-height:1.2;font-weight:400;margin:0 0 10px}
-.bio h1,.bio p,.bio .online,.level-title{text-shadow:none}
-.bio p{font-size:13px;line-height:20px;margin-top:20px;color:#f0f0f0}
-.bio .online{color:#d7e0db;font-size:13px}
-.level-title{font-size:24px;font-weight:400;margin-bottom:14px;gap:8px}
-.profile-header .level{width:34px;min-width:34px;height:34px;font-size:16px}
-.badge{background:#0004;border-radius:3px;height:70px;padding:10px 12px;gap:10px;margin-bottom:12px}
-.badge b{font-size:13px;font-weight:400}.badge small{font-size:11px;color:#dedede}.hex{width:44px;height:44px}
-.friend-actions .primary,.friend-actions .secondary{background:#302b2470;color:#f0ead8;border-radius:0;font-size:13px;font-weight:400;padding:8px 12px}
-.friend-actions .primary{flex:none}.friend-actions .secondary{padding:8px 10px}
-body:not(.inner-page) .layout{grid-template-columns:minmax(0,652px) 288px;gap:12px;margin-top:0}
-body:not(.inner-page) .panel{background:rgba(34,31,40,.30);border-radius:3px;overflow:hidden;margin-bottom:12px}
-body:not(.inner-page) .panel h2{background:linear-gradient(100deg,rgba(79,91,113,.82),rgba(83,78,153,.82));font-size:16px;line-height:20px;padding:10px;font-weight:400}
-body:not(.inner-page) .panel-body{padding:10px}
-.personal-description .panel-body{padding:20px 10px 12px}
-.personal-description .panel-body p{background:#19171d73;border-radius:4px;font-size:14px;color:#c3c0bd;padding:9px;line-height:18px}
-body:not(.inner-page) .sidebar{background:rgba(60,46,12,.28);border-radius:3px;padding:10px;min-height:640px}
-.profile-presence{font-size:20px;color:#d6d5c6;font-weight:300;line-height:1.3;min-height:70px}
-.sidebar-badges{margin:12px 0 32px}.sidebar-badges h3{font-size:14px;margin:0 0 12px;font-weight:400;color:#f5f5f5}.sidebar-badges h3 span{font-size:24px;font-weight:300;margin-left:5px;color:#d4cdbb}
-.mini-badges{display:flex;align-items:center;gap:16px}.mini-badges img{object-fit:contain}
-.profile-navigation{margin:24px 0 18px;gap:0}.profile-navigation a{padding:12px 0;font-size:16px;font-weight:400;color:#f5f5f5;line-height:18px}.profile-navigation a:hover,.profile-navigation a.active{background:none;color:white;text-shadow:0 0 6px #fff9}
-.sidebar-comment-count{font-size:14px;margin:22px 0;color:#f3f0e8}.sidebar-comment-count span{font-size:24px;margin-left:6px;color:#c8bda0}
-body:not(.inner-page) .achievement-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;background:#16141c50;border-radius:4px;padding:10px 6px;box-shadow:inset 0 1px 2px #0003}
-.achievement-entry .achievement{width:64px;height:64px;background:#24212a40;border:1px solid #d2c7af45;box-shadow:0 0 9px #e5cb6b24}
-.achievement-entry span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.achievement-entry:hover .achievement{border-color:#e4d5a4;box-shadow:0 0 10px #e5cb6b55}
-.showcase-summary{display:flex;gap:48px;padding:12px 10px;margin-top:12px;background:#17131b59;border-radius:4px}.showcase-summary span{font-size:16px;color:#b9b7b5}.showcase-summary b{display:block;color:#f3f3f3;font-size:34px;font-weight:300;line-height:1.1;margin-bottom:6px}
-body:not(.inner-page) .featured{height:204px;background:#171b1a69;padding:28px;gap:24px}.featured h3{font-size:30px}body:not(.inner-page) .project{height:130px;background-color:#171b1a69}.project-grid{gap:10px;margin-top:10px}.totals{margin-top:16px}
-@media(max-width:1100px){body:not(.inner-page) .profile-header{grid-template-columns:150px minmax(0,1fr) 240px;gap:16px}body:not(.inner-page) .layout{grid-template-columns:minmax(0,1fr) 268px}.achievement-entry .achievement{width:100%;height:auto;aspect-ratio:1}.mini-badges{gap:12px}.avatar-slot{margin-left:0}}
-@media(max-width:760px){[data-screen="profile"]{padding:20px 10px 10px}body:not(.inner-page) main{width:calc(100% - 24px)}body:not(.inner-page) .profile-header{grid-template-columns:100px minmax(0,1fr);gap:16px;padding:6px 0 20px}.bio h1{font-size:22px}.bio p{margin-top:10px}body:not(.inner-page) .layout{grid-template-columns:minmax(0,1fr)}.identity{padding-top:6px}.badge{max-width:320px}body:not(.inner-page) .sidebar{min-height:0}.profile-presence{min-height:0;font-size:18px}.sidebar-badges{margin:20px 0}.profile-navigation{margin:12px 0}.showcase-summary{gap:24px}.showcase-summary span{font-size:13px}body:not(.inner-page) .achievement-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.achievement-entry .achievement{width:64px;height:64px}.bio .online{font-size:12px}}
-
-/* Keep all original content; adjust only presentation and status placement. */
-header{height:64px;background:#171a21b8}
-.header-inner{height:64px}
-.brand{font-size:16px;font-weight:400;letter-spacing:1px;gap:8px;color:#d5dadf}
-.brand-logo{width:28px;height:28px}
-body:not(.inner-page) .scene{top:64px}
-.profile-presence{min-height:0;margin:2px 0 18px;font-size:20px}
-.profile-presence .online{font-size:20px;color:#d8d8c7}
-.sidebar h2{font-size:18px;margin-top:0}
-.sidebar dl>div{border-color:#e7dfcb1c;padding:10px 0}
-.sidebar h3{font-weight:400}
-.person small{color:#c6c2b6}
-.preview-note{color:#cdc8bd}
-.achievement-entry span{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal;font-size:11px;line-height:15px;margin-top:7px}
-@media(max-width:760px){header,.header-inner{height:64px}.header-inner{padding:0}.brand{font-size:14px}.brand-logo{width:28px;height:28px}body:not(.inner-page) .scene{top:64px}.profile-presence .online{font-size:18px}}
-
-/* Header-free profile trial: retain full background proportions. */
-body:not(.inner-page) .scene{top:0}
-.back-profile{display:inline-block;margin:0 0 18px;font-size:13px;text-decoration:none;color:#c6d4df}
-.back-profile:hover{color:white}
-
-/* Steam-style name history, sized to stay within the viewport. */
-.name-line{display:flex;align-items:center;gap:8px;position:relative;width:fit-content;max-width:100%;margin-bottom:10px}
-.name-line h1{margin:0;min-width:0}
-.name-history-toggle{background:transparent;color:#d1d1d1;padding:4px 3px;font-size:15px;line-height:20px;flex-shrink:0;border-radius:0}
-.name-history-toggle:hover,.name-history-toggle[aria-expanded=true]{color:white}
-.name-history{position:absolute;top:calc(100% + 8px);right:0;z-index:20;width:max-content;max-width:calc(100vw - 48px);padding:8px 18px 14px 10px;background:#3d4450;color:#fff;box-shadow:0 0 12px #0009;font-size:14px;line-height:22px;text-shadow:none}
-.bio .name-history p{margin:0 0 4px;color:#fff;font-size:14px;line-height:22px}
-.name-history ul{list-style:none;padding:0;margin:0}.name-history li{padding:0;line-height:22px}
-.badge-love{object-fit:contain;image-rendering:pixelated;flex-shrink:0}
-@media(max-width:760px){.name-line{gap:4px}.name-line h1{overflow-wrap:anywhere}}
-
-@media(min-width:761px){.name-history{left:calc(100% - 16px);right:auto}}
+body:not(.inner-page) .scene{position:absolute;inset:0 0 auto;width:100%;height:auto;aspect-ratio:16/9;min-height:0;background:#152c39;pointer-events:none}
+body:not(.inner-page) .scene>.profile-background{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;object-position:center top}
+[data-screen="profile"]{padding:24px 12px 16px;background:linear-gradient(100deg,rgba(92,88,137,.70),rgba(128,124,109,.57) 53%,rgba(187,151,61,.65))}
+body:not(.inner-page) .profile-header{display:grid;grid-template-columns:178px minmax(0,1fr) var(--profile-side);gap:24px;padding:12px 0 24px;min-height:214px;background:transparent;align-items:start}
+.avatar-slot{position:relative;width:166px;height:166px;margin-left:12px;isolation:isolate}
+.avatar-slot .avatar{display:block;width:100%;height:100%;object-fit:cover}
+.name-line{display:flex;align-items:center;gap:8px;position:relative;width:fit-content;max-width:100%;min-height:34px;margin:0}
+.bio h1{font-size:24px;line-height:30px;font-weight:400;margin:0;min-width:0;overflow-wrap:anywhere;color:#fff}
+.bio p{font-size:13px;line-height:20px;margin:16px 0 0;color:#f0f0f0;overflow-wrap:anywhere}
+.level-title{font-size:24px;line-height:30px;min-height:34px;display:flex;align-items:center;gap:8px;margin:0 0 12px;font-weight:400}
+.profile-header .level{border:2px solid #527a36;border-radius:50%;width:34px;min-width:34px;height:34px;font-size:16px;line-height:1}
+.badge{display:flex;align-items:center;gap:12px;padding:12px;height:68px;background:#0004;border-radius:3px;margin:0 0 12px}
+.badge b{font-size:13px;line-height:18px;font-weight:400}.badge small{font-size:11px;line-height:16px;color:#dedede;margin:2px 0 0}
+.badge .hex{width:44px;height:44px;object-fit:contain;flex-shrink:0}.badge-love{image-rendering:pixelated}
+.friend-actions{gap:6px;align-items:stretch}.friend-actions .primary,.friend-actions .secondary{background:#302b2470;color:#f0ead8;border-radius:0;font-size:13px;font-weight:400;line-height:18px;padding:8px 12px;min-height:34px}.friend-actions .primary{flex:none}.friend-actions .secondary{width:34px;padding:8px}
+body:not(.inner-page) .layout{grid-template-columns:minmax(0,1fr) var(--profile-side);gap:var(--section-gap);margin-top:0;align-items:start}
+.panel{margin-bottom:var(--section-gap)}.panel h2{font-size:16px;font-weight:400;line-height:20px;padding:10px 12px;margin:0}.panel-body{padding:12px}
+body:not(.inner-page) .panel{background:rgba(34,31,40,.30);border-radius:3px;overflow:hidden}
+body:not(.inner-page) .panel h2{background:linear-gradient(100deg,rgba(79,91,113,.82),rgba(83,78,153,.82))}
+.personal-description .panel-body{padding:12px}.personal-description .panel-body p{background:#19171d73;border-radius:4px;font-size:14px;line-height:20px;color:#c3c0bd;margin:0;padding:10px 12px}
+.featured{height:204px;gap:24px;padding:28px}.featured h3{font-size:30px;line-height:36px;margin:6px 0}.featured p{line-height:20px}.hours{right:12px;top:12px}
+body:not(.inner-page) .featured,body:not(.inner-page) .project{background-color:#171b1a69}
+.project-grid{gap:12px;margin-top:12px}.project{display:flex;flex-direction:column;align-items:flex-start;min-width:0;height:140px;padding:12px}.project .symbol{width:48px;height:48px;object-fit:contain}.project b{font-size:14px;line-height:18px;margin:10px 0 6px}.project small{margin-top:auto;line-height:18px}
+body:not(.inner-page) .project.orange{background-color:#3b2412b3}body:not(.inner-page) .project.beige{background-color:#2c2922b3}body:not(.inner-page) .project.green{background-color:#10291eb3}body:not(.inner-page) .project.gold{background-color:#3c3410b3}
+.totals{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px 28px;margin:16px 0 0;line-height:24px}.totals b{font-size:23px}
+.achievement-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;background:#16141c50;border-radius:4px;padding:12px 6px;box-shadow:inset 0 1px 2px #0003}
+.achievement-entry{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:0;background:transparent;color:#c6d4df;text-align:center}
+.achievement-entry .achievement{width:64px;height:64px;object-fit:contain;background:#24212a40;border:1px solid #d2c7af45;box-shadow:0 0 9px #e5cb6b24}
+.achievement-entry span{display:block;font-size:11px;line-height:15px;margin:0;overflow-wrap:anywhere}.achievement-entry:hover{color:#66c0f4}.achievement-entry:hover .achievement{border-color:#e4d5a4;box-shadow:0 0 10px #e5cb6b55}
+body:not(.inner-page) .sidebar{background:rgba(60,46,12,.28);border-radius:3px;padding:12px;min-height:0}
+.profile-presence{margin:0 0 16px;line-height:26px}.profile-presence .online{font-size:20px;line-height:26px;color:#d8d8c7}
+.sidebar h2{font-size:18px;line-height:24px;margin:0 0 4px}.sidebar .playing{font-size:13px;line-height:20px;margin:0}.sidebar dl{margin:16px 0 20px}.sidebar dl>div{border-color:#e7dfcb1c;padding:10px 0;line-height:18px}.sidebar h3{font-size:16px;line-height:22px;font-weight:400;margin:0 0 12px}
+.friends{display:grid;gap:10px}.person{margin:0;gap:10px;min-width:0;align-items:center;line-height:16px}.person>div{min-width:0}.person i{width:32px;height:32px}.person small{font-size:12px;line-height:16px;color:#c6c2b6;margin-top:2px;overflow-wrap:anywhere}.person b{font-size:13px}
+.profile-navigation{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:20px 0 12px}.profile-navigation a{display:block;font-size:16px;line-height:20px;font-weight:400;letter-spacing:0;padding:10px 0;text-decoration:none;color:#f5f5f5;box-shadow:none}.profile-navigation a:hover,.profile-navigation a.active{background:none;box-shadow:none;color:#fff;text-shadow:0 0 6px #fff9}.profile-navigation a[aria-current=page]{color:#66c0f4}
+.motion-toggle{font-size:12px;line-height:18px;padding:6px 10px;margin:4px 0 0}.preview-note{color:#cdc8bd;font-size:12px;line-height:18px;margin:12px 0}.admin-link{display:inline-block;font-size:12px;line-height:18px}
+.reference-activity summary,.published-post,.activity{padding:12px}.reference-activity summary{line-height:20px}.activity{gap:12px}.activity>div{min-width:0}.published-post h3{line-height:24px}.empty,.empty.panel-body{margin:0;padding:16px 12px;line-height:20px}.form-status:empty{display:none}.form-status{margin:12px 0;min-height:0}
+label{font-size:13px;line-height:18px;margin:0 0 6px}input,textarea,select{display:block;width:100%;border-radius:0;font:14px Arial,sans-serif;padding:10px 12px;line-height:20px;margin:0 0 16px;min-width:0}input,select{min-height:42px}textarea{min-height:108px}select{color-scheme:dark}.page-layout label:not(:first-child){margin-top:0}.form-bottom{gap:12px;align-items:center;margin:0}.form-bottom small{line-height:18px}.form-bottom button{min-height:40px;flex-shrink:0}.comment{padding:16px 0}.comment p{line-height:21px}
+body.inner-page main{margin-top:28px}.back-profile{display:inline-block;margin:0 16px 16px 0;font-size:13px;line-height:20px;text-decoration:none;color:#c6d4df}.back-profile:hover{color:white}.page-screen>h1{font-size:28px;line-height:34px;margin:0 0 8px}.page-subtitle{font-size:14px;line-height:21px;margin:0 0 24px}.page-layout{gap:16px;grid-template-columns:minmax(0,1fr) 288px;align-items:start}
+.catalog-tabs{margin-bottom:12px;padding:6px;gap:4px}.catalog-tabs button{font-size:13px;line-height:18px;padding:10px 12px}.catalog-item{gap:12px;padding:12px;margin-top:12px}.catalog-item h3{font-size:17px;line-height:22px;margin:0 0 6px}.catalog-item p{font-size:14px;line-height:21px;margin-bottom:6px}.page-layout .panel-body>p:first-child{margin-top:0}.page-layout .panel-body>p:last-child{margin-bottom:0}.page-layout aside .profile-navigation{padding:0 12px}.page-layout .panel-body>details summary{font-size:14px;line-height:21px}.article-layout{margin-top:16px}#article-title{font-size:28px;line-height:34px;margin:12px 0}.article-body{margin-bottom:0}.blog-preview h3{font-size:23px;line-height:29px}
+dialog{padding:24px;max-height:calc(100dvh - 32px);width:calc(100% - 32px);border-radius:2px}dialog h2{line-height:28px}.dialog-heading{gap:12px;align-items:flex-start;margin-bottom:16px}.dialog-heading h2{margin:0;font-size:22px}.dialog-heading button{flex-shrink:0}.admin-toolbar{gap:12px;margin-bottom:16px}.admin-actions{gap:8px}#project-dialog{position:fixed}#project-dialog h2{padding-right:30px;line-height:34px}.dialog-close{margin:-8px -8px 8px 8px}#login-form button{margin-top:0}#toast{line-height:21px}
+.name-history-toggle{background:transparent;color:#d1d1d1;padding:4px 3px;font-size:15px;line-height:20px;flex-shrink:0;border-radius:0}.name-history-toggle:hover,.name-history-toggle[aria-expanded=true]{color:white}
+.name-history{position:absolute;top:calc(100% + 8px);left:calc(100% - 16px);z-index:20;width:max-content;max-width:calc(100vw - 48px);padding:8px 18px 14px 10px;background:#3d4450;color:#fff;box-shadow:0 0 12px #0009;font-size:14px;line-height:22px;text-shadow:none}.bio .name-history p{margin:0 0 4px;color:#fff;font-size:14px;line-height:22px}.name-history ul{list-style:none;padding:0;margin:0}.name-history li{padding:0;line-height:22px}
+footer>div{align-items:center;line-height:20px}
+@media(max-width:1100px) and (min-width:761px){:root{--profile-side:244px}main{width:calc(100% - 32px)}body:not(.inner-page) .profile-header{grid-template-columns:140px minmax(0,1fr) var(--profile-side);gap:20px}.avatar-slot{width:140px;height:140px;margin-left:0}.bio h1{font-size:22px}.level-title{font-size:22px}.page-layout{grid-template-columns:minmax(0,1fr) 244px}.achievement-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(max-width:760px){body:not(.inner-page) main,main{width:calc(100% - 24px)}[data-screen="profile"]{padding:20px 12px 12px}body:not(.inner-page) .profile-header{grid-template-columns:96px minmax(0,1fr);gap:16px;padding:4px 0 20px;min-height:0}.avatar-slot{width:96px;height:96px;margin:0}.bio h1{font-size:20px;line-height:26px}.name-line{min-height:28px;gap:4px}.bio p{font-size:13px;line-height:19px;margin-top:12px}.identity{grid-column:1/-1;padding-top:4px}.level-title{font-size:22px;line-height:28px;margin-bottom:12px}.badge{max-width:none}.friend-actions .primary{flex:1}.friend-actions .secondary{width:40px}body:not(.inner-page) .layout,.page-layout{grid-template-columns:minmax(0,1fr);gap:12px}.panel h2{padding:10px 12px}.featured{height:180px;padding:20px;gap:20px}.featured h3{font-size:28px;line-height:34px}.project-grid{gap:10px}.project{height:140px;padding:12px}.project .symbol{width:44px;height:44px}.project b{font-size:13px}.totals{gap:8px 20px}.achievement-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 10px}.achievement-entry .achievement{width:56px;height:56px}.achievement-entry span{font-size:11px}.profile-presence .online{font-size:18px;line-height:24px}.profile-navigation{margin-top:20px}.form-bottom{flex-wrap:wrap;align-items:center}.form-bottom small{flex:1 1 180px}.form-bottom button{margin-left:auto}.page-screen>h1{font-size:26px;line-height:32px}body.inner-page main{margin-top:20px}.page-subtitle{margin-bottom:20px}.page-layout aside{grid-row:auto}.catalog-item{grid-template-columns:56px minmax(0,1fr)}.catalog-icon{width:56px;height:56px}.catalog-icon img{width:48px;height:48px}.catalog-tabs{gap:2px}.catalog-tabs button{padding:9px 10px}.name-history{left:auto;right:0}footer{padding:20px 0}footer>div{padding:0 12px}footer a{display:inline-block;margin-top:8px}dialog{padding:20px}.dialog-heading h2{font-size:20px}#toast{right:12px;bottom:12px;max-width:calc(100% - 24px);padding:14px 16px}}
+@media(max-width:400px){body:not(.inner-page) .profile-header{grid-template-columns:80px minmax(0,1fr);gap:12px}.avatar-slot{width:80px;height:80px}.bio h1{font-size:18px;line-height:24px}.bio p{font-size:12px;line-height:18px}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.featured{flex-direction:row;align-items:center;min-height:172px;height:auto;padding:18px;gap:16px}.project-mark{width:64px;height:64px;border-width:6px}.project-mark:after{inset:14px}.featured h3{font-size:25px;line-height:30px}.featured .mint{font-size:11px}.featured p{font-size:13px;line-height:18px}.form-bottom{flex-direction:row;align-items:center}.achievement-grid{padding:12px 4px}.name-history{max-width:calc(100vw - 36px)}}
