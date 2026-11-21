@@ -2,6 +2,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
   X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
 /assets/logo-love-40-71d07b0452.webp
@@ -38,4 +39,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/photo-logo-fe865ff5e8.ico
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/profile-background-255cd2ea10.mp4
   Cache-Control: public, max-age=31536000, immutable

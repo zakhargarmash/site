@@ -16,14 +16,21 @@ export function validateContent(data){
  quotes:list(data.quotes,100).map(v=>text(v,2000)),playing:list(data.playing,100).map(v=>text(v,200)),achievementCount:number(data.achievementCount,1,20),achievements:list(data.achievements,60).map(a=>({name:text(a.name,100),joke:text(a.joke,500),icon:asset(a.icon)}))};
 }
 export async function readContent(db){const row=await db.prepare('SELECT revision,body FROM site_content WHERE id=1').bind().first();return {revision:row.revision,content:JSON.parse(row.body)}}
-export function publicContent(content){
+export function presenceAt(playing,now=new Date()){
+ const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',hour:'numeric',hourCycle:'h23'}).format(now));
+ if(hour<6)return {state:'online',title:'В сети',line:'лучше бы спал'};
+ if(hour<9)return {state:'offline',title:'Не в сети',line:'спит наконец'};
+ return {state:'playing',title:playing?'В игре':'',line:playing?'● '+playing:''};
+}
+export function publicContent(content,now=new Date()){
  const pool=content.friends.items.map(f=>({...f}));
  if(content.friends.random)for(let i=pool.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
  const friends=pool.slice(0,content.friends.count).map(f=>({name:f.name,state:f.state,status:f.statuses.length?f.statuses[content.friends.random?crypto.getRandomValues(new Uint32Array(1))[0]%f.statuses.length:0]:''}));
  const choose=items=>items.length?items[crypto.getRandomValues(new Uint32Array(1))[0]%items.length]:'';
  const achievements=[...content.achievements];for(let i=achievements.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[achievements[i],achievements[j]]=[achievements[j],achievements[i]]}
  const {quotes,playing,achievementCount,...publicFields}=content;
- return {...publicFields,quote:choose(quotes),playing:choose(playing),friends,achievements:achievements.slice(0,achievementCount),projects:content.projects.filter(p=>p.visible)};
+ const game=choose(playing);
+ return {...publicFields,quote:choose(quotes),playing:game,presence:presenceAt(game,now),friends,achievements:achievements.slice(0,achievementCount),projects:content.projects.filter(p=>p.visible)};
 }
 export async function saveContent(db,revision,content){
  const changed=await db.prepare('UPDATE site_content SET body=?,revision=revision+1 WHERE id=1 AND revision=? RETURNING revision').bind(JSON.stringify(content),revision).first();
