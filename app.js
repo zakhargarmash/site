@@ -3,7 +3,7 @@ let currentArticle=null,routeVersion=0;
 let session={authenticated:false},adminData={posts:[],comments:[]},busy=false;
 const date=value=>new Date(value).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function el(tag,text='',cls=''){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
-function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').hidden=true,5000)}
+function toast(text,title,mark,tone){const box=$('#toast');box.replaceChildren();box.classList.toggle('rich',!!title);if(title){const body=el('span');body.append(el('small',title),el('b',text));box.append(el('span',mark||'!','toast-icon '+(tone||'')),body)}else box.textContent=text;box.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').hidden=true,5000)}
 async function api(path,method='GET',data){
  if(location.protocol==='file:')throw new Error('Откройте сайт через сервер: http://127.0.0.1:4173');
  const response=await fetch('/api'+path,{method,credentials:'same-origin',headers:method==='GET'?{}:{'Content-Type':'application/json','X-SPM-Request':'1'},body:data===undefined?undefined:JSON.stringify(data)});
@@ -35,7 +35,9 @@ async function loadAdmin(){
  renderSupport();
 }
 $('#post-form').onsubmit=async event=>{event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;$('#admin-status').classList.remove('error');try{const id=$('#post-id').value,data={title:$('#post-title').value.trim(),body:$('#post-body').value.trim(),status:$('#post-state').value};await api('/admin/posts'+(id?'/'+id:''),id?'PATCH':'POST',data);resetPost();await Promise.all([loadAdmin(),refreshPublic()]);if(currentArticle)await loadArticle(currentArticle);$('#admin-status').textContent='Запись сохранена.';toast('Запись сохранена')}catch(error){showError($('#admin-status'),error)}finally{button.disabled=false}};
-$('#friend').onclick=()=>$('#info-dialog').showModal();
+function markFriendSent(){const button=$('#friend');button.textContent='Заявка отправлена…';button.disabled=true;button.classList.add('sent')}
+try{if(localStorage.getItem('spm-friend'))markFriendSent()}catch{}
+$('#friend').onclick=()=>{markFriendSent();try{localStorage.setItem('spm-friend','1')}catch{}$('#friend-links').hidden=false;toast('Zakhar рассматривает. Среднее время ответа: 3–5 лет.','Заявка в друзья','?')};
 document.querySelectorAll('[data-close-dialog]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 refreshPublic();
 
@@ -49,7 +51,8 @@ document.querySelectorAll('#project-dialog button').forEach(button=>button.oncli
 const menu=$('#profile-menu');
 function closeMenu(){menu.hidden=true;$('#more').setAttribute('aria-expanded','false')}
 $('#more').onclick=()=>{menu.hidden=!menu.hidden;$('#more').setAttribute('aria-expanded',String(!menu.hidden))};
-$('#about-profile').onclick=()=>{closeMenu();$('#info-dialog').showModal()};
+const menuJokes={report:['Я тоже на себя жалуюсь. Рассмотрим вместе.','Жалоба принята','!','red'],block:['Я всё ещё здесь. Как и ты.','Попытка засчитана','×','grey']};
+menu.querySelectorAll('[data-menu-joke]').forEach(button=>button.onclick=()=>{closeMenu();toast(...menuJokes[button.dataset.menuJoke])});
 document.addEventListener('click',event=>{if(!event.target.closest('.identity'))closeMenu()});
 menu.querySelectorAll('a').forEach(a=>a.onclick=closeMenu);
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
