@@ -37,7 +37,7 @@ async function loadAdmin(){
 $('#post-form').onsubmit=async event=>{event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;$('#admin-status').classList.remove('error');try{const id=$('#post-id').value,data={title:$('#post-title').value.trim(),body:$('#post-body').value.trim(),status:$('#post-state').value};await api('/admin/posts'+(id?'/'+id:''),id?'PATCH':'POST',data);resetPost();await Promise.all([loadAdmin(),refreshPublic()]);if(currentArticle)await loadArticle(currentArticle);$('#admin-status').textContent='Запись сохранена.';toast('Запись сохранена')}catch(error){showError($('#admin-status'),error)}finally{button.disabled=false}};
 function markFriendSent(){const button=$('#friend');button.textContent='Заявка отправлена…';button.disabled=true;button.classList.add('sent')}
 try{if(localStorage.getItem('spm-friend'))markFriendSent()}catch{}
-$('#friend').onclick=()=>{markFriendSent();try{localStorage.setItem('spm-friend','1')}catch{}$('#friend-links').hidden=false;toast('Zakhar рассматривает. Среднее время ответа: 3–5 лет.','Заявка в друзья','?')};
+$('#friend').onclick=()=>{markFriendSent();try{localStorage.setItem('spm-friend','1')}catch{}closeMenu();friendLinks.hidden=false;toast('Zakhar рассматривает. Среднее время ответа: 3–5 лет.','Заявка в друзья','?')};
 document.querySelectorAll('[data-close-dialog]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 refreshPublic();
 
@@ -49,13 +49,15 @@ document.querySelectorAll('[data-project]').forEach(button=>button.addEventListe
 }));
 document.querySelectorAll('#project-dialog button').forEach(button=>button.onclick=()=>$('#project-dialog').close());
 const menu=$('#profile-menu');
+const friendLinks=$('#friend-links');
 function closeMenu(){menu.hidden=true;$('#more').setAttribute('aria-expanded','false')}
-$('#more').onclick=()=>{menu.hidden=!menu.hidden;$('#more').setAttribute('aria-expanded',String(!menu.hidden))};
+function closePopups(){closeMenu();friendLinks.hidden=true}
+$('#more').onclick=()=>{friendLinks.hidden=true;menu.hidden=!menu.hidden;$('#more').setAttribute('aria-expanded',String(!menu.hidden))};
 const menuJokes={report:['Я тоже на себя жалуюсь. Рассмотрим вместе.','Жалоба принята','!','red'],block:['Я всё ещё здесь. Как и ты.','Попытка засчитана','×','grey']};
 menu.querySelectorAll('[data-menu-joke]').forEach(button=>button.onclick=()=>{closeMenu();toast(...menuJokes[button.dataset.menuJoke])});
-document.addEventListener('click',event=>{if(!event.target.closest('.identity'))closeMenu()});
-menu.querySelectorAll('a').forEach(a=>a.onclick=closeMenu);
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
+document.addEventListener('click',event=>{if(!event.target.closest('.friend-actions'))closePopups()});
+document.querySelectorAll('#profile-menu a,#friend-links a').forEach(a=>a.addEventListener('click',closePopups));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closePopups()});
 const catalogData=[];
 function renderCatalog(filter='all'){
  const catalog=$('#catalog');catalog.replaceChildren();for(const project of catalogData.filter(p=>filter==='all'||p.kind===filter)){
@@ -86,7 +88,7 @@ document.querySelectorAll('[data-joke]').forEach(button=>button.onclick=()=>toas
 const backgroundVideo=document.querySelector('.profile-background');
 const motionToggle=document.querySelector('.motion-toggle');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let backgroundPaused=reducedMotion.matches;
+let backgroundPaused=false; // фон включён по умолчанию; посетитель может поставить его на паузу кнопкой
 function syncBackground(){
  const profileVisible=!document.body.classList.contains('inner-page');
  if(!backgroundPaused&&profileVisible){
@@ -98,7 +100,6 @@ function syncBackground(){
  motionToggle.setAttribute('aria-pressed',String(backgroundPaused));
 }
 motionToggle.onclick=()=>{backgroundPaused=!backgroundPaused;syncBackground()};
-reducedMotion.addEventListener('change',event=>{backgroundPaused=event.matches;syncBackground()});
 addEventListener('hashchange',syncBackground);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundVideo.pause();else syncBackground()});
 syncBackground();
