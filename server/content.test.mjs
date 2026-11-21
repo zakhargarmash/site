@@ -11,7 +11,8 @@ test('content privacy, sampled variants, authenticated editing, conflicts, resto
   const original=(await call('/admin/settings')).data,c=structuredClone(original.content);
   c.profile.name='<script>safe text</script>';c.quotes=['SECRET_QUOTE_A','SECRET_QUOTE_B'];c.playing=['GAME_A','GAME_B'];c.achievementCount=2;
   c.friends.items=Array.from({length:15},(_,i)=>({name:'Friend '+i,state:'online',statuses:['A'+i,'B'+i,'C'+i]}));
-  c.projects[1].visible=false;
+  c.projects[1].visible=false;c.layout={enabled:true,columns:3,rowHeight:146,gap:12};c.projects[0].width=3;c.projects[0].height=204;
+  const tooWide=structuredClone(c);tooWide.projects[0].width=4;assert.equal((await call("/admin/settings","PATCH",{revision:1,content:tooWide})).r.status,400);const tooTall=structuredClone(c);tooTall.projects[0].height=205;assert.equal((await call("/admin/settings","PATCH",{revision:1,content:tooTall})).r.status,400);
   assert.equal((await call('/admin/settings','PATCH',{revision:1,content:c},true)).r.status,401);
   const saved=await call('/admin/settings','PATCH',{revision:1,content:c});assert.equal(saved.data.revision,2);
   assert.equal((await call('/admin/settings','PATCH',{revision:1,content:c})).r.status,409);
