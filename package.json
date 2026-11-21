@@ -8,6 +8,6 @@
   "scripts": {
     "start": "node server/local.mjs",
     "check": "node --check server/api.mjs && node --check server/local.mjs && node --check app.js",
-    "test": "node --test server/api.test.mjs server/static.test.mjs"
+    "test": "node --test server/*.test.mjs"
   }
 }

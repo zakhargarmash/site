@@ -39,15 +39,7 @@ $('#friend').onclick=()=>$('#info-dialog').showModal();
 document.querySelectorAll('[data-close-dialog]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 refreshPublic();
 
-const projectCopy={
- 'Помнишь?':'Закрой дверь. Или он зайдёт сам. Приложение с напоминаниями и гостями.',
- 'Опять?':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
- 'Сделал?':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
- 'Потихоньку':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
- 'Дальше':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
- 'Причал':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
- 'Улли Копилка':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.'
-};
+const projectCopy={};
 document.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>{
  $('#project-title').textContent=button.dataset.project;
  $('#project-description').textContent=projectCopy[button.dataset.project];
@@ -61,17 +53,7 @@ $('#about-profile').onclick=()=>{closeMenu();$('#info-dialog').showModal()};
 document.addEventListener('click',event=>{if(!event.target.closest('.identity'))closeMenu()});
 menu.querySelectorAll('a').forEach(a=>a.onclick=closeMenu);
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
-const catalogData=[
- {name:'Помнишь?',kind:'app',description:'Закрой дверь. Или он зайдёт сам.',status:'В разработке'},
- {name:'Опять?',kind:'app',icon:'again',description:'Приложение из витрины профиля.',status:'Концепт'},
- {name:'Сделал?',kind:'app',icon:'done',description:'Приложение из витрины профиля.',status:'Концепт'},
- {name:'Потихоньку',kind:'app',icon:'slow',description:'Приложение из витрины профиля.',status:'Концепт'},
- {name:'Дальше',kind:'app',icon:'next',description:'Приложение из витрины профиля.',status:'Концепт'},
- {name:'Причал',kind:'app',icon:'pier',description:'Приложение из витрины профиля.',status:'Концепт'},
- {name:'Улли Копилка',kind:'app',icon:'savings',description:'Приложение из витрины профиля.',status:'Концепт'},
- {name:'Хоррор по мотивам «Помнишь?»',kind:'game',description:'Ходишь по квартире, гости приходят по-настоящему.',status:'Прототип · Godot'},
- {name:'Игра про мимиков',kind:'game',description:'Ветвящийся сюжет — каждый выбор имеет последствия.',status:'Пишется сюжет · RPG Maker'}
-];
+const catalogData=[];
 function renderCatalog(filter='all'){
  const catalog=$('#catalog');catalog.replaceChildren();for(const project of catalogData.filter(p=>filter==='all'||p.kind===filter)){
   if(project.name==='Помнишь?'){const feature=el('div','','featured');feature.append(el('span','','project-mark target'));const text=el('div');text.append(el('small','ИЗ МАКЕТА · ГЛАВНЫЙ ПРОЕКТ','mint'),el('h3',project.name),el('p',project.description),el('span','Приложение','tag'),el('span',project.status,'tag'));feature.append(text);catalog.append(feature);continue}

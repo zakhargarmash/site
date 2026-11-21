@@ -17,13 +17,13 @@ const server=http.createServer(async(req,res)=>{
  if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(hostname)){res.writeHead(403);res.end('Invalid host');return}
  const url=new URL(req.url,`http://${hostname}`);let response;
  if(url.pathname.startsWith('/api/')){
-  const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>24000){res.writeHead(413);res.end();return}chunks.push(chunk)}
+  const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>(url.pathname==='/api/admin/media'?750000:url.pathname==='/api/admin/settings'?128000:24000)){res.writeHead(413);res.end();return}chunks.push(chunk)}
   const headers=new Headers();for(const [k,v] of Object.entries(req.headers)){if(v)headers.set(k,Array.isArray(v)?v.join(','):v)}headers.delete('cf-connecting-ip');
   const request=new Request(url,{method:req.method,headers,body:['GET','HEAD'].includes(req.method)?undefined:Buffer.concat(chunks)});
   response=await handleApi(request,{...env,clientIP:req.socket.remoteAddress});
  }else{
   const pathname=decodeURIComponent(url.pathname);
-  const allowed=pathname==='/'||['/index.html','/style.css','/app.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|ico|webm)$/.test(pathname);
+  const allowed=pathname==='/'||['/index.html','/style.css','/app.js','/cms.js','/cms-admin.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|ico|webm)$/.test(pathname);
   if(!allowed||!['GET','HEAD'].includes(req.method))response=new Response('Не найдено',{status:404});
   else{const target=path.join(root,pathname==='/'?'index.html':pathname);response=await staticResponse(target,new Request(url,{method:req.method,headers:req.headers}))}
  }
