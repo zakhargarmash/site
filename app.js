@@ -89,7 +89,7 @@ function syncBackground(){
  if(!backgroundPaused&&profileVisible){
   if(!backgroundVideo.getAttribute('src'))backgroundVideo.src=videoSource(backgroundVideo.dataset.src);
   backgroundVideo.muted=true;
-  backgroundVideo.play().catch(()=>{backgroundPaused=true;syncBackground()});
+  backgroundVideo.play().catch(error=>{if(error.name==='NotAllowedError'){backgroundPaused=true;syncBackground()}});
  }else backgroundVideo.pause();
  motionToggle.textContent=backgroundPaused?'Включить фон':'Приостановить фон';
  motionToggle.setAttribute('aria-pressed',String(backgroundPaused));
@@ -117,3 +117,5 @@ document.querySelectorAll('#name,#article-name').forEach(input=>input.placeholde
 // The admin login is not linked publicly: open it with /#admin.
 function adminFromHash(){if(location.hash!=='#admin')return;history.replaceState(null,'',location.pathname+location.search);openAdmin()}
 addEventListener('hashchange',adminFromHash);
+// If the browser claims WebM support but can't decode it, retry once with the MP4 copy.
+backgroundVideo.addEventListener('error',()=>{const src=backgroundVideo.getAttribute('src')||'';if(/^\/?assets\/[a-z0-9-]+\.webm$/.test(src)){backgroundVideo.src=src.replace(/\.webm$/,'.mp4');if(!backgroundPaused&&!document.body.classList.contains('inner-page'))backgroundVideo.play().catch(()=>{})}});
