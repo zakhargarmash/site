@@ -32,3 +32,8 @@ test('status follows Moscow time of day',()=>{
  assert.equal(at(2).title,'Сейчас в сети');assert.equal(at(7).title,'Сейчас не в сети');assert.ok(at(2).line.length>0);
  assert.equal(at(15).title,'Сейчас в игре');assert.equal(at(15).line,'Очередь в МФЦ');
 });
+
+test('custom night lines from the editor are used',()=>{
+ const r=presenceAt('',new Date(Date.UTC(2026,10,22,23)),{night:['только эта строка']});
+ assert.equal(r.title,'Сейчас в сети');assert.equal(r.line,'только эта строка');
+});
