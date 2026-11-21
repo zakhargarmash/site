@@ -1,0 +1,105 @@
+const encoder=new TextEncoder();
+const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+export const digest=async value=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(value)));
+export async function passwordHash(password,salt=crypto.randomUUID()){
+ const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:encoder.encode(salt),iterations:100000},key,256);
+ return `${salt}:${hex(bits)}`;
+}
+const now=()=>new Date().toISOString();
+const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers}});
+class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
+function field(data,key,min,max){const value=data[key];if(typeof value!=='string'||value.trim().length<min||value.trim().length>max)throw new HttpError(400,`Проверьте поле «${key}» (${min}–${max} символов).`);return value.trim()}
+async function body(request){if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'Ожидается JSON.');const text=await request.text();if(encoder.encode(text).length>24000)throw new HttpError(413,'Слишком большой запрос.');try{const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error();return data}catch{throw new HttpError(400,'Некорректный запрос.')}}
+function sameOrigin(request){if(request.headers.get('origin')!==new URL(request.url).origin||request.headers.get('X-SPM-Request')!=='1')throw new HttpError(403,'Запрос должен быть отправлен с этого сайта.')}
+function cookie(request){return request.headers.get('cookie')?.match(/(?:^|;\s*)spm_session=([a-f0-9]{64})(?:;|$)/)?.[1]}
+const sessionCookie=(request,value,maxAge)=>`spm_session=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${new URL(request.url).protocol==='https:'?'; Secure':''}`;
+async function authenticated(request,db){const token=cookie(request);if(!token)return false;const row=await db.prepare('SELECT expires_at FROM sessions WHERE token_hash=?').bind(await digest(token)).first();return !!row&&row.expires_at>Date.now()}
+async function limit(db,key,max,seconds){const expires=Date.now()+seconds*1000;const row=await db.prepare('INSERT INTO rate_limits(key,count,expires_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN expires_at<? THEN 1 ELSE count+1 END, expires_at=CASE WHEN expires_at<? THEN excluded.expires_at ELSE expires_at END RETURNING count').bind(key,expires,Date.now(),Date.now()).first();if(row.count>max)throw new HttpError(429,'Слишком много попыток. Попробуйте позже.')}
+export async function handleApi(request,env){
+ try{
+ const db=env.DB,url=new URL(request.url),path=url.pathname,method=request.method;
+ if(!db)throw new HttpError(503,'База данных ещё не подключена.');
+ const query=(sql,...values)=>db.prepare(sql).bind(...values);
+ const admin=await query('SELECT name FROM admins WHERE id=1').first();
+ const session=await authenticated(request,db);
+ const clientKey=await digest(`${env.RATE_SECRET||''}:${env.clientIP||request.headers.get('CF-Connecting-IP')||'unknown'}`);
+ if(method==='GET'&&path==='/api/session')return json({authenticated:session,name:session?admin?.name:null,setupRequired:!admin,setupAllowed:!admin&&!!(env.ALLOW_LOCAL_SETUP||env.SETUP_KEY)});
+ if(method==='GET'&&path==='/api/posts')return json({posts:(await query("SELECT id,title,body,created_at,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 100").all()).results});
+ const publicPostMatch=path.match(/^\/api\/posts\/([a-f0-9-]{36})$/);
+ if(method==='GET'&&publicPostMatch){const post=await query("SELECT id,title,body,created_at,updated_at FROM posts WHERE id=? AND status='published'",publicPostMatch[1]).first();if(!post)throw new HttpError(404,'Запись не найдена или снята с публикации.');return json({post})}
+ if(method==='GET'&&path==='/api/comments'){
+  const postId=url.searchParams.get('post');
+  if(postId){if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first())throw new HttpError(404,'Запись не найдена.');return json({comments:(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id=? ORDER BY created_at DESC LIMIT 200",postId).all()).results})}
+  return json({comments:(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id IS NULL ORDER BY created_at DESC LIMIT 200").all()).results});
+ }
+ if(!['POST','PATCH','DELETE'].includes(method)&&!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
+ if(['POST','PATCH','DELETE'].includes(method))sameOrigin(request);
+ if(method==='POST'&&path==='/api/setup'){
+  if(admin)throw new HttpError(409,'Администратор уже настроен.');
+  const data=await body(request);
+  if(!env.ALLOW_LOCAL_SETUP&&(!env.SETUP_KEY||await digest(String(data.setupKey||''))!==await digest(env.SETUP_KEY)))throw new HttpError(403,'Нужен ключ первоначальной настройки.');
+  await limit(db,`setup:${clientKey}`,10,900);
+  const name=field(data,'name',1,60),password=field(data,'password',12,128);
+  await query('INSERT INTO admins(id,name,password_hash) VALUES(1,?,?)',name,await passwordHash(password)).run();
+  return json({ok:true},201);
+ }
+ if(method==='POST'&&path==='/api/login'){
+  await limit(db,`login:${clientKey}`,10,900);const data=await body(request);
+  const password=field(data,'password',1,128),name=field(data,'name',1,60);
+  const record=await query('SELECT name,password_hash FROM admins WHERE id=1').first();
+  const stored=record?.password_hash||'dummy:invalid';const computed=await passwordHash(password,stored.split(':')[0]);
+  if(!record||computed!==stored||name!==record.name)throw new HttpError(401,'Неверное имя или пароль.');
+  const token=hex(crypto.getRandomValues(new Uint8Array(32)));
+  await query('DELETE FROM sessions WHERE expires_at<?',Date.now()).run();
+  await query('INSERT INTO sessions(token_hash,expires_at) VALUES(?,?)',await digest(token),Date.now()+8*3600000).run();
+  return json({ok:true},200,{'Set-Cookie':sessionCookie(request,token,8*3600)});
+ }
+ if(method==='POST'&&path==='/api/logout'){
+  const token=cookie(request);if(token)await query('DELETE FROM sessions WHERE token_hash=?',await digest(token)).run();
+  return json({ok:true},200,{'Set-Cookie':sessionCookie(request,'',0)});
+ }
+ if(method==='POST'&&path==='/api/comments'){
+  const data=await body(request),text=field(data,'body',1,2000),name=typeof data.name==='string'&&data.name.trim()?field(data,'name',1,60):'Аноним';
+  const postId=data.postId||null;
+  if(postId&&(typeof postId!=='string'||!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first()))throw new HttpError(404,'Запись не найдена.');
+  await limit(db,`comment:${clientKey}`,5,600);
+  await query("INSERT INTO comments(id,name,body,status,created_at,post_id) VALUES(?,?,?,'pending',?,?)",crypto.randomUUID(),name,text,now(),postId).run();
+  return json({ok:true,message:'Комментарий отправлен на модерацию.'},201);
+ }
+ if(method==='POST'&&path==='/api/support'){
+  const data=await body(request),topic=field(data,'topic',1,100),project=field(data,'project',1,100),text=field(data,'body',1,5000),contact=typeof data.contact==='string'?data.contact.trim():'';
+  if(contact.length>200)throw new HttpError(400,'Контакт слишком длинный.');
+  await limit(db,`support:${clientKey}`,3,3600);
+  await query("INSERT INTO support_messages(id,topic,project,contact,body,status,created_at) VALUES(?,?,?,?,?,'open',?)",crypto.randomUUID(),topic,project,contact,text,now()).run();
+  return json({ok:true,message:'Сообщение сохранено. Автор увидит его в разделе поддержки.'},201);
+ }
+ if(!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
+ if(!session)throw new HttpError(401,'Войдите как администратор.');
+ if(method==='GET'&&path==='/api/admin/content')return json({posts:(await query('SELECT * FROM posts ORDER BY created_at DESC LIMIT 200').all()).results,comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results,support:(await query('SELECT * FROM support_messages ORDER BY created_at DESC LIMIT 200').all()).results});
+ if(method==='POST'&&path==='/api/admin/posts'){
+  const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,5000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
+  const id=crypto.randomUUID(),stamp=now();await query('INSERT INTO posts(id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',id,title,text,status,stamp,stamp).run();return json({ok:true,id},201);
+ }
+ const postMatch=path.match(/^\/api\/admin\/posts\/([a-f0-9-]{36})$/);
+ if(postMatch&&method==='PATCH'){
+  const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,5000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
+  if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
+  await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();return json({ok:true});
+ }
+ const supportMatch=path.match(/^\/api\/admin\/support\/([a-f0-9-]{36})$/);
+ if(supportMatch&&method==='PATCH'){
+  const data=await body(request);if(!['open','handled'].includes(data.status))throw new HttpError(400,'Неизвестный статус.');
+  if(!await query('SELECT id FROM support_messages WHERE id=?',supportMatch[1]).first())throw new HttpError(404,'Сообщение не найдено.');
+  await query('UPDATE support_messages SET status=? WHERE id=?',data.status,supportMatch[1]).run();return json({ok:true});
+ }
+ const commentMatch=path.match(/^\/api\/admin\/comments\/([a-f0-9-]{36})$/);
+ if(commentMatch&&method==='PATCH'){
+  const data=await body(request);if(!['approved','hidden','pending'].includes(data.status))throw new HttpError(400,'Неизвестный статус.');
+  if(!await query('SELECT id FROM comments WHERE id=?',commentMatch[1]).first())throw new HttpError(404,'Комментарий не найден.');
+  await query('UPDATE comments SET status=? WHERE id=?',data.status,commentMatch[1]).run();return json({ok:true});
+ }
+ throw new HttpError(404,'Не найдено.');
+ }catch(error){if(!(error instanceof HttpError))console.error('API error:',error.message);return json({error:error instanceof HttpError?error.message:'Ошибка сервера. Попробуйте позже.'},error.status||500)}
+}
+

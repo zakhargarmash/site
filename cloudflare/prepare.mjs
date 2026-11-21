@@ -1,0 +1,12 @@
+import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const databaseId=process.argv[2];
+if(!databaseId||! /^[a-f0-9-]{36}$/i.test(databaseId))throw new Error('Передайте настоящий database_id, полученный после создания D1.');
+await mkdir(path.join(root,'dist'),{recursive:true});
+for(const file of ['index.html','style.css','app.js','_headers'])await cp(path.join(root,file),path.join(root,'dist',file));
+await cp(path.join(root,'assets'),path.join(root,'dist/assets'),{recursive:true});
+const config={name:'shitpostmachine',main:'cloudflare/worker.mjs',compatibility_date:'2026-11-21',workers_dev:true,assets:{directory:'./dist',binding:'ASSETS',run_worker_first:['/api/*']},d1_databases:[{binding:'DB',database_name:'shitpostmachine',database_id:databaseId,migrations_dir:'migrations'}]};
+await writeFile(path.join(root,'wrangler.jsonc'),JSON.stringify(config,null,2)+'\n');
+console.log('Подготовлены dist/ и wrangler.jsonc. Секреты и локальная база в dist не копируются.');

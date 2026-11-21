@@ -1,0 +1,41 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: same-origin
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+
+/assets/logo-love-40-71d07b0452.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/logo-love-80-53c31664e9.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/logo-love-16-6f32245979.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/logo-love-32-c36689fda1.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/logo-love-180-dd4c194cba.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/favicon-love-ccd1e96924.ico
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/profile-background-255cd2ea10.webm
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/profile-video-poster-c61ba73d8d.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/photo-logo-16-7e2f3597e6.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/photo-logo-180-e62b32b9be.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/photo-logo-32-565ae3de25.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/photo-logo-fe865ff5e8.ico
+  Cache-Control: public, max-age=31536000, immutable

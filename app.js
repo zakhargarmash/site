@@ -1,0 +1,128 @@
+const $=selector=>document.querySelector(selector);
+let currentArticle=null,routeVersion=0;
+let session={authenticated:false},adminData={posts:[],comments:[]},busy=false;
+const date=value=>new Date(value).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+function el(tag,text='',cls=''){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
+function toast(text){$('#toast').textContent=text;$('#toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').hidden=true,5000)}
+async function api(path,method='GET',data){
+ if(location.protocol==='file:')throw new Error('Откройте сайт через сервер: http://127.0.0.1:4173');
+ const response=await fetch('/api'+path,{method,credentials:'same-origin',headers:method==='GET'?{}:{'Content-Type':'application/json','X-SPM-Request':'1'},body:data===undefined?undefined:JSON.stringify(data)});
+ let result;try{result=await response.json()}catch{throw new Error('Сервер вернул неожиданный ответ.')}
+ if(!response.ok){const error=new Error(result.error||'Запрос не выполнен.');error.status=response.status;throw error}return result;
+}
+function showError(target,error){target.textContent=error.message;target.classList.add('error')}
+function renderComments(comments){const list=$('#comment-list');list.replaceChildren();$('#comment-count').textContent=comments.length;$('#side-comments').textContent=comments.length;if(!comments.length)list.append(el('p','Пока нет комментариев.','empty'));for(const c of comments){const row=el('article','','comment'),body=el('div');row.append(el('span',c.name.slice(0,1).toUpperCase(),'comment-icon'));const head=el('div');head.append(el('b',c.name),el('small',' '+date(c.created_at)));body.append(head,el('p',c.body));row.append(body);list.append(row)}}
+function renderPosts(posts){
+ for(const selector of ['#published-posts','#blog-posts']){const list=$(selector);list.replaceChildren();if(!posts.length)list.append(el('p','Пока нет публикаций.','empty panel-body'));for(const post of posts){const row=el('article','','published-post blog-preview');const title=el('h3',post.title),link=el('a','Читать запись');link.href='#post/'+post.id;row.append(el('small',date(post.created_at)),title,el('p',post.body.length>220?post.body.slice(0,220)+'…':post.body),link);list.append(row)}}
+}
+async function refreshPublic(){const results=await Promise.allSettled([api('/comments'),api('/posts')]);if(results[0].status==='fulfilled')renderComments(results[0].value.comments);else showError($('#comment-status'),results[0].reason);if(results[1].status==='fulfilled')renderPosts(results[1].value.posts);else{for(const selector of ['#published-posts','#blog-posts'])$(selector).replaceChildren(el('p',results[1].reason.message,'empty panel-body'))}}
+$('#message').addEventListener('input',()=>$('#send').disabled=busy||!$('#message').value.trim());
+$('#comment-form').onsubmit=async event=>{event.preventDefault();if(busy||!$('#message').value.trim())return;busy=true;$('#send').disabled=true;const status=$('#comment-status');status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/comments','POST',{name:$('#name').value.trim(),body:$('#message').value.trim()});event.target.reset();status.textContent=result.message;toast(result.message)}catch(error){showError(status,error)}finally{busy=false;$('#send').disabled=!$('#message').value.trim()}};
+async function syncSession(){session=await api('/session');$('#login-form').hidden=session.authenticated;$('#admin-workspace').hidden=!session.authenticated;$('#signed-in-name').textContent=session.name||'';$('#admin-password').minLength=session.setupRequired?12:1;$('#admin-password').autocomplete=session.setupRequired?'new-password':'current-password';$('#setup-key-row').hidden=!session.setupRequired||location.hostname==='127.0.0.1'||location.hostname==='localhost';$('#login-submit').textContent=session.setupRequired?'Создать администратора':'Войти';$('#login-help').textContent=session.setupRequired?'Первоначальная настройка. Задайте имя и пароль от 12 символов.':'Войдите, чтобы управлять публикациями и комментариями.';if(session.setupRequired&&!session.setupAllowed){$('#login-form').hidden=true;$('#admin-status').textContent='Первоначальная настройка ещё не разрешена на сервере.'}if(session.authenticated)await loadAdmin()}
+$('#admin-open').onclick=async event=>{event.preventDefault();$('#admin-dialog').showModal();$('#admin-status').textContent='Подключение…';$('#admin-status').classList.remove('error');try{await syncSession();if(session.setupAllowed||!session.setupRequired)$('#admin-status').textContent=''}catch(error){showError($('#admin-status'),error)}};
+$('#login-form').onsubmit=async event=>{event.preventDefault();const button=$('#login-submit');button.disabled=true;$('#admin-status').classList.remove('error');$('#admin-status').textContent='Подключение…';const data={name:$('#admin-name').value.trim(),password:$('#admin-password').value,setupKey:$('#setup-key').value};try{if(session.setupRequired)await api('/setup','POST',data);await api('/login','POST',data);$('#admin-password').value='';$('#setup-key').value='';await syncSession();$('#admin-status').textContent='Вход выполнен.'}catch(error){showError($('#admin-status'),error)}finally{button.disabled=false}};
+$('#logout').onclick=async()=>{try{await api('/logout','POST',{});adminData={posts:[],comments:[]};$('#moderation').replaceChildren();$('#admin-posts').replaceChildren();resetPost();await syncSession();$('#admin-status').textContent='Вы вышли.'}catch(error){showError($('#admin-status'),error)}};
+const statusNames={draft:'Черновик',published:'Опубликовано',pending:'Ожидает проверки',approved:'Одобрен',hidden:'Скрыт'};
+function resetPost(){$('#post-form').reset();$('#post-id').value=''}
+$('#post-reset').onclick=resetPost;
+async function adminChange(path,data){await api(path,'PATCH',data);await Promise.all([loadAdmin(),refreshPublic()]);if(currentArticle)await loadArticle(currentArticle)}
+async function loadAdmin(){
+ adminData=await api('/admin/content');const posts=$('#admin-posts'),comments=$('#moderation');posts.replaceChildren();comments.replaceChildren();
+ if(!adminData.posts.length)posts.append(el('p','Публикаций пока нет.','empty'));
+ for(const post of adminData.posts){const item=el('article','','moderation-item'),edit=el('button','Редактировать','secondary');edit.type='button';edit.onclick=()=>{$('#post-id').value=post.id;$('#post-title').value=post.title;$('#post-body').value=post.body;$('#post-state').value=post.status;$('#post-title').focus()};item.append(el('b',post.title),el('small',statusNames[post.status]),edit);posts.append(item)}
+ if(!adminData.comments.length)comments.append(el('p','Комментариев пока нет.','empty'));
+ for(const comment of adminData.comments){const item=el('article','','moderation-item'),actions=el('div','','admin-actions');item.append(el('b',comment.name),el('small',date(comment.created_at)+' · '+statusNames[comment.status]+(comment.post_id?' · К записи':' · На профиле')),el('p',comment.body));for(const [status,label] of [['approved','Одобрить'],['hidden','Скрыть'],['pending','На проверку']]){if(comment.status===status)continue;const button=el('button',label,'secondary');button.type='button';button.onclick=async()=>{button.disabled=true;try{await adminChange('/admin/comments/'+comment.id,{status});$('#admin-status').textContent='Статус комментария изменён.'}catch(error){showError($('#admin-status'),error);button.disabled=false}};actions.append(button)}item.append(actions);comments.append(item)}
+ renderSupport();
+}
+$('#post-form').onsubmit=async event=>{event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;$('#admin-status').classList.remove('error');try{const id=$('#post-id').value,data={title:$('#post-title').value.trim(),body:$('#post-body').value.trim(),status:$('#post-state').value};await api('/admin/posts'+(id?'/'+id:''),id?'PATCH':'POST',data);resetPost();await Promise.all([loadAdmin(),refreshPublic()]);if(currentArticle)await loadArticle(currentArticle);$('#admin-status').textContent='Запись сохранена.';toast('Запись сохранена')}catch(error){showError($('#admin-status'),error)}finally{button.disabled=false}};
+$('#friend').onclick=()=>$('#info-dialog').showModal();
+document.querySelectorAll('[data-close-dialog]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
+refreshPublic();
+
+const projectCopy={
+ 'Помнишь?':'Закрой дверь. Или он зайдёт сам. Приложение с напоминаниями и гостями.',
+ 'Опять?':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
+ 'Сделал?':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
+ 'Потихоньку':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
+ 'Дальше':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
+ 'Причал':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.',
+ 'Улли Копилка':'Проект из витрины SHITPOSTMACHINE. Подробное описание появится после добавления материалов автором.'
+};
+document.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>{
+ $('#project-title').textContent=button.dataset.project;
+ $('#project-description').textContent=projectCopy[button.dataset.project];
+ $('#project-dialog').showModal();
+}));
+document.querySelectorAll('#project-dialog button').forEach(button=>button.onclick=()=>$('#project-dialog').close());
+const menu=$('#profile-menu');
+function closeMenu(){menu.hidden=true;$('#more').setAttribute('aria-expanded','false')}
+$('#more').onclick=()=>{menu.hidden=!menu.hidden;$('#more').setAttribute('aria-expanded',String(!menu.hidden))};
+$('#about-profile').onclick=()=>{closeMenu();$('#info-dialog').showModal()};
+document.addEventListener('click',event=>{if(!event.target.closest('.identity'))closeMenu()});
+menu.querySelectorAll('a').forEach(a=>a.onclick=closeMenu);
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
+const catalogData=[
+ {name:'Помнишь?',kind:'app',description:'Закрой дверь. Или он зайдёт сам.',status:'В разработке'},
+ {name:'Опять?',kind:'app',icon:'again',description:'Приложение из витрины профиля.',status:'Концепт'},
+ {name:'Сделал?',kind:'app',icon:'done',description:'Приложение из витрины профиля.',status:'Концепт'},
+ {name:'Потихоньку',kind:'app',icon:'slow',description:'Приложение из витрины профиля.',status:'Концепт'},
+ {name:'Дальше',kind:'app',icon:'next',description:'Приложение из витрины профиля.',status:'Концепт'},
+ {name:'Причал',kind:'app',icon:'pier',description:'Приложение из витрины профиля.',status:'Концепт'},
+ {name:'Улли Копилка',kind:'app',icon:'savings',description:'Приложение из витрины профиля.',status:'Концепт'},
+ {name:'Хоррор по мотивам «Помнишь?»',kind:'game',description:'Ходишь по квартире, гости приходят по-настоящему.',status:'Прототип · Godot'},
+ {name:'Игра про мимиков',kind:'game',description:'Ветвящийся сюжет — каждый выбор имеет последствия.',status:'Пишется сюжет · RPG Maker'}
+];
+function renderCatalog(filter='all'){
+ const catalog=$('#catalog');catalog.replaceChildren();for(const project of catalogData.filter(p=>filter==='all'||p.kind===filter)){
+  if(project.name==='Помнишь?'){const feature=el('div','','featured');feature.append(el('span','','project-mark target'));const text=el('div');text.append(el('small','ИЗ МАКЕТА · ГЛАВНЫЙ ПРОЕКТ','mint'),el('h3',project.name),el('p',project.description),el('span','Приложение','tag'),el('span',project.status,'tag'));feature.append(text);catalog.append(feature);continue}
+  const row=el('article','','catalog-item'),icon=el('span',project.kind==='game'?'◈':'','catalog-icon');if(project.icon){const image=document.createElement('img');image.src='assets/'+project.icon+'.png';image.alt='';icon.append(image)}const text=el('div');text.append(el('h3',project.name),el('p',project.description),el('span',project.kind==='app'?'Приложение':'Игра','tag'),el('span',project.status,'tag'));const details=document.createElement('details');details.append(el('summary','Краткое описание'),el('p','Проект перенесён из дизайн-макета. Описание, материалы и ссылка на релиз появятся после добавления автором.'));row.append(icon,text,details);catalog.append(row)
+ }
+}
+document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderCatalog(button.dataset.filter)});renderCatalog();
+document.querySelectorAll('[data-admin-open]').forEach(link=>link.onclick=$('#admin-open').onclick);
+function renderSupport(){const list=$('#admin-support');list.replaceChildren();if(!adminData.support?.length){list.append(el('p','Обращений пока нет.','empty'));return}for(const message of adminData.support){const row=el('article','','support-item'),button=el('button',message.status==='open'?'Отметить обработанным':'Вернуть в открытые','secondary');row.append(el('b',message.topic+' · '+message.project),el('small',date(message.created_at)+' · '+(message.status==='open'?'Открыто':'Обработано')),el('p',message.body),el('small',message.contact?'Контакт: '+message.contact:'Контакт для ответа не указан'));button.onclick=async()=>{button.disabled=true;try{await api('/admin/support/'+message.id,'PATCH',{status:message.status==='open'?'handled':'open'});await loadAdmin();$('#admin-status').textContent='Статус обращения изменён.'}catch(error){showError($('#admin-status'),error);button.disabled=false}};row.append(button);list.append(row)}}
+let supportBusy=false;
+$('#support-form').onsubmit=async event=>{event.preventDefault();if(supportBusy)return;supportBusy=true;const button=event.target.querySelector('button'),status=$('#support-status');button.disabled=true;status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/support','POST',{topic:$('#support-topic').value,project:$('#support-project').value,contact:$('#support-contact').value.trim(),body:$('#support-message').value.trim()});event.target.reset();status.textContent=result.message;toast('Сообщение отправлено')}catch(error){showError(status,error)}finally{supportBusy=false;button.disabled=false}};
+function renderArticleComments(comments){const list=$('#article-comment-list');list.replaceChildren();$('#article-comment-count').textContent=comments.length;if(!comments.length)list.append(el('p','Пока нет комментариев.','empty'));for(const comment of comments){const row=el('article','','comment'),body=el('div');body.append(el('b',comment.name),el('small',' '+date(comment.created_at)),el('p',comment.body));row.append(el('span',comment.name.slice(0,1).toUpperCase(),'comment-icon'),body);list.append(row)}}
+async function loadArticle(id){const version=++routeVersion;$('#article-title').textContent='Загрузка записи…';$('#article-date').textContent='';$('#article-body').textContent='';$('#article-comments-panel').hidden=true;try{const result=await api('/posts/'+encodeURIComponent(id));if(version!==routeVersion||currentArticle!==id)return;$('#article-title').textContent=result.post.title;$('#article-date').textContent=date(result.post.created_at);$('#article-body').textContent=result.post.body;document.title=result.post.title+' · SHITPOSTMACHINE';$('#article-comments-panel').hidden=false;const comments=await api('/comments?post='+encodeURIComponent(id));if(version!==routeVersion||currentArticle!==id)return;renderArticleComments(comments.comments)}catch(error){if(version===routeVersion&&currentArticle===id){$('#article-title').textContent='Запись недоступна';$('#article-body').textContent=error.message}}}
+let articleBusy=false;
+$('#article-message').oninput=()=>$('#article-send').disabled=articleBusy||!$('#article-message').value.trim();
+$('#article-comment-form').onsubmit=async event=>{event.preventDefault();if(articleBusy||!currentArticle)return;const postId=currentArticle,status=$('#article-comment-status');articleBusy=true;$('#article-send').disabled=true;status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/comments','POST',{name:$('#article-name').value.trim(),body:$('#article-message').value.trim(),postId});if(currentArticle===postId){event.target.reset();status.textContent=result.message}toast(result.message)}catch(error){if(currentArticle===postId)showError(status,error)}finally{articleBusy=false;$('#article-send').disabled=!$('#article-message').value.trim()}};
+const sectionTitles={profile:'Профиль',projects:'Мои проекты',blog:'Блог',support:'Поддержка'};
+function route(){
+ const hash=location.hash.slice(1),postMatch=hash.match(/^post\/([a-f0-9-]{36})$/);let screen=postMatch?'article':Object.hasOwn(sectionTitles,hash)?hash:'profile';const previous=currentArticle;currentArticle=postMatch?postMatch[1]:null;
+ document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.title=(sectionTitles[screen]||'Запись')+' · SHITPOSTMACHINE';document.querySelectorAll('nav a').forEach(a=>{const selected=a.hash==='#'+(screen==='article'?'blog':screen);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ closeMenu();if(currentArticle){if(currentArticle!==previous){$('#article-comment-form').reset();$('#article-send').disabled=true;$('#article-comment-status').textContent='';$('#article-comment-list').replaceChildren()}loadArticle(currentArticle)}else routeVersion++;window.scrollTo(0,0);
+}
+addEventListener('hashchange',route);route();
+document.querySelectorAll('[data-joke]').forEach(button=>button.onclick=()=>toast(button.dataset.joke));
+
+// Decorative background: silent loop; respect the visitor's reduced-motion preference.
+const backgroundVideo=document.querySelector('.profile-background');
+const motionToggle=document.querySelector('.motion-toggle');
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+let backgroundPaused=reducedMotion.matches;
+function syncBackground(){
+ const profileVisible=!document.body.classList.contains('inner-page');
+ if(!backgroundPaused&&profileVisible){
+  if(!backgroundVideo.getAttribute('src'))backgroundVideo.src=backgroundVideo.dataset.src;
+  backgroundVideo.muted=true;
+  backgroundVideo.play().catch(()=>{backgroundPaused=true;syncBackground()});
+ }else backgroundVideo.pause();
+ motionToggle.textContent=backgroundPaused?'Включить фон':'Приостановить фон';
+ motionToggle.setAttribute('aria-pressed',String(backgroundPaused));
+}
+motionToggle.onclick=()=>{backgroundPaused=!backgroundPaused;syncBackground()};
+reducedMotion.addEventListener('change',event=>{backgroundPaused=event.matches;syncBackground()});
+addEventListener('hashchange',syncBackground);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundVideo.pause();else syncBackground()});
+syncBackground();
+
+
+const nameHistoryToggle=document.querySelector('#name-history-toggle');
+const nameHistory=document.querySelector('#name-history');
+function closeNameHistory(){nameHistory.hidden=true;nameHistoryToggle.setAttribute('aria-expanded','false')}
+nameHistoryToggle.onclick=()=>{nameHistory.hidden=!nameHistory.hidden;nameHistoryToggle.setAttribute('aria-expanded',String(!nameHistory.hidden))};
+document.addEventListener('click',event=>{if(!event.target.closest('.name-line'))closeNameHistory()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!nameHistory.hidden){closeNameHistory();nameHistoryToggle.focus()}});
+addEventListener('hashchange',closeNameHistory);
