@@ -7,7 +7,7 @@ function applySiteContent(c){
  $('.avatar').hidden=!p.avatar;if(p.avatar)$('.avatar').src=p.avatar;$('.badge-love').hidden=!p.logo;if(p.logo)$('.badge-love').src=p.logo;$('.badge b').textContent=p.badgeTitle;$('.badge small').textContent=p.badgeText;
  if(p.favicon)document.querySelectorAll('link[rel*=icon]').forEach(icon=>{icon.href=p.favicon;icon.removeAttribute('sizes');icon.removeAttribute('type')});
  const phrase=$('.personal-description');phrase.replaceChildren(el('h2',c.quote||''));phrase.hidden=!c.quote;
- $('.profile-presence')?.remove();const presence=c.presence||{state:'playing',title:'В игре',line:c.playing?'● '+c.playing:''};$('.sidebar>h2').textContent=presence.title;$('.sidebar>h2').className='presence-'+presence.state;$('.playing').textContent=presence.line;
+ $('.profile-presence')?.remove();const presence=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};$('.sidebar>h2').textContent=presence.title;$('.sidebar>h2').className='presence-'+presence.state;$('.playing').textContent=presence.line;
  const counts=$('.sidebar dl').querySelectorAll('dd');[p.apps,p.games,p.badges].forEach((n,i)=>counts[i].textContent=n);
  const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div');body.append(el('b',f.name),el('small',f.status));row.append(el('i'),body);friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
  catalogData.splice(0,catalogData.length,...c.projects);renderCmsCatalog();

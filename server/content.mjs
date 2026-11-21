@@ -13,14 +13,18 @@ export function validateContent(data){
  appearance:{background:asset(a.background),poster:asset(a.poster),frame:asset(a.frame),shade:number(a.shade,0,80)},
  friends:{random:!!data.friends?.random,count:number(data.friends?.count,1,15),items:list(data.friends?.items,60).map(f=>({name:text(f.name,100),state:['online','playing','offline'].includes(f.state)?f.state:'offline',statuses:list(f.statuses,10).map(v=>text(v,200))})).filter(f=>f.name.trim())},
  projects:list(data.projects,200).map((p,i)=>({name:text(p.name,100),kind:p.kind==='game'?'game':'app',description:text(p.description),status:text(p.status,100),detail:text(p.detail,100),icon:asset(p.icon),color:['','orange','beige','green','gold'].includes(p.color)?p.color:'',url:link(p.url),visible:p.visible!==false,width:number(p.width??(i?1:3),1,3),height:number(p.height??(i?146:204),100,204)})),
- quotes:list(data.quotes,100).map(v=>text(v,2000)),playing:list(data.playing,100).map(v=>text(v,200)),achievementCount:number(data.achievementCount,1,20),achievements:list(data.achievements,60).map(a=>({name:text(a.name,100),joke:text(a.joke,500),icon:asset(a.icon)}))};
+ quotes:list(data.quotes,100).map(v=>text(v,2000)),nightLines:list(data.nightLines||[],100).map(v=>text(v,200)).filter(v=>v.trim()),morningLines:list(data.morningLines||[],100).map(v=>text(v,200)).filter(v=>v.trim()),playing:list(data.playing,100).map(v=>text(v,200)),achievementCount:number(data.achievementCount,1,20),achievements:list(data.achievements,60).map(a=>({name:text(a.name,100),joke:text(a.joke,500),icon:asset(a.icon)}))};
 }
-export async function readContent(db){const row=await db.prepare('SELECT revision,body FROM site_content WHERE id=1').bind().first();return {revision:row.revision,content:JSON.parse(row.body)}}
-export function presenceAt(playing,now=new Date()){
+export async function readContent(db){const row=await db.prepare('SELECT revision,body FROM site_content WHERE id=1').bind().first();const content=JSON.parse(row.body);content.nightLines??=[...nightLines];content.morningLines??=[...morningLines];return {revision:row.revision,content}}
+const nightLines=['лучше бы спал','смотрит в потолок','думает о жизни. зря','придумал гениальную идею. забудет к утру','листает ленту третий час','«ещё одно видео и спать»','слушает, как гудит холодильник','проверяет, закрыта ли дверь'];
+const morningLines=['спит наконец','видит сны про баги','перезагружается','не беспокоить: заряжается','спит. дверь, кажется, закрыта','выключен до 9:00'];
+const pick=items=>items[crypto.getRandomValues(new Uint32Array(1))[0]%items.length];
+export function presenceAt(playing,now=new Date(),custom={}){
+ const night=custom.night?.length?custom.night:nightLines,morning=custom.morning?.length?custom.morning:morningLines;
  const hour=Number(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Moscow',hour:'numeric',hourCycle:'h23'}).format(now));
- if(hour<6)return {state:'online',title:'В сети',line:'лучше бы спал'};
- if(hour<9)return {state:'offline',title:'Не в сети',line:'спит наконец'};
- return {state:'playing',title:playing?'В игре':'',line:playing?'● '+playing:''};
+ if(hour<6)return {state:'online',title:'Сейчас в сети',line:pick(night)};
+ if(hour<9)return {state:'offline',title:'Сейчас не в сети',line:pick(morning)};
+ return {state:'playing',title:playing?'Сейчас в игре':'',line:playing||''};
 }
 export function publicContent(content,now=new Date()){
  const pool=content.friends.items.map(f=>({...f}));
@@ -28,9 +32,9 @@ export function publicContent(content,now=new Date()){
  const friends=pool.slice(0,content.friends.count).map(f=>({name:f.name,state:f.state,status:f.statuses.length?f.statuses[content.friends.random?crypto.getRandomValues(new Uint32Array(1))[0]%f.statuses.length:0]:''}));
  const choose=items=>items.length?items[crypto.getRandomValues(new Uint32Array(1))[0]%items.length]:'';
  const achievements=[...content.achievements];for(let i=achievements.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[achievements[i],achievements[j]]=[achievements[j],achievements[i]]}
- const {quotes,playing,achievementCount,...publicFields}=content;
+ const {quotes,playing,achievementCount,nightLines:night,morningLines:morning,...publicFields}=content;
  const game=choose(playing);
- return {...publicFields,quote:choose(quotes),playing:game,presence:presenceAt(game,now),friends,achievements:achievements.slice(0,achievementCount),projects:content.projects.filter(p=>p.visible)};
+ return {...publicFields,quote:choose(quotes),playing:game,presence:presenceAt(game,now,{night,morning}),friends,achievements:achievements.slice(0,achievementCount),projects:content.projects.filter(p=>p.visible)};
 }
 export async function saveContent(db,revision,content){
  const changed=await db.prepare('UPDATE site_content SET body=?,revision=revision+1 WHERE id=1 AND revision=? RETURNING revision').bind(JSON.stringify(content),revision).first();
