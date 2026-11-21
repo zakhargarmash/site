@@ -8,17 +8,17 @@ test('content privacy, sampled variants, authenticated editing, conflicts, resto
  try{
   assert.equal((await call('/admin/settings')).r.status,401);
   const account={name:'owner',password:'temporary-secure-password'};await call('/setup','POST',account);await call('/login','POST',account);
-  const original=(await call('/admin/settings')).data,c=structuredClone(original.content);
+  const original=(await call('/admin/settings')).data,c=structuredClone(original.content),base=original.revision;
   c.profile.name='<script>safe text</script>';c.quotes=['SECRET_QUOTE_A','SECRET_QUOTE_B'];c.playing=['GAME_A','GAME_B'];c.achievementCount=2;
   c.friends.items=Array.from({length:15},(_,i)=>({name:'Friend '+i,state:'online',statuses:['A'+i,'B'+i,'C'+i]}));
   c.projects[1].visible=false;c.layout={enabled:true,columns:3,rowHeight:146,gap:12};c.projects[0].width=3;c.projects[0].height=204;
-  const tooWide=structuredClone(c);tooWide.projects[0].width=4;assert.equal((await call("/admin/settings","PATCH",{revision:1,content:tooWide})).r.status,400);const tooTall=structuredClone(c);tooTall.projects[0].height=205;assert.equal((await call("/admin/settings","PATCH",{revision:1,content:tooTall})).r.status,400);
-  assert.equal((await call('/admin/settings','PATCH',{revision:1,content:c},true)).r.status,401);
-  const saved=await call('/admin/settings','PATCH',{revision:1,content:c});assert.equal(saved.data.revision,2);
-  assert.equal((await call('/admin/settings','PATCH',{revision:1,content:c})).r.status,409);
+  const tooWide=structuredClone(c);tooWide.projects[0].width=4;assert.equal((await call("/admin/settings","PATCH",{revision:base,content:tooWide})).r.status,400);const tooTall=structuredClone(c);tooTall.projects[0].height=205;assert.equal((await call("/admin/settings","PATCH",{revision:base,content:tooTall})).r.status,400);
+  assert.equal((await call('/admin/settings','PATCH',{revision:base,content:c},true)).r.status,401);
+  const saved=await call('/admin/settings','PATCH',{revision:base,content:c});assert.equal(saved.data.revision,base+1);
+  assert.equal((await call('/admin/settings','PATCH',{revision:base,content:c})).r.status,409);
   const observed=new Set();for(let i=0;i<12;i++){const publicResult=await call('/site', 'GET',undefined,true),p=publicResult.data.content;assert.equal(publicResult.r.headers.get('cache-control'),'no-store');assert.equal(p.friends.length,5);assert.equal(new Set(p.friends.map(f=>f.name)).size,5);assert.equal(p.achievements.length,2);assert.equal(p.quotes,undefined);assert.equal(p.friends[0].statuses,undefined);assert.equal(p.projects.length,c.projects.length-1);observed.add(JSON.stringify(p.friends))}assert.ok(observed.size>1);
-  const invalid=structuredClone(c);invalid.profile.avatar='javascript:alert(1)';assert.equal((await call('/admin/settings','PATCH',{revision:2,content:invalid})).r.status,400);
-  assert.equal((await call('/admin/settings','PATCH',{revision:2,restore:1})).data.revision,3);
+  const invalid=structuredClone(c);invalid.profile.avatar='javascript:alert(1)';assert.equal((await call('/admin/settings','PATCH',{revision:base+1,content:invalid})).r.status,400);
+  assert.equal((await call('/admin/settings','PATCH',{revision:base+1,restore:base})).data.revision,base+2);
   assert.equal((await call('/admin/settings')).data.content.profile.name,original.content.profile.name);
   assert.equal((await call('/admin/media','POST',{name:'bad.svg',mime:'image/svg+xml',data:'PHN2Zz4='})).r.status,400);
   const image=await call('/admin/media','POST',{name:'pixel.png',mime:'image/png',data:'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aXioAAAAASUVORK5CYII='});assert.equal(image.r.status,201);

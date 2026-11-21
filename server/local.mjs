@@ -30,5 +30,5 @@ const server=http.createServer(async(req,res)=>{
  response=secure(response);res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
  }catch(error){res.writeHead(error.code==='ENOENT'?404:500,{'Content-Type':'text/plain; charset=utf-8'});res.end(error.code==='ENOENT'?'Не найдено':'Ошибка сервера')}
 });
-server.listen(port,'127.0.0.1',()=>console.log(`SHITPOSTMACHINE: http://127.0.0.1:${port}\nDatabase: .runtime/site.sqlite\nНастройте администратора через кнопку «Управление» на сайте.`));
+server.listen(port,'127.0.0.1',()=>console.log(`Zakhar Garmash: http://127.0.0.1:${port}\nDatabase: .runtime/site.sqlite\nНастройте администратора через кнопку «Управление» на сайте.`));
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>{env.DB.close();process.exit()}));
