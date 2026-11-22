@@ -232,3 +232,43 @@ dialog.pw::backdrop{background:#000a}
 .adm-field input,.adm-field select,.adm-field textarea,.adm-form input,.adm-form select,.adm-form textarea{margin:0}
 .adm-acc-head,.adm-add,.adm-x,.adm-danger,.adm-seg button,.adm-step button,.adm-link{margin:0;box-shadow:none}
 @media (max-width:760px){.adm-nav{flex-wrap:nowrap}.adm-nav-item{width:auto}}
+
+/* ===== Главная карточка витрины ===== */
+.hero{position:relative;display:flex;width:100%;height:220px;padding:0;overflow:hidden;text-align:left;color:var(--text);border:1px solid #2a3a44;border-radius:0;background:linear-gradient(100deg,#171d1ef2 0%,#171d1ed9 55%,#171d1e80 100%)}
+.hero.green{border-color:#1f4a38;background:linear-gradient(100deg,#0f2a20f2 0%,#0f2a20d9 55%,#0f2a2080 100%)}
+.hero.orange{border-color:#5a3a20;background:linear-gradient(100deg,#3b2412f2 0%,#3b2412d9 55%,#3b241280 100%)}
+.hero.beige{border-color:#4a4538;background:linear-gradient(100deg,#2c2922f2 0%,#2c2922d9 55%,#2c292280 100%)}
+.hero.gold{border-color:#5a4e1c;background:linear-gradient(100deg,#3c3410f2 0%,#3c3410d9 55%,#3c341080 100%)}
+.hero:hover{border-color:#66c0f4}.hero:focus-visible{outline:2px solid #66c0f4;outline-offset:2px}
+.hero-text{flex:1;min-width:0;display:flex;flex-direction:column;padding:24px 16px 22px 24px}
+.hero-top{display:flex;align-items:center;gap:16px}
+.hero-icon{width:72px;height:72px;flex:none;border-radius:16px;object-fit:cover}
+.hero-kicker{display:block;font-size:11px;line-height:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.hero h3{margin:4px 0 0;font-size:32px;line-height:36px;font-weight:400;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero-desc{margin:16px 0 0;max-width:320px;font-size:14px;line-height:20px;color:#b9d6cb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hero:not(.green) .hero-desc{color:#c6d4df}
+.hero-open{margin-top:auto;font-size:13px;color:var(--link)}.hero:hover .hero-open{color:#fff}
+.hero-shots{position:relative;width:250px;flex:none;pointer-events:none}
+.hero-phone{position:absolute;width:104px;height:226px;padding:2px;border-radius:15px;background:#0a0a0a;box-shadow:0 12px 30px #0008}
+.hero-phone:first-child{left:14px;top:34px}.hero-phone:nth-child(2){left:126px;top:16px}
+.hero-phone img{display:block;width:100%;height:100%;border-radius:13px;object-fit:cover;object-position:top}
+.symbol-empty{display:grid;place-items:center;background:#2a3441;color:#c6d4df;font-size:22px;font-weight:400;border-radius:0}
+.hero-icon.symbol-empty{border-radius:16px;font-size:30px}
+.project .symbol{flex:none}
+@media(max-width:760px){.hero{height:200px}.hero-text{padding:20px 12px 18px 18px}.hero-icon{width:60px;height:60px;border-radius:14px}.hero h3{font-size:26px;line-height:30px}.hero-shots{width:150px}.hero-phone:first-child{display:none}.hero-phone:nth-child(2){left:20px;top:26px}}
+@media(max-width:480px){.hero-shots{display:none}.hero-desc{max-width:none}}
+
+.adm-label{display:flex;justify-content:space-between;gap:8px}
+.adm-count{font-style:normal;color:#56606b;font-variant-numeric:tabular-nums}.adm-count.is-over{color:#ffd36b}
+.adm-size b{color:#c6d4df;font-weight:400}
+.adm-split{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start}
+.adm-split-form{display:flex;flex-direction:column;gap:14px;min-width:0}
+.adm-map{display:flex;flex-direction:column;gap:12px;padding:14px;background:#0e141b;border:1px solid #2a3441;border-radius:4px}
+.adm-map>b{font-weight:400;color:#fff;font-size:13px}
+.adm-mini-hero{height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#1e2a36;color:#56606b;font-size:12px}
+.adm-mini-row{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}.adm-mini-row div{height:48px;display:grid;place-items:center;background:#1e2a36;color:#56606b;font-size:11px}
+.adm-mini .is-on{background:#66c0f41f;box-shadow:inset 0 0 0 1.5px #66c0f4;color:#66c0f4}.adm-mini-hero.is-on span+span{color:#fff}
+.adm-map dl{margin:0;display:flex;flex-direction:column;gap:6px}.adm-map dl div{display:flex;justify-content:space-between;gap:10px;font-size:12px}.adm-map dt{color:#8f98a0}.adm-map dd{margin:0;color:#fff;text-align:right}
+.adm-map hr{border:0;height:1px;background:#2a3441;margin:2px 0}
+@media(max-width:1000px){.adm-split{grid-template-columns:1fr}}
+.adm-size b{white-space:nowrap}
