@@ -8,7 +8,7 @@ function applySiteContent(c){
  if(p.favicon)document.querySelectorAll('link[rel*=icon]').forEach(icon=>{icon.href=p.favicon;icon.removeAttribute('sizes');icon.removeAttribute('type')});
  const phrase=$('.personal-description');phrase.replaceChildren(el('h2',c.quote||''));phrase.hidden=!c.quote;
  $('.profile-presence')?.remove();const presence=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};$('.sidebar>h2').textContent=presence.title;$('.sidebar>h2').className='presence-'+presence.state;$('.playing').textContent=presence.line;
- const counts=$('.sidebar dl').querySelectorAll('dd');[p.apps,p.games,p.badges].forEach((n,i)=>counts[i].textContent=n);
+ 
  const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div');body.append(el('b',f.name),el('small',f.status));row.append(el('i'),body);friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
  catalogData.splice(0,catalogData.length,...c.projects);renderCmsCatalog();
  const showcase=$('#cms-projects');showcase.replaceChildren();const shown=c.projects.filter(p=>p.kind!=='game');
@@ -30,7 +30,7 @@ function applySiteContent(c){
  let frame=$('.cms-avatar-frame');if(!frame){frame=image('','cms-avatar-frame');$('.avatar-slot').append(frame)}frame.hidden=!c.appearance.frame;if(c.appearance.frame)frame.src=c.appearance.frame;
  let shade=$('.cms-shade');if(!shade){shade=el('div','','cms-shade');$('.scene').append(shade)}shade.style.opacity=String(c.appearance.shade/100);
  const bg=c.appearance.background;if(backgroundVideo.dataset.src!==bg){backgroundVideo.pause();backgroundVideo.removeAttribute('src');backgroundVideo.dataset.src=bg;backgroundVideo.poster=c.appearance.poster;syncBackground()}else backgroundVideo.poster=c.appearance.poster;
- const visible=c.visibility||{};for(const [key,selector] of Object.entries({profile:'.profile-header',quote:'.personal-description',playing:'.sidebar>.playing',badge:'.badge',projects:'#profile-projects',achievements:'.achievements',friends:'.friends',counts:'.sidebar dl'}))$(selector).hidden=visible[key]===false||(key==='quote'&&!c.quote);
+ const visible=c.visibility||{};for(const [key,selector] of Object.entries({profile:'.profile-header',quote:'.personal-description',playing:'.sidebar>.playing',badge:'.badge',projects:'#profile-projects',achievements:'.achievements',friends:'.friends'}))$(selector).hidden=visible[key]===false||(key==='quote'&&!c.quote);
  $('.sidebar>h2').hidden=visible.playing===false||!presence.title;$('.sidebar>.playing').hidden=visible.playing===false||!presence.line;$('.sidebar>h3').hidden=visible.friends===false||!c.friends.length;$('.totals').hidden=visible.counts===false;
 }
 function renderCmsCatalog(filter='all'){
