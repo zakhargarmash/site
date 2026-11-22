@@ -284,3 +284,21 @@ dialog.pw::backdrop{background:#000a}
 .pw-dalshe .pw-menu{background:#faf7f1;border-color:#ddd5c6;border-radius:14px}.pw-dalshe .pw-menu hr{border-top-color:#ddd5c6}.pw-dalshe .pw-soon{color:#13120f}.pw-dalshe .pw-soon small{color:#6e685c}
 .pw-dalshe .pw-phone{background:#13120f}
 @media(max-width:760px){.pw-dalshe .pw-body{padding-bottom:0}.pw-dalshe .dw-title{font-size:48px}.pw-dalshe .pw-lead{font-size:22px}}
+
+/* «Дальше»: телефоны лесенкой слева, текст справа, за ними — карточки слов */
+.pw-dalshe .pw-body{grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:40px}
+.pw-dalshe .pw-text{order:2}
+.pw-dalshe .dw-fan{order:1;justify-self:start;width:500px;height:520px}
+.pw-dalshe .pw-phone{transform:none;box-shadow:0 18px 40px #13120f2e}
+.pw-dalshe .pw-phone-1{left:0;top:76px;z-index:1}
+.pw-dalshe .pw-phone-2{left:140px;top:38px;z-index:2}
+.pw-dalshe .pw-phone-3{left:280px;top:0;z-index:3}
+.dw-word{position:absolute;z-index:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;width:150px;height:200px;padding:16px;box-sizing:border-box;background:#faf7f1;border:1px solid #ddd5c6;border-radius:16px;color:#13120f;font:500 24px 'Onest',Arial,sans-serif;letter-spacing:-.02em}
+.dw-word small{font-size:11px;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:#6e685c}
+.dw-word-1{left:-24px;top:-6px;transform:rotate(-9deg)}
+.dw-word-2{left:384px;top:330px;transform:rotate(7deg)}
+@media(max-width:900px){.pw-dalshe .pw-body{grid-template-columns:1fr;gap:32px}.pw-dalshe .pw-text{order:0}.pw-dalshe .dw-fan{order:0;justify-self:center;width:100%;max-width:360px;height:400px}
+ .pw-dalshe .pw-phone{width:150px;height:328px;border-radius:22px}.pw-dalshe .pw-phone img{border-radius:19px}
+ .pw-dalshe .pw-phone-1{left:0;top:56px}.pw-dalshe .pw-phone-2{left:calc(50% - 75px);top:28px}.pw-dalshe .pw-phone-3{left:auto;right:0;top:0}
+ .dw-word{width:110px;height:150px;font-size:18px;padding:12px}.dw-word-1{left:-10px;top:-14px}.dw-word-2{left:auto;right:-8px;top:250px}}
+.dw-word-1{justify-content:flex-start}
