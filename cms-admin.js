@@ -85,7 +85,7 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
 
  // Профиль
  const profile=pane('profile','Профиль','Шапка профиля: фото, имя, описание, уровень и значок.');
- const vis=el('div','','adm-switches');visibility(vis,'profile','Шапка профиля');visibility(vis,'badge','Значок под уровнем');visibility(vis,'counts','Счётчики');profile.append(vis);
+ const vis=el('div','','adm-switches');visibility(vis,'profile','Шапка профиля');visibility(vis,'badge','Значок под уровнем');profile.append(vis);
  const pg=el('div','','adm-grid');profile.append(pg);limit(field(pg,p,'name','Ник'),24);field(pg,p,'level','Уровень','number');
  const desc=el('div','','adm-wide');profile.append(desc);field(desc,p,'description','Описание под ником','textarea');
  const nums=el('div','','adm-grid adm-grid-4');profile.append(nums);for(const [k,l] of [['apps','Приложений'],['games','Игр'],['badges','Достижений'],['returns','Возвратов']])field(nums,p,k,l,'number');
