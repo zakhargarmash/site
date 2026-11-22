@@ -124,6 +124,26 @@ addEventListener('hashchange',adminFromHash);
 // If the browser claims WebM support but can't decode it, retry once with the MP4 copy.
 backgroundVideo.addEventListener('error',()=>{const src=backgroundVideo.getAttribute('src')||'';if(/^\/?assets\/[a-z0-9-]+\.webm$/.test(src)){backgroundVideo.src=src.replace(/\.webm$/,'.mp4');if(!backgroundPaused&&!document.body.classList.contains('inner-page'))backgroundVideo.play().catch(()=>{})}});
 // Окна проектов со своим дизайном («Причал», «Дальше»)
+// Когда приложение вышло, Логово сообщает версию и ссылки — «скоро» сменяется на настоящие кнопки
+const STORE_NAMES={gp:'Google Play',rs:'RuStore',sg:'Galaxy Store',hw:'AppGallery',mi:'Xiaomi GetApps',as:'App Store'};
+fetch('/api/releases').then(r=>r.ok?r.json():{apps:[]}).then(({apps})=>{
+ for(const win of document.querySelectorAll('dialog.pw')){
+  const title=win.querySelector('.pw-title'),name=(title.getAttribute('aria-label')||title.textContent).trim().toLowerCase();
+  const app=apps.find(a=>String(a.name||'').trim().toLowerCase()===name);if(!app)continue;
+  const link=(href,cls,html)=>{const a=document.createElement('a');a.className=cls;a.href=href;a.target='_blank';a.rel='noopener';a.innerHTML=html;return a};
+  const safe=u=>/^https:\/\//.test(u||'');
+  const main=['gp','as','rs'].find(s=>safe(app.stores[s]));
+  const badge=win.querySelector('.pw-badge');
+  if(main&&badge)badge.replaceWith(link(app.stores[main],'pw-badge live','доступно в<b>'+STORE_NAMES[main]+'</b>'));
+  const menu=win.querySelector('.pw-menu');if(!menu)continue;
+  for(const item of menu.querySelectorAll('.pw-soon')){
+   const label=item.firstChild.textContent.trim(),key=Object.keys(STORE_NAMES).find(k=>STORE_NAMES[k]===label);
+   if(key&&safe(app.stores[key]))item.replaceWith(link(app.stores[key],'pw-soon live',label+'<small>открыть</small>'));
+   if(label==='Скачать APK'&&safe(app.apk))item.replaceWith(link(app.apk,'pw-soon live','Скачать APK<small>'+String(app.version).replace(/[<>&"]/g,'')+'</small>'));
+  }
+  if(safe(app.stores.as)&&main!=='as'){const hr=menu.querySelector('hr');menu.insertBefore(link(app.stores.as,'pw-soon live','App Store<small>открыть</small>'),hr)}
+ }
+}).catch(()=>{});
 for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySelector('.pw-more'),menu=win.querySelector('.pw-menu');
  const closeStores=()=>{menu.hidden=true;more.setAttribute('aria-expanded','false')};
  more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',String(!menu.hidden))};

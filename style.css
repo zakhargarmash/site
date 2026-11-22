@@ -122,6 +122,7 @@ dialog.pw::backdrop{background:#000a}
 .pw-more svg{width:14px;height:14px;transition:transform .16s}.pw-more[aria-expanded=true] svg{transform:rotate(180deg)}
 .pw-menu{position:absolute;left:0;top:calc(100% + 8px);width:230px;padding:6px;background:#fff;border:1px solid #e8e8e8;border-radius:16px;box-shadow:0 14px 36px #0000001f;z-index:5;display:flex;flex-direction:column;animation:popover-in .16s ease-out}
 .pw-menu hr{border:0;border-top:1px solid #e8e8e8;margin:4px 8px}
+.pw-badge.live{border-style:solid;border-color:#0a0a0a;color:#707070;text-decoration:none}.pw-badge.live:hover{background:#f3f3f3}a.pw-soon{text-decoration:none;border-radius:10px}a.pw-soon:hover{background:#f3f3f3}.pw-dalshe .pw-badge.live{border-color:#13120f}.pw-dalshe a.pw-soon:hover,.pw-dalshe .pw-badge.live:hover{background:#efe9de}
 .pw-soon{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;font-size:15px;color:#0a0a0a}.pw-soon small{font-size:12px;color:#707070}
 .pw-fan{position:relative;justify-self:end;width:520px;height:500px;isolation:isolate;z-index:1}
 .pw-phone{position:absolute;width:200px;height:437px;box-sizing:border-box;padding:3px;border-radius:28px;background:#1a1a1a;box-shadow:0 24px 50px #0000002e}

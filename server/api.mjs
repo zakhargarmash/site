@@ -19,9 +19,19 @@ function cookie(request){return request.headers.get('cookie')?.match(/(?:^|;\s*)
 const sessionCookie=(request,value,maxAge)=>`spm_session=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${new URL(request.url).protocol==='https:'?'; Secure':''}`;
 async function authenticated(request,db){const token=cookie(request);if(!token)return false;const row=await db.prepare('SELECT expires_at FROM sessions WHERE token_hash=?').bind(await digest(token)).first();return !!row&&row.expires_at>Date.now()}
 async function limit(db,key,max,seconds){if(crypto.getRandomValues(new Uint8Array(1))[0]<5)await db.prepare('DELETE FROM rate_limits WHERE expires_at<?').bind(Date.now()).run();const expires=Date.now()+seconds*1000;const row=await db.prepare('INSERT INTO rate_limits(key,count,expires_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN expires_at<? THEN 1 ELSE count+1 END, expires_at=CASE WHEN expires_at<? THEN excluded.expires_at ELSE expires_at END RETURNING count').bind(key,expires,Date.now(),Date.now()).first();if(row.count>max)throw new HttpError(429,'Слишком много попыток. Попробуйте позже.')}
+// Версии и ссылки на магазины берём из Логова (оно выкладывает приложения) и держим 10 минут
+let releasesCache={at:0,data:[]};
+async function releases(env){
+ if(!env.LOGOVO_ORIGIN)return[];
+ if(Date.now()-releasesCache.at<600000)return releasesCache.data;
+ try{const res=await fetch(env.LOGOVO_ORIGIN.replace(/\/$/,'')+'/api/public/releases');if(res.ok){const data=await res.json();if(Array.isArray(data))releasesCache={at:Date.now(),data:data.slice(0,50)}}}catch{}
+ if(!releasesCache.at)releasesCache.at=Date.now()-540000; // Логово недоступно — попробуем снова через минуту
+ return releasesCache.data;
+}
 export async function handleApi(request,env){
  try{
  const db=env.DB,url=new URL(request.url),path=url.pathname,method=request.method;
+ if(method==='GET'&&path==='/api/releases')return json({apps:await releases(env)});
  if(!db)throw new HttpError(503,'База данных ещё не подключена.');
  const query=(sql,...values)=>db.prepare(sql).bind(...values);
  const admin=await query('SELECT name FROM admins WHERE id=1').first();
