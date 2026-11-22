@@ -7,6 +7,6 @@ if(!databaseId||! /^[a-f0-9-]{36}$/i.test(databaseId))throw new Error('Пере�
 await mkdir(path.join(root,'dist'),{recursive:true});
 for(const file of ['index.html','style.css','app.js','cms.js','cms-admin.js','_headers'])await cp(path.join(root,file),path.join(root,'dist',file));
 await cp(path.join(root,'assets'),path.join(root,'dist/assets'),{recursive:true});
-const config={name:'zakhar',main:'cloudflare/worker.mjs',compatibility_date:'2026-11-21',workers_dev:true,assets:{directory:'./dist',binding:'ASSETS',run_worker_first:['/api/*']},d1_databases:[{binding:'DB',database_name:'shitpostmachine',database_id:databaseId,migrations_dir:'migrations'}]};
+const config={name:'zakhar',main:'cloudflare/worker.mjs',compatibility_date:'2026-11-21',workers_dev:true,assets:{directory:'./dist',binding:'ASSETS',run_worker_first:['/api/*','/','/index.html']},d1_databases:[{binding:'DB',database_name:'shitpostmachine',database_id:databaseId,migrations_dir:'migrations'}]};
 await writeFile(path.join(root,'wrangler.jsonc'),JSON.stringify(config,null,2)+'\n');
 console.log('Подготовлены dist/ и wrangler.jsonc. Секреты и локальная база в dist не копируются.');

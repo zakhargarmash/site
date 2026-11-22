@@ -11,8 +11,10 @@ const now=()=>new Date().toISOString();
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers}});
 class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
 function field(data,key,min,max){const value=data[key];if(typeof value!=='string'||value.trim().length<min||value.trim().length>max)throw new HttpError(400,`Проверьте поле «${key}» (${min}–${max} символов).`);return value.trim()}
-async function body(request){if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'Ожидается JSON.');const text=await request.text();if(encoder.encode(text).length>(new URL(request.url).pathname==='/api/admin/media'?750000:new URL(request.url).pathname==='/api/admin/settings'?128000:24000))throw new HttpError(413,'Слишком большой запрос.');try{const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error();return data}catch{throw new HttpError(400,'Некорректный запрос.')}}
+async function body(request){if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'Ожидается JSON.');const text=await request.text();const p=new URL(request.url).pathname;if(encoder.encode(text).length>(p==='/api/admin/media'?750000:p==='/api/admin/settings'||p==='/api/admin/preview'?128000:24000))throw new HttpError(413,'Слишком большой запрос.');try{const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error();return data}catch{throw new HttpError(400,'Некорректный запрос.')}}
 function sameOrigin(request){if(request.headers.get('origin')!==new URL(request.url).origin||request.headers.get('X-SPM-Request')!=='1')throw new HttpError(403,'Запрос должен быть отправлен с этого сайта.')}
+// Логово управляет сайтом с сервера по закрытому ключу (секрет LOGOVO_TOKEN). Ключ сравниваем по хешу.
+async function logovo(request,env){const header=request.headers.get('authorization')||'';if(!env.LOGOVO_TOKEN||env.LOGOVO_TOKEN.length<32||!header.startsWith('Bearer '))return false;return await digest(header.slice(7))===await digest(env.LOGOVO_TOKEN)}
 function cookie(request){return request.headers.get('cookie')?.match(/(?:^|;\s*)spm_session=([a-f0-9]{64})(?:;|$)/)?.[1]}
 const sessionCookie=(request,value,maxAge)=>`spm_session=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${new URL(request.url).protocol==='https:'?'; Secure':''}`;
 async function authenticated(request,db){const token=cookie(request);if(!token)return false;const row=await db.prepare('SELECT expires_at FROM sessions WHERE token_hash=?').bind(await digest(token)).first();return !!row&&row.expires_at>Date.now()}
@@ -23,7 +25,7 @@ export async function handleApi(request,env){
  if(!db)throw new HttpError(503,'База данных ещё не подключена.');
  const query=(sql,...values)=>db.prepare(sql).bind(...values);
  const admin=await query('SELECT name FROM admins WHERE id=1').first();
- const session=await authenticated(request,db);
+ const viaLogovo=await logovo(request,env);const session=viaLogovo||await authenticated(request,db);
  const clientKey=await digest(`${env.RATE_SECRET||''}:${env.clientIP||request.headers.get('CF-Connecting-IP')||'unknown'}`);
  if(method==='GET'&&path==='/api/session')return json({authenticated:session,name:session?admin?.name:null,setupRequired:!admin,setupAllowed:!admin&&!!(env.ALLOW_LOCAL_SETUP||env.SETUP_KEY)});
  if(method==='GET'&&path==='/api/site'){const settings=await readContent(db);return json({content:publicContent(settings.content)})}
@@ -38,7 +40,7 @@ export async function handleApi(request,env){
   return json({comments:(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id IS NULL ORDER BY created_at DESC LIMIT 200").all()).results});
  }
  if(!['POST','PATCH','DELETE'].includes(method)&&!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
- if(['POST','PATCH','DELETE'].includes(method))sameOrigin(request);
+ if(['POST','PATCH','DELETE'].includes(method)&&!viaLogovo)sameOrigin(request);
  if(method==='POST'&&path==='/api/setup'){
   if(admin)throw new HttpError(409,'Администратор уже настроен.');
   const data=await body(request);
@@ -80,6 +82,7 @@ export async function handleApi(request,env){
  }
  if(!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
  if(!session)throw new HttpError(401,'Войдите как администратор.');
+ if(method==='POST'&&path==='/api/admin/preview'){const data=await body(request);return json({content:publicContent(validateContent(data.content))})}
  if(method==='GET'&&path==='/api/admin/settings')return json({...await readContent(db),versions:(await query('SELECT revision,created_at FROM content_versions ORDER BY revision DESC LIMIT 20').all()).results,media:(await query('SELECT id,name,mime FROM media ORDER BY created_at DESC LIMIT 100').all()).results});
  if(method==='PATCH'&&path==='/api/admin/settings'){const data=await body(request);let content;if(data.restore){const version=await query('SELECT body FROM content_versions WHERE revision=?',data.restore).first();if(!version)throw new HttpError(404,'Версия не найдена.');content=JSON.parse(version.body)}else content=validateContent(data.content);return json({ok:true,revision:await saveContent(db,data.revision,content)})}
  if(method==='POST'&&path==='/api/admin/media'){const data=await body(request),name=field(data,'name',1,120);if(!['image/png','image/jpeg','image/webp'].includes(data.mime)||typeof data.data!=='string'||data.data.length>700000||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data.data))throw new HttpError(400,'Загрузите PNG, JPEG или WebP до 500 КБ.');const bytes=Uint8Array.from(atob(data.data),c=>c.charCodeAt(0));const png=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71,jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255,webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';if(bytes.length>512000||!(data.mime==='image/png'&&png||data.mime==='image/jpeg'&&jpeg||data.mime==='image/webp'&&webp))throw new HttpError(400,'Формат или размер файла не подходит.');const id=crypto.randomUUID();await query('INSERT INTO media VALUES(?,?,?,?,?)',id,name,data.mime,data.data,now()).run();return json({ok:true,id},201)}

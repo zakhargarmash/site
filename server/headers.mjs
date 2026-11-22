@@ -5,4 +5,7 @@ export const securityHeaders={
  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
  'Permissions-Policy':'camera=(), microphone=(), geolocation=()'
 };
-export function secure(response){const headers=new Headers(response.headers);for(const [key,value] of Object.entries(securityHeaders))headers.set(key,value);return new Response(response.body,{status:response.status,headers})}
+// framer — адрес Логова: только ему можно показывать сайт внутри себя для предпросмотра
+export function secure(response,framer){const headers=new Headers(response.headers);for(const [key,value] of Object.entries(securityHeaders))headers.set(key,value);
+ if(framer&&(/^https:\/\/[a-z0-9.-]+$/i.test(framer)||/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(framer))){headers.delete('X-Frame-Options');headers.set('Content-Security-Policy',securityHeaders['Content-Security-Policy'].replace("frame-ancestors 'none'",'frame-ancestors '+framer))}
+ return new Response(response.body,{status:response.status,headers})}

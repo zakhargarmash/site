@@ -8,7 +8,7 @@ import {secure} from './headers.mjs';
 import {staticResponse} from './static.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const runtime=path.join(root,'.runtime');await mkdir(runtime,{recursive:true});
-const env={DB:openDatabase(process.env.SPM_DB_PATH||path.join(runtime,'site.sqlite')),ALLOW_LOCAL_SETUP:true};
+const env={DB:openDatabase(process.env.SPM_DB_PATH||path.join(runtime,'site.sqlite')),ALLOW_LOCAL_SETUP:true,LOGOVO_TOKEN:process.env.LOGOVO_TOKEN,LOGOVO_ORIGIN:process.env.LOGOVO_ORIGIN};
 const port=Number(process.env.PORT||4173);
 
 const server=http.createServer(async(req,res)=>{
@@ -27,7 +27,7 @@ const server=http.createServer(async(req,res)=>{
   if(!allowed||!['GET','HEAD'].includes(req.method))response=new Response('Не найдено',{status:404});
   else{const target=path.join(root,pathname==='/'?'index.html':pathname);response=await staticResponse(target,new Request(url,{method:req.method,headers:req.headers}))}
  }
- response=secure(response);res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
+ response=secure(response,['/','/index.html'].includes(url.pathname)?env.LOGOVO_ORIGIN:undefined);res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
  }catch(error){res.writeHead(error.code==='ENOENT'?404:500,{'Content-Type':'text/plain; charset=utf-8'});res.end(error.code==='ENOENT'?'Не найдено':'Ошибка сервера')}
 });
 server.listen(port,'127.0.0.1',()=>console.log(`Zakhar Garmash: http://127.0.0.1:${port}\nDatabase: .runtime/site.sqlite\nНастройте администратора через кнопку «Управление» на сайте.`));
