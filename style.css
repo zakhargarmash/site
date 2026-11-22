@@ -360,3 +360,28 @@ dialog.pw::backdrop{background:#000a}
 .adm-prompt pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/18px Menlo,Consolas,monospace;color:#c6d4df}
 @media(max-width:760px){.pcard-text{padding:14px}.pcard-icon{width:44px;height:44px;border-radius:11px}.pcard h3,.pcard.span-1 h3,.pcard.span-3 h3{margin-top:10px;font-size:17px;line-height:21px}
  .pcard-desc,.pcard.span-1 .pcard-desc,.pcard.span-3 .pcard-desc{font-size:12px;line-height:16px;-webkit-line-clamp:2;max-width:none}.pcard-open{font-size:12px}}
+
+/* ===== Админка: живая витрина ===== */
+.adm-board{display:flex;flex-direction:column;gap:10px}
+.adm-board-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.adm-board-top>b{font-weight:400;color:#fff;font-size:15px}
+.adm-showcase{width:652px;max-width:100%;box-sizing:border-box;padding:12px;background:#0b1117;border:1px solid #2a3441;align-self:flex-start;overflow:hidden}
+.adm-showcase.is-phone{width:342px}
+.adm-showcase .project-grid{margin:0}
+.adm-showcase .pcard{cursor:grab;user-select:none;touch-action:none;transition:box-shadow .12s,opacity .12s}
+.adm-showcase .pcard img{-webkit-user-drag:none;pointer-events:none}
+.adm-showcase .pcard.is-dragging{cursor:grabbing;z-index:5;opacity:.9;transform:translate(var(--dx),var(--dy));box-shadow:0 16px 40px #000c;transition:none}
+.adm-showcase .pcard.is-target-before{box-shadow:inset 4px 0 0 #66c0f4}.adm-showcase .pcard.is-target-after{box-shadow:inset -4px 0 0 #66c0f4}
+.adm-board-size{position:absolute;right:8px;top:8px;z-index:3;padding:2px 7px;border-radius:2px;background:#000a;color:#c6d4df;font-size:11px}
+.adm-showcase.is-phone .project-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:180px;gap:10px}
+.adm-showcase.is-phone .pcard-text{padding:14px}.adm-showcase.is-phone .pcard-icon{width:44px;height:44px;border-radius:11px}
+.adm-showcase.is-phone .pcard h3{margin-top:10px;font-size:17px;line-height:21px}
+.adm-showcase.is-phone .pcard-desc{font-size:12px;line-height:16px;-webkit-line-clamp:2;max-width:none}
+.adm-showcase.is-phone .pcard.span-2 .pcard-shots{width:118px}.adm-showcase.is-phone .pcard.span-2 .pcard-shots img:first-child{left:14px;top:18px;width:92px;height:200px}
+.adm-board-rest{font-size:13px;color:#ffd36b}.adm-board-rest:empty{display:none}.adm-board-rest .adm-link{padding:0;font-size:13px}
+@media(max-width:760px){.adm-showcase:not(.is-phone){zoom:.5}}
+.adm-board-size{display:flex;align-items:center;gap:2px;padding:2px;right:8px;top:8px;background:#000b;border-radius:3px;cursor:default}
+.adm-board-size span{padding:0 6px;font-size:11px;color:#c6d4df}
+.adm-board-size button{width:24px;height:22px;margin:0;padding:0;border:0;border-radius:2px;background:#2a3441;color:#fff;font:14px/1 Arial,sans-serif;cursor:pointer;box-shadow:none}
+.adm-board-size button:hover:not(:disabled){background:#66c0f4;color:#0e141b}.adm-board-size button:disabled{opacity:.3;cursor:default}
+.adm-board-size{left:50%;right:auto;top:8px;transform:translateX(-50%);box-shadow:0 4px 14px #0008}
+@media(hover:hover){.adm-board-size{opacity:0;transition:opacity .12s}.adm-showcase .pcard:hover .adm-board-size,.adm-showcase .pcard:focus-within .adm-board-size,.adm-showcase .pcard:focus .adm-board-size{opacity:1}}
