@@ -64,3 +64,24 @@
 
 /assets/roboto-bold-5d02f3bb10.woff2
   Cache-Control: public, max-age=31536000, immutable
+
+/assets/dalshe-card-6c9b6849e1.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/dalshe-courses-8d5d1b0135.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/dalshe-home-9230f7e7e8.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/dalshe-icon-292b76f986.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/onest-400-7c920ad12f.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/onest-500-ef756d3723.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/unbounded-900-fc5eabc777.woff2
+  Cache-Control: public, max-age=31536000, immutable
