@@ -120,53 +120,79 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
   head:(h,a)=>{h.append(el('span',a.name||'Новое достижение','adm-acc-title'),el('small',a.joke||'','adm-meta'))},
   body:(b,a,i,redraw)=>{const g=el('div','','adm-grid');b.append(g);limit(field(g,a,'name','Название'),22).addEventListener('change',redraw);field(g,a,'joke','Шутка при нажатии');sizeHint(media(g,a,'icon','Значок'),'64 × 64, на телефоне 56 × 56','256 × 256, квадрат')}});
 
- // Проекты
- const proj=pane('proj','Проекты','Карточки ниже — точно как на сайте. Перетаскивай их, меняй размер кнопками − и +, нажми на карточку, чтобы изменить текст и картинки.','projects');
- const counter=el('div','','adm-count-bar');proj.append(counter);const countShown=()=>{const list=c.projects.filter(x=>x.visible&&x.kind!=='game'),f=fitRows(list.map(cardSize));counter.replaceChildren(el('span','На витрине '),el('b',f.n+' '+plural(f.n,'карточка','карточки','карточек')),el('span',' · занято рядов: '),el('b',f.rows+' из 3'));if(list.length>f.n)counter.append(el('em',' · ещё '+(list.length-f.n)+(list.length-f.n===1?' не помещается':' не помещаются')+' — уменьши карточки или скрой лишние'))};countShown();window.__admCount=countShown;
- // Живая витрина: как на сайте, в настоящем размере. Перетаскивай карточки, нажми — откроется редактор.
- const boardWrap=el('div','','adm-board'),boardTop=el('div','','adm-board-top');boardTop.append(el('b','Так витрина выглядит на сайте'));let boardMode='pc';
- segmented(boardTop,[['pc','Компьютер'],['phone','Телефон']],boardMode,v=>{boardMode=v;drawBoard()},'Как показать витрину');
- const board=el('div','','adm-showcase'),rest=el('div','','adm-board-rest');boardWrap.append(boardTop,board,rest,el('h4','Все проекты','adm-h4'));proj.append(boardWrap);
- let drawProjects;
- const drawBoard=()=>{const cols=boardMode==='phone'?2:3,list=c.projects.filter(x=>x.visible&&x.kind!=='game'),f=fitRows(list.map(cardSize)),shown=list.slice(0,f.n);
-  board.className='adm-showcase'+(cols===2?' is-phone':'');const grid=el('div','','project-grid');
-  let pos=0;const spans=shown.map(x=>Math.min(cardSize(x),cols));spans.forEach((span,i)=>{if(pos&&pos+span>cols){spans[i-1]+=cols-pos;pos=0}pos=(pos+span)%cols});if(pos&&spans.length)spans[spans.length-1]+=cols-pos;
-  shown.forEach((pr,i)=>{const card=el('div','','pcard span-'+spans[i]+(cols===2?' is-phone':''));card.dataset.index=c.projects.indexOf(pr);card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','Изменить «'+(pr.name||'без названия')+'»');
-   const text=el('div','','pcard-text'),icon=pr.icon?el('img','','pcard-icon'):el('span',(pr.name.trim()[0]||'?').toUpperCase(),'pcard-icon symbol-empty');if(pr.icon){icon.src=pr.icon;icon.alt=''}
-   text.append(icon,el('h3',pr.name||'Без названия'),el('p',pr.description,'pcard-desc'),el('span','Открыть →','pcard-open'));card.append(text);
-   const shots=[pr.shot,pr.shot2].filter(Boolean);if(shots.length){const fan=el('span','','pcard-shots');for(const src of shots){const im=el('img');im.src=src;im.alt='';fan.append(im)}card.append(fan)}
-   const sz=cardSize(pr),ctl=el('span','','adm-board-size'),less=button('−','',null),more=button('+','',null);less.dataset.step='-1';more.dataset.step='1';less.disabled=sz===1;more.disabled=sz===3;less.setAttribute('aria-label','Сделать карточку меньше');more.setAttribute('aria-label','Сделать карточку больше');ctl.append(less,el('span',CARD_SIZES[sz].name),more);card.append(ctl);
-   card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();drawProjects.open(pr)}};grid.append(card)});
-  if(!shown.length)grid.append(el('p','На витрине пока пусто: включи «Показывать на витрине» у проекта.','adm-hint'));
-  board.replaceChildren(grid);rest.replaceChildren();const hidden=list.slice(f.n);if(hidden.length){rest.append(el('span','Не поместились: '));hidden.forEach((pr,i)=>{const b=button(pr.name||'без названия','adm-link',()=>drawProjects.open(pr));rest.append(b);if(i<hidden.length-1)rest.append(', ')})}
-  countShown()};
- // перетаскивание карточек на витрине
- let drag=null;
- board.addEventListener('click',e=>{const step=e.target.closest('.adm-board-size button');if(!step||step.disabled)return;const pr=c.projects[Number(step.closest('.pcard').dataset.index)];pr.size=Math.max(1,Math.min(3,cardSize(pr)+Number(step.dataset.step)));changed();drawProjects()});
- board.addEventListener('pointerdown',e=>{if(e.target.closest('.adm-board-size'))return;const card=e.target.closest('.pcard');if(!card||e.button>0)return;drag={card,x:e.clientX,y:e.clientY,moved:false,target:null,after:false};card.setPointerCapture(e.pointerId)});
- board.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.moved=true;drag.card.classList.add('is-dragging');
-  drag.card.style.setProperty('--dx',(e.clientX-drag.x)+'px');drag.card.style.setProperty('--dy',(e.clientY-drag.y)+'px');
-  const under=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest&&n.closest('.adm-showcase .pcard')).find(n=>n&&n!==drag.card);
-  board.querySelectorAll('.is-target-before,.is-target-after').forEach(n=>n.classList.remove('is-target-before','is-target-after'));
-  if(under){const r=under.getBoundingClientRect();drag.after=e.clientX>r.left+r.width/2;drag.target=under;under.classList.add(drag.after?'is-target-after':'is-target-before')}else drag.target=null});
- const drop=()=>{if(!drag)return;const d=drag;drag=null;d.card.classList.remove('is-dragging');d.card.style.removeProperty('--dx');d.card.style.removeProperty('--dy');
-  if(!d.moved){drawProjects.open(c.projects[Number(d.card.dataset.index)]);return}
-  if(d.target){const item=c.projects[Number(d.card.dataset.index)],target=c.projects[Number(d.target.dataset.index)];c.projects.splice(c.projects.indexOf(item),1);c.projects.splice(c.projects.indexOf(target)+(d.after?1:0),0,item);changed();drawProjects()}else drawBoard()};
- board.addEventListener('pointerup',drop);board.addEventListener('pointercancel',drop);
- let boardTimer;proj.addEventListener('input',()=>{clearTimeout(boardTimer);boardTimer=setTimeout(drawBoard,150)});
- const colors=[['','Обычный'],['orange','Коричневый'],['beige','Бежевый'],['green','Зелёный'],['gold','Золотистый']];
- drawProjects=accordion(proj,c.projects,{afterDraw:()=>drawBoard(),addLabel:'Добавить проект',max:200,create:()=>({name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,size:1,shot:'',shot2:'',width:1,height:146}),
-  head:(h,pr,i)=>{const sz=cardSize(pr);h.append(el('span',pr.name||'Новый проект','adm-acc-title'+(pr.visible?'':' is-muted')));if(pr.kind!=='game')h.append(el('span',CARD_SIZES[sz].name,'adm-chip gold'));h.append(el('span','','adm-grow'),el('span',pr.kind==='game'?'Игра':'Приложение','adm-chip '+(pr.kind==='game'?'violet':'blue')));if(!pr.visible)h.append(el('span','скрыт','adm-meta'))},
-  body:(b,pr,i,redraw)=>{const size=cardSize(pr),S=CARD_SIZES[size],game=pr.kind==='game';switchControl(b,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;countShown();redraw()});const split=el('div','','adm-split'),form=el('div','','adm-split-form');split.append(form);b.append(split);
-   if(!game)sizePicker(form,pr,redraw);
-   const g=el('div','','adm-grid');form.append(g);const nm=field(g,pr,'name','Название');nm.addEventListener('change',redraw);if(!game)limit(nm,S.title);field(g,pr,'status','Статус разработки');
-   const d=el('div','','adm-wide');form.append(d);const desc=field(d,pr,'description',game?'Описание':'Описание — видно на карточке и в окне','textarea');if(!game)limit(desc,S.text);
-   const g2=el('div','','adm-grid');form.append(g2);sizeHint(media(g2,pr,'icon','Иконка'),'56 × 56','256 × 256, квадрат');
-   if(!game&&S.shots){sizeHint(media(g2,pr,'shot',S.shots===2?'Скриншот справа':'Скриншот'),'104 × 226','720 × 1600, вертикальный');if(S.shots===2)sizeHint(media(g2,pr,'shot2','Скриншот слева'),'104 × 226','720 × 1600, вертикальный')}
-   field(g2,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',redraw);field(g2,pr,'page','Окно проекта','text',[['','Обычное окно'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]);
-   field(g2,pr,'url','Ссылка на проект (https://)','url');
-   if(!game){sizeMap(split,size);promptBox(form,pr)}else split.append(el('p','Игры на витрине не показываются — только в списке игр.','adm-hint adm-map'));}});
-
+ // Проекты: витрина из блоков. Перетаскивай, тяни за правый край, нажми — справа настройки.
+ const proj=pane('proj','Проекты','Перетаскивай блоки и тяни за правый край, чтобы изменить размер. Нажми на блок — откроются его настройки.','projects');proj.classList.add('adm-pane-wide');
+ const layout=el('div','','adm-blocks'),work=el('div','','adm-blocks-work'),side=el('div','','adm-blocks-side');layout.append(work,side);proj.append(layout);
+ const addBtn=button('+ Новый проект','secondary adm-blocks-add',()=>{const item={name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,size:1,shot:'',shot2:'',width:1,height:146};c.projects.push(item);selected=item;changed();drawAll();side.querySelector('input')?.focus()});
+ const board=el('div','','adm-board-grid'),info=el('p','','adm-blocks-info'),tray=el('div','','adm-tray');work.append(board,info,tray,addBtn);
+ let selected=c.projects.find(x=>x.visible&&x.kind!=='game')||c.projects[0]||null,dragState=null,resizeState=null;
+ const onBoard=()=>c.projects.filter(x=>x.visible&&x.kind!=='game');
+ function spansFor(list){let pos=0;const spans=list.map(x=>cardSize(x));spans.forEach((span,i)=>{if(pos&&pos+span>3){spans[i-1]+=3-pos;pos=0}pos=(pos+span)%3});if(pos&&spans.length)spans[spans.length-1]+=3-pos;return spans}
+ function blockEl(pr,span,extra=''){const b=el('div','','adm-blk span-'+span+extra);b.dataset.index=c.projects.indexOf(pr);
+  const ic=pr.icon?el('img','','adm-blk-icon'):el('span',(pr.name.trim()[0]||'?').toUpperCase(),'adm-blk-icon is-empty');if(pr.icon){ic.src=pr.icon;ic.alt=''}
+  const sz=cardSize(pr),note=CARD_SIZES[sz].name+' · '+CARD_SIZES[sz].pc+(span>sz?' · растянута до конца ряда':'');
+  b.append(ic,el('b',pr.name||'Без названия'),el('small',note));
+  if(pr===selected){b.classList.add('is-selected');const h=el('span','','adm-blk-resize');h.title='Потяни, чтобы изменить размер';b.append(h)}else b.append(el('span','','adm-blk-grip'));
+  b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',(pr.name||'Без названия')+', '+CARD_SIZES[sz].name.toLowerCase()+' карточка');return b}
+ function drawBoard(){let list=onBoard();if(dragState){list=list.filter(x=>x!==dragState.item);if(dragState.index!==null)list.splice(dragState.index,0,dragState.item)}
+  const f=fitRows(list.map(cardSize)),shown=list.slice(0,f.n),spans=spansFor(shown),guides=el('div','','adm-board-guides'),items=el('div','','adm-board-items');for(let i=0;i<9;i++)guides.append(el('i','','adm-board-cell'));board.replaceChildren(guides,items);
+  shown.forEach((pr,i)=>{const isDrag=dragState&&pr===dragState.item;items.append(isDrag?el('div','','adm-blk adm-blk-slot span-'+spans[i]):blockEl(pr,spans[i]))});
+  const overflow=list.slice(f.n);const hidden=c.projects.filter(x=>!x.visible&&x.kind!=='game'),games=c.projects.filter(x=>x.kind==='game');
+  info.replaceChildren(el('span','На витрине '),el('b',shown.length+' '+plural(shown.length,'карточка','карточки','карточек')),el('span',' · занято '),el('b',f.rows+' '+plural(f.rows,'ряд','ряда','рядов')+' из 3'),el('span',overflow.length?' · не поместились: '+overflow.map(x=>x.name||'без названия').join(', '):''));info.classList.toggle('is-over',!!overflow.length);
+  tray.replaceChildren();const head=el('div','','adm-tray-head');head.append(el('span','Скрытые — перетащи сюда, чтобы убрать с витрины, или отсюда, чтобы вернуть'));tray.append(head);
+  const chips=el('div','','adm-tray-chips');for(const pr of hidden){const ch=el('span',pr.name||'Без названия','adm-chipblk'+(pr===selected?' is-selected':''));ch.dataset.index=c.projects.indexOf(pr);ch.tabIndex=0;ch.setAttribute('role','button');chips.append(ch)}
+  if(!hidden.length)chips.append(el('span','пусто','adm-tray-empty'));tray.append(chips);tray.classList.toggle('is-target',!!dragState&&dragState.overTray);
+  if(games.length){const g=el('div','','adm-tray-games');g.append(el('span','Игры (на витрине не показываются): '));games.forEach((pr,i)=>{const b=button(pr.name||'без названия','adm-link',()=>{selected=pr;drawAll()});g.append(b);if(i<games.length-1)g.append(', ')});tray.append(g)}
+  syncNav()}
+ function syncNav(){const n=nav.querySelector('.adm-nav-item.is-on small');if(n)n.textContent=String(c.projects.length)}
+ // ---- настройки выбранного блока
+ function drawSide(){side.replaceChildren();const pr=selected;if(!pr||!c.projects.includes(pr)){side.append(el('p','Нажми на блок, чтобы изменить его.','adm-hint'));return}
+  const size=cardSize(pr),S=CARD_SIZES[size],game=pr.kind==='game',boardList=onBoard(),pos=boardList.indexOf(pr);
+  const head=el('div','','adm-side-head'),ic=pr.icon?el('img'):el('span',(pr.name.trim()[0]||'?').toUpperCase(),'is-empty');if(pr.icon){ic.src=pr.icon;ic.alt=''}const ht=el('div');
+  ht.append(el('b',pr.name||'Без названия'),el('small',game?'Игра — на витрине не показывается':!pr.visible?'Скрыт с витрины':'Блок '+(pos+1)+' · '+S.name.toLowerCase()+' карточка'));head.append(ic,ht);side.append(head);
+  if(!game){const sw=el('div','','adm-field');sw.append(el('span','Размер','adm-label'));segmented(sw,[[1,'Маленькая'],[2,'Средняя'],[3,'Большая']],size,v=>{pr.size=v;changed();drawAll()},'Размер карточки');side.append(sw)}
+  if(!game)switchControl(side,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;drawAll()});
+  const nm=field(side,pr,'name','Название');if(!game)limit(nm,S.title);
+  const desc=field(side,pr,'description','Описание','textarea');if(!game)limit(desc,S.text);
+  sizeHint(media(side,pr,'icon','Иконка'),'56 × 56','256 × 256, квадрат');
+  if(!game&&S.shots){sizeHint(media(side,pr,'shot',S.shots===2?'Скриншот справа':'Скриншот'),'104 × 226','720 × 1600, вертикальный');if(S.shots===2)sizeHint(media(side,pr,'shot2','Скриншот слева'),'104 × 226','720 × 1600, вертикальный')}
+  field(side,pr,'page','Окно при нажатии','text',[['','Обычное окно'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]);
+  field(side,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',()=>drawAll());
+  field(side,pr,'status','Статус разработки');field(side,pr,'url','Ссылка на проект (https://)','url');
+  if(!game)promptBox(side,pr);
+  side.append(button('Удалить проект','adm-danger',()=>{if(!confirm('Удалить «'+(pr.name||'без названия')+'»?'))return;c.projects.splice(c.projects.indexOf(pr),1);selected=onBoard()[0]||c.projects[0]||null;changed();drawAll()}))}
+ function drawAll(){drawBoard();drawSide()}
+ let sideTimer;side.addEventListener('input',()=>{clearTimeout(sideTimer);sideTimer=setTimeout(()=>{drawBoard();const h=side.querySelector('.adm-side-head b');if(h&&selected)h.textContent=selected.name||'Без названия'},120)});
+ // ---- перетаскивание и растягивание
+ const pick=e=>{const b=e.target.closest('.adm-blk:not(.adm-blk-slot),.adm-chipblk');return b?c.projects[Number(b.dataset.index)]:null};
+ function startDrag(e,item,fromEl){const r=fromEl.getBoundingClientRect();dragState={item,index:null,overTray:false,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,wasVisible:item.visible,ghost:null}}
+ function moveDrag(e){const d=dragState;if(!d.moved){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.moved=true;d.index=d.wasVisible?onBoard().indexOf(d.item):null;
+   d.ghost=blockEl(d.item,1,' adm-blk-ghost');d.ghost.classList.add('is-selected');document.body.append(d.ghost);d.ghost.style.width=Math.min(d.w,260)+'px';d.ghost.style.height=d.h+'px';document.body.classList.add('adm-dragging')}
+  d.ghost.style.left=(e.clientX-Math.min(d.ox,120))+'px';d.ghost.style.top=(e.clientY-d.oy)+'px';
+  const tr=tray.getBoundingClientRect(),overTray=e.clientX>=tr.left&&e.clientX<=tr.right&&e.clientY>=tr.top&&e.clientY<=tr.bottom;
+  let index=d.index;if(overTray)index=null;else{const br=board.getBoundingClientRect();if(e.clientX>=br.left-30&&e.clientX<=br.right+30&&e.clientY>=br.top-30&&e.clientY<=br.bottom+30){
+   const blocks=[...board.querySelectorAll('.adm-blk')];const others=onBoard().filter(x=>x!==d.item);let best=null;
+   for(const b of blocks){if(b.classList.contains('adm-blk-slot'))continue;const r=b.getBoundingClientRect();if(e.clientY>=r.top&&e.clientY<=r.bottom&&e.clientX>=r.left&&e.clientX<=r.right){best={pr:c.projects[Number(b.dataset.index)],after:e.clientX>r.left+r.width/2};break}}
+   if(best){index=others.indexOf(best.pr)+(best.after?1:0)}else if(!board.querySelector('.adm-blk-slot')||d.index===null){const last=blocks[blocks.length-1];if(!last||e.clientY>last.getBoundingClientRect().bottom||e.clientY>=last.getBoundingClientRect().top&&e.clientX>last.getBoundingClientRect().right)index=others.length}}}
+  if(index!==d.index||overTray!==d.overTray){d.index=index;d.overTray=overTray;drawBoard()}}
+ function endDrag(){const d=dragState;dragState=null;document.body.classList.remove('adm-dragging');d.ghost?.remove();
+  if(!d.moved){selected=d.item;drawAll();return}
+  if(d.overTray){if(d.item.visible){d.item.visible=false;changed()}}
+  else if(d.index!==null){const order=onBoard().filter(x=>x!==d.item);order.splice(d.index,0,d.item);d.item.visible=true;const rest=c.projects.filter(x=>!order.includes(x));c.projects.splice(0,c.projects.length,...order,...rest);changed()}
+  selected=d.item;drawAll()}
+ function startResize(e,item,blk){const cell=board.querySelector('.adm-board-cell').getBoundingClientRect(),gap=parseFloat(getComputedStyle(board.querySelector('.adm-board-items')).columnGap)||10;resizeState={item,x:e.clientX,base:cardSize(item)*(cell.width+gap)-gap,cw:cell.width,gap,tip:null};
+  const tip=el('span','','adm-resize-tip');document.body.append(tip);resizeState.tip=tip;moveResize(e)}
+ function moveResize(e){const r=resizeState,w=r.base+(e.clientX-r.x),size=Math.max(1,Math.min(3,Math.round((w+r.gap)/(r.cw+r.gap))));
+  r.tip.textContent=CARD_SIZES[size].name+' · '+CARD_SIZES[size].pc;r.tip.style.left=Math.min(e.clientX+14,innerWidth-r.tip.offsetWidth-8)+'px';r.tip.style.top=Math.max(8,e.clientY-34)+'px';
+  if(size!==cardSize(r.item)){r.item.size=size;changed();drawBoard();drawSide()}}
+ function endResize(){resizeState.tip.remove();resizeState=null;drawSide()}
+ layout.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.target.closest('.adm-blk-resize')){const blk=e.target.closest('.adm-blk');e.preventDefault();startResize(e,c.projects[Number(blk.dataset.index)],blk);return}
+  const item=pick(e);if(!item)return;e.preventDefault();startDrag(e,item,e.target.closest('.adm-blk,.adm-chipblk'))});
+ addEventListener('pointermove',e=>{if(resizeState)moveResize(e);else if(dragState)moveDrag(e)});
+ addEventListener('pointerup',()=>{if(resizeState)endResize();else if(dragState)endDrag()});
+ addEventListener('pointercancel',()=>{if(resizeState)endResize();else if(dragState){dragState.moved=false;dragState.ghost?.remove();dragState=null;document.body.classList.remove('adm-dragging');drawBoard()}});
+ layout.addEventListener('keydown',e=>{const item=(e.key==='Enter'||e.key===' ')&&pick(e);if(item){e.preventDefault();selected=item;drawAll();side.querySelector('input,select,button')?.focus()}});
+ drawAll();
 
  // Картинки
  const img=pane('img','Картинки','PNG, JPEG или WebP. Большие картинки уменьшаются без обрезки и сохраняются в WebP до 500 КБ.');const up=el('div','','adm-grid');img.append(up);
