@@ -302,3 +302,4 @@ dialog.pw::backdrop{background:#000a}
  .pw-dalshe .pw-phone-1{left:0;top:56px}.pw-dalshe .pw-phone-2{left:calc(50% - 75px);top:28px}.pw-dalshe .pw-phone-3{left:auto;right:0;top:0}
  .dw-word{width:110px;height:150px;font-size:18px;padding:12px}.dw-word-1{left:-10px;top:-14px}.dw-word-2{left:auto;right:-8px;top:250px}}
 .dw-word-1{justify-content:flex-start}
+.hero h3{margin:0}
