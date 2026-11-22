@@ -123,10 +123,10 @@ function adminFromHash(){if(location.hash!=='#admin')return;history.replaceState
 addEventListener('hashchange',adminFromHash);
 // If the browser claims WebM support but can't decode it, retry once with the MP4 copy.
 backgroundVideo.addEventListener('error',()=>{const src=backgroundVideo.getAttribute('src')||'';if(/^\/?assets\/[a-z0-9-]+\.webm$/.test(src)){backgroundVideo.src=src.replace(/\.webm$/,'.mp4');if(!backgroundPaused&&!document.body.classList.contains('inner-page'))backgroundVideo.play().catch(()=>{})}});
-// Окно проекта «Причал»
-const prichal=$('#prichal-window'),pwMore=$('.pw-more'),pwMenu=$('#pw-store-list');
-function closeStores(){pwMenu.hidden=true;pwMore.setAttribute('aria-expanded','false')}
-pwMore.onclick=()=>{pwMenu.hidden=!pwMenu.hidden;pwMore.setAttribute('aria-expanded',String(!pwMenu.hidden))};
-$('.pw-close').onclick=()=>prichal.close();
-prichal.addEventListener('click',event=>{if(event.target===prichal)prichal.close();else if(!event.target.closest('.pw-stores'))closeStores()});
-prichal.addEventListener('close',closeStores);
+// Окна проектов со своим дизайном («Причал», «Дальше»)
+for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySelector('.pw-more'),menu=win.querySelector('.pw-menu');
+ const closeStores=()=>{menu.hidden=true;more.setAttribute('aria-expanded','false')};
+ more.onclick=()=>{menu.hidden=!menu.hidden;more.setAttribute('aria-expanded',String(!menu.hidden))};
+ win.querySelector('.pw-close').onclick=()=>win.close();
+ win.addEventListener('click',event=>{if(event.target===win)win.close();else if(!event.target.closest('.pw-stores'))closeStores()});
+ win.addEventListener('close',closeStores)}
