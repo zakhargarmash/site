@@ -426,3 +426,11 @@ body.adm-dragging,body.adm-dragging *{cursor:grabbing!important}
 .adm-board-guides,.adm-board-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:118px;gap:10px}
 .adm-board-guides{position:absolute;inset:10px;pointer-events:none}.adm-board-cell{position:static;border:1px dashed #243140}
 .adm-board-items{position:relative}
+
+.adm-blk-del{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:30px;height:30px;margin:0;padding:0;border:0;border-radius:3px;background:transparent;color:#56606b;cursor:pointer;box-shadow:none}
+.adm-blk-del:hover{background:#3a2226;color:#ff8a80}.adm-blk-del:focus-visible{outline:2px solid #66c0f4}
+.adm-blk b{padding-right:28px}
+/* карточки сайта: текст маленькой карточки помещается в 3 строки */
+.pcard.span-1 .pcard-icon{width:48px;height:48px;border-radius:11px}.pcard.span-1 h3{margin-top:10px}
+@media(max-width:760px){.pcard.span-1 .pcard-icon,.pcard-icon{width:40px;height:40px;border-radius:10px}.pcard h3,.pcard.span-1 h3{margin-top:8px}.pcard.span-1 .pcard-desc{-webkit-line-clamp:3}}
+@media(max-width:760px){.pcard.span-2 .pcard-desc,.pcard.span-3 .pcard-desc{-webkit-line-clamp:3}}
