@@ -41,6 +41,17 @@ let cmsEditorPromise;
 const originalSyncSession=syncSession;
 syncSession=async function(){await originalSyncSession();if(session.authenticated){if(!cmsEditorPromise)cmsEditorPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='cms-admin.js';s.onload=resolve;s.onerror=()=>{cmsEditorPromise=null;reject(new Error('Редактор не загрузился. Откройте управление ещё раз.'))};document.body.append(s)});await cmsEditorPromise;await window.loadSiteEditor()}};
 async function refreshSiteContent(){const result=await api('/site');applySiteContent(result.content)}
-refreshSiteContent().catch(error=>{$('#cms-projects').textContent='Не удалось загрузить настройки сайта. Обновите страницу.';console.error(error.message)});
-adminFromHash();
+// Предпросмотр из Логова: страница открыта внутри Логова (?preview), правки приходят сообщением.
+// Показать сайт в рамке может только Логово — это закреплено заголовком frame-ancestors.
+const previewMode=new URLSearchParams(location.search).has('preview')&&window.parent!==window;
+const PREVIEW_FOCUS={profile:'.profile-header',quote:'.personal-description',projects:'#profile-projects',achievements:'.achievements',friends:'.sidebar',playing:'.sidebar'};
+if(previewMode){
+ document.documentElement.classList.add('is-preview');
+ addEventListener('message',event=>{if(event.source!==window.parent||event.data?.type!=='logovo-preview')return;
+  try{applySiteContent(event.data.content);// scrollIntoView прокрутил бы и само Логово — двигаем только страницу сайта
+  const el=PREVIEW_FOCUS[event.data.focus]&&$(PREVIEW_FOCUS[event.data.focus]);scrollTo(0,el?el.getBoundingClientRect().top+scrollY-8:0);window.parent.postMessage({type:'logovo-preview-ready',height:document.documentElement.scrollHeight},'*')}catch(error){console.error(error.message)}});
+ window.parent.postMessage({type:'logovo-preview-hello'},'*');
+}
+if(!previewMode)refreshSiteContent().catch(error=>{$('#cms-projects').textContent='Не удалось загрузить настройки сайта. Обновите страницу.';console.error(error.message)});
+if(!previewMode)adminFromHash();
 matchMedia('(max-width:760px)').addEventListener('change',()=>window.__arrangeShowcase&&window.__arrangeShowcase());

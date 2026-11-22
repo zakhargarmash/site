@@ -81,3 +81,22 @@ test('support is private, persistent and manageable by the administrator',async(
  assert.equal((await f.call('/support','POST',message)).status,429);
  }finally{f.DB.close()}
 });
+
+test('Логово управляет сайтом по закрытому ключу и только по нему',async()=>{
+ const DB=openDatabase(':memory:');const token='a'.repeat(40);
+ const call=(path,method='GET',data,auth)=>handleApi(new Request('https://site.test/api'+path,{method,headers:{...(data?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth}:{})},body:data?JSON.stringify(data):undefined}),{DB,LOGOVO_TOKEN:token,clientIP:'test'});
+ try{
+  assert.equal((await call('/admin/settings')).status,401);
+  assert.equal((await call('/admin/settings','GET',undefined,'b'.repeat(40))).status,401);
+  const settings=await call('/admin/settings','GET',undefined,token);assert.equal(settings.status,200);
+  const {content}=await settings.json();
+  // без заголовков источника: запрос идёт с сервера Логова
+  const preview=await call('/admin/preview','POST',{content},token);assert.equal(preview.status,200);
+  assert.ok(Array.isArray((await preview.json()).content.projects));
+  assert.equal((await call('/admin/preview','POST',{content})).status,403);
+ }finally{DB.close()}
+});
+test('без LOGOVO_TOKEN ключ не работает',async()=>{
+ const DB=openDatabase(':memory:');
+ try{const r=await handleApi(new Request('https://site.test/api/admin/settings',{headers:{Authorization:'Bearer '+'a'.repeat(40)}}),{DB,clientIP:'test'});assert.equal(r.status,401)}finally{DB.close()}
+});
