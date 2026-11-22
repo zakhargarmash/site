@@ -3,7 +3,7 @@
   Referrer-Policy: same-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
 /assets/logo-love-40-71d07b0452.webp
   Cache-Control: public, max-age=31536000, immutable
@@ -42,4 +42,25 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/profile-background-255cd2ea10.mp4
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/prichal-home-b9b5369ff4.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/prichal-stats-3b77b49762.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/prichal-focus-bf882e1e0f.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/roboto-light-8f358d6fa7.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/roboto-regular-31de12d355.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/roboto-medium-425fbadd7c.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/roboto-bold-5d02f3bb10.woff2
   Cache-Control: public, max-age=31536000, immutable
