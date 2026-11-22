@@ -26,13 +26,26 @@ function stepper(parent,obj,key,label,min,max,suffix){const wrap=el('div','','ad
 // подсказка с размерами и счётчик знаков
 function sizeHint(control,onSite,upload){const h=el('small','','adm-hint adm-size');h.append('На сайте ',el('b',onSite),' · загружай ',el('b',upload));control.closest('label').append(h)}
 function limit(control,max){const label=control.closest('label').querySelector('.adm-label'),count=el('em','','adm-count');label.append(count);const sync=()=>{const n=[...control.value].length;count.textContent=n+' / '+max;count.classList.toggle('is-over',n>max)};control.addEventListener('input',sync);sync();return control}
-const CARD_SIZES={0:['Обычная','201 × 140','154 × 140'],1:['1 клетка','201 × 200','154 × 200'],2:['2 клетки','414 × 200','318 × 200']};
-function sizeMap(parent,size){const box=el('div','','adm-map');box.append(el('b','Где на сайте'));const mini=el('div','','adm-mini-grid');const cells=size===2?['s2 is-on','']:size===1?['is-on tall','','']:['is-on','',''];for(const c of cells)mini.append(el('i','',c));box.append(mini);
- const [name,pc,phone]=CARD_SIZES[size],rows=[['Карточка, ПК',pc],['Карточка, телефон',phone],null,['Иконка',size?'56 × 56':'48 × 48']];if(size===2)rows.push(['Скриншот','104 × 226']);if(!size)rows.push(['Подпись внизу','до 22 знаков']);
+const CARD_SIZES={3:{name:'Большая',pc:'628 × 200',phone:'318 × 180',title:20,text:110,shots:2,lines:2},2:{name:'Средняя',pc:'414 × 200',phone:'318 × 180',title:20,text:70,shots:1,lines:2},1:{name:'Маленькая',pc:'201 × 200',phone:'154 × 180',title:16,text:55,shots:0,lines:3}};
+const fitRows=(sizes,cols=3,maxRows=3)=>{let rows=0,pos=0,n=0;for(const size of sizes){const span=Math.min(size,cols);if(pos+span>cols){rows++;pos=0}if(rows>=maxRows)break;n++;pos+=span;if(pos===cols){rows++;pos=0}}return {n,rows:rows+(pos?1:0)}};
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
+const cardSize=pr=>[1,2,3].includes(Number(pr.size))?Number(pr.size):1;
+const miniCells=v=>v===3?['x3 on']:v===2?['x2 on','']:['on','',''];
+function sizeMap(parent,size){const s=CARD_SIZES[size],box=el('div','','adm-map');box.append(el('b','Где на сайте'));const mini=el('div','','adm-mini-grid');for(const c of miniCells(size))mini.append(el('i','',c.replace('on','is-on')));box.append(mini);
+ const rows=[['Карточка, ПК',s.pc],['Карточка, телефон',s.phone],null,['Иконка','56 × 56']];if(s.shots)rows.push([s.shots===2?'Два скриншота':'Скриншот','104 × 226']);rows.push(null,['Название','до '+s.title+' знаков'],['Описание','до '+s.text+' знаков']);
  const list=el('dl');for(const r of rows){if(!r){list.append(el('hr'));continue}const d=el('div');d.append(el('dt',r[0]),el('dd',r[1]));list.append(d)}box.append(list);parent.append(box)}
 function sizePicker(parent,pr,redraw){const wrap=el('div','','adm-field');wrap.append(el('span','Размер на витрине','adm-label'));const row=el('div','','adm-sizes');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','Размер на витрине');
- for(const v of [2,1,0]){const [name,pc]=CARD_SIZES[v],b=button('','adm-size-opt'+((Number(pr.size)||0)===v?' is-on':''),()=>{pr.size=v;changed();redraw()});b.setAttribute('role','radio');b.setAttribute('aria-checked',String((Number(pr.size)||0)===v));const m=el('span','','adm-size-mini');for(const c of (v===2?['s2 on','']:v===1?['on','','']:['on low','',''])) m.append(el('i','',c));const t=el('span');t.append(el('b',name),el('small',pc));b.append(m,t);row.append(b)}
+ for(const v of [3,2,1]){const s=CARD_SIZES[v],on=cardSize(pr)===v,b=button('','adm-size-opt'+(on?' is-on':''),()=>{pr.size=v;changed();redraw();window.__admCount&&window.__admCount()});b.setAttribute('role','radio');b.setAttribute('aria-checked',String(on));const m=el('span','','adm-size-mini');for(const c of miniCells(v))m.append(el('i','',c));const t=el('span');t.append(el('b',s.name),el('small',s.pc));b.append(m,t);row.append(b)}
  wrap.append(row);parent.append(wrap)}
+function gptPrompt(pr){const v=cardSize(pr),s=CARD_SIZES[v],kind=pr.kind==='game'?'игры':'приложения';
+ const inside=v===3?'иконка 56 × 56, название, описание в 2 строки, справа два скриншота телефона':v===2?'иконка 56 × 56, название, описание в 2 строки, справа один скриншот телефона':'иконка 56 × 56, название, описание в 3 строки, скриншота нет';
+ return 'Это карточка '+kind+' «'+(pr.name||'название')+'» на витрине сайта разработчика (стиль — профиль Steam, тёмно-синий фон, белый текст).\n'+
+  'Карточка '+s.name.toLowerCase()+': '+s.pc+' px на компьютере, '+s.phone+' на телефоне. В карточке: '+inside+'.\n'+
+  'Напиши 5 вариантов:\n— название: до '+s.title+' знаков;\n— описание: до '+s.text+' знаков с пробелами, без кавычек и эмодзи.\n'+
+  'Пиши просто и по делу, без шуток: это карточка, по которой человек решает, открыть ли '+(pr.kind==='game'?'игру':'приложение')+'.'}
+function promptBox(parent,pr){const box=el('div','','adm-prompt'),top=el('div','','adm-prompt-top'),text=gptPrompt(pr);top.append(el('b','Промпт для GPT — '+CARD_SIZES[cardSize(pr)].name.toLowerCase()+' карточка'));
+ const copy=button('Скопировать','primary',async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='Скопировано'}catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);copy.textContent='Выделено — нажми Ctrl+C'}setTimeout(()=>copy.textContent='Скопировать',2000)});
+ top.append(copy);const pre=el('pre',text);box.append(top,pre);parent.append(box)}
 
 // ---------- перетаскивание (мышь, палец, Alt+стрелки) ----------
 function sortable(list,items,redraw){let drag=null;
@@ -109,17 +122,19 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
 
  // Проекты
  const proj=pane('proj','Проекты','Порядок на витрине — как в этом списке. Перетаскивай, чтобы переставить.','projects');
+ const counter=el('div','','adm-count-bar');proj.append(counter);const countShown=()=>{const list=c.projects.filter(x=>x.visible&&x.kind!=='game'),f=fitRows(list.map(cardSize));counter.replaceChildren(el('span','На витрине '),el('b',f.n+' '+plural(f.n,'карточка','карточки','карточек')),el('span',' · занято рядов: '),el('b',f.rows+' из 3'));if(list.length>f.n)counter.append(el('em',' · ещё '+(list.length-f.n)+(list.length-f.n===1?' не помещается':' не помещаются')+' — уменьши карточки или скрой лишние'))};countShown();window.__admCount=countShown;
  const colors=[['','Обычный'],['orange','Коричневый'],['beige','Бежевый'],['green','Зелёный'],['gold','Золотистый']];
- const drawProjects=accordion(proj,c.projects,{addLabel:'Добавить проект',max:200,create:()=>({name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,size:0,shot:'',width:1,height:146}),
-  head:(h,pr,i)=>{const sz=Number(pr.size)||0;h.append(el('span',pr.name||'Новый проект','adm-acc-title'+(pr.visible?'':' is-muted')));if(sz&&pr.kind!=='game')h.append(el('span',CARD_SIZES[sz][0],'adm-chip gold'));h.append(el('span','','adm-grow'),el('span',pr.kind==='game'?'Игра':'Приложение','adm-chip '+(pr.kind==='game'?'violet':'blue')));if(!pr.visible)h.append(el('span','скрыт','adm-meta'))},
-  body:(b,pr,i,redraw)=>{const size=Number(pr.size)||0,game=pr.kind==='game';switchControl(b,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;redraw()});const split=el('div','','adm-split'),form=el('div','','adm-split-form');split.append(form);b.append(split);
+ const drawProjects=accordion(proj,c.projects,{addLabel:'Добавить проект',max:200,create:()=>({name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,size:1,shot:'',shot2:'',width:1,height:146}),
+  head:(h,pr,i)=>{const sz=cardSize(pr);h.append(el('span',pr.name||'Новый проект','adm-acc-title'+(pr.visible?'':' is-muted')));if(pr.kind!=='game')h.append(el('span',CARD_SIZES[sz].name,'adm-chip gold'));h.append(el('span','','adm-grow'),el('span',pr.kind==='game'?'Игра':'Приложение','adm-chip '+(pr.kind==='game'?'violet':'blue')));if(!pr.visible)h.append(el('span','скрыт','adm-meta'))},
+  body:(b,pr,i,redraw)=>{const size=cardSize(pr),S=CARD_SIZES[size],game=pr.kind==='game';switchControl(b,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;countShown();redraw()});const split=el('div','','adm-split'),form=el('div','','adm-split-form');split.append(form);b.append(split);
    if(!game)sizePicker(form,pr,redraw);
-   const g=el('div','','adm-grid');form.append(g);limit(field(g,pr,'name','Название'),size===2?20:16).addEventListener('change',redraw);if(!size)limit(field(g,pr,'detail','Подпись на карточке'),22);
-   const d=el('div','','adm-wide');form.append(d);const desc=field(d,pr,'description',size?'Описание — видно на карточке и в окне':'Описание — видно в окне проекта','textarea');if(size)limit(desc,size===2?70:55);
-   const g2=el('div','','adm-grid');form.append(g2);sizeHint(media(g2,pr,'icon','Иконка'),size?'56 × 56':'48 × 48','256 × 256, квадрат');if(size===2)sizeHint(media(g2,pr,'shot','Скриншот'),'104 × 226','720 × 1600, вертикальный');
-   field(g2,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',redraw);field(g2,pr,'page','Окно проекта','text',[['','Обычное окно'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]);if(!size)field(g2,pr,'color','Цвет карточки','text',colors);
-   field(g2,pr,'status','Статус разработки');field(g2,pr,'url','Ссылка на проект (https://)','url');
-   if(!game)sizeMap(split,size);else split.append(el('p','Игры на витрине не показываются — только в списке игр.','adm-hint adm-map'));}});
+   const g=el('div','','adm-grid');form.append(g);const nm=field(g,pr,'name','Название');nm.addEventListener('change',redraw);if(!game)limit(nm,S.title);field(g,pr,'status','Статус разработки');
+   const d=el('div','','adm-wide');form.append(d);const desc=field(d,pr,'description',game?'Описание':'Описание — видно на карточке и в окне','textarea');if(!game)limit(desc,S.text);
+   const g2=el('div','','adm-grid');form.append(g2);sizeHint(media(g2,pr,'icon','Иконка'),'56 × 56','256 × 256, квадрат');
+   if(!game&&S.shots){sizeHint(media(g2,pr,'shot',S.shots===2?'Скриншот справа':'Скриншот'),'104 × 226','720 × 1600, вертикальный');if(S.shots===2)sizeHint(media(g2,pr,'shot2','Скриншот слева'),'104 × 226','720 × 1600, вертикальный')}
+   field(g2,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',redraw);field(g2,pr,'page','Окно проекта','text',[['','Обычное окно'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]);
+   field(g2,pr,'url','Ссылка на проект (https://)','url');
+   if(!game){sizeMap(split,size);promptBox(form,pr)}else split.append(el('p','Игры на витрине не показываются — только в списке игр.','adm-hint adm-map'));}});
 
 
  // Картинки
