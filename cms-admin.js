@@ -26,9 +26,13 @@ function stepper(parent,obj,key,label,min,max,suffix){const wrap=el('div','','ad
 // подсказка с размерами и счётчик знаков
 function sizeHint(control,onSite,upload){const h=el('small','','adm-hint adm-size');h.append('На сайте ',el('b',onSite),' · загружай ',el('b',upload));control.closest('label').append(h)}
 function limit(control,max){const label=control.closest('label').querySelector('.adm-label'),count=el('em','','adm-count');label.append(count);const sync=()=>{const n=[...control.value].length;count.textContent=n+' / '+max;count.classList.toggle('is-over',n>max)};control.addEventListener('input',sync);sync();return control}
-function sizeMap(parent,main){const box=el('div','','adm-map');box.append(el('b','Где на сайте'));const mini=el('div','','adm-mini'),hero=el('div','','adm-mini-hero'+(main?' is-on':''));hero.append(el('span','Главная карточка'),el('span','628 × 220'));const row=el('div','','adm-mini-row');for(let i=0;i<3;i++){const c=el('div','201 × 140',!main&&i===0?'is-on':'');row.append(c)}mini.append(hero,row);box.append(mini);
- const rows=main?[['Карточка, ПК','628 × 220'],['Карточка, телефон','318 × 200'],null,['Иконка','72 × 72'],['Скриншоты','104 × 226'],['На телефоне','без скриншотов'],null,['Если станет не главным','201 × 140']]:[['Карточка, ПК','201 × 140'],['Карточка, телефон','154 × 140'],null,['Иконка','48 × 48'],['На телефоне','44 × 44'],null,['Если станет главным','628 × 220']];
+const CARD_SIZES={0:['Обычная','201 × 140','154 × 140'],1:['1 клетка','201 × 200','154 × 200'],2:['2 клетки','414 × 200','318 × 200']};
+function sizeMap(parent,size){const box=el('div','','adm-map');box.append(el('b','Где на сайте'));const mini=el('div','','adm-mini-grid');const cells=size===2?['s2 is-on','']:size===1?['is-on tall','','']:['is-on','',''];for(const c of cells)mini.append(el('i','',c));box.append(mini);
+ const [name,pc,phone]=CARD_SIZES[size],rows=[['Карточка, ПК',pc],['Карточка, телефон',phone],null,['Иконка',size?'56 × 56':'48 × 48']];if(size===2)rows.push(['Скриншот','104 × 226']);if(!size)rows.push(['Подпись внизу','до 22 знаков']);
  const list=el('dl');for(const r of rows){if(!r){list.append(el('hr'));continue}const d=el('div');d.append(el('dt',r[0]),el('dd',r[1]));list.append(d)}box.append(list);parent.append(box)}
+function sizePicker(parent,pr,redraw){const wrap=el('div','','adm-field');wrap.append(el('span','Размер на витрине','adm-label'));const row=el('div','','adm-sizes');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','Размер на витрине');
+ for(const v of [2,1,0]){const [name,pc]=CARD_SIZES[v],b=button('','adm-size-opt'+((Number(pr.size)||0)===v?' is-on':''),()=>{pr.size=v;changed();redraw()});b.setAttribute('role','radio');b.setAttribute('aria-checked',String((Number(pr.size)||0)===v));const m=el('span','','adm-size-mini');for(const c of (v===2?['s2 on','']:v===1?['on','','']:['on low','',''])) m.append(el('i','',c));const t=el('span');t.append(el('b',name),el('small',pc));b.append(m,t);row.append(b)}
+ wrap.append(row);parent.append(wrap)}
 
 // ---------- перетаскивание (мышь, палец, Alt+стрелки) ----------
 function sortable(list,items,redraw){let drag=null;
@@ -104,19 +108,19 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
   body:(b,a,i,redraw)=>{const g=el('div','','adm-grid');b.append(g);limit(field(g,a,'name','Название'),22).addEventListener('change',redraw);field(g,a,'joke','Шутка при нажатии');sizeHint(media(g,a,'icon','Значок'),'64 × 64, на телефоне 56 × 56','256 × 256, квадрат')}});
 
  // Проекты
- const proj=pane('proj','Проекты','Первый видимый проект — главный. Перетащи наверх, чтобы сделать главным.','projects');
+ const proj=pane('proj','Проекты','Порядок на витрине — как в этом списке. Перетаскивай, чтобы переставить.','projects');
  const colors=[['','Обычный'],['orange','Коричневый'],['beige','Бежевый'],['green','Зелёный'],['gold','Золотистый']];
- const drawProjects=accordion(proj,c.projects,{addLabel:'Добавить проект',max:200,create:()=>({name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,width:1,height:146}),
-  head:(h,pr,i)=>{const first=c.projects.find(x=>x.visible&&x.kind!=='game')===pr;h.append(el('span',pr.name||'Новый проект','adm-acc-title'+(pr.visible?'':' is-muted')));if(first)h.append(el('span','Главный','adm-chip gold'));h.append(el('span','','adm-grow'),el('span',pr.kind==='game'?'Игра':'Приложение','adm-chip '+(pr.kind==='game'?'violet':'blue')));if(!pr.visible)h.append(el('span','скрыт','adm-meta'))},
-  body:(b,pr,i,redraw)=>{const main=c.projects.find(x=>x.visible&&x.kind!=='game')===pr;switchControl(b,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;redraw()});const split=el('div','','adm-split'),form=el('div','','adm-split-form');split.append(form);b.append(split);
-   const g=el('div','','adm-grid');form.append(g);limit(field(g,pr,'name','Название'),main?18:20).addEventListener('change',redraw);if(!main)limit(field(g,pr,'detail','Подпись на карточке'),22);
-   const d=el('div','','adm-wide');form.append(d);const desc=field(d,pr,'description',main?'Описание — видно на карточке и в окне':'Описание — видно в окне проекта','textarea');if(main)limit(desc,80);
-   const g2=el('div','','adm-grid');form.append(g2);sizeHint(media(g2,pr,'icon','Иконка'),main?'72 × 72':'48 × 48','256 × 256, квадрат');field(g2,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',redraw);field(g2,pr,'page','Окно проекта','text',[['','Обычное окно'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]);field(g2,pr,'color','Цвет карточки','text',colors);
-   if(main){sizeHint(media(g2,pr,'shotLeft','Скриншот слева'),'104 × 226','720 × 1600, вертикальный');sizeHint(media(g2,pr,'shotRight','Скриншот справа'),'104 × 226','720 × 1600, вертикальный')}
+ const drawProjects=accordion(proj,c.projects,{addLabel:'Добавить проект',max:200,create:()=>({name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,size:0,shot:'',width:1,height:146}),
+  head:(h,pr,i)=>{const sz=Number(pr.size)||0;h.append(el('span',pr.name||'Новый проект','adm-acc-title'+(pr.visible?'':' is-muted')));if(sz&&pr.kind!=='game')h.append(el('span',CARD_SIZES[sz][0],'adm-chip gold'));h.append(el('span','','adm-grow'),el('span',pr.kind==='game'?'Игра':'Приложение','adm-chip '+(pr.kind==='game'?'violet':'blue')));if(!pr.visible)h.append(el('span','скрыт','adm-meta'))},
+  body:(b,pr,i,redraw)=>{const size=Number(pr.size)||0,game=pr.kind==='game';switchControl(b,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;redraw()});const split=el('div','','adm-split'),form=el('div','','adm-split-form');split.append(form);b.append(split);
+   if(!game)sizePicker(form,pr,redraw);
+   const g=el('div','','adm-grid');form.append(g);limit(field(g,pr,'name','Название'),size===2?20:16).addEventListener('change',redraw);if(!size)limit(field(g,pr,'detail','Подпись на карточке'),22);
+   const d=el('div','','adm-wide');form.append(d);const desc=field(d,pr,'description',size?'Описание — видно на карточке и в окне':'Описание — видно в окне проекта','textarea');if(size)limit(desc,size===2?70:55);
+   const g2=el('div','','adm-grid');form.append(g2);sizeHint(media(g2,pr,'icon','Иконка'),size?'56 × 56':'48 × 48','256 × 256, квадрат');if(size===2)sizeHint(media(g2,pr,'shot','Скриншот'),'104 × 226','720 × 1600, вертикальный');
+   field(g2,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',redraw);field(g2,pr,'page','Окно проекта','text',[['','Обычное окно'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]);if(!size)field(g2,pr,'color','Цвет карточки','text',colors);
    field(g2,pr,'status','Статус разработки');field(g2,pr,'url','Ссылка на проект (https://)','url');
-   if(pr.kind!=='game')sizeMap(split,main);else split.append(el('p','Игры на витрине не показываются — только в списке игр.','adm-hint adm-map'));
-   if(c.layout.enabled){const g3=el('div','','adm-grid');b.append(g3);stepper(g3,pr,'width','Ширина, колонок',1,3);stepper(g3,pr,'height','Высота, px',100,204)}}});
- const grid=el('details','','adm-more');grid.append(el('summary','Своя сетка витрины'));proj.append(grid);switchControl(grid,'Включить свою сетку',()=>c.layout.enabled,v=>{c.layout.enabled=v;drawProjects()});const gg=el('div','','adm-grid');grid.append(gg);stepper(gg,c.layout,'columns','Колонок',1,3);stepper(gg,c.layout,'gap','Отступы, px',4,32);grid.append(el('p','Когда сетка включена, у каждого проекта появляются ширина и высота карточки.','adm-hint'));
+   if(!game)sizeMap(split,size);else split.append(el('p','Игры на витрине не показываются — только в списке игр.','adm-hint adm-map'));}});
+
 
  // Картинки
  const img=pane('img','Картинки','PNG, JPEG или WebP. Большие картинки уменьшаются без обрезки и сохраняются в WebP до 500 КБ.');const up=el('div','','adm-grid');img.append(up);
