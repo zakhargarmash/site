@@ -48,7 +48,8 @@ const PREVIEW_FOCUS={profile:'.profile-header',quote:'.personal-description',pro
 if(previewMode){
  document.documentElement.classList.add('is-preview');
  addEventListener('message',event=>{if(event.source!==window.parent||event.data?.type!=='logovo-preview')return;
-  try{applySiteContent(event.data.content);const el=PREVIEW_FOCUS[event.data.focus]&&$(PREVIEW_FOCUS[event.data.focus]);if(el)el.scrollIntoView({block:'start'});else scrollTo(0,0);window.parent.postMessage({type:'logovo-preview-ready',height:document.documentElement.scrollHeight},'*')}catch(error){console.error(error.message)}});
+  try{applySiteContent(event.data.content);// scrollIntoView прокрутил бы и само Логово — двигаем только страницу сайта
+  const el=PREVIEW_FOCUS[event.data.focus]&&$(PREVIEW_FOCUS[event.data.focus]);scrollTo(0,el?el.getBoundingClientRect().top+scrollY-8:0);window.parent.postMessage({type:'logovo-preview-ready',height:document.documentElement.scrollHeight},'*')}catch(error){console.error(error.message)}});
  window.parent.postMessage({type:'logovo-preview-hello'},'*');
 }
 if(!previewMode)refreshSiteContent().catch(error=>{$('#cms-projects').textContent='Не удалось загрузить настройки сайта. Обновите страницу.';console.error(error.message)});
