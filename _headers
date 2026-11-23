@@ -92,6 +92,9 @@
 /assets/peep-tall-anim-cfa33a42e5.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/peep-uriel-anim-8bbe2c07f2.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/photo-logo-16-7e2f3597e6.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -159,6 +162,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-tall-d84f3a25dc.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-uriel-84c59e9bf0.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/smoke-px-72db38852e.png
