@@ -86,6 +86,9 @@
 /assets/peep-long-anim-918dc4ae27.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/peep-mama-anim-c899d9fca2.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/peep-post-anim-51c932d3b4.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -165,6 +168,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-long-bb41c63b0f.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-mama-2c7a0453ee.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-post-3cb9aa2974.png
