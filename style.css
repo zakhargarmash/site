@@ -610,3 +610,16 @@ body:not(.inner-page) .scene-art>.profile-image-bg{display:block;width:100%;heig
 @keyframes moon-sway{to{background-position-x:calc(-23 * 25.765cqw)}}
 @keyframes smoke-px{to{background-position-x:calc(-32 * 5.294cqw)}}
 body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--fold,0px)!important}
+
+/* Живой свет: слои вырезаны из самой картинки и подсвечивают только освещённые пиксели. */
+.light{display:none;position:absolute;background:0 0/100% 100% no-repeat;image-rendering:pixelated;mix-blend-mode:screen;pointer-events:none}
+.scene.is-izba .light{display:block}
+.light-lamp{left:80.588cqw;top:0.0cqh;width:19.412cqw;height:62.762cqh;background-image:url(assets/light-lamp-5ae071a64b.png)}
+.light-moon{left:82.941cqw;top:86.82cqh;width:17.059cqw;height:13.18cqh;background-image:url(assets/light-moon-0572edcbfa.png)}
+.light-peep{left:90.353cqw;top:48.954cqh;width:2.353cqw;height:4.393cqh;background-image:url(assets/light-peep-9c69f092d4.png)}
+.light-lamp{animation:lamp-flicker 7s linear infinite}
+@keyframes lamp-flicker{0%,100%{opacity:.6}20%{opacity:.7}38%{opacity:.62}39%{opacity:.1}40%{opacity:.55}41%{opacity:.05}42.5%{opacity:.65}60%{opacity:.58}78%{opacity:.68}79%{opacity:.25}80%{opacity:.66}}
+.light-moon{animation:moon-breathe 5s ease-in-out infinite alternate}
+@keyframes moon-breathe{from{opacity:.1}to{opacity:.85}}
+.light-peep{opacity:0;animation:peep-glint 9s linear infinite}
+@keyframes peep-glint{0%,86%,100%{opacity:0}88%{opacity:1}91%{opacity:.2}93%{opacity:1}96%{opacity:0}}

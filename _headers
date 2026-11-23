@@ -85,3 +85,12 @@
 
 /assets/branch-shadow-2e132d791d.png
   Cache-Control: public, max-age=31536000, immutable
+
+/assets/light-lamp-5ae071a64b.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/light-moon-0572edcbfa.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/light-peep-9c69f092d4.png
+  Cache-Control: public, max-age=31536000, immutable
