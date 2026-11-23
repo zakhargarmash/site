@@ -56,16 +56,7 @@
 /assets/onest-500-ef756d3723.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-angel-anim-9052cc5fb6.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-bandage-anim-6bafa3e85d.png
-  Cache-Control: public, max-age=31536000, immutable
-
 /assets/peep-cloak-anim-e95cf93448.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-coin-anim-ed58e5fd17.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-dark-3329fe1242.png
@@ -77,13 +68,7 @@
 /assets/peep-guide-anim-b8de3a3ede.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-insect-anim-1486b02c9b.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-jug-anim-0df433c680.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-lich-anim-2cf30731a5.png
+/assets/peep-jug-anim-53ba5d963f.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-listener-anim-0bd3afafc1.png
@@ -143,28 +128,13 @@
 /assets/russo-latin-8a6b754cd3.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/shadow-angel-1da10cf06a.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/shadow-bandage-95175e0c6c.png
-  Cache-Control: public, max-age=31536000, immutable
-
 /assets/shadow-cloak-124b09689f.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/shadow-coin-95175e0c6c.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-guide-d0e1bb8245.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/shadow-insect-316910e30e.png
-  Cache-Control: public, max-age=31536000, immutable
-
 /assets/shadow-jug-3b20a4dd53.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/shadow-lich-95175e0c6c.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-listener-9795f05b4d.png
