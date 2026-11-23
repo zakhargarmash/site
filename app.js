@@ -94,37 +94,67 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
 
 // Гость. Приходит один раз за заход: в первые 30 секунд, уходит не позже чем через минуту.
 // Стучит каждый раз по-разному. Не подошёл к глазку — он так и не узнает.
+// Гости. Какие приходят и в каком порядке — в управлении («Гости»). Можно без ожидания: тогда гость сразу у двери.
+const SPM_GUESTS=[{key:'long',name:'Длинный',sheet:'assets/peep-long-anim-918dc4ae27.png',frames:121,loop:113},{key:'cloak',name:'Гардеробщица',sheet:'assets/peep-cloak-anim-3a927a1b6b.png',frames:104,loop:96},{key:'post',name:'Почтальон',sheet:'assets/peep-post-anim-51c932d3b4.png',frames:104,loop:96},{key:'listener',name:'Слушатель',sheet:'assets/peep-listener-anim-5efd86154d.png',frames:100,loop:92},{key:'quartal',name:'Квартальный',sheet:'assets/peep-quartal-anim-f2b24d6115.png',frames:100,loop:92},{key:'salesman',name:'Коммивояжёр',sheet:'assets/peep-salesman-anim-ae4540ec7e.png',frames:102,loop:94},{key:'tall',name:'Высокий',sheet:'assets/peep-tall-anim-cfa33a42e5.png',frames:102,loop:94},{key:'guide',name:'Экскурсовод',sheet:'assets/peep-guide-anim-fc9cf5c523.png',frames:100,loop:92},{key:'jug',name:'Бледный',sheet:'assets/peep-jug-anim-15e89a64b3.png',frames:78,loop:54},{key:'qu',name:'Ку',sheet:'assets/peep-qu-anim-d8cf652b54.png',frames:93,loop:77},{key:'uriel',name:'Урил',sheet:'assets/peep-uriel-anim-8bbe2c07f2.png',frames:112,loop:92},{key:'lich',name:'Лич',sheet:'assets/peep-lich-anim-9c97e5ffb1.png',frames:94,loop:82},{key:'curly',name:'Керли',sheet:'assets/peep-curly-anim-725ae8edc2.png',frames:105,loop:81},{key:'coin',name:'Монетчик',sheet:'assets/peep-coin-anim-2aeb000f78.png',frames:60,loop:36},{key:'mama',name:'Мама',sheet:'assets/peep-mama-anim-b9e04bef24.png',frames:100,loop:84},{key:'kilka',name:'Килька',sheet:'assets/peep-kilka-anim-10abd45172.png',frames:104,loop:56,clips:{intro:[0,36],idleF:[36,52],turn:[52,56],idleS:[56,80],talkS:[80,90],leave:[90,104]},talk:'kilka'},{key:'krol',name:'Крол',sheet:'assets/peep-krol-anim-2494fa08ad.png',frames:74,loop:36}];window.SPM_GUEST_LIST=SPM_GUESTS.map(g=>({key:g.key,name:g.name}));
+// Разговоры через глазок: шаг → реплика гостя и ответы. «act» — что делает гость, «go» — следующий шаг, «leave» — уходит.
+const TALKS={kilka:{start:{choices:[{text:'Кто ты?',act:'turn',go:'silent'}]},
+ silent:{choices:[{text:'…',say:'Верно. Я килька.',go:'ask'}]},
+ ask:{choices:[{text:'Как такое возможно?',say:'Никак. Бухай меньше.',leave:true},{text:'Хочешь зайти внутрь?',say:'Нет. Мне нет места среди людей.',leave:true}]}}};
 (()=>{const scene=document.querySelector('.scene'),feet=document.querySelector('.visitor-feet'),hit=document.querySelector('.peep-hit'),view=document.querySelector('#peep-view'),art=document.querySelector('.scene-art');
  if(!scene||!feet||!hit||!view||!art)return;
- const sheet=new Image();const GUESTS=[{sheet:'assets/peep-long-anim-918dc4ae27.png',frames:121,loop:113,cls:'is-long'},{sheet:'assets/peep-cloak-anim-3a927a1b6b.png',frames:104,loop:96,cls:'is-cloak'},{sheet:'assets/peep-post-anim-51c932d3b4.png',frames:104,loop:96,cls:'is-post'},{sheet:'assets/peep-listener-anim-5efd86154d.png',frames:100,loop:92,cls:'is-listener'},{sheet:'assets/peep-quartal-anim-f2b24d6115.png',frames:100,loop:92,cls:'is-quartal'},{sheet:'assets/peep-salesman-anim-ae4540ec7e.png',frames:102,loop:94,cls:'is-salesman'},{sheet:'assets/peep-tall-anim-cfa33a42e5.png',frames:102,loop:94,cls:'is-tall'},{sheet:'assets/peep-guide-anim-fc9cf5c523.png',frames:100,loop:92,cls:'is-guide'},{sheet:'assets/peep-jug-anim-15e89a64b3.png',frames:78,loop:54,cls:'is-jug'},{sheet:'assets/peep-qu-anim-d8cf652b54.png',frames:93,loop:77,cls:'is-qu'},{sheet:'assets/peep-uriel-anim-8bbe2c07f2.png',frames:112,loop:92,cls:'is-uriel'},{sheet:'assets/peep-lich-anim-9c97e5ffb1.png',frames:94,loop:82,cls:'is-lich'},{sheet:'assets/peep-curly-anim-725ae8edc2.png',frames:105,loop:81,cls:'is-curly'},{sheet:'assets/peep-coin-anim-2aeb000f78.png',frames:60,loop:36,cls:'is-coin'}];const want=new URLSearchParams(location.search).get('guest'),GUEST=GUESTS.find(g=>g.cls==='is-'+want)||GUESTS[Math.floor(Math.random()*GUESTS.length)];// один случайный гость на заход, грузится только он
+ const params=new URLSearchParams(location.search),sheet=new Image();let GUEST=null,cfg={order:[],off:[],mode:'random',instant:false};
+ const settingsReady=new Promise(done=>{const take=()=>{if(window.SPM_GUESTS)cfg={...cfg,...window.SPM_GUESTS};done()};if(window.SPM_GUESTS)take();else{addEventListener('spm-guests',take,{once:true});setTimeout(done,3000)}});
+ function choose(){const want=params.get('guest');if(want)return SPM_GUESTS.find(g=>g.key===want)||null;
+  const order=[...cfg.order.filter(k=>SPM_GUESTS.some(g=>g.key===k)),...SPM_GUESTS.map(g=>g.key).filter(k=>!cfg.order.includes(k))];
+  const pool=order.filter(k=>!cfg.off.includes(k)).map(k=>SPM_GUESTS.find(g=>g.key===k));if(!pool.length)return null;
+  if(cfg.mode==='order'){let i=0;try{i=Number(localStorage.getItem('spm-guest-i'))||0;localStorage.setItem('spm-guest-i',String(i+1))}catch{}return pool[i%pool.length]}
+  return pool[Math.floor(Math.random()*pool.length)]}
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],wait=ms=>new Promise(r=>setTimeout(r,ms));
- let state='off';const set=s=>{state=s;scene.classList.toggle('v-here',s==='here')};
+ let state='off',talking=false,gone=false;const set=s=>{state=s;scene.classList.toggle('v-here',s==='here')};
  const pos=(fx,fo)=>{feet.style.setProperty('--fx',fx+'cqw');feet.style.setProperty('--fo',fo)};
- async function walk(from,to,o0,o1,steps=6,ms=2400){const n=steps*6;for(let i=0;i<=n;i++){const s=Math.floor(i/6),k=(i%6)/6,e=s+(k<.5?k*2:1)*(1);const p=Math.min(steps,s+Math.min(1,k*1.8));pos(from+(to-from)*p/steps,1);await wait(ms/n)}if(o1===0)pos(to,0)}
+ async function walk(from,to,o0,o1,steps=6,ms=2400){const n=steps*6;for(let i=0;i<=n;i++){const s=Math.floor(i/6),k=(i%6)/6;const p=Math.min(steps,s+Math.min(1,k*1.8));pos(from+(to-from)*p/steps,1);await wait(ms/n)}if(o1===0)pos(to,0)}
  async function knock(){const n=1+Math.floor(Math.random()*5),rhythm=pick([[300],[170],[650,240],[420,420,900]]),power=pick([1,2,2,3]);
   for(let i=0;i<n;i++){const p=Math.max(1,Math.min(3,power+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));scene.classList.add('hit-'+p);if(p===3){scene.classList.remove('dusting');void scene.offsetWidth;scene.classList.add('dusting')}
    await wait(110);scene.classList.remove('hit-1','hit-2','hit-3');await wait(rhythm[i%rhythm.length]+rnd(-40,40))}}
- async function run(){const t0=performance.now(),arrive=rnd(5,28)*1000,leave=Math.min(58000,arrive+rnd(22000,30000));
-  await wait(arrive);sheet.src=GUEST.sheet;feet.classList.add(GUEST.cls);set('walk');pos(14,1);await walk(14,0,1,1);set('here');
-  const until=t=>performance.now()-t0<leave-t;
+ async function run(){await settingsReady;GUEST=choose();if(!GUEST)return;
+  const instant=cfg.instant||params.has('guest'),arrive=instant?400:rnd(5,28)*1000,t0=performance.now(),leave=Math.min(instant?36000:58000,arrive+rnd(22000,30000));
+  await wait(arrive);sheet.src=GUEST.sheet;feet.classList.add('is-'+GUEST.key);set('walk');pos(14,1);await walk(14,0,1,1,instant?3:6,instant?1200:2400);set('here');
+  // разговор не прерываем: гость уходит, когда договорили (или сразу после ответа)
+  const until=t=>gone?false:talking||performance.now()-t0<leave-t;
   await wait(rnd(800,1800));await knock();
   let second=Math.random()<.6,peeked=false;
-  while(until(2500)){await wait(rnd(2500,5500));if(!until(2500))break;
+  while(until(2500)){await wait(rnd(2500,5500));if(!until(2500))break;if(talking)continue;
    const r=Math.random();
    if(second&&r<.35){second=false;await knock()}
    else if(!peeked&&r<.6){peeked=true;scene.classList.add('v-peeking');await wait(rnd(2500,4000));scene.classList.remove('v-peeking')}
    else if(r<.8){const d=pick([-.5,.5]);pos(d,1);await wait(rnd(900,1800));pos(0,1)}
    else{await walk(0,-2.5,1,1,2,900);await wait(rnd(1200,2500));await walk(-2.5,0,1,1,2,900)}}
   scene.classList.remove('v-peeking');set('walk');await walk(0,-14,1,0);set('off')}
- if(!new URLSearchParams(location.search).has('preview'))run();
+ if(!params.has('preview'))run();
  // Глазок
- const img=view.querySelector('.peep-img');let timer=0;
+ const img=view.querySelector('.peep-img'),cv=view.querySelector('.peep-canvas'),ctx=cv.getContext('2d'),talk=view.querySelector('.peep-talk'),lineEl=view.querySelector('.peep-line'),choicesEl=view.querySelector('.peep-choices');
  const place=()=>{const r=art.getBoundingClientRect();hit.classList.toggle('is-on',!!document.querySelector('.scene.is-izba')&&r.width>0);hit.style.left=(r.left+r.width*.9153)+'px';hit.style.top=(r.top+r.height*.5115)+'px'};
- const cv=view.querySelector('.peep-canvas'),ctx=cv.getContext('2d');
- hit.onclick=()=>{clearInterval(timer);const guest=state!=='off';img.hidden=guest;cv.hidden=!guest;
-  if(guest){if(!sheet.src)sheet.src=GUEST.sheet;let f=0,dir=1;const last=GUEST.frames-1,loop=GUEST.loop;ctx.imageSmoothingEnabled=false;
-   const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};draw();
-   timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}
+ let timer=0,f=0,clip=null,onEnd=null;
+ const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};
+ const tick=()=>{if(!clip){draw();return}const [a,b,loop]=clip;if(f<b-1)f++;else if(loop)f=a;else if(onEnd){const cb=onEnd;onEnd=null;cb()}draw()};
+ const play=(name,loop,then)=>new Promise(done=>{const c=GUEST.clips[name];clip=[c[0],c[1],loop];f=c[0];onEnd=()=>{then?.();done()};draw();if(loop)done()});
+ // диалог: что сейчас на экране — реплика и кнопки
+ const dlg={step:'start',line:'',busy:false,started:false,over:false};
+ const showTalk=()=>{const sc=TALKS[GUEST?.talk];talk.hidden=!sc||dlg.over&&!dlg.line;view.classList.toggle('is-talk',!talk.hidden);if(!sc)return;
+  lineEl.hidden=!dlg.line;lineEl.textContent=dlg.line;choicesEl.replaceChildren();if(dlg.busy||dlg.over)return;
+  for(const ch of sc[dlg.step].choices){const b=document.createElement('button');b.type='button';b.className='primary peep-choice';b.textContent=ch.text;b.onclick=()=>answer(ch);choicesEl.append(b)}};
+ async function say(text){dlg.line='';showTalk();play('talkS',true);for(let i=1;i<=text.length;i++){dlg.line=text.slice(0,i);lineEl.hidden=false;lineEl.textContent=dlg.line;await wait(/[.,!?…]/.test(text[i-1])?220:45)}await wait(350);play('idleS',true)}
+ async function answer(ch){if(dlg.busy)return;dlg.busy=true;talking=true;showTalk();
+  if(ch.act==='turn'){await play('turn',false);play('idleS',true)}
+  if(ch.say)await say(ch.say);
+  if(ch.leave){await wait(1600);await play('leave',false);dlg.over=true;dlg.busy=false;gone=true;talking=false;await wait(900);dlg.line='';showTalk();img.hidden=false;cv.hidden=true;clearInterval(timer);return}
+  dlg.step=ch.go;dlg.busy=false;showTalk()}
+ hit.onclick=()=>{clearInterval(timer);const guest=state!=='off'&&GUEST&&!dlg.over;img.hidden=guest;cv.hidden=!guest;talk.hidden=true;view.classList.remove('is-talk');
+  if(guest){if(!sheet.src)sheet.src=GUEST.sheet;ctx.imageSmoothingEnabled=false;
+   if(GUEST.clips){timer=setInterval(tick,125);if(TALKS[GUEST.talk]&&!dlg.over){talk.hidden=false;lineEl.hidden=true;choicesEl.replaceChildren();view.classList.add('is-talk')}
+    if(!dlg.started){dlg.started=true;talking=true;play('intro',false,()=>{play('idleF',true);showTalk()})}
+    else{if(!clip||!clip[2]&&!dlg.busy)play(dlg.step==='start'?'idleF':'idleS',true);showTalk()}}
+   else{f=0;clip=null;let dir=1;const last=GUEST.frames-1,loop=GUEST.loop;draw();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}}
   view.showModal()};
- view.addEventListener('click',()=>view.close());view.addEventListener('close',()=>clearInterval(timer));
+ view.addEventListener('click',e=>{if(!e.composedPath().some(n=>n.classList?.contains('peep-talk')))view.close()});view.addEventListener('close',()=>{clearInterval(timer);if(!dlg.busy)talking=false});
  addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(place));setInterval(place,1000);place()})();

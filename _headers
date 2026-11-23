@@ -77,6 +77,12 @@
 /assets/peep-jug-anim-15e89a64b3.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/peep-kilka-anim-10abd45172.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-krol-anim-2494fa08ad.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/peep-lich-anim-9c97e5ffb1.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -84,6 +90,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-long-anim-918dc4ae27.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-mama-anim-b9e04bef24.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-post-anim-51c932d3b4.png
@@ -158,6 +167,12 @@
 /assets/shadow-jug-3b20a4dd53.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/shadow-kilka-124b09689f.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-krol-669cc7806f.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/shadow-lich-95175e0c6c.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -165,6 +180,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-long-bb41c63b0f.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-mama-2c7a0453ee.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-post-3cb9aa2974.png

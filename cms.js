@@ -1,7 +1,7 @@
 // Public renderer. The editor is loaded only for an authenticated administrator.
 let siteContent=null;
 function applySiteContent(c){
- siteContent=c;const p=c.profile;
+ siteContent=c;const p=c.profile;window.SPM_GUESTS=c.guests||null;dispatchEvent(new Event('spm-guests'));
  $('.bio h1').textContent=p.name;$('.bio>p').textContent=p.description;$('.bio>p').classList.add('cms-lines');
  $('#name-history ul').replaceChildren(...p.aliases.map(n=>el('li',n)));$('.level').textContent=p.level;
  $('.avatar').hidden=!p.avatar;if(p.avatar)$('.avatar').src=p.avatar;$('.badge-love').hidden=!p.logo;if(p.logo)$('.badge-love').src=p.logo;$('.badge b').textContent=p.badgeTitle;$('.badge small').textContent=p.badgeText;
