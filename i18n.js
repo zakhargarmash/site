@@ -5,6 +5,7 @@ const SITE_LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');l
  if(q===pick){try{localStorage.setItem('spm-lang',pick)}catch{}}return pick})();
 document.documentElement.lang=SITE_LANG;
 const EN={
+'Отзывы':'Reviews','Дата выхода':'Release date','Разработчик':'Developer','Издатель':'Publisher','Он же':'Same guy','Метки':'Tags','Бесплатно':'Free','Скоро':'Soon','Об этом приложении':'About this app','Системные требования':'System requirements','Рекомендую':'Recommended','Не рекомендую':'Not recommended','Ещё от автора':'More from the developer','Скачать в':'Get it on','Путь':'Breadcrumbs','Открыть':'Open','Закрыть':'Close','Гость':'Guest',
 'К содержимому':'Skip to content','Разделы сайта':'Site sections','Профиль':'Profile','Витрина':'Apps','Блог':'Blog','Поддержка':'Support','Соцсети':'Social links','Почта':'Email',
 'Фото автора':'Author photo','Другие имена пользователя':'Other names','Другие имена пользователя:':'Other names:','Уровень':'Level','VAC-банов: 0 · Релизов: скоро':'VAC bans: 0 · Releases: soon',
 'Витрина приложений':'App Showcase','Друзья':'Friends','Узнать о релизе первым':'Be first to hear about releases','Новости в Telegram':'News on Telegram','Приостановить фон':'Pause background','Включить фон':'Play background',
@@ -41,13 +42,47 @@ const EN={
 'Каждое слово проходит три шага: узнал, вспомнил, применил. Повторы приходят ровно тогда, когда слово начинает забываться. 10 000 слов, фразовые глаголы и грамматика —':'Every word goes through three steps: learn, recall, use. Reviews arrive right when a word starts to fade. 10,000 words, phrasal verbs and grammar —',
 'и всё работает без интернета':'and it all works offline','слово':'word','перевод':'translation','хотя':'хотя','Экран «Что учим»':'“What to learn” screen','Главный экран Дальше':'Dalshe home screen','Карточка с проверенным ответом':'Card with a checked answer'
 };
-function tr(text){if(SITE_LANG!=='en'||!text)return text;const key=text.trim();if(EN[key]!==undefined)return text.replace(key,EN[key]);const anon=key.match(/^Аноним(\d{4})$/);if(anon)return text.replace(key,'Anonymous'+anon[1]);const open=key.match(/^Открыть «(.+)»$/);if(open)return 'Open “'+open[1]+'”';return text}
-function translateTree(root){if(SITE_LANG!=='en')return;const skip=n=>n.closest?.('#admin-dialog,[data-no-i18n]');
+// Русская версия говорит по-старорусски: подменяем подписи интерфейса. Тексты, которые пишет автор, не трогаем.
+const SLAV={
+'Витрина':'Диковины','Блог':'Записки','Поддержка':'Челобитная',
+'Витрина приложений':'Мои диковины','Витрина проектов':'Мои диковины','Мои проекты':'Мои диковины','МОИ ПРОЕКТЫ':'МОИ ДИКОВИНЫ','Все проекты':'Все диковины','Посмотреть проекты':'Глянуть диковины',
+'Приложения':'Диковины','Игры':'Забавы','Приложение':'Диковина','Игра':'Забава','Категории проектов':'Разряды диковин','СТАТУСЫ ПРОЕКТОВ':'СОСТОЯНИЯ ДИКОВИН',
+'Приложения, игры и то, что пока не помещается ни в одну категорию.':'Диковины, забавы и то, чему пока и названия нет.',
+'Уровень':'Опытъ','Сейчас в игре':'Ныне забавляется','Сейчас в сети':'Ныне бодрствует','Сейчас не в сети':'Ныне почивает','Друзья':'Ватага',
+'Узнать о релизе первым':'Прознать о выходе прежде всех','Новости в Telegram':'Глашатай в Telegram','VAC-банов: 0 · Релизов: скоро':'Опал: 0 · Выходов: вскорости',
+'Комментарии':'Пересуды','Имя (можно не писать)':'Как величать (можно смолчать)','Комментарий':'Слово','Напишите что-нибудь на стене…':'Начертай что-нибудь на бересте…',
+'Без имени вы будете':'Без имени наречём тебя','Отправить':'Молвить','Отправка…':'Гонец в пути…','Пока нет комментариев.':'Пересудов пока нет.','Комментариев пока нет.':'Пересудов пока нет.',
+'Комментарий отправлен на модерацию.':'Слово ушло к хозяину на прочтение.','Комментарии появляются на сайте после проверки администратором.':'Слово появится, когда хозяин его прочтёт.',
+'Открыть →':'Отворить →','Концепт':'Замысел','В разработке':'В трудах','Доступно':'На торгу','Скоро в Google Play':'Вскорости в Google Play',
+'Связаться':'Отправить челобитную','© 2026 Zakhar Garmash. Все права защищены. Гости — сами по себе.':'© 2026 Zakhar Garmash. Все права под охраной домового. Гости — сами по себе.',
+'Достижение получено':'Грамота пожалована','Зашёл на этот сайт':'Заглянул на огонёк','Ты первый за месяц':'Первый гость за луну',
+'Написать автору':'Отправить челобитную','Отправить сообщение':'Отправить челобитную','Сообщение':'Суть челобитной','Тема':'О чём бьёшь челом','Проект':'Диковина',
+'Сообщить о проблеме, задать вопрос или просто написать.':'Пожаловаться на напасть, вопросить али просто челом ударить.',
+'Проблема с приложением':'Напасть с диковиной','Проблема с сайтом':'Напасть с теремом','Вопрос или предложение':'Вопрос али совет',
+'Частые вопросы':'Что спрашивают люди добрые','Где скачать приложения?':'Где добыть диковины?','Почему комментарий не появился?':'Отчего моё слово не видно?',
+'Контакты':'Где сыскать','Почта':'Голубятня','Что случилось? Как повторить проблему?':'Что стряслось? Как беду повторить?',
+'Контакт для ответа (необязательно)':'Куда слать ответ (можно смолчать)','Сообщение увидит только администратор.':'Челобитную прочтёт лишь сам хозяин.','Сообщение отправлено':'Челобитная доставлена',
+'Последние записи':'Свежие записки','Все записи':'Все записки','Разработка, обновления и мысли между делом.':'Труды, обновы и думы промеж дел.','О блоге':'О записках','Дневник разработки':'Записки мастера','Читать запись':'Читать записку',
+'Пока нет публикаций.':'Записок пока нет.','Публикаций пока нет.':'Записок пока нет.','Загрузка публикаций…':'Разворачиваем свитки…','Загрузка записи…':'Разворачиваем свиток…',
+'← На главную':'← В горницу','На главную':'В горницу',
+'Отзывы':'Что люди бают','Дата выхода':'Явится на свет','Разработчик':'Мастер','Издатель':'Издатель','Он же':'Он же','Метки':'Приметы','Бесплатно':'Даром','Скоро':'Вскорости',
+'Об этом приложении':'Сказ о диковине','Возможности':'Что умеет','Системные требования':'Что потребно','Рекомендую':'Одобряю','Не рекомендую':'Не одобряю','Ещё от автора':'Иные диковины мастера','Где скачать':'Где добыть','Скачать в':'Добыть в','Открыть':'Отворить','Гость':'Гость'};
+// Статусы ватаги: меняем только начало строки, остальное пишет автор.
+const SLAV_STATUS=[['Не в сети','Почивает на печи'],['Был в сети','Бодрствовал'],['Нет на месте','Ушёл по воду'],['В сети','Бодрствует'],['В игре','Забавляется'],['Отошёл','Ушёл по воду'],['Занят','Пашет']];
+const ruPlural=(n,one,few,many)=>{const a=n%10,b=n%100;return a===1&&b!==11?one:a>=2&&a<=4&&(b<12||b>14)?few:many};
+function slav(text,parent){const key=text.trim();if(!key)return text;if(SLAV[key]!==undefined)return text.replace(key,SLAV[key]);
+ let m=key.match(/^Аноним(\d{4})$/);if(m)return text.replace(key,'Отрок'+m[1]);
+ m=key.match(/^(\d+) приложени\S* · (\d+) игр\S*$/);if(m)return text.replace(key,m[1]+' '+ruPlural(+m[1],'диковина','диковины','диковин')+' · '+m[2]+' '+ruPlural(+m[2],'забава','забавы','забав'));
+ m=key.match(/^Скачать «(.+)»$/);if(m)return text.replace(key,'Добыть «'+m[1]+'» даром');
+ if(parent?.closest?.('.friends,.playing'))for(const [a,b] of SLAV_STATUS)if(key===a||key.startsWith(a+' ')||key.startsWith(a+':')||key.startsWith(a+' ·'))return text.replace(a,b);
+ return text}
+function tr(text,parent){if(!text)return text;if(SITE_LANG!=='en')return slav(text,parent);const key=text.trim();if(EN[key]!==undefined)return text.replace(key,EN[key]);const anon=key.match(/^Аноним(\d{4})$/);if(anon)return text.replace(key,'Anonymous'+anon[1]);const open=key.match(/^Открыть «(.+)»$/);if(open)return 'Open “'+open[1]+'”';const dl=key.match(/^Скачать «(.+)»$/);if(dl)return text.replace(key,'Get “'+dl[1]+'”');const rv=key.match(/^(\d+) из (\d+) одобряют$/);if(rv)return text.replace(key,rv[1]+' of '+rv[2]+' recommend');const kid=key.match(/^Скриншот (\d+)$/);if(kid)return text.replace(key,'Screenshot '+kid[1]);return text}
+function translateTree(root){const skip=n=>n.closest?.('#admin-dialog,[data-no-i18n]');
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const texts=[];while(walker.nextNode())texts.push(walker.currentNode);
- for(const t of texts){if(skip(t.parentElement))continue;const v=tr(t.nodeValue);if(v!==t.nodeValue)t.nodeValue=v}
+ for(const t of texts){if(skip(t.parentElement))continue;const v=tr(t.nodeValue,t.parentElement);if(v!==t.nodeValue)t.nodeValue=v}
  const els=root.querySelectorAll?[root,...root.querySelectorAll('[placeholder],[aria-label],[alt],[title]')]:[];
  for(const el of els){if(!el.getAttribute||skip(el))continue;for(const a of ['placeholder','aria-label','alt','title']){const v=el.getAttribute(a);if(v){const n=tr(v);if(n!==v)el.setAttribute(a,n)}}}}
-if(SITE_LANG==='en'){const run=()=>{translateTree(document.body);new MutationObserver(list=>{for(const m of list){if(m.type==='characterData'){const v=tr(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}else for(const n of m.addedNodes){if(n.nodeType===3){if(!n.parentElement?.closest('#admin-dialog')){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v}}else if(n.nodeType===1)translateTree(n)}}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
+{const run=()=>{translateTree(document.body);new MutationObserver(list=>{for(const m of list){if(m.type==='characterData'){if(m.target.parentElement?.closest('#admin-dialog,[data-no-i18n]'))continue;const v=tr(m.target.nodeValue,m.target.parentElement);if(v!==m.target.nodeValue)m.target.nodeValue=v}else for(const n of m.addedNodes){if(n.nodeType===3){if(!n.parentElement?.closest('#admin-dialog,[data-no-i18n]')){const v=tr(n.nodeValue,n.parentElement);if(v!==n.nodeValue)n.nodeValue=v}}else if(n.nodeType===1)translateTree(n)}}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run()}
 document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('.lang-switch');if(!b)return;b.textContent=SITE_LANG==='en'?'RU':'EN';b.setAttribute('aria-label',SITE_LANG==='en'?'Читать на русском':'Read in English');
  b.onclick=()=>{const next=SITE_LANG==='en'?'ru':'en';try{localStorage.setItem('spm-lang',next)}catch{}const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}});

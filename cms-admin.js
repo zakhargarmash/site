@@ -14,12 +14,28 @@ function syncBar(text){const state=$('#cms-state');state.textContent=text||(dirt
 // ---------- поля ----------
 let fieldIndex=0;
 // Тексты сайта на английском: тот же редактор, поля «_en». Пустое поле — на сайте показывается русский текст.
-let editLang='ru';const TR=new Set(['description','badgeTitle','badgeText','name','status','statuses','quotes','playing','nightLines','morningLines']);
+let editLang='ru';const TR=new Set(['description','badgeTitle','badgeText','name','status','statuses','quotes','playing','nightLines','morningLines','tags','about','features','specs','reviews','release']);
 function field(parent,obj,key,label,type='text',options){const en=editLang==='en'&&TR.has(key)&&!options&&type!=='number'&&obj!==settings.content.profile||editLang==='en'&&obj===settings.content.profile&&['description','badgeTitle','badgeText'].includes(key);const ruKey=key;if(en)key=key+'_en';
  const wrap=el('label','','adm-field'+(en?' is-en':'')),id='adm-f'+fieldIndex++;wrap.append(el('span',en?label+' · English':label,'adm-label'));let control;
  if(options){control=el('select');for(const [value,name] of options){const o=el('option',name);o.value=value;control.append(o)}}
  else{control=el(type==='textarea'?'textarea':'input');if(type!=='textarea')control.type=type;if(type==='number'){control.min=0;control.max=99999;control.inputMode='numeric'}}
  control.id=id;wrap.htmlFor=id;control.value=obj[key]??'';if(en)control.placeholder=obj[ruKey]||'';control.oninput=()=>{obj[key]=type==='number'?Number(control.value):control.value;changed()};wrap.append(control);parent.append(wrap);return control}
+// Поля страницы «как в Steam». Пустые разделы на сайте не показываются.
+function storeFields(side,pr,cardShots){const box=el('div','','adm-store');box.append(el('h4','Страница как в Steam','adm-store-title'),el('p','Что не заполнено — на странице не появится.','adm-hint'));side.append(box);
+ const hint=(control,text)=>{control.closest('label').append(el('small',text,'adm-hint'));return control};
+ hint(field(box,pr,'gplay','Ссылка на Google Play (https://)','url'),'Пока пусто — на странице будет «'+(pr.status||'Скоро')+' · Google Play».');
+ field(box,pr,'rustore','Ссылка на RuStore (https://)','url');
+ hint(field(box,pr,'release','Дата выхода'),'Например: 12 марта 2027. Пусто — покажем статус.');
+ hint(field(box,pr,'tags','Метки'),'Через запятую: Хоррор, Напоминания, Пиксель-арт');
+ hint(field(box,pr,'about','Подробно о приложении','textarea'),'Каждый абзац с новой строки.');
+ hint(field(box,pr,'features','Возможности','textarea'),'Каждая возможность с новой строки.');
+ hint(field(box,pr,'specs','Системные требования','textarea'),'Каждая строка — «Что: значение». Например: Нервы: крепкие');
+ hint(field(box,pr,'reviews','Отзывы','textarea'),'Каждый отзыв с новой строки — «Имя: текст». Минус в начале — «Не рекомендую».');
+ const shotHint='720 × 1600, вертикальный';
+ if(cardShots<1)sizeHint(media(box,pr,'shot','Скриншот 1'),'до 360 × 640',shotHint);
+ if(cardShots<2)sizeHint(media(box,pr,'shot2','Скриншот 2'),'до 360 × 640',shotHint);
+ sizeHint(media(box,pr,'shot3','Скриншот 3'),'до 360 × 640',shotHint);sizeHint(media(box,pr,'shot4','Скриншот 4'),'до 360 × 640',shotHint);
+ if(cardShots)box.append(el('small','Скриншоты 1–2 — те же, что на карточке.','adm-hint'))}
 function media(parent,obj,key,label,hint){const control=field(parent,obj,key,label,'text',[['','Без изображения'],...settings.media.map(m=>['/api/media/'+m.id,m.name]),...packaged.map(p=>[p,p.split('/').pop()])]);if(hint)control.closest('label').append(el('small',hint,'adm-hint'));return control}
 function switchControl(parent,label,get,set){const wrap=el('label','','adm-switch'),box=el('input');box.type='checkbox';box.role='switch';box.checked=get();box.onchange=()=>{set(box.checked);changed()};wrap.append(el('span',label),box,el('i'));parent.append(wrap);return box}
 function visibility(parent,key,label='Показывать на сайте'){const c=settings.content;c.visibility||={};return switchControl(parent,label,()=>c.visibility[key]!==false,v=>{c.visibility[key]=v})}
@@ -98,7 +114,7 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
 
  // Фон
  const bg=pane('bg','Фон','Картинка или видео за профилем и затемнение.');const bgrid=el('div','','adm-grid');bg.append(bgrid);
- field(bgrid,c.appearance,'background','Фон','text',[['assets/hallway-2152c94a7a.webp','Прихожая (картинка)'],['assets/profile-background-255cd2ea10.webm','Побережье (видео)'],...settings.media.map(m=>['/api/media/'+m.id,m.name+' (загруженная)'])]);field(bgrid,c.appearance,'shade','Затемнение, 0–80','number');sizeHint(media(bgrid,c.appearance,'poster','Картинка до загрузки видео'),'весь экран','1920 × 1080');sizeHint(media(bgrid,c.appearance,'frame','Рамка поверх фото'),'166 × 166 поверх фото','1024 × 1024, прозрачная середина');
+ field(bgrid,c.appearance,'background','Фон','text',[['assets/izba-f2c94fe160.webp','Изба (картинка)'],['assets/hallway-2152c94a7a.webp','Прихожая (картинка)'],['assets/profile-background-255cd2ea10.webm','Побережье (видео)'],...settings.media.map(m=>['/api/media/'+m.id,m.name+' (загруженная)'])]);field(bgrid,c.appearance,'shade','Затемнение, 0–80','number');sizeHint(media(bgrid,c.appearance,'poster','Картинка до загрузки видео'),'весь экран','1920 × 1080');sizeHint(media(bgrid,c.appearance,'frame','Рамка поверх фото'),'166 × 166 поверх фото','1024 × 1024, прозрачная середина');
 
  // Фразы
  const quote=pane('quote','Фразы','Под профилем. При каждом заходе показывается одна случайная.','quote');rowList(quote,c,'quotes','Добавить фразу','Фраза');
@@ -160,9 +176,10 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
   const desc=field(side,pr,'description','Описание','textarea');if(!game)limit(desc,S.text);
   sizeHint(media(side,pr,'icon','Иконка'),'56 × 56','256 × 256, квадрат');
   if(!game&&S.shots){sizeHint(media(side,pr,'shot',S.shots===2?'Скриншот справа':'Скриншот'),'104 × 226','720 × 1600, вертикальный');if(S.shots===2)sizeHint(media(side,pr,'shot2','Скриншот слева'),'104 × 226','720 × 1600, вертикальный')}
-  field(side,pr,'page','Окно при нажатии','text',[['','Обычное окно'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]);
+  field(side,pr,'page','Окно при нажатии','text',[['','Страница как в Steam'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]).addEventListener('change',()=>drawSide());
   field(side,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',()=>drawAll());
   field(side,pr,'status','Статус разработки');field(side,pr,'url','Ссылка на проект (https://)','url');
+  if(!pr.page)storeFields(side,pr,game?0:S.shots);
   if(!game)promptBox(side,pr);
   side.append(button('Удалить проект','adm-danger',()=>removeProject(pr)))}
  function drawAll(){drawBoard();drawSide()}
