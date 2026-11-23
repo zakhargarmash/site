@@ -80,6 +80,9 @@
 /assets/peep-post-anim-996d359659.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/peep-qu-anim-d8cf652b54.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/peep-quartal-anim-1f6b0a483f.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -144,6 +147,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-post-3cb9aa2974.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-qu-669cc7806f.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-quartal-10c57a5bec.png
