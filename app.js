@@ -38,21 +38,7 @@ $('#post-form').onsubmit=async event=>{event.preventDefault();const button=event
 document.querySelectorAll('[data-close-dialog]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 refreshPublic();
 
-const projectCopy={};
-document.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>{
- $('#project-title').textContent=button.dataset.project;
- $('#project-description').textContent=projectCopy[button.dataset.project];
- $('#project-dialog').showModal();
-}));
-document.querySelectorAll('#project-dialog button').forEach(button=>button.onclick=()=>$('#project-dialog').close());
 const catalogData=[];
-function renderCatalog(filter='all'){
- const catalog=$('#catalog');catalog.replaceChildren();for(const project of catalogData.filter(p=>filter==='all'||p.kind===filter)){
-  if(project.name==='Помнишь?'){const feature=el('div','','featured');feature.append(el('span','','project-mark target'));const text=el('div');text.append(el('small','ИЗ МАКЕТА · ГЛАВНЫЙ ПРОЕКТ','mint'),el('h3',project.name),el('p',project.description),el('span','Приложение','tag'),el('span',project.status,'tag'));feature.append(text);catalog.append(feature);continue}
-  const row=el('article','','catalog-item'),icon=el('span',project.kind==='game'?'◈':'','catalog-icon');if(project.icon){const image=document.createElement('img');image.src='assets/'+project.icon+'.png';image.alt='';icon.append(image)}const text=el('div');text.append(el('h3',project.name),el('p',project.description),el('span',project.kind==='app'?'Приложение':'Игра','tag'),el('span',project.status,'tag'));const details=document.createElement('details');details.append(el('summary','Краткое описание'),el('p','Проект перенесён из дизайн-макета. Описание, материалы и ссылка на релиз появятся после добавления автором.'));row.append(icon,text,details);catalog.append(row)
- }
-}
-document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderCatalog(button.dataset.filter)});renderCatalog();
 document.querySelectorAll('[data-admin-open]').forEach(link=>link.onclick=openAdmin);
 function renderSupport(){const list=$('#admin-support');list.replaceChildren();if(!adminData.support?.length){list.append(el('p','Обращений пока нет.','empty'));return}for(const message of adminData.support){const row=el('article','','support-item'),button=el('button',message.status==='open'?'Отметить обработанным':'Вернуть в открытые','secondary');row.append(el('b',message.topic+' · '+message.project),el('small',date(message.created_at)+' · '+(message.status==='open'?'Открыто':'Обработано')),el('p',message.body),el('small',message.contact?'Контакт: '+message.contact:'Контакт для ответа не указан'));button.onclick=async()=>{button.disabled=true;try{await api('/admin/support/'+message.id,'PATCH',{status:message.status==='open'?'handled':'open'});await loadAdmin();$('#admin-status').textContent='Статус обращения изменён.'}catch(error){showError($('#admin-status'),error);button.disabled=false}};row.append(button);list.append(row)}}
 let supportBusy=false;
@@ -71,28 +57,6 @@ function route(){
 addEventListener('hashchange',route);route();
 document.querySelectorAll('[data-joke]').forEach(button=>button.onclick=()=>toast(button.dataset.joke));
 
-// Decorative background: silent loop; respect the visitor's reduced-motion preference.
-const backgroundVideo=document.querySelector('.profile-background');
-const motionToggle=document.querySelector('.motion-toggle');
-const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let backgroundPaused=false; // фон включён по умолчанию; посетитель может поставить его на паузу кнопкой
-function syncBackground(){
- const profileVisible=!document.body.classList.contains('inner-page');
- const isImage=/\.(webp|png|jpe?g)$/.test(backgroundVideo.dataset.src||'')||/^\/api\/media\//.test(backgroundVideo.dataset.src||'');const pic=document.querySelector('.profile-image-bg');pic.hidden=!isImage;backgroundVideo.hidden=isImage;if(isImage){pic.src=backgroundVideo.dataset.src;backgroundVideo.pause();return}
- if(!backgroundPaused&&profileVisible){
-  if(!backgroundVideo.getAttribute('src'))backgroundVideo.src=videoSource(backgroundVideo.dataset.src);
-  backgroundVideo.muted=true;
-  backgroundVideo.play().catch(error=>{if(error.name==='NotAllowedError'){backgroundPaused=true;syncBackground()}});
- }else backgroundVideo.pause();
- motionToggle.textContent=backgroundPaused?'Включить фон':'Приостановить фон';
- motionToggle.setAttribute('aria-pressed',String(backgroundPaused));
-}
-motionToggle.onclick=()=>{backgroundPaused=!backgroundPaused;syncBackground()};
-addEventListener('hashchange',syncBackground);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundVideo.pause();else syncBackground()});
-syncBackground();
-
-
 const nameHistoryToggle=document.querySelector('#name-history-toggle');
 const nameHistory=document.querySelector('#name-history');
 function closeNameHistory(){nameHistory.hidden=true;nameHistoryToggle.setAttribute('aria-expanded','false')}
@@ -101,16 +65,12 @@ document.addEventListener('click',event=>{if(!event.target.closest('.name-line')
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!nameHistory.hidden){closeNameHistory();nameHistoryToggle.focus()}});
 addEventListener('hashchange',closeNameHistory);
 
-// Old Safari/iPhone can't play VP9 WebM: fall back to the H.264 copy that sits next to packaged backgrounds.
-function videoSource(src){return /^\/?assets\/[a-z0-9-]+\.webm$/.test(src)&&!backgroundVideo.canPlayType('video/webm; codecs="vp9"')?src.replace(/\.webm$/,'.mp4'):src}
 // One random anonymous name per visitor, shown before sending.
 const anonName=(()=>{const make=()=>'Аноним'+(1000+crypto.getRandomValues(new Uint16Array(1))[0]%9000);try{let name=localStorage.getItem('spm-anon');if(!/^Аноним\d{4}$/.test(name||'')){name=make();localStorage.setItem('spm-anon',name)}return name}catch{return make()}})();
 document.querySelectorAll('#name,#article-name').forEach(input=>input.placeholder=anonName);$('#anon-name').textContent=anonName;
 // The admin login is not linked publicly: open it with /#admin.
 function adminFromHash(){if(location.hash!=='#admin')return;history.replaceState(null,'',location.pathname+location.search);openAdmin()}
 addEventListener('hashchange',adminFromHash);
-// If the browser claims WebM support but can't decode it, retry once with the MP4 copy.
-backgroundVideo.addEventListener('error',()=>{const src=backgroundVideo.getAttribute('src')||'';if(/^\/?assets\/[a-z0-9-]+\.webm$/.test(src)){backgroundVideo.src=src.replace(/\.webm$/,'.mp4');if(!backgroundPaused&&!document.body.classList.contains('inner-page'))backgroundVideo.play().catch(()=>{})}});
 // Окна проектов со своим дизайном («Причал», «Дальше»)
 for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySelector('.pw-more'),menu=win.querySelector('.pw-menu');
  const closeStores=()=>{menu.hidden=true;more.setAttribute('aria-expanded','false')};

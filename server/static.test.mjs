@@ -17,10 +17,3 @@ test('text compression preserves content; HTML revalidates and HEAD sends no bod
  console.log('HTML bytes:',original.length,'gzip:',bytes.length);
 });
 
-test('video supports partial ranges, suffix ranges and invalid range responses',async()=>{
- const request=headers=>new Request('http://localhost/video',{headers});
- const first=await staticResponse(file('assets/profile-background-255cd2ea10.webm'),request({Range:'bytes=0-31'}));
- assert.equal(first.status,206);assert.equal(first.headers.get('content-type'),'video/webm');assert.equal(first.headers.get('accept-ranges'),'bytes');assert.equal((await first.arrayBuffer()).byteLength,32);
- const suffix=await staticResponse(file('assets/profile-background-255cd2ea10.webm'),request({Range:'bytes=-20'}));assert.equal(suffix.status,206);assert.equal((await suffix.arrayBuffer()).byteLength,20);
- const invalid=await staticResponse(file('assets/profile-background-255cd2ea10.webm'),request({Range:'bytes=99999999-'}));assert.equal(invalid.status,416);assert.match(invalid.headers.get('content-range'),/^bytes \*\//);
-});
