@@ -91,3 +91,17 @@ const placeComments=()=>{const panel=document.querySelector('.comments-panel'),s
  screen.style.setProperty('--fold','0px');const top=panel.getBoundingClientRect().top+scrollY;screen.style.setProperty('--fold',Math.max(0,Math.round(innerHeight+8-top))+'px')};
 window.__placeComments=placeComments;addEventListener('resize',placeComments);addEventListener('hashchange',()=>requestAnimationFrame(placeComments));
 if(window.ResizeObserver){const target=document.querySelector('[data-screen="profile"]>.layout');if(target)new ResizeObserver(placeComments).observe(target)}placeComments();
+
+// Глазок. Гость за дверью тот же, чьи ноги видны в щели: смотрим, идёт ли сейчас его визит.
+(()=>{const hit=document.querySelector('.peep-hit'),view=document.querySelector('#peep-view'),art=document.querySelector('.scene-art');if(!hit||!view||!art)return;
+ const GUESTS=['assets/peep-cloak-6be2df9134.png','assets/peep-post-1e226e9ed8.png','assets/peep-long-17a57d4b17.png'],img=view.querySelector('.peep-img');let timer=0;
+ const place=()=>{const izba=document.querySelector('.scene.is-izba'),r=art.getBoundingClientRect();hit.classList.toggle('is-on',!!izba&&r.width>0);
+  hit.style.left=(r.left+r.width*.9153)+'px';hit.style.top=(r.top+r.height*.5115)+'px'};
+ const visit=()=>{const feet=document.querySelector('.visitor-feet'),a=feet?.getAnimations?.()[0];if(!a)return null;const t=(a.currentTime||0)%18000,round=Math.floor((a.currentTime||0)/18000);return t>18000*.45&&t<18000*.88?round:null};
+ hit.onclick=()=>{clearInterval(timer);const round=visit();
+  if(round===null){img.className='peep-img';img.style.backgroundImage='';img.style.backgroundPositionX=''}
+  else{img.className='peep-img is-guest';img.style.backgroundImage='url('+GUESTS[round%GUESTS.length]+')';let st=0;img.style.backgroundPositionX='0%';
+   timer=setInterval(()=>{st=Math.min(3,st+1);img.style.backgroundPositionX=(st*100/3)+'%';if(st===3)clearInterval(timer)},1600)}
+  view.showModal()};
+ view.addEventListener('click',()=>view.close());view.addEventListener('close',()=>clearInterval(timer));
+ addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(place));setInterval(place,1000);place()})();
