@@ -23,7 +23,7 @@ const server=http.createServer(async(req,res)=>{
   response=await handleApi(request,{...env,clientIP:req.socket.remoteAddress});
  }else{
   const pathname=decodeURIComponent(url.pathname);
-  const allowed=pathname==='/'||['/index.html','/style.css','/app.js','/cms.js','/cms-admin.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|ico|webm|mp4|woff2)$/.test(pathname);
+  const allowed=pathname==='/'||['/index.html','/style.css','/i18n.js','/app.js','/cms.js','/cms-admin.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|ico|webm|mp4|woff2)$/.test(pathname);
   if(!allowed||!['GET','HEAD'].includes(req.method))response=new Response('Не найдено',{status:404});
   else{const target=path.join(root,pathname==='/'?'index.html':pathname);response=await staticResponse(target,new Request(url,{method:req.method,headers:req.headers}))}
  }

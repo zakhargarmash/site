@@ -1,7 +1,7 @@
 const $=selector=>document.querySelector(selector);
 let currentArticle=null,routeVersion=0;
 let session={authenticated:false},adminData={posts:[],comments:[]},busy=false;
-const date=value=>new Date(value).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const date=value=>new Date(value).toLocaleString(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?'en-GB':'ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 function el(tag,text='',cls=''){const node=document.createElement(tag);node.textContent=text;if(cls)node.className=cls;return node}
 function toast(text,title,mark,tone){const box=$('#toast');box.replaceChildren();box.classList.toggle('rich',!!title);if(title){const body=el('span');body.append(el('small',title),el('b',text));box.append(el('span',mark||'!','toast-icon '+(tone||'')),body)}else box.textContent=text;box.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').hidden=true,5000)}
 async function api(path,method='GET',data){
