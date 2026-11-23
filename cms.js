@@ -12,7 +12,7 @@ function applySiteContent(c){
  const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div');body.append(el('b',f.name),el('small',f.status));row.append(el('i'),body);friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
  catalogData.splice(0,catalogData.length,...c.projects);renderCmsCatalog();
  const showcase=$('#cms-projects');showcase.replaceChildren();const shown=c.projects.filter(p=>p.kind!=='game');
- const openProject=p=>{const own=p.page&&$('#'+p.page+'-window');if(own){own.showModal();return}$('#project-title').textContent=p.name;$('#project-description').textContent=p.description;const status=$('#project-dialog .project-status');status.replaceChildren(el('span',p.status));if(p.url){const a=el('a','Открыть проект');a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';status.append(el('br'),a)}$('#project-dialog').showModal()};
+ const openProject=openProjectWindow;
  const image=(src,cls)=>{const img=el('img','',cls);img.src=src;img.alt='';img.loading='lazy';return img};
  const grid=el('div','','project-grid');const mark=(p,cls)=>p.icon?image(p.icon,cls):el('span',(p.name.trim()[0]||'?').toUpperCase(),cls+' symbol-empty');
  const fitRows=(sizes,cols=3,maxRows=3)=>{let rows=0,pos=0,n=0;for(const size of sizes){const span=Math.min(size,cols);if(pos+span>cols){rows++;pos=0}if(rows>=maxRows)break;n++;pos+=span;if(pos===cols){rows++;pos=0}}return {n,rows:rows+(pos?1:0)}};
@@ -33,8 +33,37 @@ function applySiteContent(c){
  const visible=c.visibility||{};for(const [key,selector] of Object.entries({profile:'.profile-header',quote:'.personal-description',playing:'.sidebar>.playing',badge:'.badge',projects:'#profile-projects',friends:'.friends'})){const node=$(selector);if(node)node.hidden=visible[key]===false||(key==='quote'&&!c.quote)}
  $('.sidebar>h2').hidden=visible.playing===false||!presence.title;$('.sidebar>.playing').hidden=visible.playing===false||!presence.line;$('.sidebar>h3').hidden=visible.friends===false||!c.friends.length;
 }
+// Окно проекта: своё (Причал, Дальше) или страница как в магазине Steam.
+const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+function openProjectWindow(p){const own=p.page&&$('#'+p.page+'-window');if(own){own.showModal();return}
+ const w=$('#store-window'),img=(src,cls)=>{const i=el('img','',cls);i.src=src;i.alt='';i.loading='lazy';return i};
+ const barIcon=w.querySelector('.sw-bar-icon');barIcon.hidden=!p.icon;if(p.icon)barIcon.src=p.icon;w.querySelector('.sw-bar-name').textContent=p.name;
+ w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
+ const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
+ const show=i=>{stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
+ thumbs.replaceChildren(...shots.map((src,i)=>{const b=el('button','','sw-thumb');b.type='button';b.setAttribute('aria-label','Скриншот '+(i+1));b.append(img(src,''));b.onclick=()=>show(i);return b}));
+ thumbs.hidden=shots.length<2;w.querySelector('.sw-top').classList.toggle('no-media',!shots.length);w.querySelector('.sw-media').hidden=!shots.length;if(shots.length)show(0);else stage.replaceChildren();
+ const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
+ w.querySelector('.sw-desc').textContent=p.description||'';
+ const reviews=lines(p.reviews).map(r=>{const bad=r.startsWith('-'),t=r.replace(/^[-+]\s*/,''),i=t.indexOf(':');return {bad,who:i>0?t.slice(0,i).trim():'Гость',text:i>0?t.slice(i+1).trim():t}});
+ w.querySelector('.sw-row-reviews').hidden=!reviews.length;const good=reviews.filter(r=>!r.bad).length;w.querySelector('.sw-reviews-count').textContent=reviews.length?good+' из '+reviews.length+' одобряют':'';
+ w.querySelector('.sw-row-release').hidden=!p.release&&!p.status;w.querySelector('.sw-release').textContent=p.release||p.status||'';
+ const tags=String(p.tags||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-tags-box').hidden=!tags.length;w.querySelector('.sw-tags').replaceChildren(...tags.map(t=>el('span',t,'sw-tag')));
+ w.querySelector('.sw-buy-title').textContent='Скачать «'+p.name+'»';const stores=w.querySelector('.sw-stores');stores.replaceChildren();
+ const storeLink=(href,label)=>{const a=el('a','','sw-store');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.append(el('small','Скачать в'),el('b',label));return a};
+ if(p.gplay)stores.append(storeLink(p.gplay,'Google Play'));if(p.rustore)stores.append(storeLink(p.rustore,'RuStore'));if(p.url&&!p.gplay&&!p.rustore){const a=el('a','Открыть','sw-store sw-store-plain');a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';stores.append(a)}
+ if(!stores.children.length){const soon=el('span','','sw-store is-soon');soon.append(el('small',p.status||'Скоро'),el('b','Google Play'));stores.append(soon)}
+ w.querySelector('.sw-price').hidden=!p.gplay&&!p.rustore&&!p.url;
+ w.querySelector('.sw-about-text').replaceChildren(...lines(p.about||p.description).map(t=>el('p',t)));w.querySelector('.sw-features').replaceChildren(...lines(p.features).map(t=>el('li',t)));
+ const specs=lines(p.specs).map(t=>{const i=t.indexOf(':');return i>0?[t.slice(0,i).trim(),t.slice(i+1).trim()]:['',t]});w.querySelector('.sw-specs-box').hidden=!specs.length;
+ w.querySelector('.sw-specs').replaceChildren(...specs.map(([k,v])=>{const d=el('div');d.append(el('dt',k?k+':':''),el('dd',v));return d}));
+ w.querySelector('.sw-reviews-box').hidden=!reviews.length;w.querySelector('.sw-reviews').replaceChildren(...reviews.map(r=>{const card=el('article','','sw-review'+(r.bad?' is-bad':'')),head=el('div','','sw-review-head');head.append(el('span',r.bad?'👎':'👍','sw-thumbmark'),el('b',r.bad?'Не рекомендую':'Рекомендую'),el('small',r.who));card.append(head,el('p',r.text));return card}));
+ const more=(siteContent?.projects||[]).filter(x=>x!==p&&x.name!==p.name&&x.visible!==false).slice(0,4);w.querySelector('.sw-more-box').hidden=!more.length;
+ w.querySelector('.sw-more').replaceChildren(...more.map(x=>{const b=el('button','','sw-more-item');b.type='button';b.append(x.icon?img(x.icon,''):el('span',(x.name.trim()[0]||'?').toUpperCase(),'sw-more-letter'),el('span',x.name));b.onclick=()=>openProjectWindow(x);return b}));
+ w.querySelector('.sw-body').scrollTop=0;if(!w.open)w.showModal()}
+document.addEventListener('DOMContentLoaded',()=>{const w=$('#store-window');if(!w)return;w.querySelector('.sw-close').onclick=()=>w.close();w.addEventListener('click',e=>{if(e.target===w)w.close()})});
 function renderCmsCatalog(filter='all'){
- const catalog=$('#catalog');catalog.replaceChildren();for(const p of catalogData.filter(p=>filter==='all'||p.kind===filter)){const row=el('article','','catalog-item'),icon=el('span','','catalog-icon');if(p.icon){const img=el('img');img.src=p.icon;img.alt='';img.loading='lazy';icon.append(img)}const body=el('div');body.append(el('h3',p.name),el('p',p.description),el('span',p.kind==='game'?'Игра':'Приложение','tag'),el('span',p.status,'tag'));if(p.url){const a=el('a','Открыть проект');a.href=p.url;a.rel='noopener noreferrer';a.target='_blank';body.append(el('br'),a)}row.append(icon,body);catalog.append(row)}
+ const catalog=$('#catalog');catalog.replaceChildren();for(const p of catalogData.filter(p=>filter==='all'||p.kind===filter)){const row=el('article','','catalog-item'),icon=el('span','','catalog-icon');if(p.icon){const img=el('img');img.src=p.icon;img.alt='';img.loading='lazy';icon.append(img)}const body=el('div');body.append(el('h3',p.name),el('p',p.description),el('span',p.kind==='game'?'Игра':'Приложение','tag'),el('span',p.status,'tag'));row.append(icon,body);row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Открыть «'+p.name+'»');row.onclick=()=>openProjectWindow(p);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProjectWindow(p)}};catalog.append(row)}
 }
 document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderCmsCatalog(button.dataset.filter)});
 let cmsEditorPromise;
