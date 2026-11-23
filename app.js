@@ -84,3 +84,10 @@ for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySel
 // Подсветка текущего раздела в верхней полосе.
 function syncTopNav(){const key=(location.hash.replace('#','')||'profile').split('/')[0];const map={article:'blog'};const cur=map[key]||key;document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('is-on',a.dataset.nav===cur||(cur!=='projects'&&cur!=='blog'&&cur!=='support'&&a.dataset.nav==='profile')))}
 addEventListener('hashchange',syncTopNav);syncTopNav();
+
+// Кривотолки начинаются на втором экране: открыл сайт — видишь профиль и витрину, без нагромождения.
+const placeComments=()=>{const panel=document.querySelector('.comments-panel'),screen=panel?.parentElement;if(!panel)return;
+ if(innerWidth<=760||document.body.classList.contains('inner-page')){screen.style.removeProperty('--fold');return}
+ screen.style.setProperty('--fold','0px');const top=panel.getBoundingClientRect().top+scrollY;screen.style.setProperty('--fold',Math.max(0,Math.round(innerHeight+8-top))+'px')};
+window.__placeComments=placeComments;addEventListener('resize',placeComments);addEventListener('hashchange',()=>requestAnimationFrame(placeComments));
+if(window.ResizeObserver){const target=document.querySelector('[data-screen="profile"]>.layout');if(target)new ResizeObserver(placeComments).observe(target)}placeComments();
