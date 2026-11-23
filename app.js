@@ -96,7 +96,7 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
 // Стучит каждый раз по-разному. Не подошёл к глазку — он так и не узнает.
 (()=>{const scene=document.querySelector('.scene'),feet=document.querySelector('.visitor-feet'),hit=document.querySelector('.peep-hit'),view=document.querySelector('#peep-view'),art=document.querySelector('.scene-art');
  if(!scene||!feet||!hit||!view||!art)return;
- const GUEST={sheet:'assets/peep-long-anim-7de04eafa4.png',frames:64,cls:'is-long'};// пока всегда Длинный; потом — случайный из нескольких
+ const GUEST={sheet:'assets/peep-long-anim-d24266d82a.png',frames:104,cls:'is-long'};// пока всегда Длинный; потом — случайный из нескольких
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],wait=ms=>new Promise(r=>setTimeout(r,ms));
  let state='off';const set=s=>{state=s;scene.classList.toggle('v-here',s==='here')};
  const pos=(fx,fo)=>{feet.style.setProperty('--fx',fx+'cqw');feet.style.setProperty('--fo',fo)};
@@ -120,7 +120,7 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
  // Глазок
  const img=view.querySelector('.peep-img');let timer=0;
  const place=()=>{const r=art.getBoundingClientRect();hit.classList.toggle('is-on',!!document.querySelector('.scene.is-izba')&&r.width>0);hit.style.left=(r.left+r.width*.9153)+'px';hit.style.top=(r.top+r.height*.5115)+'px'};
- hit.onclick=()=>{clearInterval(timer);if(state==='off'){img.className='peep-img'}else{img.className='peep-img is-guest';let f=0,dir=1;const last=GUEST.frames-1,loop=48;
+ hit.onclick=()=>{clearInterval(timer);if(state==='off'){img.className='peep-img'}else{img.className='peep-img is-guest';let f=0,dir=1;const last=GUEST.frames-1,loop=96;
    const show=()=>img.style.backgroundPositionX=(f*100/last)+'%';show();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;show()},125)}
   view.showModal()};
  view.addEventListener('click',()=>view.close());view.addEventListener('close',()=>clearInterval(timer));
