@@ -14,7 +14,7 @@ function syncBar(text){const state=$('#cms-state');state.textContent=text||(dirt
 // ---------- поля ----------
 let fieldIndex=0;
 // Тексты сайта на английском: тот же редактор, поля «_en». Пустое поле — на сайте показывается русский текст.
-let editLang='ru';const TR=new Set(['description','badgeTitle','badgeText','name','status','statuses','quotes','playing','nightLines','morningLines','tags','about','features','specs','reviews','release']);
+let editLang='ru';const TR=new Set(['description','badgeTitle','badgeText','name','status','statuses','quotes','playing','nightLines','morningLines','tags','about','features','specs','reviews','release','traits']);
 function field(parent,obj,key,label,type='text',options){const en=editLang==='en'&&TR.has(key)&&!options&&type!=='number'&&obj!==settings.content.profile||editLang==='en'&&obj===settings.content.profile&&['description','badgeTitle','badgeText'].includes(key);const ruKey=key;if(en)key=key+'_en';
  const wrap=el('label','','adm-field'+(en?' is-en':'')),id='adm-f'+fieldIndex++;wrap.append(el('span',en?label+' · English':label,'adm-label'));let control;
  if(options){control=el('select');for(const [value,name] of options){const o=el('option',name);o.value=value;control.append(o)}}
@@ -25,8 +25,10 @@ function storeFields(side,pr,cardShots){const box=el('div','','adm-store');box.a
  const hint=(control,text)=>{control.closest('label').append(el('small',text,'adm-hint'));return control};
  hint(field(box,pr,'gplay','Ссылка на Google Play (https://)','url'),'Пока пусто — на странице будет «'+(pr.status||'Скоро')+' · Google Play».');
  field(box,pr,'rustore','Ссылка на RuStore (https://)','url');
+ field(box,pr,'privacy','Политика конфиденциальности (https://)','url');field(box,pr,'terms','Условия использования (https://)','url');
  hint(field(box,pr,'release','Дата выхода'),'Например: 12 марта 2027. Пусто — покажем статус.');
  hint(field(box,pr,'tags','Метки'),'Через запятую: Хоррор, Напоминания, Пиксель-арт');
+ hint(field(box,pr,'traits','Особенности'),'Через запятую, справа на странице: Виджеты, Работает без интернета, Достижения');
  hint(field(box,pr,'about','Подробно о приложении','textarea'),'Каждый абзац с новой строки.');
  hint(field(box,pr,'features','Возможности','textarea'),'Каждая возможность с новой строки.');
  hint(field(box,pr,'specs','Системные требования','textarea'),'Каждая строка — «Что: значение». Например: Нервы: крепкие');
