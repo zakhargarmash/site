@@ -23,7 +23,7 @@ function field(parent,obj,key,label,type='text',options){const en=editLang==='en
 // Поля страницы «как в Steam». Пустые разделы на сайте не показываются.
 function storeFields(side,pr,cardShots){const box=el('div','','adm-store');box.append(el('h4','Страница как в Steam','adm-store-title'),el('p','Что не заполнено — на странице не появится.','adm-hint'));side.append(box);
  const hint=(control,text)=>{control.closest('label').append(el('small',text,'adm-hint'));return control};
- hint(field(box,pr,'gplay','Ссылка на Google Play (https://)','url'),'Пока пусто — на странице будет «'+(pr.status||'Скоро')+' · Google Play».');
+ hint(field(box,pr,'gplay','Ссылка на Google Play (https://)','url'),'Пока пусто — на странице будет «Google Play — скоро».');
  field(box,pr,'rustore','Ссылка на RuStore (https://)','url');
  field(box,pr,'privacy','Политика конфиденциальности (https://)','url');field(box,pr,'terms','Условия использования (https://)','url');
  hint(field(box,pr,'release','Дата выхода'),'Например: 12 марта 2027. Пусто — покажем статус.');

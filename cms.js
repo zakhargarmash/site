@@ -47,22 +47,21 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
  const show=i=>{stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
  thumbs.replaceChildren(...shots.map((src,i)=>{const b=el('button','','sw-thumb');b.type='button';b.setAttribute('aria-label','Скриншот '+(i+1));b.append(img(src,''));b.onclick=()=>show(i);return b}));
- thumbs.hidden=shots.length<2;w.querySelector('.sw-top').classList.toggle('no-media',!shots.length);w.querySelector('.sw-media').hidden=!shots.length;if(shots.length)show(0);else stage.replaceChildren();
+ thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'));
  const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
- w.querySelector('.sw-desc').textContent=p.description||'';
+ w.querySelector('.sw-capsule-name').textContent=p.name;w.querySelector('.sw-desc').textContent=p.description||'';
  const reviews=lines(p.reviews).map(r=>{const bad=r.startsWith('-'),t=r.replace(/^[-+]\s*/,''),i=t.indexOf(':');return {bad,who:i>0?t.slice(0,i).trim():'Гость',text:i>0?t.slice(i+1).trim():t}});
- w.querySelector('.sw-row-reviews').hidden=!reviews.length;const good=reviews.filter(r=>!r.bad).length;w.querySelector('.sw-reviews-count').textContent=reviews.length?good+' из '+reviews.length+' одобряют':'';
+ w.querySelector('.sw-row-reviews').hidden=!reviews.length;const good=reviews.filter(r=>!r.bad).length;const share=reviews.length?good/reviews.length:0,mood=share>=.8?['Очень положительные','good']:share>=.6?['В основном положительные','good']:share>=.4?['Смешанные','mixed']:['Крайне тревожные','bad'];const rc=w.querySelector('.sw-reviews-count');rc.textContent=reviews.length?mood[0]+' ('+reviews.length+')':'';rc.className='sw-reviews-count is-'+mood[1];
  w.querySelector('.sw-row-release').hidden=!p.release&&!p.status;w.querySelector('.sw-release').textContent=p.release||p.status||'';
- const tags=String(p.tags||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-tags-box').hidden=!tags.length;w.querySelector('.sw-tags').replaceChildren(...tags.map(t=>el('span',t,'sw-tag')));
+ const tags=String(p.tags||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-tags').hidden=!tags.length;w.querySelector('.sw-tags').replaceChildren(...tags.map(t=>el('span',t,'sw-tag')));
  w.querySelector('.sw-buy-title').textContent='Скачать «'+p.name+'»';const stores=w.querySelector('.sw-stores');stores.replaceChildren();
- const storeLink=(href,label)=>{const a=el('a','','sw-store');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.append(el('small','Скачать в'),el('b',label));return a};
- if(p.gplay)stores.append(storeLink(p.gplay,'Google Play'));if(p.rustore)stores.append(storeLink(p.rustore,'RuStore'));if(p.url&&!p.gplay&&!p.rustore){const a=el('a','Открыть','sw-store sw-store-plain');a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';stores.append(a)}
- if(!stores.children.length){const soon=el('span','','sw-store is-soon');soon.append(el('small',p.status||'Скоро'),el('b','Google Play'));stores.append(soon)}
- w.querySelector('.sw-price').hidden=!p.gplay&&!p.rustore&&!p.url;
+ const storeLink=(href,label)=>{const a=el('a',label,'sw-store');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
+ if(p.gplay)stores.append(storeLink(p.gplay,'Google Play'));if(p.rustore)stores.append(storeLink(p.rustore,'RuStore'));if(p.url&&!p.gplay&&!p.rustore){const a=el('a','Открыть','sw-store');a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';stores.append(a)}
+ if(!stores.children.length)stores.append(el('span','Google Play — скоро','sw-store is-soon'));
  w.querySelector('.sw-about-text').replaceChildren(...lines(p.about||p.description).map(t=>el('p',t)));w.querySelector('.sw-features').replaceChildren(...lines(p.features).map(t=>el('li',t)));
  const specs=lines(p.specs).map(t=>{const i=t.indexOf(':');return i>0?[t.slice(0,i).trim(),t.slice(i+1).trim()]:['',t]});w.querySelector('.sw-specs-box').hidden=!specs.length;
  w.querySelector('.sw-specs').replaceChildren(...specs.map(([k,v])=>{const d=el('div');d.append(el('dt',k?k+':':''),el('dd',v));return d}));
- w.querySelector('.sw-reviews-box').hidden=!reviews.length;w.querySelector('.sw-reviews').replaceChildren(...reviews.map(r=>{const card=el('article','','sw-review'+(r.bad?' is-bad':'')),head=el('div','','sw-review-head');head.append(el('span',r.bad?'👎':'👍','sw-thumbmark'),el('b',r.bad?'Не рекомендую':'Рекомендую'),el('small',r.who));card.append(head,el('p',r.text));return card}));
+ w.querySelector('.sw-reviews-box').hidden=!reviews.length;w.querySelector('.sw-reviews').replaceChildren(...reviews.map(r=>{const card=el('article','','sw-review'+(r.bad?' is-bad':'')),head=el('div','','sw-review-head');const txt=el('div');txt.append(el('b',r.bad?'Не рекомендую':'Рекомендую'),el('small',r.who));head.append(el('span',r.bad?'👎':'👍','sw-thumbmark'),txt);card.append(head,el('p',r.text));return card}));
  const more=(siteContent?.projects||[]).filter(x=>x!==p&&x.name!==p.name&&x.visible!==false).slice(0,4);w.querySelector('.sw-more-box').hidden=!more.length;
  w.querySelector('.sw-more').replaceChildren(...more.map(x=>{const b=el('button','','sw-more-item');b.type='button';b.append(x.icon?img(x.icon,''):el('span',(x.name.trim()[0]||'?').toUpperCase(),'sw-more-letter'),el('span',x.name));b.onclick=()=>openProjectWindow(x);return b}));
  const traits=String(p.traits||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-traits-box').hidden=!traits.length;w.querySelector('.sw-traits').replaceChildren(...traits.map(t=>el('li',t)));
