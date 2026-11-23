@@ -80,6 +80,9 @@
 /assets/peep-kilka-anim-3116113838.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/peep-krol-anim-d6409d24b9.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/peep-lich-anim-9c97e5ffb1.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -165,6 +168,9 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-kilka-124b09689f.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-krol-669cc7806f.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-lich-95175e0c6c.png
