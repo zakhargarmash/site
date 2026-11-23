@@ -114,7 +114,7 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
 
  // Фон
  const bg=pane('bg','Фон','Картинка за профилем и затемнение.');const bgrid=el('div','','adm-grid');bg.append(bgrid);
- field(bgrid,c.appearance,'background','Фон','text',[['assets/izba-f2c94fe160.webp','Изба'],...settings.media.map(m=>['/api/media/'+m.id,m.name+' (загруженная)'])]);field(bgrid,c.appearance,'shade','Затемнение, 0–80','number');sizeHint(media(bgrid,c.appearance,'frame','Рамка поверх фото'),'166 × 166 поверх фото','1024 × 1024, прозрачная середина');
+ field(bgrid,c.appearance,'background','Фон','text',[['assets/izba-c2f884da1e.webp','Изба'],...settings.media.map(m=>['/api/media/'+m.id,m.name+' (загруженная)'])]);field(bgrid,c.appearance,'shade','Затемнение, 0–80','number');sizeHint(media(bgrid,c.appearance,'frame','Рамка поверх фото'),'166 × 166 поверх фото','1024 × 1024, прозрачная середина');
 
  // Фразы
  const quote=pane('quote','Фразы','Под профилем. При каждом заходе показывается одна случайная.','quote');rowList(quote,c,'quotes','Добавить фразу','Фраза');
