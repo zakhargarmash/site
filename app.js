@@ -96,7 +96,7 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
 // Стучит каждый раз по-разному. Не подошёл к глазку — он так и не узнает.
 (()=>{const scene=document.querySelector('.scene'),feet=document.querySelector('.visitor-feet'),hit=document.querySelector('.peep-hit'),view=document.querySelector('#peep-view'),art=document.querySelector('.scene-art');
  if(!scene||!feet||!hit||!view||!art)return;
- const GUEST={sheet:'assets/peep-long-anim-d24266d82a.png',frames:104,cls:'is-long'};// пока всегда Длинный; потом — случайный из нескольких
+ const sheet=new Image();const GUEST={sheet:'assets/peep-long-anim-47de05557a.png',frames:104,cls:'is-long'};// пока всегда Длинный; потом — случайный из нескольких
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],wait=ms=>new Promise(r=>setTimeout(r,ms));
  let state='off';const set=s=>{state=s;scene.classList.toggle('v-here',s==='here')};
  const pos=(fx,fo)=>{feet.style.setProperty('--fx',fx+'cqw');feet.style.setProperty('--fo',fo)};
@@ -105,7 +105,7 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
   for(let i=0;i<n;i++){const p=Math.max(1,Math.min(3,power+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));scene.classList.add('hit-'+p);if(p===3){scene.classList.remove('dusting');void scene.offsetWidth;scene.classList.add('dusting')}
    await wait(110);scene.classList.remove('hit-1','hit-2','hit-3');await wait(rhythm[i%rhythm.length]+rnd(-40,40))}}
  async function run(){const t0=performance.now(),arrive=rnd(5,28)*1000,leave=Math.min(58000,arrive+rnd(22000,30000));
-  await wait(arrive);new Image().src=GUEST.sheet;feet.classList.add(GUEST.cls);set('walk');pos(14,1);await walk(14,0,1,1);set('here');
+  await wait(arrive);sheet.src=GUEST.sheet;feet.classList.add(GUEST.cls);set('walk');pos(14,1);await walk(14,0,1,1);set('here');
   const until=t=>performance.now()-t0<leave-t;
   await wait(rnd(800,1800));await knock();
   let second=Math.random()<.6,peeked=false;
@@ -120,8 +120,11 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
  // Глазок
  const img=view.querySelector('.peep-img');let timer=0;
  const place=()=>{const r=art.getBoundingClientRect();hit.classList.toggle('is-on',!!document.querySelector('.scene.is-izba')&&r.width>0);hit.style.left=(r.left+r.width*.9153)+'px';hit.style.top=(r.top+r.height*.5115)+'px'};
- hit.onclick=()=>{clearInterval(timer);if(state==='off'){img.className='peep-img'}else{img.className='peep-img is-guest';let f=0,dir=1;const last=GUEST.frames-1,loop=96;
-   const show=()=>img.style.backgroundPositionX=(f*100/last)+'%';show();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;show()},125)}
+ const cv=view.querySelector('.peep-canvas'),ctx=cv.getContext('2d');
+ hit.onclick=()=>{clearInterval(timer);const guest=state!=='off';img.hidden=guest;cv.hidden=!guest;
+  if(guest){if(!sheet.src)sheet.src=GUEST.sheet;let f=0,dir=1;const last=GUEST.frames-1,loop=96;ctx.imageSmoothingEnabled=false;
+   const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};draw();
+   timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}
   view.showModal()};
  view.addEventListener('click',()=>view.close());view.addEventListener('close',()=>clearInterval(timer));
  addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(place));setInterval(place,1000);place()})();
