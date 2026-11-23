@@ -687,3 +687,6 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .peep-canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 
 .adm-guest-n{width:22px;color:#8f98a0;font-size:13px;text-align:right}.adm-guest-name{flex:1;font-weight:400;color:#dfe3e6}.adm-guest .adm-switch{margin-left:auto}.adm-guest.is-off .adm-guest-name{color:#6b7580;text-decoration:line-through}
+
+.peep-view.is-flicker .peep-lens{animation:lens-flicker 1.1s steps(1)}@keyframes lens-flicker{0%{filter:none}10%{filter:brightness(.15)}22%{filter:none}34%{filter:brightness(.08)}52%{filter:none}68%{filter:brightness(.3)}80%{filter:none}}
+.scene.v-lamp .light-lamp{animation:lamp-out 1.1s steps(1)}@keyframes lamp-out{0%{opacity:.6}10%{opacity:0}22%{opacity:.7}34%{opacity:0}52%{opacity:.6}68%{opacity:.1}80%{opacity:.6}}
