@@ -29,7 +29,7 @@ function applySiteContent(c){
 
  let frame=$('.cms-avatar-frame');if(!frame){frame=image('','cms-avatar-frame');$('.avatar-slot').append(frame)}frame.hidden=!c.appearance.frame;if(c.appearance.frame)frame.src=c.appearance.frame;
  let shade=$('.cms-shade');if(!shade){shade=el('div','','cms-shade');$('.scene').append(shade)}shade.style.opacity=String(c.appearance.shade/100);
- const bg=c.appearance.background;if(backgroundVideo.dataset.src!==bg){backgroundVideo.pause();backgroundVideo.removeAttribute('src');backgroundVideo.dataset.src=bg;backgroundVideo.poster=c.appearance.poster;syncBackground()}else backgroundVideo.poster=c.appearance.poster;
+ const bg=c.appearance.background||'assets/izba-f2c94fe160.webp',pic=$('.profile-image-bg');if(pic.getAttribute('src')!==bg)pic.src=bg;
  const visible=c.visibility||{};for(const [key,selector] of Object.entries({profile:'.profile-header',quote:'.personal-description',playing:'.sidebar>.playing',badge:'.badge',projects:'#profile-projects',friends:'.friends'})){const node=$(selector);if(node)node.hidden=visible[key]===false||(key==='quote'&&!c.quote)}
  $('.sidebar>h2').hidden=visible.playing===false||!presence.title;$('.sidebar>.playing').hidden=visible.playing===false||!presence.line;$('.sidebar>h3').hidden=visible.friends===false||!c.friends.length;
 }

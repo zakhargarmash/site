@@ -5,28 +5,31 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
+/assets/dalshe-card-6c9b6849e1.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/dalshe-courses-8d5d1b0135.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/dalshe-home-9230f7e7e8.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/dalshe-icon-292b76f986.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/izba-f2c94fe160.webp
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/logo-love-40-71d07b0452.webp
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/logo-love-80-53c31664e9.webp
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/logo-love-16-6f32245979.png
+/assets/onest-400-7c920ad12f.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/logo-love-32-c36689fda1.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/logo-love-180-dd4c194cba.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/favicon-love-ccd1e96924.ico
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/profile-background-255cd2ea10.webm
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/profile-video-poster-c61ba73d8d.webp
+/assets/onest-500-ef756d3723.woff2
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/photo-logo-16-7e2f3597e6.png
@@ -41,7 +44,7 @@
 /assets/photo-logo-fe865ff5e8.ico
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/profile-background-255cd2ea10.mp4
+/assets/prichal-focus-bf882e1e0f.webp
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/prichal-home-b9b5369ff4.webp
@@ -50,37 +53,22 @@
 /assets/prichal-stats-3b77b49762.webp
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/prichal-focus-bf882e1e0f.webp
+/assets/roboto-bold-5d02f3bb10.woff2
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/roboto-light-8f358d6fa7.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/roboto-regular-31de12d355.woff2
-  Cache-Control: public, max-age=31536000, immutable
-
 /assets/roboto-medium-425fbadd7c.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/roboto-bold-5d02f3bb10.woff2
+/assets/roboto-regular-31de12d355.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/dalshe-card-6c9b6849e1.webp
+/assets/russo-cyrillic-ae0eadf1b0.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/dalshe-courses-8d5d1b0135.webp
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/dalshe-home-9230f7e7e8.webp
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/dalshe-icon-292b76f986.webp
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/onest-400-7c920ad12f.woff2
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/onest-500-ef756d3723.woff2
+/assets/russo-latin-8a6b754cd3.woff2
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/unbounded-900-fc5eabc777.woff2
