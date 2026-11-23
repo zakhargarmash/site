@@ -56,7 +56,13 @@
 /assets/onest-500-ef756d3723.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-cloak-anim-e95cf93448.png
+/assets/peep-cloak-anim-3a927a1b6b.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-coin-anim-2aeb000f78.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-curly-anim-725ae8edc2.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-dark-3329fe1242.png
@@ -65,28 +71,31 @@
 /assets/peep-forest-3826669e1d.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-guide-anim-b8de3a3ede.png
+/assets/peep-guide-anim-fc9cf5c523.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-jug-anim-15e89a64b3.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-listener-anim-0bd3afafc1.png
+/assets/peep-lich-anim-9c97e5ffb1.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-listener-anim-5efd86154d.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-long-anim-918dc4ae27.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-post-anim-996d359659.png
+/assets/peep-post-anim-51c932d3b4.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-qu-anim-d8cf652b54.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-quartal-anim-1f6b0a483f.png
+/assets/peep-quartal-anim-f2b24d6115.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-salesman-anim-b7e9fc749d.png
+/assets/peep-salesman-anim-ae4540ec7e.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-tall-anim-cfa33a42e5.png
@@ -137,10 +146,19 @@
 /assets/shadow-cloak-124b09689f.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/shadow-coin-95175e0c6c.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-curly-50b20b889d.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/shadow-guide-d0e1bb8245.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-jug-3b20a4dd53.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-lich-95175e0c6c.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/shadow-listener-9795f05b4d.png
