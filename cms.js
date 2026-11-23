@@ -40,7 +40,7 @@ document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{d
 let cmsEditorPromise;
 const originalSyncSession=syncSession;
 syncSession=async function(){await originalSyncSession();if(session.authenticated){if(!cmsEditorPromise)cmsEditorPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='cms-admin.js';s.onload=resolve;s.onerror=()=>{cmsEditorPromise=null;reject(new Error('Редактор не загрузился. Откройте управление ещё раз.'))};document.body.append(s)});await cmsEditorPromise;await window.loadSiteEditor()}};
-async function refreshSiteContent(){const result=await api('/site');applySiteContent(result.content)}
+async function refreshSiteContent(){const result=await api('/site'+(SITE_LANG==='en'?'?lang=en':''));applySiteContent(result.content)}
 // Предпросмотр из Логова: страница открыта внутри Логова (?preview), правки приходят сообщением.
 // Показать сайт в рамке может только Логово — это закреплено заголовком frame-ancestors.
 const previewMode=new URLSearchParams(location.search).has('preview')&&window.parent!==window;

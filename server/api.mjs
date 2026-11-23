@@ -28,7 +28,7 @@ export async function handleApi(request,env){
  const viaLogovo=await logovo(request,env);const session=viaLogovo||await authenticated(request,db);
  const clientKey=await digest(`${env.RATE_SECRET||''}:${env.clientIP||request.headers.get('CF-Connecting-IP')||'unknown'}`);
  if(method==='GET'&&path==='/api/session')return json({authenticated:session,name:session?admin?.name:null,setupRequired:!admin,setupAllowed:!admin&&!!(env.ALLOW_LOCAL_SETUP||env.SETUP_KEY)});
- if(method==='GET'&&path==='/api/site'){const settings=await readContent(db);return json({content:publicContent(settings.content)})}
+ if(method==='GET'&&path==='/api/site'){const settings=await readContent(db);const lang=new URL(request.url).searchParams.get('lang')==='en'?'en':'ru';return json({content:publicContent(settings.content,new Date(),lang)})}
  const mediaMatch=path.match(/^\/api\/media\/([a-f0-9-]{36})$/);
  if(method==='GET'&&mediaMatch){const file=await query('SELECT mime,data FROM media WHERE id=?',mediaMatch[1]).first();if(!file)throw new HttpError(404,'Файл не найден.');return new Response(Uint8Array.from(atob(file.data),c=>c.charCodeAt(0)),{headers:{'Content-Type':file.mime,'Cache-Control':'public, max-age=31536000, immutable'}})}
  if(method==='GET'&&path==='/api/posts')return json({posts:(await query("SELECT id,title,body,created_at,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 100").all()).results});
