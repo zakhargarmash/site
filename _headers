@@ -107,5 +107,8 @@
 /assets/unbounded-900-fc5eabc777.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-long-anim-f864de8d6c.png
+/assets/peep-long-anim-7de04eafa4.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/shadow-long-bb41c63b0f.png
   Cache-Control: public, max-age=31536000, immutable
