@@ -17,7 +17,7 @@
 /assets/dalshe-icon-292b76f986.webp
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/izba-night1-7fae2b4a47.webp
+/assets/izba-night1-162bca8b21.webp
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/logo-love-40-71d07b0452.webp
@@ -74,10 +74,10 @@
 /assets/unbounded-900-fc5eabc777.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/izba-night2-beaecf061e.webp
+/assets/izba-night2-856466ddc0.webp
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/izba-night3-9a5e91c373.webp
+/assets/izba-night3-6d451cb800.webp
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/smoke-px-514b700cc9.png
@@ -89,8 +89,14 @@
 /assets/light-lamp-5ae071a64b.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/light-moon-0572edcbfa.png
+/assets/light-moon-eba346db29.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/light-peep-9c69f092d4.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/feet-shadow-61776c2140.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-dark-61d7bbc7ef.png
   Cache-Control: public, max-age=31536000, immutable
