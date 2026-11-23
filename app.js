@@ -96,7 +96,7 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
 // Стучит каждый раз по-разному. Не подошёл к глазку — он так и не узнает.
 (()=>{const scene=document.querySelector('.scene'),feet=document.querySelector('.visitor-feet'),hit=document.querySelector('.peep-hit'),view=document.querySelector('#peep-view'),art=document.querySelector('.scene-art');
  if(!scene||!feet||!hit||!view||!art)return;
- const sheet=new Image();const GUEST={sheet:'assets/peep-long-anim-47de05557a.png',frames:104,cls:'is-long'};// пока всегда Длинный; потом — случайный из нескольких
+ const sheet=new Image();const GUESTS=[{sheet:'assets/peep-long-anim-918dc4ae27.png',frames:121,loop:113,cls:'is-long'},{sheet:'assets/peep-cloak-anim-6a3b3111f2.png',frames:104,loop:96,cls:'is-cloak'},{sheet:'assets/peep-post-anim-180183586c.png',frames:104,loop:96,cls:'is-post'}];const GUEST=GUESTS[Math.floor(Math.random()*GUESTS.length)];// один случайный гость на заход, грузится только он
  const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],wait=ms=>new Promise(r=>setTimeout(r,ms));
  let state='off';const set=s=>{state=s;scene.classList.toggle('v-here',s==='here')};
  const pos=(fx,fo)=>{feet.style.setProperty('--fx',fx+'cqw');feet.style.setProperty('--fo',fo)};
@@ -122,7 +122,7 @@ if(window.ResizeObserver){const target=document.querySelector('[data-screen="pro
  const place=()=>{const r=art.getBoundingClientRect();hit.classList.toggle('is-on',!!document.querySelector('.scene.is-izba')&&r.width>0);hit.style.left=(r.left+r.width*.9153)+'px';hit.style.top=(r.top+r.height*.5115)+'px'};
  const cv=view.querySelector('.peep-canvas'),ctx=cv.getContext('2d');
  hit.onclick=()=>{clearInterval(timer);const guest=state!=='off';img.hidden=guest;cv.hidden=!guest;
-  if(guest){if(!sheet.src)sheet.src=GUEST.sheet;let f=0,dir=1;const last=GUEST.frames-1,loop=96;ctx.imageSmoothingEnabled=false;
+  if(guest){if(!sheet.src)sheet.src=GUEST.sheet;let f=0,dir=1;const last=GUEST.frames-1,loop=GUEST.loop;ctx.imageSmoothingEnabled=false;
    const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};draw();
    timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}
   view.showModal()};

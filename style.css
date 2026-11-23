@@ -659,7 +659,7 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 /* Визит гостя ведёт скрипт: один раз за заход, в случайный момент. Здесь только как он выглядит. */
 .profile-image-bg{image-rendering:pixelated}
 .visitor-feet{animation:none!important;opacity:var(--fo,0);background-position-x:var(--fx,14cqw);background-repeat:no-repeat}
-.visitor-feet.is-long{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-long-bb41c63b0f.png)}
+.visitor-feet.is-long{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-long-bb41c63b0f.png)}.visitor-feet.is-cloak{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-cloak-124b09689f.png)}.visitor-feet.is-post{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-post-3cb9aa2974.png)}
 .visitor-peep{animation:none!important;opacity:0;transition:opacity .3s steps(3)}
 .scene.v-peeking .visitor-peep{opacity:1}
 .scene.v-here .light-peep,.scene.v-peeking .light-peep{animation:none;opacity:0}
