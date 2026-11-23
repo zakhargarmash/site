@@ -94,8 +94,8 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
  profile.append(el('h4','Другие имена','adm-h4'));rowList(profile,p,'aliases','Добавить имя','Имя',20);
 
  // Фон
- const bg=pane('bg','Фон','Видео за профилем, картинка до его загрузки и затемнение.');const bgrid=el('div','','adm-grid');bg.append(bgrid);
- field(bgrid,c.appearance,'background','Видеофон','text',[['assets/profile-background-255cd2ea10.webm','Текущий фон']]);field(bgrid,c.appearance,'shade','Затемнение, 0–80','number');sizeHint(media(bgrid,c.appearance,'poster','Картинка до загрузки видео'),'весь экран','1920 × 1080');sizeHint(media(bgrid,c.appearance,'frame','Рамка поверх фото'),'166 × 166 поверх фото','1024 × 1024, прозрачная середина');
+ const bg=pane('bg','Фон','Картинка или видео за профилем и затемнение.');const bgrid=el('div','','adm-grid');bg.append(bgrid);
+ field(bgrid,c.appearance,'background','Фон','text',[['assets/hallway-2152c94a7a.webp','Прихожая (картинка)'],['assets/profile-background-255cd2ea10.webm','Побережье (видео)'],...settings.media.map(m=>['/api/media/'+m.id,m.name+' (загруженная)'])]);field(bgrid,c.appearance,'shade','Затемнение, 0–80','number');sizeHint(media(bgrid,c.appearance,'poster','Картинка до загрузки видео'),'весь экран','1920 × 1080');sizeHint(media(bgrid,c.appearance,'frame','Рамка поверх фото'),'166 × 166 поверх фото','1024 × 1024, прозрачная середина');
 
  // Фразы
  const quote=pane('quote','Фразы','Под профилем. При каждом заходе показывается одна случайная.','quote');rowList(quote,c,'quotes','Добавить фразу','Фраза');

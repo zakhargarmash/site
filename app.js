@@ -35,9 +35,6 @@ async function loadAdmin(){
  renderSupport();
 }
 $('#post-form').onsubmit=async event=>{event.preventDefault();const button=event.target.querySelector('button');button.disabled=true;$('#admin-status').classList.remove('error');try{const id=$('#post-id').value,data={title:$('#post-title').value.trim(),body:$('#post-body').value.trim(),status:$('#post-state').value};await api('/admin/posts'+(id?'/'+id:''),id?'PATCH':'POST',data);resetPost();await Promise.all([loadAdmin(),refreshPublic()]);if(currentArticle)await loadArticle(currentArticle);$('#admin-status').textContent='Запись сохранена.';toast('Запись сохранена')}catch(error){showError($('#admin-status'),error)}finally{button.disabled=false}};
-function markFriendSent(){const button=$('#friend');button.textContent='Заявка отправлена…';button.disabled=true;button.classList.add('sent')}
-try{if(localStorage.getItem('spm-friend'))markFriendSent()}catch{}
-$('#friend').onclick=()=>{markFriendSent();try{localStorage.setItem('spm-friend','1')}catch{}closeMenu();friendLinks.hidden=false;toast('Zakhar рассматривает. Среднее время ответа: 3–5 лет.','Заявка в друзья','?')};
 document.querySelectorAll('[data-close-dialog]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
 refreshPublic();
 
@@ -48,16 +45,6 @@ document.querySelectorAll('[data-project]').forEach(button=>button.addEventListe
  $('#project-dialog').showModal();
 }));
 document.querySelectorAll('#project-dialog button').forEach(button=>button.onclick=()=>$('#project-dialog').close());
-const menu=$('#profile-menu');
-const friendLinks=$('#friend-links');
-function closeMenu(){menu.hidden=true;$('#more').setAttribute('aria-expanded','false')}
-function closePopups(){closeMenu();friendLinks.hidden=true}
-$('#more').onclick=()=>{friendLinks.hidden=true;menu.hidden=!menu.hidden;$('#more').setAttribute('aria-expanded',String(!menu.hidden))};
-const menuJokes={report:['Я тоже на себя жалуюсь. Рассмотрим вместе.','Жалоба принята','!','red'],block:['Я всё ещё здесь. Как и ты.','Попытка засчитана','×','grey']};
-menu.querySelectorAll('[data-menu-joke]').forEach(button=>button.onclick=()=>{closeMenu();toast(...menuJokes[button.dataset.menuJoke])});
-document.addEventListener('click',event=>{if(!event.target.closest('.friend-actions'))closePopups()});
-document.querySelectorAll('#profile-menu a,#friend-links a').forEach(a=>a.addEventListener('click',closePopups));
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closePopups()});
 const catalogData=[];
 function renderCatalog(filter='all'){
  const catalog=$('#catalog');catalog.replaceChildren();for(const project of catalogData.filter(p=>filter==='all'||p.kind===filter)){
@@ -79,7 +66,7 @@ const sectionTitles={profile:'Профиль',projects:'Мои проекты',b
 function route(){
  const hash=location.hash.slice(1),postMatch=hash.match(/^post\/([a-f0-9-]{36})$/);let screen=postMatch?'article':Object.hasOwn(sectionTitles,hash)?hash:'profile';const previous=currentArticle;currentArticle=postMatch?postMatch[1]:null;
  document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.title=(sectionTitles[screen]||'Запись')+' · Zakhar Garmash';document.querySelectorAll('nav a').forEach(a=>{const selected=a.hash==='#'+(screen==='article'?'blog':screen);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- closeMenu();if(currentArticle){if(currentArticle!==previous){$('#article-comment-form').reset();$('#article-send').disabled=true;$('#article-comment-status').textContent='';$('#article-comment-list').replaceChildren()}loadArticle(currentArticle)}else routeVersion++;window.scrollTo(0,0);
+ if(currentArticle){if(currentArticle!==previous){$('#article-comment-form').reset();$('#article-send').disabled=true;$('#article-comment-status').textContent='';$('#article-comment-list').replaceChildren()}loadArticle(currentArticle)}else routeVersion++;window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
 document.querySelectorAll('[data-joke]').forEach(button=>button.onclick=()=>toast(button.dataset.joke));
@@ -91,6 +78,7 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let backgroundPaused=false; // фон включён по умолчанию; посетитель может поставить его на паузу кнопкой
 function syncBackground(){
  const profileVisible=!document.body.classList.contains('inner-page');
+ const isImage=/\.(webp|png|jpe?g)$/.test(backgroundVideo.dataset.src||'')||/^\/api\/media\//.test(backgroundVideo.dataset.src||'');const pic=document.querySelector('.profile-image-bg');pic.hidden=!isImage;backgroundVideo.hidden=isImage;if(isImage){pic.src=backgroundVideo.dataset.src;backgroundVideo.pause();return}
  if(!backgroundPaused&&profileVisible){
   if(!backgroundVideo.getAttribute('src'))backgroundVideo.src=videoSource(backgroundVideo.dataset.src);
   backgroundVideo.muted=true;
@@ -130,3 +118,9 @@ for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySel
  win.querySelector('.pw-close').onclick=()=>win.close();
  win.addEventListener('click',event=>{if(event.target===win)win.close();else if(!event.target.closest('.pw-stores'))closeStores()});
  win.addEventListener('close',closeStores)}
+
+// Достижение «Зашёл на этот сайт» — один раз на браузер.
+(()=>{let seen=false;try{seen=!!localStorage.getItem('spm-visit');localStorage.setItem('spm-visit','1')}catch{seen=true}if(seen||new URLSearchParams(location.search).has('preview'))return;const box=$('#visit-ach');setTimeout(()=>{box.hidden=false;requestAnimationFrame(()=>box.classList.add('is-on'))},1200);setTimeout(()=>{box.classList.remove('is-on');setTimeout(()=>box.hidden=true,400)},7200)})();
+// Подсветка текущего раздела в верхней полосе.
+function syncTopNav(){const key=(location.hash.replace('#','')||'profile').split('/')[0];const map={article:'blog'};const cur=map[key]||key;document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('is-on',a.dataset.nav===cur||(cur!=='projects'&&cur!=='blog'&&cur!=='support'&&a.dataset.nav==='profile')))}
+addEventListener('hashchange',syncTopNav);syncTopNav();

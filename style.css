@@ -435,3 +435,64 @@ body.adm-dragging,body.adm-dragging *{cursor:grabbing!important}
 @media(max-width:760px){.pcard.span-1 .pcard-icon,.pcard-icon{width:40px;height:40px;border-radius:10px}.pcard h3,.pcard.span-1 h3{margin-top:8px}.pcard.span-1 .pcard-desc{-webkit-line-clamp:3}}
 @media(max-width:760px){.pcard.span-2 .pcard-desc,.pcard.span-3 .pcard-desc{-webkit-line-clamp:3}}
 .sidebar>h3{margin-top:24px}
+/* ===== Новая главная: полоса Steam, прихожая, подвал ===== */
+.topbar{position:relative;z-index:5;background:#171a21}
+.topbar-in{width:min(976px,calc(100% - 32px));margin:0 auto;display:flex;align-items:center;gap:36px;min-height:66px}
+.topbar-name{color:#fff;font-size:22px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;text-decoration:none}
+.topbar-nav{display:flex;gap:28px;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.topbar-nav a{color:#dcdedf;text-decoration:none;padding:22px 0 20px;border-bottom:2px solid transparent}
+.topbar-nav a:hover{color:#fff}.topbar-nav a.is-on{color:#1a9fff;border-bottom-color:#1a9fff}
+.socials{display:flex;gap:6px}.socials a{display:grid;place-items:center;width:36px;height:34px;background:#ffffff12;color:#dcdedf;text-decoration:none;transition:background .15s,color .15s}
+.socials a:hover{background:#66c0f4;color:#0e141b}.socials a:focus-visible{outline:2px solid #66c0f4;outline-offset:2px}
+.socials-top{margin-left:auto}.socials-foot a{width:44px;height:40px}
+body:not(.inner-page) .scene>.profile-image-bg{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+body:not(.inner-page) .scene{top:66px}
+body:not(.inner-page) .scene::after{content:'';position:absolute;inset:0;background:linear-gradient(#0e141b00 50%,#0e141b 100%);pointer-events:none}
+.vac{margin:10px 0 0;font-size:12px;color:#8f98a0}
+/* «Сейчас в игре» — как в Steam */
+body:not(.inner-page) .sidebar>h2{margin:0;font-size:26px;line-height:1.2;font-weight:400}
+body:not(.inner-page) .sidebar>.playing{display:flex;align-items:center;gap:10px;margin:6px 0 18px;font-size:17px}
+body:not(.inner-page) .sidebar>.playing::before{content:'';width:10px;height:10px;flex:none;border-radius:50%;background:currentColor}
+.sidebar>h2.presence-playing,.sidebar>h2.presence-playing+.playing{color:#90ba3c}
+.sidebar>h2.presence-online,.sidebar>h2.presence-online+.playing{color:#57cbde}
+.sidebar>h2.presence-offline,.sidebar>h2.presence-offline+.playing{color:#898989}
+.release-note{margin:16px 0 8px;font-size:12px;color:#8f98a0}
+.release-btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 14px;background:linear-gradient(110deg,#47bfff,#1a44c2);color:#fff;font-size:14px;text-decoration:none;border-radius:2px}
+.release-btn:hover{filter:brightness(1.12)}
+/* метки статуса на карточках */
+.pcard-status{position:absolute;right:8px;top:8px;z-index:3;padding:2px 7px;font-size:11px;line-height:16px;border-radius:2px}
+.pcard-status.soon{background:#4c6b22;color:#d2efa9}.pcard-status.dev{background:#2a475e;color:#9fd6f7}.pcard-status.idea{background:#3d4450;color:#c6d4df}
+/* подвал */
+footer{display:block;padding:24px 0 18px}
+footer .foot-top,footer .foot-bottom{width:min(976px,calc(100% - 32px));margin:0 auto;display:flex;align-items:center;gap:20px}
+footer .foot-top>b{color:#fff;font-weight:400;font-size:15px}
+.foot-links{margin-left:auto;display:flex;gap:20px}.foot-links a{color:#c6d4df;text-decoration:none}.foot-links a:hover{color:#fff}
+footer .foot-bottom{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff14;font-size:13px;color:#8f98a0;justify-content:space-between}
+footer .personal-description{margin:0;font-style:italic;color:#6b7682;text-align:right;background:none;padding:0}
+/* достижение за визит */
+.visit-ach{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;gap:12px;align-items:center;width:300px;padding:12px 14px;background:linear-gradient(110deg,#2a475e,#1b2838);border:1px solid #66c0f4;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:transform .35s ease}
+.visit-ach.is-on{transform:none}.visit-ach-icon{flex:none}
+.visit-ach small{display:block;font-size:12px;color:#8f98a0}.visit-ach b{display:block;color:#fff;font-weight:400}.visit-ach em{display:block;font-style:normal;font-size:12px;color:#66c0f4;margin-top:2px}
+@media(prefers-reduced-motion:reduce){.visit-ach{transition:none}}
+@media(max-width:900px){.topbar-in{gap:20px}.topbar-nav{gap:16px}}
+@media(max-width:760px){.topbar-in{flex-wrap:wrap;gap:6px 14px;padding:10px 0}.topbar-name{font-size:18px}.topbar-nav{order:3;width:100%;overflow-x:auto;gap:18px;font-size:12px}.topbar-nav a{padding:8px 0}.socials-top a{width:32px;height:30px}
+ body:not(.inner-page) .scene{top:110px}
+ footer .foot-top{flex-wrap:wrap}.foot-links{margin-left:0;width:100%}footer .foot-bottom{flex-direction:column;align-items:flex-start;gap:8px}footer .personal-description{text-align:left}
+ .visit-ach{left:12px;right:12px;width:auto;bottom:12px}}
+/* панели как в макете: тёмные, без цветной подложки */
+body:not(.inner-page){background:#0e141b}
+body:not(.inner-page) [data-screen="profile"]{background:none;padding:110px 0 40px}
+body:not(.inner-page) .scene{aspect-ratio:auto;height:1100px}
+body:not(.inner-page) .scene>.profile-background{height:100%;object-fit:cover}
+body:not(.inner-page) .profile-header{background:#000000a6;padding:24px;margin-bottom:16px;min-height:0}
+body:not(.inner-page) .avatar-slot{box-shadow:0 0 0 3px #5fd3b4,0 0 28px rgba(95,211,180,.6)}
+body:not(.inner-page) .bio h1{font-size:26px;font-weight:600;color:#fff}
+body:not(.inner-page) .panel{background:#000000a6;border-radius:0}
+body:not(.inner-page) .panel h2{background:linear-gradient(90deg,#00000066,#0000);border-bottom:1px solid #ffffff12;font-size:17px;padding:14px 16px}
+body:not(.inner-page) .sidebar{background:#000000a6;border-radius:0;padding:16px}
+body:not(.inner-page) .layout{gap:16px}
+body:not(.inner-page) .comments-panel{margin-top:16px}
+.foot-links a{font-weight:400;font-size:14px}
+@media(max-width:760px){body:not(.inner-page) [data-screen="profile"]{padding:40px 0 24px}body:not(.inner-page) .profile-header{padding:16px}}
+body:not(.inner-page) .scene::after{height:auto;top:0;background:linear-gradient(#0e141b00 55%,#0e141b 100%)}
+body:not(.inner-page) [data-screen="profile"]{display:flex;flex-direction:column;gap:16px}body:not(.inner-page) [data-screen="profile"]>*{margin-top:0!important;margin-bottom:0!important}
