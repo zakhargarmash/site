@@ -5,6 +5,9 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
+/assets/branch-shadow-f503cb15be.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/dalshe-card-6c9b6849e1.webp
   Cache-Control: public, max-age=31536000, immutable
 
@@ -17,7 +20,28 @@
 /assets/dalshe-icon-292b76f986.webp
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/izba-night1-f1a5275478.webp
+/assets/door-1db8f42d4b.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/feet-shadow-9277863ad0.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/izba-night1-9eb7326466.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/izba-night2-0c2d2c66da.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/izba-night3-1856bca17c.webp
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/light-lamp-42828332e5.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/light-moon-38d80be84e.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/light-peep-53c70b9f3f.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/logo-love-40-71d07b0452.webp
@@ -30,6 +54,12 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/onest-500-ef756d3723.woff2
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-dark-3329fe1242.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-forest-3826669e1d.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/photo-logo-16-7e2f3597e6.png
@@ -71,44 +101,11 @@
 /assets/russo-latin-8a6b754cd3.woff2
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/smoke-px-72db38852e.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/unbounded-900-fc5eabc777.woff2
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/izba-night2-aaafba5dca.webp
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/izba-night3-ac0fdb6a49.webp
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/smoke-px-514b700cc9.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/branch-shadow-2e132d791d.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/light-lamp-5ae071a64b.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/light-moon-eba346db29.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/light-peep-9c69f092d4.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/feet-shadow-61776c2140.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-dark-61d7bbc7ef.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-forest-b1d485a83a.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-cloak-6be2df9134.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-post-1e226e9ed8.png
-  Cache-Control: public, max-age=31536000, immutable
-
-/assets/peep-long-17a57d4b17.png
+/assets/peep-long-anim-f864de8d6c.png
   Cache-Control: public, max-age=31536000, immutable

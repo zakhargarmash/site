@@ -551,10 +551,10 @@ body:not(.inner-page) .scene::after{content:none}
 body:not(.inner-page) .scene-art{position:absolute;left:50%;bottom:0;width:max(100%,calc(100dvh * 1700 / 956));aspect-ratio:1700/956;transform:translateX(-50%);container-type:size}
 body:not(.inner-page) .scene-art>.profile-image-bg{display:block;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 @media(max-width:760px){body:not(.inner-page) .scene-art{left:88%;transform:translateX(-88%)}}
-.smoke{display:none;position:absolute;left:.911cqw;top:35.938cqh;width:3.706cqw;height:18.452cqh;background:url(assets/smoke-px-514b700cc9.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:smoke-px 2.8s steps(32) infinite}
+.smoke{display:none;position:absolute;left:.911cqw;top:35.938cqh;width:3.706cqw;height:18.452cqh;background:url(assets/smoke-px-72db38852e.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:smoke-px 2.8s steps(32) infinite}
 .scene.is-izba .smoke,.scene.is-izba .moon-sway{display:block}
 /* Тени веток за окном медленно качаются в лунном пятне: туда и обратно, покадрово. */
-.moon-sway{display:none;position:absolute;left:10.588cqw;top:2.092cqh;width:25.765cqw;height:50.209cqh;background:url(assets/branch-shadow-2e132d791d.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:moon-sway 4.5s steps(23) infinite alternate}
+.moon-sway{display:none;position:absolute;left:10.588cqw;top:2.092cqh;width:25.765cqw;height:50.209cqh;background:url(assets/branch-shadow-f503cb15be.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:moon-sway 4.5s steps(23) infinite alternate}
 @keyframes moon-sway{to{background-position-x:calc(-23 * 25.765cqw)}}
 @keyframes smoke-px{to{background-position-x:calc(-32 * 3.706cqw)}}
 body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--fold,0px)!important}
@@ -562,9 +562,9 @@ body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--f
 /* Живой свет: слои вырезаны из самой картинки и подсвечивают только освещённые пиксели. */
 .light{display:none;position:absolute;background:0 0/100% 100% no-repeat;image-rendering:pixelated;mix-blend-mode:screen;pointer-events:none}
 .scene.is-izba .light{display:block}
-.light-lamp{left:80.588cqw;top:0.0cqh;width:19.412cqw;height:62.762cqh;background-image:url(assets/light-lamp-5ae071a64b.png)}
-.light-moon{left:82.941cqw;top:86.82cqh;width:17.059cqw;height:13.18cqh;background-image:url(assets/light-moon-eba346db29.png)}
-.light-peep{left:90.353cqw;top:48.954cqh;width:2.353cqw;height:4.393cqh;background-image:url(assets/light-peep-9c69f092d4.png)}
+.light-lamp{left:80.588cqw;top:0.0cqh;width:19.412cqw;height:62.762cqh;background-image:url(assets/light-lamp-42828332e5.png)}
+.light-moon{left:82.941cqw;top:86.82cqh;width:17.059cqw;height:13.18cqh;background-image:url(assets/light-moon-38d80be84e.png)}
+.light-peep{left:90.353cqw;top:48.954cqh;width:2.353cqw;height:4.393cqh;background-image:url(assets/light-peep-53c70b9f3f.png)}
 .light-lamp{animation:lamp-flicker 7s linear infinite}
 @keyframes lamp-flicker{0%,100%{opacity:.6}20%{opacity:.7}38%{opacity:.62}39%{opacity:.1}40%{opacity:.55}41%{opacity:.05}42.5%{opacity:.65}60%{opacity:.58}78%{opacity:.68}79%{opacity:.25}80%{opacity:.66}}
 .light-moon{animation:moon-breathe 5s ease-in-out infinite alternate}
@@ -574,7 +574,7 @@ body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--f
    следом темнеет глазок (смотрит), потом глазок светлеет и тени уходят. */
 .light-peep{opacity:0;animation:peep-glint 18s linear infinite}
 @keyframes peep-glint{0%,18%,26%,100%{opacity:0}20%{opacity:1}22%{opacity:.2}24%{opacity:1}}
-.visitor-feet{left:87.059cqw;top:88.703cqh;width:10.588cqw;height:9.623cqh;background-image:url(assets/feet-shadow-61776c2140.png);mix-blend-mode:normal;background-size:100% 100%;background-repeat:no-repeat;opacity:0;animation:visitor-feet 18s linear infinite}
+.visitor-feet{left:87.059cqw;top:88.703cqh;width:10.588cqw;height:9.623cqh;background-image:url(assets/feet-shadow-9277863ad0.png);mix-blend-mode:normal;background-size:100% 100%;background-repeat:no-repeat;opacity:0;animation:visitor-feet 18s linear infinite}
 /* Гость подходит справа и уходит влево: тень шагами въезжает в полосу света, а не появляется сразу. */
 @keyframes visitor-feet{
  0%{opacity:0;background-position-x:10.6cqw}
@@ -584,7 +584,7 @@ body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--f
  78%{opacity:1;background-position-x:0;animation-timing-function:steps(10)}
  90%{opacity:.3;background-position-x:-10.6cqw}
  100%{opacity:0;background-position-x:-10.6cqw}}
-.visitor-peep{left:90.824cqw;top:50.000cqh;width:1.412cqw;height:2.301cqh;background-image:url(assets/peep-dark-61d7bbc7ef.png);mix-blend-mode:normal;opacity:0;animation:visitor-peep 18s linear infinite}
+.visitor-peep{left:90.824cqw;top:50.000cqh;width:1.412cqw;height:2.301cqh;background-image:url(assets/peep-dark-3329fe1242.png);mix-blend-mode:normal;opacity:0;animation:visitor-peep 18s linear infinite}
 @keyframes visitor-peep{0%{opacity:0}57%{opacity:0;animation-timing-function:steps(3)}60%{opacity:1}73%{opacity:1;animation-timing-function:steps(3)}76%,100%{opacity:0}}
 
 
@@ -644,9 +644,6 @@ body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--f
 .sw-stage-note{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--iz-acc)}
 
 /* Глазок: в избе можно подойти к двери и посмотреть, кто там. */
-.knock{display:none;position:absolute;left:83cqw;top:40cqh;font:400 1.1cqw 'Russo',Arial,sans-serif;color:#dfcfb6;letter-spacing:.08em;opacity:0;animation:knock 18s linear infinite;text-shadow:0 0 6px #000}
-.scene.is-izba .knock{display:block}
-@keyframes knock{0%,49%{opacity:0;transform:translateX(0)}50%{opacity:1;transform:translateX(-.2cqw)}51%{transform:translateX(.2cqw)}52%{transform:translateX(0)}54%{opacity:1}55%{transform:translateX(-.2cqw)}56%{transform:translateX(.2cqw)}57%,100%{opacity:0;transform:translateX(0)}}
 .peep-hit{display:none;position:fixed;z-index:1;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0}
 body:not(.inner-page) .peep-hit.is-on{display:block}
 .peep-hit:hover,.peep-hit:focus-visible{box-shadow:0 0 0 2px #c08a4e,0 0 18px #c08a4e99;outline:none}
@@ -655,7 +652,26 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .peep-view::backdrop{background:#000}
 @keyframes peep-in{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
 .peep-lens{width:min(78vmin,620px);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 10px #1a0f08,0 0 0 14px #3a2412,0 0 80px #000}
-.peep-img{width:100%;height:100%;background:url(assets/peep-forest-b1d485a83a.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;animation:peep-breathe 3.2s ease-in-out infinite alternate}
-.peep-img.is-guest{background-size:400% 100%}
+.peep-img{width:100%;height:100%;background:url(assets/peep-forest-3826669e1d.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;animation:peep-breathe 3.2s ease-in-out infinite alternate}
+.peep-img.is-guest{background-image:url(assets/peep-long-anim-f864de8d6c.png);background-size:6400% 100%;animation:none}
 @keyframes peep-breathe{from{transform:scale(1)}to{transform:scale(1.025) translateY(-.4%)}}
 .peep-hint{position:fixed;left:0;right:0;bottom:24px;margin:0;text-align:center;font-size:13px;color:#9a8a74}
+
+/* Визит гостя ведёт скрипт: один раз за заход, в случайный момент. Здесь только как он выглядит. */
+.profile-image-bg{image-rendering:pixelated}
+.visitor-feet{animation:none!important;opacity:var(--fo,0);background-position-x:var(--fx,10.6cqw);transform-origin:50% 6%}
+.visitor-feet.is-long{transform:scaleX(.6) scaleY(1.5)}
+.visitor-peep{animation:none!important;opacity:0;transition:opacity .3s steps(3)}
+.scene.v-peeking .visitor-peep{opacity:1}
+.scene.v-here .light-peep,.scene.v-peeking .light-peep{animation:none;opacity:0}
+.door-layer{display:none;position:absolute;left:84.471cqw;top:41.004cqh;width:13.882cqw;height:48.954cqh;background:url(assets/door-1db8f42d4b.webp) 0 0/100% 100%;image-rendering:pixelated}
+.scene.hit-2 .door-layer{display:block;transform:translateX(.06cqw)}
+.scene.hit-3 .door-layer{display:block;transform:translate(.12cqw,-.06cqw)}
+.scene.hit-1 .light-lamp,.scene.hit-1 .light-moon{filter:brightness(.7)}
+.scene.hit-2 .light-lamp,.scene.hit-2 .light-moon{filter:brightness(.5)}
+.scene.hit-3 .light-lamp,.scene.hit-3 .light-moon{filter:brightness(.3)}
+.dust{display:none;position:absolute;left:85.294cqw;top:41.213cqh;width:11.765cqw;height:12.552cqh}
+.scene.dusting .dust{display:block}
+.dust i{position:absolute;top:0;width:.18cqw;height:.18cqw;background:#9a8a74;opacity:0;animation:dust-fall 1.4s steps(10) forwards}
+.dust i:nth-child(1){left:12%}.dust i:nth-child(2){left:30%;animation-delay:.1s}.dust i:nth-child(3){left:55%;animation-delay:.05s}.dust i:nth-child(4){left:71%;animation-delay:.18s}.dust i:nth-child(5){left:88%;animation-delay:.08s}
+@keyframes dust-fall{0%{opacity:.9;transform:translateY(0)}100%{opacity:0;transform:translateY(9cqh)}}

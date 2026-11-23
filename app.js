@@ -92,16 +92,36 @@ const placeComments=()=>{const panel=document.querySelector('.comments-panel'),s
 window.__placeComments=placeComments;addEventListener('resize',placeComments);addEventListener('hashchange',()=>requestAnimationFrame(placeComments));
 if(window.ResizeObserver){const target=document.querySelector('[data-screen="profile"]>.layout');if(target)new ResizeObserver(placeComments).observe(target)}placeComments();
 
-// Глазок. Гость за дверью тот же, чьи ноги видны в щели: смотрим, идёт ли сейчас его визит.
-(()=>{const hit=document.querySelector('.peep-hit'),view=document.querySelector('#peep-view'),art=document.querySelector('.scene-art');if(!hit||!view||!art)return;
- const GUESTS=['assets/peep-cloak-6be2df9134.png','assets/peep-post-1e226e9ed8.png','assets/peep-long-17a57d4b17.png'],img=view.querySelector('.peep-img');let timer=0;
- const place=()=>{const izba=document.querySelector('.scene.is-izba'),r=art.getBoundingClientRect();hit.classList.toggle('is-on',!!izba&&r.width>0);
-  hit.style.left=(r.left+r.width*.9153)+'px';hit.style.top=(r.top+r.height*.5115)+'px'};
- const visit=()=>{const feet=document.querySelector('.visitor-feet'),a=feet?.getAnimations?.()[0];if(!a)return null;const t=(a.currentTime||0)%18000,round=Math.floor((a.currentTime||0)/18000);return t>18000*.45&&t<18000*.88?round:null};
- hit.onclick=()=>{clearInterval(timer);const round=visit();
-  if(round===null){img.className='peep-img';img.style.backgroundImage='';img.style.backgroundPositionX=''}
-  else{img.className='peep-img is-guest';img.style.backgroundImage='url('+GUESTS[round%GUESTS.length]+')';let st=0;img.style.backgroundPositionX='0%';
-   timer=setInterval(()=>{st=Math.min(3,st+1);img.style.backgroundPositionX=(st*100/3)+'%';if(st===3)clearInterval(timer)},1600)}
+// Гость. Приходит один раз за заход: в первые 30 секунд, уходит не позже чем через минуту.
+// Стучит каждый раз по-разному. Не подошёл к глазку — он так и не узнает.
+(()=>{const scene=document.querySelector('.scene'),feet=document.querySelector('.visitor-feet'),hit=document.querySelector('.peep-hit'),view=document.querySelector('#peep-view'),art=document.querySelector('.scene-art');
+ if(!scene||!feet||!hit||!view||!art)return;
+ const GUEST={sheet:'assets/peep-long-anim-f864de8d6c.png',frames:64,cls:'is-long'};// пока всегда Длинный; потом — случайный из нескольких
+ const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)],wait=ms=>new Promise(r=>setTimeout(r,ms));
+ let state='off';const set=s=>{state=s;scene.classList.toggle('v-here',s==='here')};
+ const pos=(fx,fo)=>{feet.style.setProperty('--fx',fx+'cqw');feet.style.setProperty('--fo',fo)};
+ async function walk(from,to,o0,o1,steps=10,ms=2200){for(let i=0;i<=steps;i++){pos(from+(to-from)*i/steps,o0+(o1-o0)*i/steps);await wait(ms/steps)}}
+ async function knock(){const n=1+Math.floor(Math.random()*5),rhythm=pick([[300],[170],[650,240],[420,420,900]]),power=pick([1,2,2,3]);
+  for(let i=0;i<n;i++){const p=Math.max(1,Math.min(3,power+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));scene.classList.add('hit-'+p);if(p===3){scene.classList.remove('dusting');void scene.offsetWidth;scene.classList.add('dusting')}
+   await wait(110);scene.classList.remove('hit-1','hit-2','hit-3');await wait(rhythm[i%rhythm.length]+rnd(-40,40))}}
+ async function run(){const t0=performance.now(),arrive=rnd(5,28)*1000,leave=Math.min(58000,arrive+rnd(22000,30000));
+  await wait(arrive);new Image().src=GUEST.sheet;feet.classList.add(GUEST.cls);set('walk');await walk(10.6,0,.35,1);set('here');
+  const until=t=>performance.now()-t0<leave-t;
+  await wait(rnd(800,1800));await knock();
+  let second=Math.random()<.6,peeked=false;
+  while(until(2500)){await wait(rnd(2500,5500));if(!until(2500))break;
+   const r=Math.random();
+   if(second&&r<.35){second=false;await knock()}
+   else if(!peeked&&r<.6){peeked=true;scene.classList.add('v-peeking');await wait(rnd(2500,4000));scene.classList.remove('v-peeking')}
+   else if(r<.8){const d=pick([-.5,.5]);pos(d,1);await wait(rnd(900,1800));pos(0,1)}
+   else{await walk(0,-2,1,.6,4,700);await wait(rnd(1200,2500));await walk(-2,0,.6,1,4,700)}}
+  scene.classList.remove('v-peeking');set('walk');await walk(0,-10.6,1,.3);pos(-10.6,0);set('off')}
+ if(!new URLSearchParams(location.search).has('preview'))run();
+ // Глазок
+ const img=view.querySelector('.peep-img');let timer=0;
+ const place=()=>{const r=art.getBoundingClientRect();hit.classList.toggle('is-on',!!document.querySelector('.scene.is-izba')&&r.width>0);hit.style.left=(r.left+r.width*.9153)+'px';hit.style.top=(r.top+r.height*.5115)+'px'};
+ hit.onclick=()=>{clearInterval(timer);if(state==='off'){img.className='peep-img'}else{img.className='peep-img is-guest';let f=0,dir=1;const last=GUEST.frames-1,loop=48;
+   const show=()=>img.style.backgroundPositionX=(f*100/last)+'%';show();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;show()},125)}
   view.showModal()};
  view.addEventListener('click',()=>view.close());view.addEventListener('close',()=>clearInterval(timer));
  addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(place));setInterval(place,1000);place()})();
