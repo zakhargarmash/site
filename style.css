@@ -603,7 +603,10 @@ body:not(.inner-page) .scene::after{content:none}
 body:not(.inner-page) .scene-art{position:absolute;left:50%;bottom:0;width:max(100%,calc(100dvh * 1700 / 956));aspect-ratio:1700/956;transform:translateX(-50%);container-type:size}
 body:not(.inner-page) .scene-art>.profile-image-bg{display:block;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 @media(max-width:760px){body:not(.inner-page) .scene-art{left:88%;transform:translateX(-88%)}}
-.smoke{display:none;position:absolute;left:.647cqw;top:28.03cqh;width:5.294cqw;height:26.36cqh;background:url(assets/smoke-px-71756bb877.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:smoke-px 2.6s steps(16) infinite}
-.scene.is-izba .smoke{display:block}
+.smoke{display:none;position:absolute;left:.647cqw;top:28.03cqh;width:5.294cqw;height:26.36cqh;background:url(assets/smoke-px-71756bb877.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:smoke-px 3.8s steps(16) infinite}
+.scene.is-izba .smoke,.scene.is-izba .moon-sway{display:block}
+/* Тени веток за окном медленно качаются в лунном пятне: туда и обратно, покадрово. */
+.moon-sway{display:none;position:absolute;left:10.588cqw;top:2.092cqh;width:25.765cqw;height:50.209cqh;background:url(assets/branch-shadow-2e132d791d.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:moon-sway 7s steps(23) infinite alternate}
+@keyframes moon-sway{to{background-position-x:calc(-23 * 25.765cqw)}}
 @keyframes smoke-px{to{background-position-x:calc(-16 * 5.294cqw)}}
 body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--fold,0px)!important}
