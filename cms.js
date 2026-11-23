@@ -47,7 +47,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
  const show=i=>{stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
  thumbs.replaceChildren(...shots.map((src,i)=>{const b=el('button','','sw-thumb');b.type='button';b.setAttribute('aria-label','Скриншот '+(i+1));b.append(img(src,''));b.onclick=()=>show(i);return b}));
- thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'));
+ thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'),el('span','Скриншоты появятся позже','sw-stage-note'));
  const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
  w.querySelector('.sw-capsule-name').textContent=p.name;w.querySelector('.sw-desc').textContent=p.description||'';
  const reviews=lines(p.reviews).map(r=>{const bad=r.startsWith('-'),t=r.replace(/^[-+]\s*/,''),i=t.indexOf(':');return {bad,who:i>0?t.slice(0,i).trim():'Гость',text:i>0?t.slice(i+1).trim():t}});
