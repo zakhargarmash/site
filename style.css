@@ -649,8 +649,8 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .peep-hit:hover,.peep-hit:focus-visible{box-shadow:0 0 0 2px #c08a4e,0 0 18px #c08a4e99;outline:none}
 .peep-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle,#0b0705 0,#000 70%);display:none;place-items:center;cursor:pointer}
 .peep-view[open]{display:grid;align-content:center;justify-items:center;gap:22px;animation:peep-in .45s ease-out}
-.peep-view.is-talk .peep-lens{width:min(78vmin,620px,calc(100dvh - 300px))}
-.peep-talk{width:min(92vw,560px);min-height:176px;display:grid;gap:12px;align-content:start;cursor:default}
+.peep-view.is-talk .peep-lens{width:min(78vmin,620px,calc(100dvh - 330px))}
+.peep-talk{width:min(92vw,560px);min-height:214px;display:grid;gap:12px;align-content:start;cursor:default}
 .peep-line{margin:0;padding:14px 18px;background:#1a0f08;border:1px solid #3a2412;border-radius:10px;color:#e8d9c0;font-family:'Russo',Arial,sans-serif;font-size:18px;line-height:1.4;min-height:1.4em;animation:peep-rise .3s ease-out}
 .peep-choices{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
 .peep-choices:empty{display:none}
