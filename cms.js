@@ -9,7 +9,7 @@ function applySiteContent(c){
  const phrase=$('.personal-description');phrase.textContent=c.quote||'';
  $('.profile-presence')?.remove();const presence=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};$('.sidebar>h2').textContent=presence.title;$('.sidebar>h2').className='presence-'+presence.state;$('.playing').textContent=presence.line;
  
- const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div');body.append(el('b',f.name),el('small',f.status));row.append(el('i'),body);friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
+ const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div'),ava=el('i');if(f.avatar){const img=el('img');img.src=f.avatar;img.alt='';img.loading='lazy';ava.append(img)}body.append(el('b',f.name),el('small',f.status));row.append(ava,body);friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
  catalogData.splice(0,catalogData.length,...c.projects);renderCmsCatalog();
  {const m=location.hash.match(/^#app\/([a-z0-9-]+)$/);if(m)renderAppPage(m[1])}
  const showcase=$('#cms-projects');showcase.replaceChildren();const shown=c.projects.filter(p=>p.kind!=='game');

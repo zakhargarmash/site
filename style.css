@@ -691,3 +691,5 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .peep-view.is-flicker .peep-lens{animation:lens-flicker 1.1s steps(1)}@keyframes lens-flicker{0%{filter:none}10%{filter:brightness(.15)}22%{filter:none}34%{filter:brightness(.08)}52%{filter:none}68%{filter:brightness(.3)}80%{filter:none}}
 .scene.v-lamp .light-lamp{animation:lamp-out 1.1s steps(1)}@keyframes lamp-out{0%{opacity:.6}10%{opacity:0}22%{opacity:.7}34%{opacity:0}52%{opacity:.6}68%{opacity:.1}80%{opacity:.6}}
 .peep-view.is-rage .peep-lens{animation:lens-rage .16s steps(2) infinite}@keyframes lens-rage{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-2px)}}
+.person i{overflow:hidden}.person i img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.adm-ava{overflow:hidden}.adm-ava img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}

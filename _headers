@@ -5,6 +5,57 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
 
+/assets/ava-cloak-78a71604d4.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-coin-4c33b29d91.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-curly-fd3641b53b.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-guide-e979f7d79b.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-jug-554fb56f21.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-kilka-a559bd6d62.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-krol-fe55308c2c.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-lich-d64390c2be.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-listener-3bc5685e5e.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-long-b64a4d27f9.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-mama-ab934f008b.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-post-4cecf5f714.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-qu-0ac0fc8b68.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-quartal-9f4ee00b2c.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-salesman-cb89109066.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-tall-c58afa64ea.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/ava-uriel-c8a861ac1e.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/branch-shadow-f503cb15be.png
   Cache-Control: public, max-age=31536000, immutable
 
