@@ -21,7 +21,7 @@ test('setup, authentication, publication lifecycle, moderation and logout',async
  assert.equal((await f.call('/posts')).data.posts[0].title,'Published');
  assert.equal((await f.call('/admin/content','GET',undefined,{anonymous:true})).status,401);
  assert.equal((await f.call('/admin/posts/'+created.data.id,'PATCH',{title:'hijack',body:'x',status:'published'},{anonymous:true})).status,401);
- assert.equal((await f.call('/comments','POST',{name:"O'Connor",body:'A real visitor comment'})).status,201);
+ assert.equal((await f.call('/comments','POST',{name:"O'Connor",body:'A real visitor comment',password:'Килька'})).status,201);
  assert.equal((await f.call('/comments')).data.comments.length,0);
  const pending=(await f.call('/admin/content')).data.comments[0];assert.equal(pending.status,'pending');
  assert.equal((await f.call('/admin/comments/'+pending.id,'PATCH',{status:'approved'})).status,200);
@@ -37,8 +37,12 @@ test('cross-origin requests, limits, validation and public setup lock',async()=>
  assert.equal((await f.call('/comments','POST',{body:'x'},{headers:{'X-SPM-Request':''}})).status,403);
  assert.equal((await f.call('/comments','POST',{body:' '})).status,400);
  assert.equal((await f.call('/comments','POST',{body:'x'.repeat(2001)})).status,400);
- for(let i=0;i<5;i++)assert.equal((await f.call('/comments','POST',{body:'A comment'})).status,201);
- assert.equal((await f.call('/comments','POST',{body:'Too many'})).status,429);
+ assert.equal((await f.call('/comments','POST',{body:'No password'})).status,403);
+ assert.equal((await f.call('/wall-key','POST',{password:'щука'})).status,403);
+ assert.equal((await f.call('/wall-key','POST',{password:' КИЛЬКА '})).status,200);
+ assert.equal((await f.call('/comments','POST',{body:'My one word',password:'килька'})).status,201);
+ assert.equal((await f.call('/comments','POST',{body:'Second word',password:'килька'})).status,409);
+ assert.equal((await f.call('/wall-key','POST',{password:'килька'})).status,409);
  f.env.ALLOW_LOCAL_SETUP=false;assert.equal((await f.call('/setup','POST',account)).status,403);
  f.env.SETUP_KEY='test-only-key';assert.equal((await f.call('/setup','POST',{...account,setupKey:'wrong'})).status,403);
  assert.equal((await f.call('/setup','POST',{...account,setupKey:'test-only-key'})).status,201);

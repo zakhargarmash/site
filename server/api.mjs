@@ -65,11 +65,22 @@ export async function handleApi(request,env){
   const token=cookie(request);if(token)await query('DELETE FROM sessions WHERE token_hash=?',await digest(token)).run();
   return json({ok:true},200,{'Set-Cookie':sessionCookie(request,'',0)});
  }
+ // Кривотолки заперты: пароль знает тот, кто видел лицо Кильки. Один кривотолк на человека — навсегда.
+ const wallPass=p=>{const n=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е');const v=n(p);return !!v&&(v===n(env.WALL_PASSWORD||'килька')||v==='kilka')};
+ const wallUsed=async()=>!!await query('SELECT key FROM rate_limits WHERE key=? AND expires_at>?',`wall-once:${clientKey}`,Date.now()).first();
+ if(method==='POST'&&path==='/api/wall-key'){
+  const data=await body(request);await limit(db,`wall-try:${clientKey}`,12,600);
+  if(await wallUsed())throw new HttpError(409,'Ты уже сказал своё.');
+  if(!wallPass(data.password))throw new HttpError(403,'Не тот пароль.');
+  return json({ok:true});
+ }
  if(method==='POST'&&path==='/api/comments'){
   const data=await body(request),text=field(data,'body',1,2000),name=typeof data.name==='string'&&data.name.trim()?field(data,'name',1,60):'Аноним';
   const postId=data.postId||null;
   if(postId&&(typeof postId!=='string'||!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first()))throw new HttpError(404,'Запись не найдена.');
+  if(!postId){if(!wallPass(data.password))throw new HttpError(403,'Не тот пароль.');if(await wallUsed())throw new HttpError(409,'Ты уже сказал своё.')}
   await limit(db,`comment:${clientKey}`,5,600);
+  if(!postId)await query('INSERT INTO rate_limits(key,count,expires_at) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=1,expires_at=excluded.expires_at',`wall-once:${clientKey}`,Date.now()+3650*86400000).run();
   await query("INSERT INTO comments(id,name,body,status,created_at,post_id) VALUES(?,?,?,'pending',?,?)",crypto.randomUUID(),name,text,now(),postId).run();
   return json({ok:true,message:'Комментарий отправлен на модерацию.'},201);
  }
