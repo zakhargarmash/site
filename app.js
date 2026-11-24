@@ -50,7 +50,7 @@ $('#article-comment-form').onsubmit=async event=>{event.preventDefault();if(arti
 const sectionTitles={profile:'Профиль',projects:'Мои проекты',blog:'Блог',gallery:'Галерея'};
 function route(){
  const hash=location.hash.slice(1),postMatch=hash.match(/^post\/([a-f0-9-]{36})$/),appMatch=hash.match(/^app\/([a-z0-9-]+)$/);let screen=postMatch?'article':appMatch?'app':Object.hasOwn(sectionTitles,hash)?hash:'profile';const previous=currentArticle;currentArticle=postMatch?postMatch[1]:null;
- document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.title=(sectionTitles[screen]||'Запись')+' · Zakhar Garmash';document.querySelectorAll('nav a').forEach(a=>{const selected=a.hash==='#'+(screen==='article'?'blog':screen==='app'?'projects':screen);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.documentElement.classList.toggle('snap',screen==='profile');document.title=(sectionTitles[screen]||'Запись')+' · Zakhar Garmash';document.querySelectorAll('nav a').forEach(a=>{const selected=a.hash==='#'+(screen==='article'?'blog':screen==='app'?'projects':screen);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(currentArticle){if(currentArticle!==previous){$('#article-comment-form').reset();$('#article-send').disabled=true;$('#article-comment-status').textContent='';$('#article-comment-list').replaceChildren()}loadArticle(currentArticle)}else routeVersion++;if(appMatch)window.__renderApp?.(appMatch[1]);window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
@@ -134,12 +134,12 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
  let state='off',talking=false,gone=false;const set=s=>{state=s;scene.classList.toggle('v-here',s==='here')};
  const pos=(fx,fo)=>{feet.style.setProperty('--fx',fx+'cqw');feet.style.setProperty('--fo',fo)};
  async function walk(from,to,o0,o1,steps=6,ms=2400){const n=steps*6;for(let i=0;i<=n;i++){const s=Math.floor(i/6),k=(i%6)/6;const p=Math.min(steps,s+Math.min(1,k*1.8));pos(from+(to-from)*p/steps,1);await wait(ms/n)}if(o1===0)pos(to,0)}
- async function knock(){const n=1+Math.floor(Math.random()*5),rhythm=pick([[300],[170],[650,240],[420,420,900]]),power=pick([1,2,2,3]);
+ async function knock(){if(window.__spmQuiet)return;const n=1+Math.floor(Math.random()*5),rhythm=pick([[300],[170],[650,240],[420,420,900]]),power=pick([1,2,2,3]);
   for(let i=0;i<n;i++){const p=Math.max(1,Math.min(3,power+(Math.random()<.3?1:0)-(Math.random()<.2?1:0)));scene.classList.add('hit-'+p);if(p===3){scene.classList.remove('dusting');void scene.offsetWidth;scene.classList.add('dusting')}
    await wait(110);scene.classList.remove('hit-1','hit-2','hit-3');await wait(rhythm[i%rhythm.length]+rnd(-40,40))}}
  async function run(){await settingsReady;GUEST=choose();if(!GUEST)return;
   const instant=cfg.instant||params.has('guest'),arrive=instant?400:rnd(5,28)*1000,t0=performance.now(),leave=Math.min(instant?36000:58000,arrive+rnd(22000,30000));
-  await wait(arrive);sheet.src=GUEST.sheet;feet.classList.add('is-'+GUEST.key);set('walk');pos(14,1);await walk(14,0,1,1,instant?3:6,instant?1200:2400);set('here');
+  await wait(arrive);while(window.__spmQuiet)await wait(1500);sheet.src=GUEST.sheet;feet.classList.add('is-'+GUEST.key);set('walk');pos(14,1);await walk(14,0,1,1,instant?3:6,instant?1200:2400);set('here');
   // разговор не прерываем: гость уходит, когда договорили (или сразу после ответа)
   const until=t=>gone?false:talking||performance.now()-t0<leave-t;
   await wait(rnd(800,1800));await knock();
@@ -225,18 +225,36 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
    {t:['Я был бы банкой','I’d be a tin'],p:1,r:[['Банкой… Чтобы кого-то хранить. Хм.','A tin… To keep someone safe. Hm.']]}],go:'end'}};
  let score=0,busy=false;
  const show=t=>{line.hidden=!t;line.textContent=t||''};
- async function say(text){play('talkS',true);if(reduce){show(text)}else for(let i=1;i<=text.length;i++){show(text.slice(0,i));await wait(/[.,!?…]/.test(text[i-1])?200:38)}await wait(500);play('idleS',true)}
- const buttons=list=>{choices.replaceChildren();for(const [label,fn] of list){const b=document.createElement('button');b.type='button';b.className='primary peep-choice';b.textContent=label;b.onclick=()=>{if(busy)return;fn()};choices.append(b)}};
- async function node(k){busy=true;choices.replaceChildren();const n=T[k];for(const s of n.say)await say(L(...s));busy=false;
+ // Реплика печатается, потом ждёт нажатия «Дальше» (кроме последней перед выбором ответа)
+ let skip=null;line.addEventListener('click',()=>skip?.());
+ async function say(text,hold=true){play('talkS',true);let fast=false;skip=()=>fast=true;
+  if(reduce)show(text);else for(let i=1;i<=text.length;i++){if(fast){show(text);break}show(text.slice(0,i));await wait(/[.,!?…]/.test(text[i-1])?260:55)}
+  skip=null;play('idleS',true);if(!hold)return;
+  await new Promise(go=>{const done=()=>{skip=null;go()};skip=done;buttons([[L('Дальше ▸','Next ▸'),done]])});choices.replaceChildren()}
+ const buttons=list=>{choices.replaceChildren();for(const [label,fn] of list){const b=document.createElement('button');b.type='button';b.className='primary peep-choice';b.textContent=label;b.onclick=()=>{if(busy&&!b.dataset.next)return;fn()};if(/▸/.test(label))b.dataset.next='1';choices.append(b)}};
+ async function node(k){busy=true;choices.replaceChildren();const n=T[k];for(const [i,s] of n.say.entries())await say(L(...s),i<n.say.length-1);busy=false;
   buttons(n.ch.map(c=>[L(...c.t),async()=>{busy=true;choices.replaceChildren();score+=c.p;for(const s of c.r)await say(L(...s));c.go=n.go;n.go==='end'?finish():node(n.go)}]))}
  function grant(){let had=false;try{had=localStorage.getItem('spm-ach-fish')==='1';localStorage.setItem('spm-ach-fish','1')}catch{}
   const a=document.querySelector('#visit-ach');if(!a)return;const s=a.querySelector('span');s.innerHTML='';const sm=document.createElement('small'),b=document.createElement('b'),em=document.createElement('em');
   sm.textContent=L('Грамота пожалована','Achievement unlocked');b.textContent=L('Рыбий любимец','Fish’s Favourite');em.textContent=had?L('Килька снова тебе рада','The sprat is happy to see you again'):L('Килька тебя запомнила','The sprat will remember you');s.append(sm,b,em);
   a.hidden=false;requestAnimationFrame(()=>a.classList.add('is-on'));setTimeout(()=>{a.classList.remove('is-on');setTimeout(()=>a.hidden=true,400)},6500)}
  async function finish(){busy=true;
-  if(score>=7){await say(L('Знаешь… ты нормальный. Для человека.','You know… you’re alright. For a human.'));await say(L('Держи. Это от всей банки.','Here. This is from the whole tin.'));grant();buttons([[L('Поговорить ещё раз','Talk again'),restart]])}
-  else{await say(score>=3?L('Ну, бывало и хуже. Бухай меньше.','Well, I’ve had worse. Drink less.'):L('Мне нет места среди людей. Особенно рядом с тобой.','There’s no place for me among people. Especially next to you.'));await play('leave',false);show('');lead.textContent=L('Килька ушла. Может, в другой раз ответишь ей теплее.','The sprat left. Maybe next time be a little warmer.');buttons([[L('Позвать обратно','Call her back'),restart]])}
+  if(score>=7){await say(L('Знаешь… ты нормальный. Для человека.','You know… you’re alright. For a human.'));await say(L('Держи. Это от всей банки.','Here. This is from the whole tin.'));grant();window.__spmQuiet=false;buttons([[L('Поговорить ещё раз','Talk again'),restart]])}
+  else{await say(score>=3?L('Ну, бывало и хуже. Бухай меньше.','Well, I’ve had worse. Drink less.'):L('Мне нет места среди людей. Особенно рядом с тобой.','There’s no place for me among people. Especially next to you.'));await play('leave',false);show('');lead.textContent=L('Килька ушла. Может, в другой раз ответишь ей теплее.','The sprat left. Maybe next time be a little warmer.');window.__spmQuiet=false;buttons([[L('Позвать обратно','Call her back'),restart]])}
   busy=false}
  async function restart(){score=0;choices.replaceChildren();show('');lead.textContent=L('Ответь Кильке так, чтобы она тебя запомнила. Минуты на три.','Answer the sprat so she remembers you. About three minutes.');await play('intro',false);play('idleF',true);start()}
- function start(){buttons([[L('Заговорить','Say hello'),async()=>{busy=true;choices.replaceChildren();await play('turn',false);play('idleS',true);node('n1')}]])}
+ function start(){window.__spmQuiet=false;buttons([[L('Заговорить','Say hello'),async()=>{window.__spmQuiet=true;busy=true;choices.replaceChildren();await play('turn',false);play('idleS',true);node('n1')}]])}
  lead.textContent=L('Ответь Кильке так, чтобы она тебя запомнила. Минуты на три.','Answer the sprat so she remembers you. About three minutes.');start()})();
+
+// Два экрана на главной: первый занимает ровно окно, колесо и свайп перелистывают к демо и обратно
+{const one=()=>document.querySelector('.screen-one'),demo=()=>document.querySelector('#kilka-demo');
+ const hdr=()=>{const o=one();if(o)document.documentElement.style.setProperty('--hdr',(o.getBoundingClientRect().top+scrollY)+'px')};addEventListener('resize',hdr);addEventListener('load',hdr);hdr();
+ const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
+ const page=dir=>{const html=document.documentElement,d=demo();if(!html.classList.contains('snap')||innerWidth<=760||!d||document.querySelector('dialog[open]'))return false;
+  if(performance.now()<lock)return true;const y=scrollY,top=d.getBoundingClientRect().top+y,vh=innerHeight;
+  const end=Math.max(0,top-vh);let to=null;if(dir>0){if(y>=end-2&&y<top-2)to=top;else if(y<end-2&&y+140>end)to=end}else if(y>end+2&&y<=top+2)to=end;
+  if(to===null)return false;lock=performance.now()+700;scrollTo({top:to,behavior:smooth?'smooth':'auto'});return true};
+ addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<4||e.ctrlKey)return;if(page(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
+ let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
+ addEventListener('touchmove',e=>{if(ty===null)return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)>30){if(page(Math.sign(dy)))e.preventDefault();ty=null}},{passive:false});
+ addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;const k={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(k&&page(e.shiftKey&&e.key===' '?-1:k))e.preventDefault()})}
