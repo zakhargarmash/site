@@ -706,3 +706,14 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 #comment-form:not(.is-open) #message{height:48px;min-height:48px;resize:none;overflow:hidden}
 /* Витрина и юродивые заканчиваются на одной линии: колонки тянутся по более высокой */
 @media(min-width:761px){body:not(.inner-page) [data-screen="profile"]>.layout{align-items:stretch}body:not(.inner-page) .layout>aside{display:flex;flex-direction:column}body:not(.inner-page) .layout>aside>.sidebar{flex:1}}
+/* Блок 1: витрина и юродивые — одной высоты, карточки делят высоту поровну */
+@media(min-width:761px){body:not(.inner-page) .main-column{display:flex;flex-direction:column}#profile-projects{flex:1;display:flex;flex-direction:column}#profile-projects>.panel-body{flex:1;display:flex;flex-direction:column}#profile-projects .project-grid{flex:1;grid-auto-rows:1fr}}
+/* Блок 2: демо с Килькой */
+.demo-panel{margin-top:16px}
+.demo-body{display:grid;grid-template-columns:360px minmax(0,1fr);gap:40px;align-items:center;padding:24px 32px 32px}
+.demo-stage{aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#2b2116,#0b0704 70%);border:1px solid var(--iz-line);border-radius:8px}
+.demo-stage canvas{width:336px;height:336px;image-rendering:pixelated}
+.demo-talk{display:flex;flex-direction:column;gap:16px;min-height:280px;justify-content:center}
+.demo-lead{margin:0;color:var(--iz-mute);font-size:15px;line-height:22px}
+.demo-choices{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+@media(max-width:760px){.demo-body{grid-template-columns:1fr;gap:16px;padding:16px}.demo-stage{max-width:300px;justify-self:center;width:100%}.demo-stage canvas{width:280px;height:280px}.demo-talk{min-height:0}}
