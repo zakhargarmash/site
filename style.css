@@ -557,7 +557,7 @@ body:not(.inner-page) .scene-art>.profile-image-bg{display:block;width:100%;heig
 .moon-sway{display:none;position:absolute;left:10.588cqw;top:2.092cqh;width:25.765cqw;height:50.209cqh;background:url(assets/branch-shadow-f503cb15be.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:moon-sway 4.5s steps(23) infinite alternate}
 @keyframes moon-sway{to{background-position-x:calc(-23 * 25.765cqw)}}
 @keyframes smoke-px{to{background-position-x:calc(-32 * 3.706cqw)}}
-body:not(.inner-page) [data-screen="profile"]>.comments-panel{margin-top:var(--fold,0px)!important}
+
 
 /* Живой свет: слои вырезаны из самой картинки и подсвечивают только освещённые пиксели. */
 .light{display:none;position:absolute;background:0 0/100% 100% no-repeat;image-rendering:pixelated;mix-blend-mode:screen;pointer-events:none}
@@ -704,3 +704,5 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 @media(max-width:1100px){.socials-top{display:none}}
 #comment-form:not(.is-open) label[for=name],#comment-form:not(.is-open) #name,#comment-form:not(.is-open) .form-bottom{display:none}
 #comment-form:not(.is-open) #message{height:48px;min-height:48px;resize:none;overflow:hidden}
+/* Витрина и юродивые заканчиваются на одной линии: колонки тянутся по более высокой */
+@media(min-width:761px){body:not(.inner-page) [data-screen="profile"]>.layout{align-items:stretch}body:not(.inner-page) .layout>aside{display:flex;flex-direction:column}body:not(.inner-page) .layout>aside>.sidebar{flex:1}}

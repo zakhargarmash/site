@@ -85,9 +85,9 @@ function syncTopNav(){const key=(location.hash.replace('#','')||'profile').split
 addEventListener('hashchange',syncTopNav);syncTopNav();
 
 // Кривотолки начинаются на втором экране: открыл сайт — видишь профиль и витрину, без нагромождения.
-const placeComments=()=>{const panel=document.querySelector('.comments-panel'),screen=panel?.parentElement;if(!panel)return;
- if(innerWidth<=760||document.body.classList.contains('inner-page')){screen.style.removeProperty('--fold');return}
- screen.style.setProperty('--fold','0px');const top=panel.getBoundingClientRect().top+scrollY;screen.style.setProperty('--fold',Math.max(0,Math.round(innerHeight+8-top))+'px')};
+// Кривотолки: на компьютере стоят в левой колонке сразу под витриной, чтобы под карточками не было пустоты; на телефоне — после юродивых.
+const placeComments=()=>{const panel=document.querySelector('.comments-panel'),layout=document.querySelector('[data-screen="profile"]>.layout'),column=layout?.querySelector('.main-column');if(!panel||!layout||!column)return;
+ if(innerWidth>760){if(panel.parentElement!==column)column.append(panel)}else if(panel.previousElementSibling!==layout)layout.after(panel)};
 window.__placeComments=placeComments;addEventListener('resize',placeComments);addEventListener('hashchange',()=>requestAnimationFrame(placeComments));
 if(window.ResizeObserver){const target=document.querySelector('[data-screen="profile"]>.layout');if(target)new ResizeObserver(placeComments).observe(target)}placeComments();
 
