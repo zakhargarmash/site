@@ -73,20 +73,13 @@ export async function handleApi(request,env){
   await query("INSERT INTO comments(id,name,body,status,created_at,post_id) VALUES(?,?,?,'pending',?,?)",crypto.randomUUID(),name,text,now(),postId).run();
   return json({ok:true,message:'Комментарий отправлен на модерацию.'},201);
  }
- if(method==='POST'&&path==='/api/support'){
-  const data=await body(request),topic=field(data,'topic',1,100),project=field(data,'project',1,100),text=field(data,'body',1,5000),contact=typeof data.contact==='string'?data.contact.trim():'';
-  if(contact.length>200)throw new HttpError(400,'Контакт слишком длинный.');
-  await limit(db,`support:${clientKey}`,3,3600);
-  await query("INSERT INTO support_messages(id,topic,project,contact,body,status,created_at) VALUES(?,?,?,?,?,'open',?)",crypto.randomUUID(),topic,project,contact,text,now()).run();
-  return json({ok:true,message:'Сообщение сохранено. Автор увидит его в разделе поддержки.'},201);
- }
  if(!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
  if(!session)throw new HttpError(401,'Войдите как администратор.');
  if(method==='POST'&&path==='/api/admin/preview'){const data=await body(request);return json({content:publicContent(validateContent(data.content))})}
  if(method==='GET'&&path==='/api/admin/settings')return json({...await readContent(db),versions:(await query('SELECT revision,created_at FROM content_versions ORDER BY revision DESC LIMIT 20').all()).results,media:(await query('SELECT id,name,mime FROM media ORDER BY created_at DESC LIMIT 100').all()).results});
  if(method==='PATCH'&&path==='/api/admin/settings'){const data=await body(request);let content;if(data.restore){const version=await query('SELECT body FROM content_versions WHERE revision=?',data.restore).first();if(!version)throw new HttpError(404,'Версия не найдена.');content=JSON.parse(version.body)}else content=validateContent(data.content);return json({ok:true,revision:await saveContent(db,data.revision,content)})}
  if(method==='POST'&&path==='/api/admin/media'){const data=await body(request),name=field(data,'name',1,120);if(!['image/png','image/jpeg','image/webp'].includes(data.mime)||typeof data.data!=='string'||data.data.length>700000||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data.data))throw new HttpError(400,'Загрузите PNG, JPEG или WebP до 500 КБ.');const bytes=Uint8Array.from(atob(data.data),c=>c.charCodeAt(0));const png=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71,jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255,webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';if(bytes.length>512000||!(data.mime==='image/png'&&png||data.mime==='image/jpeg'&&jpeg||data.mime==='image/webp'&&webp))throw new HttpError(400,'Формат или размер файла не подходит.');const id=crypto.randomUUID();await query('INSERT INTO media VALUES(?,?,?,?,?)',id,name,data.mime,data.data,now()).run();return json({ok:true,id},201)}
- if(method==='GET'&&path==='/api/admin/content')return json({posts:(await query('SELECT * FROM posts ORDER BY created_at DESC LIMIT 200').all()).results,comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results,support:(await query('SELECT * FROM support_messages ORDER BY created_at DESC LIMIT 200').all()).results});
+ if(method==='GET'&&path==='/api/admin/content')return json({posts:(await query('SELECT * FROM posts ORDER BY created_at DESC LIMIT 200').all()).results,comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results});
  if(method==='POST'&&path==='/api/admin/posts'){
   const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,5000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
   const id=crypto.randomUUID(),stamp=now();await query('INSERT INTO posts(id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',id,title,text,status,stamp,stamp).run();return json({ok:true,id},201);
@@ -96,12 +89,6 @@ export async function handleApi(request,env){
   const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,5000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
   if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
   await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();return json({ok:true});
- }
- const supportMatch=path.match(/^\/api\/admin\/support\/([a-f0-9-]{36})$/);
- if(supportMatch&&method==='PATCH'){
-  const data=await body(request);if(!['open','handled'].includes(data.status))throw new HttpError(400,'Неизвестный статус.');
-  if(!await query('SELECT id FROM support_messages WHERE id=?',supportMatch[1]).first())throw new HttpError(404,'Сообщение не найдено.');
-  await query('UPDATE support_messages SET status=? WHERE id=?',data.status,supportMatch[1]).run();return json({ok:true});
  }
  const commentMatch=path.match(/^\/api\/admin\/comments\/([a-f0-9-]{36})$/);
  if(commentMatch&&method==='PATCH'){

@@ -64,24 +64,6 @@ test('article comments stay scoped; unpublished articles reject reading and new 
  assert.equal((await f.call('/comments','POST',{body:'Cannot comment',postId:post.id})).status,404);
  }finally{f.DB.close()}
 });
-test('support is private, persistent and manageable by the administrator',async()=>{
- const f=fixture();try{
- const message={topic:'Website issue',project:'Website',contact:'test@example.invalid',body:'The report text'};
- assert.equal((await f.call('/support','POST',message)).status,201);
- assert.equal((await f.call('/admin/content')).status,401);
- await f.call('/setup','POST',account);await f.call('/login','POST',account);
- const inbox=(await f.call('/admin/content')).data.support;assert.equal(inbox.length,1);assert.equal(inbox[0].contact,message.contact);
- const path='/admin/support/'+inbox[0].id;
- assert.equal((await f.call(path,'PATCH',{status:'handled'},{anonymous:true})).status,401);
- assert.equal((await f.call(path,'PATCH',{status:'handled'})).status,200);
- assert.equal((await f.call('/admin/content')).data.support[0].status,'handled');
- assert.equal((await f.call('/support','POST',{...message,body:' '})).status,400);
- assert.equal((await f.call('/support','POST',message)).status,201);
- assert.equal((await f.call('/support','POST',message)).status,201);
- assert.equal((await f.call('/support','POST',message)).status,429);
- }finally{f.DB.close()}
-});
-
 test('Логово управляет сайтом по закрытому ключу и только по нему',async()=>{
  const DB=openDatabase(':memory:');const token='a'.repeat(40);
  const call=(path,method='GET',data,auth)=>handleApi(new Request('https://site.test/api'+path,{method,headers:{...(data?{'Content-Type':'application/json'}:{}),...(auth?{Authorization:'Bearer '+auth}:{})},body:data?JSON.stringify(data):undefined}),{DB,LOGOVO_TOKEN:token,clientIP:'test'});
