@@ -705,7 +705,7 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 #comment-form:not(.is-open) label[for=name],#comment-form:not(.is-open) #name,#comment-form:not(.is-open) .form-bottom{display:none}
 #comment-form:not(.is-open) #message{height:48px;min-height:48px;resize:none;overflow:hidden}
 /* Витрина и юродивые заканчиваются на одной линии: колонки тянутся по более высокой */
-@media(min-width:761px){body:not(.inner-page) [data-screen="profile"]>.layout{align-items:stretch}body:not(.inner-page) .layout>aside{display:flex;flex-direction:column}body:not(.inner-page) .layout>aside>.sidebar{flex:1}}
+@media(min-width:761px){body:not(.inner-page) [data-screen="profile"] .layout{align-items:stretch}body:not(.inner-page) .layout>aside{display:flex;flex-direction:column}body:not(.inner-page) .layout>aside>.sidebar{flex:1}}
 /* Блок 1: витрина и юродивые — одной высоты, карточки делят высоту поровну */
 @media(min-width:761px){body:not(.inner-page) .main-column{display:flex;flex-direction:column}#profile-projects{flex:1;display:flex;flex-direction:column}#profile-projects>.panel-body{flex:1;display:flex;flex-direction:column}#profile-projects .project-grid{flex:1;grid-auto-rows:1fr}}
 /* Блок 2: демо с Килькой */
@@ -717,3 +717,12 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .demo-lead{margin:0;color:var(--iz-mute);font-size:15px;line-height:22px}
 .demo-choices{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 @media(max-width:760px){.demo-body{grid-template-columns:1fr;gap:16px;padding:16px}.demo-stage{max-width:300px;justify-self:center;width:100%}.demo-stage canvas{width:280px;height:280px}.demo-talk{min-height:0}}
+/* Главная — два экрана: «я и рукоблудие» и «демо». Колесо и свайп листают ровно на экран */
+@media(min-width:761px){
+ html.snap .screen-one{min-height:calc(100svh - var(--hdr,79px) - 16px);padding-bottom:16px;display:flex;flex-direction:column}
+ html.snap .screen-one>.layout{flex:1}
+ html.snap #kilka-demo{margin-top:0;min-height:100svh;display:flex;flex-direction:column}
+ html.snap #kilka-demo>.demo-body{flex:1;align-content:center}
+}
+body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!important}
+@media(min-width:761px){body:not(.inner-page) #profile-projects{margin-bottom:0}}
