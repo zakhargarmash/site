@@ -691,3 +691,16 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .peep-view.is-flicker .peep-lens{animation:lens-flicker 1.1s steps(1)}@keyframes lens-flicker{0%{filter:none}10%{filter:brightness(.15)}22%{filter:none}34%{filter:brightness(.08)}52%{filter:none}68%{filter:brightness(.3)}80%{filter:none}}
 .scene.v-lamp .light-lamp{animation:lamp-out 1.1s steps(1)}@keyframes lamp-out{0%{opacity:.6}10%{opacity:0}22%{opacity:.7}34%{opacity:0}52%{opacity:.6}68%{opacity:.1}80%{opacity:.6}}
 .peep-view.is-rage .peep-lens{animation:lens-rage .16s steps(2) infinite}@keyframes lens-rage{0%{transform:translate(-3px,1px)}50%{transform:translate(3px,-2px)}}
+.person i{overflow:hidden}.person i img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.adm-ava{overflow:hidden}.adm-ava img{display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+
+/* Главная: подравнивание неровностей (изба не тронута) */
+.pcard{background:linear-gradient(110deg,#0d0805,#120b06 60%,#1e120a)}
+.pcard-desc,.pcard.span-1 .pcard-desc,.pcard.span-2 .pcard-desc,.pcard.span-3 .pcard-desc{-webkit-line-clamp:unset;display:block;overflow:visible}
+.project-grid{grid-auto-rows:minmax(200px,auto)}.project-grid .pcard{height:auto;min-height:100%}
+.pcard.span-2 .pcard-shots img:first-child,.pcard.span-3 .pcard-shots img:first-child{top:48px!important}
+.topbar-nav a{white-space:nowrap}
+.identity .release-note{margin:16px 0 8px}
+@media(max-width:1100px){.socials-top{display:none}}
+#comment-form:not(.is-open) label[for=name],#comment-form:not(.is-open) #name,#comment-form:not(.is-open) .form-bottom{display:none}
+#comment-form:not(.is-open) #message{height:48px;min-height:48px;resize:none;overflow:hidden}
