@@ -260,11 +260,12 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 // Два экрана на главной: первый занимает ровно окно, колесо и свайп перелистывают к демо и обратно. Если первый экран выше окна — обычная прокрутка
 {const one=()=>document.querySelector('.screen-one'),demo=()=>document.querySelector('#kilka-demo');
  const hdr=()=>{const o=one();if(o)document.documentElement.style.setProperty('--hdr',(o.getBoundingClientRect().top+scrollY)+'px')};addEventListener('resize',hdr);addEventListener('load',hdr);hdr();
- // первый экран всегда влезает в окно: если случайные тексты справа (игра, статусы) его вытянули — прячем последних юродивых, пока не влезет (двое остаются всегда)
- const fit=()=>{const ps=[...document.querySelectorAll('.screen-one .friends .person')];ps.forEach(p=>p.hidden=false);const d=demo();
-  if(!d||!document.documentElement.classList.contains('snap')||innerWidth<=760)return;const over=()=>d.getBoundingClientRect().top+scrollY>innerHeight+1;
-  for(let i=ps.length;over()&&i>2;)ps[--i].hidden=true};
- addEventListener('resize',fit);addEventListener('load',fit);addEventListener('hashchange',()=>setTimeout(fit,0));document.fonts?.ready.then(fit);
+ // первый экран всегда влезает в окно: если он выше окна, весь экран уменьшается целиком (zoom), ничего не прячем
+ const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;root.style.setProperty('--z','1');
+  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');
+  const hdr=parseFloat(getComputedStyle(root).getPropertyValue('--hdr'))||79,need=one.getBoundingClientRect().height,avail=innerHeight-hdr-16;
+  root.classList.remove('measuring');if(need>avail)root.style.setProperty('--z',String(Math.max(.6,avail/need)))};
+ addEventListener('resize',fit);addEventListener('load',fit);document.fonts?.ready.then(fit);addEventListener('hashchange',()=>setTimeout(fit,0));
  {const f=document.querySelector('.screen-one .friends');if(f)new MutationObserver(fit).observe(f,{childList:true})}
  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
  // перелистывание: сами ведём прокрутку плавной кривой — не зависит от настроек плавной прокрутки браузера.

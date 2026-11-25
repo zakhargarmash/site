@@ -80,7 +80,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  w.querySelector('.sw-specs').replaceChildren(...specs.map(([k,v])=>{const d=el('div');d.append(el('dt',k?k+':':''),el('dd',v));return d}));
  w.querySelector('.sw-reviews-box').hidden=!reviews.length;// отзыв как в Стиме: аватар и имя автора слева, оценка справа. Аватар — по имени юродивого; нет аватара — первая буква
  const AVA=Object.assign({},(siteContent||{}).avatars||{}),alias={'Ku':'Qu','Jug':'The Jug','Judge':'The Judge','Mossy Paunch':'Mossy Belly'};
- for(const f of (siteContent||{}).friends||[])if(f.avatar){AVA[f.name]=f.avatar;if(f.name_en)AVA[f.name_en]=f.avatar}
+ {const fr=(siteContent||{}).friends;for(const f of Array.isArray(fr)?fr:fr?.items||[])if(f&&f.avatar){AVA[f.name]=f.avatar;if(f.name_en)AVA[f.name_en]=f.avatar}}
  w.querySelector('.sw-reviews').replaceChildren(...reviews.map(r=>{const card=el('article','','sw-review'+(r.bad?' is-bad':'')),head=el('div','','sw-review-head');const parts=r.who.split('·'),name=parts[0].trim(),meta=parts.slice(1).join('·').trim();
   const src=AVA[name]||AVA[alias[name]];const ava=src?img(src,'sw-rev-ava'):el('span',(name[0]||'?').toUpperCase(),'sw-rev-ava is-letter');if(src)ava.alt='';
   const txt=el('div','','sw-rev-who');txt.append(el('b',name));if(meta)txt.append(el('small',meta));const verdict=el('span','','sw-verdict');verdict.append(el('span',r.bad?'👎':'👍','sw-thumbmark'),el('span',r.bad?'Не рекомендую':'Рекомендую'));
