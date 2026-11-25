@@ -909,4 +909,7 @@ body:not(.inner-page) .badge small,body:not(.inner-page) .badge span,body:not(.i
 /* телефон: меню одной строкой с прокруткой вбок и затуханием справа */
 @media(max-width:760px){header nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:24px}header nav::-webkit-scrollbar{display:none}header nav a{flex:none}}
 
-.fit-mark{display:block;height:0;margin:0;padding:0;border:0}
+/* постоянные слоты на главной: высота не зависит от того, какая игра и какие статусы выпали */
+body:not(.inner-page) .sidebar .playing{height:2lh;align-items:flex-start;overflow:hidden}body:not(.inner-page) .sidebar .playing::before{margin-top:calc((1lh - 10px) / 2)}
+body:not(.inner-page) .person b,body:not(.inner-page) .person small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+.adm-row input.is-long{border-color:#e5384d!important;box-shadow:0 0 0 1px #e5384d}
