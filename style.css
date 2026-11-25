@@ -852,3 +852,5 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 .sw-capsule.has-art .sw-icon,.sw-capsule.has-art .sw-icon-empty{display:none}
 .sw-capsule.has-art .sw-capsule-name{color:#111;text-shadow:none}
 .sw-capsule.has-art .sw-capsule-name{font-size:26px}
+/* «Рукоблудие»: середина уже — окно со шторами и шкаф видны целиком по бокам */
+@media(min-width:1101px){body.screen-catalog main{width:840px;max-width:840px}}
