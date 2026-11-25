@@ -828,17 +828,14 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 @media(max-width:760px){.sw-stage.is-strip{aspect-ratio:auto;height:min(480px,110vw)}}
 
 /* Страница диковины плотнее: «Скачать» — одна строка с фактами, требования в правой колонке, отзывы в две колонки, три экрана — на всю ширину окна */
-.sw-buy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 24px;padding:18px 24px}
-.sw-buy-title{grid-column:1}.sw-facts{grid-column:1}
-.sw-buy-row{grid-column:2;grid-row:1 / span 2;margin:0}
-.sw-facts{display:flex;flex-wrap:wrap;gap:4px 0;font-size:14px;line-height:20px;color:var(--iz-mute)}
-.sw-fact+.sw-fact::before{content:'·';margin:0 10px;color:var(--iz-mute)}
+.sw-buy{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px 24px}
+.sw-buy-row{margin:0}
 .sw-side .sw-specs{font-size:14px;gap:4px 12px}
 @media(min-width:900px){.sw-reviews{grid-template-columns:1fr 1fr;align-items:start}}
 @media(min-width:761px){.sw-stage.is-strip:has(.sw-strip.is-fit){aspect-ratio:auto}
  .sw-strip.is-fit{height:auto}
  .sw-strip.is-fit .sw-strip-shot{height:auto;width:calc((100% - 24px - (var(--n) - 1) * 10px) / var(--n))}}
-@media(max-width:760px){.sw-buy{grid-template-columns:1fr}.sw-buy-row{grid-column:1;grid-row:auto;width:100%}}
+@media(max-width:760px){.sw-buy{flex-direction:column;align-items:stretch}.sw-buy-row{width:100%}}
 /* Отзывы: аватар автора как у юродивых (рамка, тёмная подложка), имя, справа оценка */
 .sw-rev-ava{flex:none;width:40px;height:40px;box-sizing:border-box;border:2px solid #4fa9b8;background:#152025;object-fit:cover}
 .sw-rev-ava.is-letter{display:flex;align-items:center;justify-content:center;font:400 18px/1 'Russo',Arial,sans-serif;color:#7fd0dc}

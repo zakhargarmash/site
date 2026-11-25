@@ -83,9 +83,6 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const traits=String(p.traits||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-traits-box').hidden=!traits.length;w.querySelector('.sw-traits').replaceChildren(...traits.map(t=>el('li',t)));
  const docs=[[p.privacy,'Политика конфиденциальности'],[p.terms,'Условия использования']].filter(d=>d[0]);w.querySelector('.sw-docs-box').hidden=!docs.length;
  w.querySelector('.sw-docs').replaceChildren(...docs.map(([href,label])=>{const a=el('a',label,'sw-doc');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}));
- // строка фактов в «Скачать»: платформа из требований и главное из особенностей (реклама, языки, интернет)
- const os=specs.find(([k])=>/^(ОС|OS)$/i.test(k));const facts=[os&&os[1],...traits.filter(t=>/реклам|\bads\b|англ|русск|english|russian|интернет|offline|internet/i.test(t))].filter(Boolean);
- w.querySelector('.sw-facts').replaceChildren(...facts.map(t=>el('span',t,'sw-fact')));w.querySelector('.sw-facts').hidden=!facts.length;
  w.querySelector('.sw-side').hidden=!traits.length&&!docs.length&&!more.length&&!specs.length}
 window.__renderApp=renderAppPage;
 function renderCmsCatalog(filter='all'){
