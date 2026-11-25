@@ -41,7 +41,7 @@ test('assets: все упомянутые в коде картинки суще�
   const code=await allCode();
   const have=new Set(await readdir(path.join(root,'assets')));
   // старые значения в цепочке обновлений базы: при чтении сразу заменяются на текущий фон, сами файлы не нужны
-  for(const f of ['profile-background-255cd2ea10.webm','profile-video-poster-c61ba73d8d.webp','hallway-2152c94a7a.webp','izba-f2c94fe160.webp','izba-c2f884da1e.webp'])have.add(f);
+  for(const f of ['profile-background-255cd2ea10.webm','profile-video-poster-c61ba73d8d.webp','hallway-2152c94a7a.webp','izba-f2c94fe160.webp','izba-c2f884da1e.webp','ava-krol-fe55308c2c.png'])have.add(f);
   const refs=new Set([...code.matchAll(/assets\/([A-Za-z0-9._-]+\.(?:png|webp|gif|jpg|jpeg|svg|mp4|webm|woff2?|ico))/g)].map(m=>m[1]));
   assert.deepEqual([...refs].filter(f=>!have.has(f)),[],'ссылки на несуществующие файлы');
 });
