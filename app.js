@@ -261,14 +261,18 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 {const one=()=>document.querySelector('.screen-one'),demo=()=>document.querySelector('#kilka-demo');
  const hdr=()=>{const o=one();if(o)document.documentElement.style.setProperty('--hdr',(o.getBoundingClientRect().top+scrollY)+'px')};addEventListener('resize',hdr);addEventListener('load',hdr);hdr();
  // первый экран всегда влезает в окно: если он выше окна, весь экран уменьшается целиком (zoom), ничего не прячем
- const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;root.style.setProperty('--z','1');
+ // Первый экран — одна композиция, рассчитанная на ширину колонки (976 px). Её целиком масштабируем под высоту окна:
+ // в низком окне уменьшаем, в высоком увеличиваем (не шире окна). Внутренняя ширина всегда одна, поэтому переносы строк
+ // и расстановка не меняются от экрана к экрану. Высоту меряем по следующему блоку — так одинаково в Chrome, Firefox и Safari.
+ const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
+  const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);
   if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');
-  const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-(parseFloat(getComputedStyle(one.parentElement).rowGap)||0);/* от реального верха экрана: --hdr меняется после загрузки */let z=1;
-  // при уменьшении текст переносится иначе — уточняем масштаб в несколько проходов
-  // высоту меряем по следующему блоку (он не ужимается): так одинаково в Chrome, Firefox и Safari, и демо встаёт ровно к низу окна — это нужно перелистыванию
-  const next=one.nextElementSibling;const gap=parseFloat(getComputedStyle(one.parentElement).rowGap)||0;
+  const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0,next=one.nextElementSibling;
+  const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-gap;root.style.setProperty('--avail',avail+'px');
   const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
-  for(let i=0;i<6;i++){const h=H();if(h<=avail+.5)break;z=Math.max(.6,z*avail/h-.003);root.style.setProperty('--z',String(z));if(z===.6)break}
+  const zMax=Math.min(1.8,(innerWidth-48)/pw),apply=z=>set(z,pw*(1-z)/(2*z));
+  let z=Math.min(zMax,Math.max(.6,avail/H()));apply(z);
+  for(let i=0;i<4;i++){const h=H();if(h<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h-.002);apply(z)}
   root.classList.remove('measuring')};
  // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
  let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
