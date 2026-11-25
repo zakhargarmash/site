@@ -726,3 +726,12 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 }
 body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!important}
 @media(min-width:761px){body:not(.inner-page) #profile-projects{margin-bottom:0}}
+/* Затворник: маленькое окошко вместо формы кривотолков */
+.comments-panel.is-locked #comment-form{display:none}
+.zat{display:flex;gap:16px;align-items:center;margin-bottom:16px}
+.zat canvas{width:128px;height:96px;flex:none;image-rendering:pixelated;border-radius:4px}
+.zat-talk{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1;min-height:96px;justify-content:center}
+.zat-line{margin:0;font-family:'Russo',Arial,sans-serif;font-size:16px;line-height:22px;color:var(--iz-txt);min-height:22px}
+.zat-form{display:flex;gap:8px;max-width:360px}.zat-form input{flex:1;min-width:0;height:44px}.zat-form button{height:44px;padding:0 16px}
+.zat-knock{align-self:flex-start;min-height:44px;padding:0 16px}
+@media(max-width:760px){.zat canvas{width:96px;height:72px}.zat-talk{min-height:72px}}
