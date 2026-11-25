@@ -52,7 +52,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
   const prev=nav(-1,'Предыдущие экраны'),next=nav(1,'Следующие экраны');
   const upd=()=>{const over=row.scrollWidth>row.clientWidth+2;row.classList.toggle('is-over',over);prev.hidden=!over||row.scrollLeft<4;next.hidden=!over||row.scrollLeft>row.scrollWidth-row.clientWidth-4};
   row.addEventListener('scroll',upd,{passive:true});if(stage._upd)removeEventListener('resize',stage._upd);stage._upd=upd;addEventListener('resize',upd);row.querySelectorAll('img').forEach(im=>im.addEventListener('load',upd));
-  stage.replaceChildren(row,prev,next);requestAnimationFrame(upd)}
+  row.classList.toggle('is-fit',shots.length<=3);row.style.setProperty('--n',shots.length);stage.replaceChildren(row,prev,next);requestAnimationFrame(upd)}
  else{const show=i=>{stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
  thumbs.replaceChildren(...shots.map((src,i)=>{const b=el('button','','sw-thumb');b.type='button';b.setAttribute('aria-label','Скриншот '+(i+1));b.append(img(src,''));b.onclick=()=>show(i);return b}));
  thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'),el('span','Скриншоты появятся позже','sw-stage-note'))}
@@ -75,7 +75,10 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const traits=String(p.traits||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-traits-box').hidden=!traits.length;w.querySelector('.sw-traits').replaceChildren(...traits.map(t=>el('li',t)));
  const docs=[[p.privacy,'Политика конфиденциальности'],[p.terms,'Условия использования']].filter(d=>d[0]);w.querySelector('.sw-docs-box').hidden=!docs.length;
  w.querySelector('.sw-docs').replaceChildren(...docs.map(([href,label])=>{const a=el('a',label,'sw-doc');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}));
- w.querySelector('.sw-side').hidden=!traits.length&&!docs.length&&!more.length}
+ // строка фактов в «Скачать»: платформа из требований и главное из особенностей (реклама, языки, интернет)
+ const os=specs.find(([k])=>/^(ОС|OS)$/i.test(k));const facts=[os&&os[1],...traits.filter(t=>/реклам|\bads\b|англ|русск|english|russian|интернет|offline|internet/i.test(t))].filter(Boolean);
+ w.querySelector('.sw-facts').replaceChildren(...facts.map(t=>el('span',t,'sw-fact')));w.querySelector('.sw-facts').hidden=!facts.length;
+ w.querySelector('.sw-side').hidden=!traits.length&&!docs.length&&!more.length&&!specs.length}
 window.__renderApp=renderAppPage;
 function renderCmsCatalog(filter='all'){
  const catalog=$('#catalog');catalog.replaceChildren();for(const p of catalogData.filter(p=>filter==='all'||p.kind===filter)){const row=el('article','','catalog-item'),icon=el('span','','catalog-icon');if(p.icon){const img=el('img');img.src=p.icon;img.alt='';img.loading='lazy';icon.append(img)}const body=el('div');body.append(el('h3',p.name),el('p',p.description),el('span',p.kind==='game'?'Игра':'Приложение','tag'),el('span',p.status,'tag'));row.append(icon,body);row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Открыть «'+p.name+'»');row.onclick=()=>openProjectWindow(p);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProjectWindow(p)}};catalog.append(row)}
