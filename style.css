@@ -850,5 +850,5 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 /* Капсула с обложкой: сцена на весь блок, значка нет, название — сверху справа, как логотип на обложке Стима */
 .sw-capsule.has-art{position:relative;justify-content:flex-end;align-items:flex-start;padding:14px 18px;background-size:cover;background-position:center bottom}
 .sw-capsule.has-art .sw-icon,.sw-capsule.has-art .sw-icon-empty{display:none}
-.sw-capsule.has-art .sw-capsule-name{text-shadow:0 2px 0 #000,0 0 12px #000}
+.sw-capsule.has-art .sw-capsule-name{color:#111;text-shadow:none}
 .sw-capsule.has-art .sw-capsule-name{font-size:26px}
