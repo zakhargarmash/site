@@ -812,7 +812,7 @@ body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-event
 .room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-0fb0406ad0.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
 .room-bg i:first-child{left:0;background-position:min(0px,calc((100vw - 1000px) / 2 - var(--W) * .222)) bottom}
 .room-bg i:last-child{right:0;background-position:right bottom}
-body.screen-projects [data-screen="projects"].page-screen{background:transparent}
+body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [data-screen="app"].page-screen{background:transparent}
 @media(max-width:760px){.room-bg i:first-child{display:none}.room-bg i:last-child{width:100%;background-position:88% bottom}.room-bg::after{content:"";position:absolute;inset:0;background:#080504a6}}
 
 /* Приложение для телефона: высокие экраны лентой в том же стимовском окне. Стрелки и ползунок — только когда экраны не влезают */
@@ -826,3 +826,16 @@ body.screen-projects [data-screen="projects"].page-screen{background:transparent
 .sw-strip-nav:hover{background:#000000e0}.sw-strip-nav:focus-visible{outline:2px solid var(--iz-acc);outline-offset:-2px}
 .sw-strip-nav.is-prev{left:0}.sw-strip-nav.is-next{right:0}
 @media(max-width:760px){.sw-stage.is-strip{aspect-ratio:auto;height:min(480px,110vw)}}
+
+/* Страница диковины плотнее: «Скачать» — одна строка с фактами, требования в правой колонке, отзывы в две колонки, три экрана — на всю ширину окна */
+.sw-buy{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px 24px;padding:18px 24px}
+.sw-buy-title{grid-column:1}.sw-facts{grid-column:1}
+.sw-buy-row{grid-column:2;grid-row:1 / span 2;margin:0}
+.sw-facts{display:flex;flex-wrap:wrap;gap:4px 0;font-size:14px;line-height:20px;color:var(--iz-mute)}
+.sw-fact+.sw-fact::before{content:'·';margin:0 10px;color:var(--iz-mute)}
+.sw-side .sw-specs{font-size:14px;gap:4px 12px}
+@media(min-width:900px){.sw-reviews{grid-template-columns:1fr 1fr;align-items:start}}
+@media(min-width:761px){.sw-stage.is-strip:has(.sw-strip.is-fit){aspect-ratio:auto}
+ .sw-strip.is-fit{height:auto}
+ .sw-strip.is-fit .sw-strip-shot{height:auto;width:calc((100% - 24px - (var(--n) - 1) * 10px) / var(--n))}}
+@media(max-width:760px){.sw-buy{grid-template-columns:1fr}.sw-buy-row{grid-column:1;grid-row:auto;width:100%}}
