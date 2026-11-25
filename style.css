@@ -783,3 +783,12 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 .st-act .primary{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .st-cap img{display:block}
 @media(min-width:761px) and (max-width:1100px){.st-main{grid-template-columns:1fr}.st-player{grid-template-columns:280px minmax(0,1fr)}.st-side{display:grid;grid-template-columns:300px minmax(0,1fr);column-gap:20px;align-items:start}.st-cap{grid-row:span 5}}
+
+/* низ анонса: без текстовой строки, плашка «Следить» — последняя, с воздухом снизу */
+#kilka-demo .st{gap:16px;padding:16px 24px 32px}
+.st-player{min-height:340px;grid-template-columns:280px minmax(0,1fr)}
+.st-req{margin-top:2px;padding-top:10px;border-top:1px solid var(--iz-line)}
+@media(max-width:760px){#kilka-demo .st{padding:12px 12px 24px}.st-player{grid-template-columns:1fr;min-height:0}}
+/* на высоком экране лишняя высота уходит в плеер, а не в пустоту под плашкой */
+@media(min-width:761px){html.snap #kilka-demo>.st{display:flex;flex-direction:column}html.snap .st-main{flex:1}html.snap .st-media{height:100%}html.snap .st-player{flex:1}}
+@media(min-width:1101px){html.snap .st-player{grid-template-columns:clamp(260px,40vh,380px) minmax(0,1fr)}}
