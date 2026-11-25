@@ -188,9 +188,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  if(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'){box.hidden=true;return} // перевод появится, когда текст устоится
  const cv=box.querySelector('#demo-canvas'),ctx=cv.getContext('2d'),line=box.querySelector('#demo-line'),choices=box.querySelector('#demo-choices'),lead=box.querySelector('#demo-lead');
  box.querySelector('#demo-title').textContent='Демо · Килька';
- const sheet=new Image();sheet.src='assets/peep-kilka-emo-907465780f.png';ctx.imageSmoothingEnabled=false;
- const R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k),E={neutral:104,right:105,left:106,down:107,half:108,closed:109,up:110,upleft:111,upright:112,angry:113,angryR:114,angryL:115,wide:116};
- const SEQ={intro:R(0,36),turn:R(52,56),idleS:R(56,80),talkS:R(80,90),leave:R(90,104),leaveF:R(0,36).reverse(),blink:[E.half,E.closed,E.half,E.neutral],sway:[36,42,45,48,36]};
+ const sheet=new Image();sheet.src='assets/peep-kilka-hood-cae9ae12d4.png';ctx.imageSmoothingEnabled=false;
+ const R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k),E={neutral:104,right:105,left:106,down:107,half:108,closed:109,up:110,upleft:111,upright:112,angry:113,angryR:114,angryL:115,wide:116,jaw:117};
+ const SEQ={intro:R(0,36),turn:R(52,56),idleS:R(56,80),talkS:R(80,90),leave:R(90,104),leaveF:R(0,36).reverse(),blink:[E.half,E.closed,E.half,E.neutral],sway:[36,42,45,48,36],talkF:[104,117,104,117,117,104,104]};
  // эмоции до поворота: кадры и сколько держать последний
  const EMO={'косится':[[E.right,E.right,E.right,E.right,E.left,E.left,E.left,E.neutral],0],'смотрит в пол':[[E.down],3500],'закатывает глаза':[[E.upleft,E.up,E.up,E.upright,E.up,E.half,E.neutral],0],
   'злится':[[E.angry,E.angryR,E.angryL,E.angryR,E.angryL,E.angry],3000],'удивлена':[[E.wide],2500],'прищур':[[E.half],3000]};
@@ -206,13 +206,13 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function emote(name){if(pose!=='F')return;const e=EMO[name];if(!e)return;acting=true;await play(e[0],false);const my=tok;if(e[1])await wait(e[1]);if(tok===my&&pose==='F')still();acting=false}
  // сама по себе: почти всегда неподвижна, изредка моргает и переминается
- (async function life(){for(;;){await wait(4000+Math.random()*4000);if(pose!=='F'||acting||cur.f[0]===E.down&&!started)continue;acting=true;await play(Math.random()<.22?SEQ.sway:SEQ.blink,false);still();acting=false}})();
+ (async function life(){for(;;){await wait(4000+Math.random()*4000);if(pose!=='F'||acting||cur.f===SEQ.talkF||cur.f[0]===E.down&&!started)continue;acting=true;await play(Math.random()<.22?SEQ.sway:SEQ.blink,false);still();acting=false}})();
  const show=t=>{line.hidden=!t;line.textContent=t||''};
  const buttons=list=>{choices.replaceChildren();for(const [label,fn] of list){const b=document.createElement('button');b.type='button';b.className='primary peep-choice';b.textContent=label;b.onclick=fn;choices.append(b)}};
  let skip=null;line.addEventListener('click',()=>skip?.());
- async function say(text,hold){if(pose==='S')play(SEQ.talkS,true);let fast=false;skip=()=>fast=true;
+ async function say(text,hold){const mouth=pose==='F'&&!acting;if(pose==='S')play(SEQ.talkS,true);else if(mouth)play(SEQ.talkF,true);let fast=false;skip=()=>fast=true;
   if(reduce)show(text);else for(let i=1;i<=text.length;i++){if(fast){show(text);break}show(text.slice(0,i));await wait(/[.,!?…—]/.test(text[i-1])?260:55)}
-  skip=null;if(pose==='S')still();if(!hold)return;
+  skip=null;if(pose==='S'||mouth&&!acting&&cur.f===SEQ.talkF)still();if(!hold)return;
   await new Promise(go=>{const done=()=>{skip=null;go()};skip=done;buttons([['Дальше ▸',done]])});choices.replaceChildren()}
  function grant(title,sub){try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(title))localStorage.setItem('spm-ach',JSON.stringify([...got,title]))}catch{}
   const a=document.querySelector('#visit-ach');if(!a)return;const s=a.querySelector('span');s.replaceChildren();const sm=document.createElement('small'),b=document.createElement('b'),em=document.createElement('em');
