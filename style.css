@@ -887,3 +887,8 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
  html.snap .screen-one{zoom:var(--z,1)}
  html.snap.measuring .screen-one{min-height:0}
 }
+/* шапки разделов поверх комнаты: та же подложка, что у панелей, иначе текст тонет в картинке */
+body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{display:block;margin:0;padding:0 16px;background:var(--iz-panel)}
+body.screen-projects [data-screen="projects"]>.back-profile{padding-top:12px;padding-bottom:8px}
+body.screen-projects [data-screen="projects"]>.page-subtitle{padding-bottom:16px;margin-bottom:16px}
+body.screen-projects .sw-head{background:var(--iz-panel);padding:12px 16px 16px}

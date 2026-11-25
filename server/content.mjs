@@ -102,7 +102,9 @@ export const projectSlug=name=>String(name||'').toLowerCase().split('').map(ch=>
 export function publicContent(raw,now=new Date(),lang='ru'){raw={...raw,projects:(raw.projects||[]).map(p=>({...p,slug:projectSlug(p.name)}))};const content=localize(raw,lang);
  const pool=content.friends.items.map(f=>({...f}));
  if(content.friends.random)for(let i=pool.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
- const friends=pool.slice(0,content.friends.count).map(f=>({name:f.name,state:f.state,avatar:f.avatar||'',status:f.statuses.length?f.statuses[content.friends.random?crypto.getRandomValues(new Uint32Array(1))[0]%f.statuses.length:0]:''}));
+ // цвет следует за выпавшим статусом: «Был в сети…» серый, «В игре/Забавляется…» зелёный, прочее у «играющего» синий
+ const stateOf=(st,base)=>/^(В игре|Забавляется|In-game|Playing)/.test(st)?'playing':/^(Был в сети|Не в сети|Бодрствовал |Почивает|Last online|Offline)/.test(st)?'offline':base==='playing'?'online':base;
+ const friends=pool.slice(0,content.friends.count).map(f=>{const status=f.statuses.length?f.statuses[content.friends.random?crypto.getRandomValues(new Uint32Array(1))[0]%f.statuses.length:0]:'';return {name:f.name,state:stateOf(status,f.state),avatar:f.avatar||'',status}});
  const choose=items=>items.length?items[crypto.getRandomValues(new Uint32Array(1))[0]%items.length]:'';
  const achievements=[...content.achievements];for(let i=achievements.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[achievements[i],achievements[j]]=[achievements[j],achievements[i]]}
  const {quotes,playing,achievementCount,nightLines:night,morningLines:morning,...publicFields}=content;
