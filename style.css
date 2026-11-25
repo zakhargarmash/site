@@ -808,9 +808,11 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
    Две половины одной картинки: левая прижата так, чтобы окно целиком влезало в полосу слева от карточек (лишняя штора уходит за край экрана),
    правая — к правому краю. Шов посередине прячется за карточками. Картинка грузится только когда страница открыта. */
 .room-bg{display:none}
-body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:var(--iz-bg);--W:max(100vw,calc(100dvh * 1672 / 941))}
+body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--C:max(100vw,calc(100dvh * 1672 / 941));--W:var(--C)}
+/* полоса слева от карточек узкая — вся картинка чуть меньше, чтобы окно со шторами влезло целиком; сверху почти чёрный потолок, полоса над ним залита тем же цветом */
+@media(min-width:1101px){body.screen-projects .room-bg{--W:max(calc(var(--C) * .72),min(var(--C),calc(((100vw - 1000px) / 2 - 16px) / .228)))}}
 .room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-0fb0406ad0.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
-.room-bg i:first-child{left:0;background-position:min(0px,calc((100vw - 1000px) / 2 - var(--W) * .222)) bottom}
+.room-bg i:first-child{left:0;background-position:left bottom}
 .room-bg i:last-child{right:0;background-position:right bottom}
 body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [data-screen="app"].page-screen{background:transparent}
 @media(max-width:760px){.room-bg i:first-child{display:none}.room-bg i:last-child{width:100%;background-position:88% bottom}.room-bg::after{content:"";position:absolute;inset:0;background:#080504a6}}
