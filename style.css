@@ -893,3 +893,7 @@ body.screen-projects [data-screen="projects"]>.back-profile{padding-top:12px;pad
 body.screen-projects [data-screen="projects"]>.page-subtitle{padding-bottom:16px;margin-bottom:16px}
 body.screen-projects .sw-head{background:var(--iz-panel);padding:12px 16px 16px}
 .sw-review-head small{color:#b3a28a} /* на коричневой шапке отзыва обычный приглушённый не дотягивал до 4.5:1 */
+/* аудит веба: 320 px без горизонтальной прокрутки, место под скриншоты заранее, «▾» нажимается пальцем */
+.sw-reviews>*{min-width:0}.sw-review-head>*{min-width:0}
+.sw-strip-shot{aspect-ratio:9/20}
+.name-history-toggle{min-width:30px;min-height:30px}
