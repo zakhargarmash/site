@@ -815,9 +815,14 @@ body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-event
 body.screen-projects [data-screen="projects"].page-screen{background:transparent}
 @media(max-width:760px){.room-bg i:first-child{display:none}.room-bg i:last-child{width:100%;background-position:88% bottom}.room-bg::after{content:"";position:absolute;inset:0;background:#080504a6}}
 
-/* Снимок окна-лендинга на странице диковины: нажимается и открывает само окно */
-.sw-shot-open{all:unset;position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:zoom-in}
-.sw-shot-open:focus-visible{outline:2px solid var(--iz-acc);outline-offset:-2px}
-.sw-open-hint{position:absolute;right:12px;bottom:12px;padding:6px 12px;font-size:13px;line-height:20px;color:#fff;background:#000000b3;border:1px solid var(--iz-line);opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease}
-.sw-shot-open:hover .sw-open-hint,.sw-shot-open:focus-visible .sw-open-hint{opacity:1;transform:none}
-@media(hover:none){.sw-open-hint{opacity:1;transform:none}}
+/* Приложение для телефона: высокие экраны лентой в том же стимовском окне. Стрелки и ползунок — только когда экраны не влезают */
+.sw-stage.is-strip{justify-content:flex-start;align-items:stretch}
+.sw-strip{display:flex;gap:10px;width:100%;height:100%;box-sizing:border-box;padding:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:none}
+.sw-strip::-webkit-scrollbar{display:none}
+.sw-strip.is-over{scrollbar-width:thin;scrollbar-color:#5a4130 #1b130d;padding-bottom:6px}
+.sw-strip.is-over::-webkit-scrollbar{display:block;height:8px}.sw-strip.is-over::-webkit-scrollbar-track{background:#1b130d}.sw-strip.is-over::-webkit-scrollbar-thumb{background:#5a4130;border-radius:4px}
+.sw-strip-shot{flex:none;height:100%;width:auto;border-radius:6px;object-fit:cover;scroll-snap-align:start;box-shadow:0 0 0 1px #2c1f15}
+.sw-strip-nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;background:#000000b3;color:var(--iz-txt);font-size:28px;line-height:1;cursor:pointer}
+.sw-strip-nav:hover{background:#000000e0}.sw-strip-nav:focus-visible{outline:2px solid var(--iz-acc);outline-offset:-2px}
+.sw-strip-nav.is-prev{left:0}.sw-strip-nav.is-next{right:0}
+@media(max-width:760px){.sw-stage.is-strip{aspect-ratio:auto;height:min(480px,110vw)}}
