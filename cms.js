@@ -45,9 +45,17 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const w=$('[data-screen="app"]'),img=(src,cls)=>{const i=el('img','',cls);i.src=src;i.alt='';i.loading='lazy';return i};
  document.title=p.name+' · Zakhar Garmash';w.querySelector('.sw-crumb-kind').textContent=p.kind==='game'?'Игры':'Приложения';w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
  const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
- const show=i=>{stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
+ // приложение для телефона: высокие экраны лентой (как в Google Play и App Store), у игр — широкий кадр и миниатюры, как в Стиме
+ stage.classList.toggle('is-strip',p.kind!=='game'&&shots.length>0);
+ if(p.kind!=='game'&&shots.length){thumbs.hidden=true;const row=el('div','','sw-strip');shots.forEach((src,i)=>{const im=img(src,'sw-strip-shot');im.alt='Экран '+(i+1)+' из '+shots.length;im.loading='lazy';row.append(im)});
+  const nav=(d,label)=>{const b=el('button',d<0?'‹':'›','sw-strip-nav '+(d<0?'is-prev':'is-next'));b.type='button';b.setAttribute('aria-label',label);b.onclick=()=>row.scrollBy({left:d*row.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return b};
+  const prev=nav(-1,'Предыдущие экраны'),next=nav(1,'Следующие экраны');
+  const upd=()=>{const over=row.scrollWidth>row.clientWidth+2;row.classList.toggle('is-over',over);prev.hidden=!over||row.scrollLeft<4;next.hidden=!over||row.scrollLeft>row.scrollWidth-row.clientWidth-4};
+  row.addEventListener('scroll',upd,{passive:true});if(stage._upd)removeEventListener('resize',stage._upd);stage._upd=upd;addEventListener('resize',upd);row.querySelectorAll('img').forEach(im=>im.addEventListener('load',upd));
+  stage.replaceChildren(row,prev,next);requestAnimationFrame(upd)}
+ else{const show=i=>{stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
  thumbs.replaceChildren(...shots.map((src,i)=>{const b=el('button','','sw-thumb');b.type='button';b.setAttribute('aria-label','Скриншот '+(i+1));b.append(img(src,''));b.onclick=()=>show(i);return b}));
- thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'),el('span','Скриншоты появятся позже','sw-stage-note'));
+ thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'),el('span','Скриншоты появятся позже','sw-stage-note'))}
  const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
  w.querySelector('.sw-capsule-name').textContent=p.name;w.querySelector('.sw-desc').textContent=p.description||'';
  const reviews=lines(p.reviews).map(r=>{const bad=r.startsWith('-'),t=r.replace(/^[-+]\s*/,''),i=t.indexOf(':');return {bad,who:i>0?t.slice(0,i).trim():'Гость',text:i>0?t.slice(i+1).trim():t}});
