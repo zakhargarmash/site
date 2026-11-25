@@ -221,7 +221,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   const a=document.querySelector('#visit-ach');if(!a)return;const s=a.querySelector('span');s.replaceChildren();const sm=document.createElement('small'),b=document.createElement('b'),em=document.createElement('em');
   sm.textContent='Грамота пожалована';b.textContent=title;em.textContent=sub;s.append(sm,b,em);a.hidden=false;requestAnimationFrame(()=>a.classList.add('is-on'));setTimeout(()=>{a.classList.remove('is-on');setTimeout(()=>a.hidden=true,400)},6500)}
  // сколько грамот демо уже есть — без названий, чтобы не выдать, кто за дверью
- const achCount=()=>{let n=0;try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');n=Object.keys(SUBS).filter(t=>got.includes(t)).length}catch{}const el=document.querySelector('#demo-ach');if(el)el.textContent=n+' из '+Object.keys(SUBS).length};
+ const achCount=()=>{let n=0;try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');n=Object.keys(SUBS).filter(t=>got.includes(t)).length}catch{}const el=document.querySelector('#demo-ach');if(el)el.textContent=n+' из '+Object.keys(SUBS).length;
+  // второе демо открывается только тому, кто увидел Кильку в первом
+  let seen=false;try{seen=JSON.parse(localStorage.getItem('spm-ach')||'[]').includes('Видевший Кильку')}catch{}const th=document.querySelector('#demo2-th');if(th){th.classList.toggle('lock',!seen);th.querySelector('span').textContent=seen?'Скоро':'Пройди демо'}};
  const SUBS={'Рыбий любимец':'Килька тебя запомнила','Видевший Кильку':'Мало кто видел её лицо'};
  achCount();
  let gone=false,started=false;
