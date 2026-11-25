@@ -69,7 +69,13 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  w.querySelector('.sw-about-text').replaceChildren(...lines(p.about||p.description).map(t=>el('p',t)));w.querySelector('.sw-features').replaceChildren(...lines(p.features).map(t=>el('li',t)));
  const specs=lines(p.specs).map(t=>{const i=t.indexOf(':');return i>0?[t.slice(0,i).trim(),t.slice(i+1).trim()]:['',t]});w.querySelector('.sw-specs-box').hidden=!specs.length;
  w.querySelector('.sw-specs').replaceChildren(...specs.map(([k,v])=>{const d=el('div');d.append(el('dt',k?k+':':''),el('dd',v));return d}));
- w.querySelector('.sw-reviews-box').hidden=!reviews.length;w.querySelector('.sw-reviews').replaceChildren(...reviews.map(r=>{const card=el('article','','sw-review'+(r.bad?' is-bad':'')),head=el('div','','sw-review-head');const txt=el('div');txt.append(el('b',r.bad?'Не рекомендую':'Рекомендую'),el('small',r.who));head.append(el('span',r.bad?'👎':'👍','sw-thumbmark'),txt);card.append(head,el('p',r.text));return card}));
+ w.querySelector('.sw-reviews-box').hidden=!reviews.length;// отзыв как в Стиме: аватар и имя автора слева, оценка справа. Аватар — по имени юродивого; нет аватара — первая буква
+ const AVA=Object.assign({},(siteContent||{}).avatars||{}),alias={'Ku':'Qu','Jug':'The Jug','Judge':'The Judge','Mossy Paunch':'Mossy Belly'};
+ for(const f of (siteContent||{}).friends||[])if(f.avatar){AVA[f.name]=f.avatar;if(f.name_en)AVA[f.name_en]=f.avatar}
+ w.querySelector('.sw-reviews').replaceChildren(...reviews.map(r=>{const card=el('article','','sw-review'+(r.bad?' is-bad':'')),head=el('div','','sw-review-head');const parts=r.who.split('·'),name=parts[0].trim(),meta=parts.slice(1).join('·').trim();
+  const src=AVA[name]||AVA[alias[name]];const ava=src?img(src,'sw-rev-ava'):el('span',(name[0]||'?').toUpperCase(),'sw-rev-ava is-letter');if(src)ava.alt='';
+  const txt=el('div','','sw-rev-who');txt.append(el('b',name));if(meta)txt.append(el('small',meta));const verdict=el('span','','sw-verdict');verdict.append(el('span',r.bad?'👎':'👍','sw-thumbmark'),el('span',r.bad?'Не рекомендую':'Рекомендую'));
+  head.append(ava,txt,verdict);card.append(head,el('p',r.text));return card}));
  const more=(siteContent?.projects||[]).filter(x=>x!==p&&x.name!==p.name&&x.visible!==false).slice(0,4);w.querySelector('.sw-more-box').hidden=!more.length;
  w.querySelector('.sw-more').replaceChildren(...more.map(x=>{const b=el('button','','sw-more-item');b.type='button';b.append(x.icon?img(x.icon,''):el('span',(x.name.trim()[0]||'?').toUpperCase(),'sw-more-letter'),el('span',x.name));b.onclick=()=>openProjectWindow(x);return b}));
  const traits=String(p.traits||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-traits-box').hidden=!traits.length;w.querySelector('.sw-traits').replaceChildren(...traits.map(t=>el('li',t)));
