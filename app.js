@@ -195,7 +195,11 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const EMO={'косится':[[E.right,E.right,E.right,E.right,E.left,E.left,E.left,E.neutral],0],'смотрит в пол':[[E.down],3500],'закатывает глаза':[[E.upleft,E.up,E.up,E.upright,E.up,E.half,E.neutral],0],
   'злится':[[E.angry,E.angryR,E.angryL,E.angryR,E.angryL,E.angry],3000],'удивлена':[[E.wide],2500],'прищур':[[E.half],3000]};
  let cur={f:[E.down],i:0,loop:true,end:null},pose='F',acting=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,cur.f[cur.i]*112,0,112,112,0,0,112,112)}};sheet.onload=draw;
+ // свет лампы на складках плаща: редко и едва заметно вспыхивает и гаснет
+ const glow=new Image();glow.src='assets/peep-kilka-glow-b92939ffd4.png';let light=0;
+ const draw=()=>{if(!(sheet.complete&&sheet.naturalWidth))return;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,cur.f[cur.i]*112,0,112,112,0,0,112,112);
+  if(light&&glow.complete&&pose==='F'&&cur.f[cur.i]>=104){ctx.globalCompositeOperation=light>0?'lighter':'destination-out';ctx.globalAlpha=Math.abs(light);ctx.drawImage(glow,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}};sheet.onload=draw;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async function lamp(){for(;;){await new Promise(r=>setTimeout(r,30000+Math.random()*30000));if(pose!=='F'||acting)continue;for(const v of [.04,.08,.1,.05,0,-.05,-.08,-.04,0]){light=v;draw();await new Promise(r=>setTimeout(r,140))}light=0;draw()}})();
  setInterval(()=>{if(cur.i<cur.f.length-1)cur.i++;else if(cur.loop)cur.i=0;else if(cur.end){const cb=cur.end;cur.end=null;cb()}draw()},140);
  let tok=0;const play=(frames,loop)=>new Promise(done=>{const prev=cur.end;tok++;cur={f:frames,i:0,loop,end:loop?null:done};draw();if(loop)done();prev?.()});
  const still=()=>play(pose==='S'?SEQ.idleS:[E.neutral],true);
