@@ -137,6 +137,9 @@
 /assets/onest-500-ef756d3723.woff2
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/peep-beast-anim-5f9ba20e02.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/peep-cloak-anim-aabc087eb2.png
   Cache-Control: public, max-age=31536000, immutable
 
@@ -149,10 +152,16 @@
 /assets/peep-dark-3329fe1242.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/peep-dog-anim-136d1f62af.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/peep-forest-3826669e1d.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-guide-anim-ee0f6f47d2.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-judge-anim-15b7792f17.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-jug-anim-56293515b1.png
