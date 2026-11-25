@@ -808,9 +808,7 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
    Две половины одной картинки: левая прижата так, чтобы окно целиком влезало в полосу слева от карточек (лишняя штора уходит за край экрана),
    правая — к правому краю. Шов посередине прячется за карточками. Картинка грузится только когда страница открыта. */
 .room-bg{display:none}
-body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--C:max(100vw,calc(100dvh * 1672 / 941));--W:var(--C)}
-/* полоса слева от карточек узкая — вся картинка чуть меньше, чтобы окно со шторами влезло целиком; сверху почти чёрный потолок, полоса над ним залита тем же цветом */
-@media(min-width:1101px){body.screen-projects .room-bg{--W:max(calc(var(--C) * .72),min(var(--C),calc(((100vw - 1000px) / 2 - 16px) / .228)))}}
+body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 941))}
 .room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-0fb0406ad0.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
 .room-bg i:first-child{left:0;background-position:left bottom}
 .room-bg i:last-child{right:0;background-position:right bottom}
@@ -848,3 +846,9 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 .sw-rev-who small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sw-verdict{display:flex;align-items:center;gap:6px;flex:none;font-size:13px;line-height:18px;color:#fff}
 .sw-verdict .sw-thumbmark{font-size:18px}
+
+/* Капсула с обложкой: сцена на весь блок, значка нет, название — сверху справа, как логотип на обложке Стима */
+.sw-capsule.has-art{position:relative;justify-content:flex-end;align-items:flex-start;padding:14px 18px;background-size:cover;background-position:center bottom}
+.sw-capsule.has-art .sw-icon,.sw-capsule.has-art .sw-icon-empty{display:none}
+.sw-capsule.has-art .sw-capsule-name{color:#111;text-shadow:none}
+.sw-capsule.has-art .sw-capsule-name{font-size:26px}

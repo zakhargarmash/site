@@ -57,7 +57,9 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  thumbs.replaceChildren(...shots.map((src,i)=>{const b=el('button','','sw-thumb');b.type='button';b.setAttribute('aria-label','Скриншот '+(i+1));b.append(img(src,''));b.onclick=()=>show(i);return b}));
  thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'),el('span','Скриншоты появятся позже','sw-stage-note'))}
  const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
- w.querySelector('.sw-capsule-name').textContent=p.name;w.querySelector('.sw-desc').textContent=p.description||'';
+ w.querySelector('.sw-capsule-name').textContent=p.name;
+ // обложка капсулы, как в Стиме: своя картинка (p.capsule), у Причала — причал с рыбаком; без неё — значок и название
+ const cap=w.querySelector('.sw-capsule'),art=p.capsule||({prichal:'assets/capsule-prichal-a03c6ec95b.png'})[p.page]||'';cap.classList.toggle('has-art',!!art);cap.style.backgroundImage=art?'url('+art+')':'';w.querySelector('.sw-desc').textContent=p.description||'';
  const reviews=lines(p.reviews).map(r=>{const bad=r.startsWith('-'),t=r.replace(/^[-+]\s*/,''),i=t.indexOf(':');return {bad,who:i>0?t.slice(0,i).trim():'Гость',text:i>0?t.slice(i+1).trim():t}});
  w.querySelector('.sw-row-reviews').hidden=!reviews.length;const good=reviews.filter(r=>!r.bad).length;const share=reviews.length?good/reviews.length:0,mood=share>=.8?['Очень положительные','good']:share>=.6?['В основном положительные','good']:share>=.4?['Смешанные','mixed']:['Крайне тревожные','bad'];const rc=w.querySelector('.sw-reviews-count');rc.textContent=reviews.length?mood[0]+' ('+reviews.length+')':'';rc.className='sw-reviews-count is-'+mood[1];
  w.querySelector('.sw-row-release').hidden=!p.release&&!p.status;w.querySelector('.sw-release').textContent=p.release||p.status||'';
