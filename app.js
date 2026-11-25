@@ -187,33 +187,40 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 (()=>{const box=document.querySelector('#kilka-demo');if(!box)return;
  if(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'){box.hidden=true;return} // перевод появится, когда текст устоится
  const cv=box.querySelector('#demo-canvas'),ctx=cv.getContext('2d'),line=box.querySelector('#demo-line'),choices=box.querySelector('#demo-choices'),lead=box.querySelector('#demo-lead');
- box.querySelector('#demo-title').textContent='Демо · Килька';
- const sheet=new Image();sheet.src='assets/peep-kilka-emo-907465780f.png';ctx.imageSmoothingEnabled=false;
- const R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k),E={neutral:104,right:105,left:106,down:107,half:108,closed:109,up:110,upleft:111,upright:112,angry:113,angryR:114,angryL:115,wide:116};
- const SEQ={intro:R(0,36),turn:R(52,56),idleS:R(56,80),talkS:R(80,90),leave:R(90,104),leaveF:R(0,36).reverse(),blink:[E.half,E.closed,E.half,E.neutral],sway:[36,42,45,48,36]};
+ 
+ const sheet=new Image();sheet.src='assets/peep-kilka-hood-cae9ae12d4.png';ctx.imageSmoothingEnabled=false;
+ const R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k),E={neutral:104,right:105,left:106,down:107,half:108,closed:109,up:110,upleft:111,upright:112,angry:113,angryR:114,angryL:115,wide:116,jaw:117};
+ const SEQ={intro:R(0,36),turn:R(52,56),idleS:R(56,80),talkS:R(80,90),leave:R(90,104),leaveF:R(0,36).reverse(),blink:[E.half,E.closed,E.half,E.neutral],sway:[36,42,45,48,36],talkF:[104,117,104,117,117,104,104]};
  // эмоции до поворота: кадры и сколько держать последний
  const EMO={'косится':[[E.right,E.right,E.right,E.right,E.left,E.left,E.left,E.neutral],0],'смотрит в пол':[[E.down],3500],'закатывает глаза':[[E.upleft,E.up,E.up,E.upright,E.up,E.half,E.neutral],0],
   'злится':[[E.angry,E.angryR,E.angryL,E.angryR,E.angryL,E.angry],3000],'удивлена':[[E.wide],2500],'прищур':[[E.half],3000]};
  let cur={f:[E.down],i:0,loop:true,end:null},pose='F',acting=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,cur.f[cur.i]*112,0,112,112,0,0,112,112)}};sheet.onload=draw;
+ // свет лампы на складках плаща: редко и едва заметно вспыхивает и гаснет
+ const glow=new Image();glow.src='assets/peep-kilka-glow-b92939ffd4.png';let light=0;
+ const draw=()=>{if(!(sheet.complete&&sheet.naturalWidth))return;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,cur.f[cur.i]*112,0,112,112,0,0,112,112);
+  if(light&&glow.complete&&pose==='F'&&cur.f[cur.i]>=104){ctx.globalCompositeOperation=light>0?'lighter':'destination-out';ctx.globalAlpha=Math.abs(light);ctx.drawImage(glow,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}};sheet.onload=draw;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async function lamp(){for(;;){await new Promise(r=>setTimeout(r,30000+Math.random()*30000));if(pose!=='F'||acting)continue;for(const v of [.04,.08,.1,.05,0,-.05,-.08,-.04,0]){light=v;draw();await new Promise(r=>setTimeout(r,140))}light=0;draw()}})();
  setInterval(()=>{if(cur.i<cur.f.length-1)cur.i++;else if(cur.loop)cur.i=0;else if(cur.end){const cb=cur.end;cur.end=null;cb()}draw()},140);
  let tok=0;const play=(frames,loop)=>new Promise(done=>{const prev=cur.end;tok++;cur={f:frames,i:0,loop,end:loop?null:done};draw();if(loop)done();prev?.()});
  const still=()=>play(pose==='S'?SEQ.idleS:[E.neutral],true);
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  async function emote(name){if(pose!=='F')return;const e=EMO[name];if(!e)return;acting=true;await play(e[0],false);const my=tok;if(e[1])await wait(e[1]);if(tok===my&&pose==='F')still();acting=false}
  // сама по себе: почти всегда неподвижна, изредка моргает и переминается
- (async function life(){for(;;){await wait(4000+Math.random()*4000);if(pose!=='F'||acting||cur.f[0]===E.down&&!started)continue;acting=true;await play(Math.random()<.22?SEQ.sway:SEQ.blink,false);still();acting=false}})();
+ (async function life(){for(;;){await wait(4000+Math.random()*4000);if(pose!=='F'||acting||cur.f===SEQ.talkF||cur.f[0]===E.down&&!started)continue;acting=true;await play(Math.random()<.22?SEQ.sway:SEQ.blink,false);still();acting=false}})();
  const show=t=>{line.hidden=!t;line.textContent=t||''};
  const buttons=list=>{choices.replaceChildren();for(const [label,fn] of list){const b=document.createElement('button');b.type='button';b.className='primary peep-choice';b.textContent=label;b.onclick=fn;choices.append(b)}};
  let skip=null;line.addEventListener('click',()=>skip?.());
- async function say(text,hold){if(pose==='S')play(SEQ.talkS,true);let fast=false;skip=()=>fast=true;
+ async function say(text,hold){const mouth=pose==='F'&&!acting;if(pose==='S')play(SEQ.talkS,true);else if(mouth)play(SEQ.talkF,true);let fast=false;skip=()=>fast=true;
   if(reduce)show(text);else for(let i=1;i<=text.length;i++){if(fast){show(text);break}show(text.slice(0,i));await wait(/[.,!?…—]/.test(text[i-1])?260:55)}
-  skip=null;if(pose==='S')still();if(!hold)return;
+  skip=null;if(pose==='S'||mouth&&!acting&&cur.f===SEQ.talkF)still();if(!hold)return;
   await new Promise(go=>{const done=()=>{skip=null;go()};skip=done;buttons([['Дальше ▸',done]])});choices.replaceChildren()}
- function grant(title,sub){try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(title))localStorage.setItem('spm-ach',JSON.stringify([...got,title]))}catch{}
+ function grant(title,sub){try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(title))localStorage.setItem('spm-ach',JSON.stringify([...got,title]))}catch{}achCount();
   const a=document.querySelector('#visit-ach');if(!a)return;const s=a.querySelector('span');s.replaceChildren();const sm=document.createElement('small'),b=document.createElement('b'),em=document.createElement('em');
   sm.textContent='Грамота пожалована';b.textContent=title;em.textContent=sub;s.append(sm,b,em);a.hidden=false;requestAnimationFrame(()=>a.classList.add('is-on'));setTimeout(()=>{a.classList.remove('is-on');setTimeout(()=>a.hidden=true,400)},6500)}
+ // сколько грамот демо уже есть — без названий, чтобы не выдать, кто за дверью
+ const achCount=()=>{let n=0;try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');n=Object.keys(SUBS).filter(t=>got.includes(t)).length}catch{}const el=document.querySelector('#demo-ach');if(el)el.textContent=n+' из '+Object.keys(SUBS).length};
  const SUBS={'Рыбий любимец':'Килька тебя запомнила','Видевший Кильку':'Мало кто видел её лицо'};
+ achCount();
  let gone=false,started=false;
  const tags=text=>[...text.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1].trim());
  async function act(list){for(const raw of list){const x=raw.toLowerCase();
@@ -236,7 +243,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(words)await say(words,hold);if(rest.length)await act(rest);
   return run(kids)}
  function end(){window.__spmQuiet=false;skip=null;
-  lead.textContent=gone?'Килька ушла.':pose==='S'?'Килька отвернулась.':'Килька снова смотрит в пол.';if(gone)show('');
+  lead.textContent=gone?'Гость ушёл.':pose==='S'?'Гость отвернулся.':'Гость снова смотрит в пол.';if(gone)show('');
   if(!gone&&pose==='F')play([E.down],true);
   buttons([[gone?'Позвать обратно':'Поговорить ещё раз',restart]])}
  async function restart(){choices.replaceChildren();show('');gone=false;pose='F';lead.textContent='';acting=true;await play(SEQ.intro,false);await play([E.down],true);acting=false;await wait(1500);begin()}

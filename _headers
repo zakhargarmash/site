@@ -71,6 +71,9 @@
 /assets/dalshe-icon-292b76f986.webp
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/demo-thumb-afad1da5b2.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/door-1db8f42d4b.webp
   Cache-Control: public, max-age=31536000, immutable
 
@@ -131,7 +134,10 @@
 /assets/peep-kilka-anim-10abd45172.png
   Cache-Control: public, max-age=31536000, immutable
 
-/assets/peep-kilka-emo-907465780f.png
+/assets/peep-kilka-glow-b92939ffd4.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/peep-kilka-hood-cae9ae12d4.png
   Cache-Control: public, max-age=31536000, immutable
 
 /assets/peep-krol-anim-8a8f28b4ac.png
