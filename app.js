@@ -262,7 +262,8 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const hdr=()=>{const o=one();if(o)document.documentElement.style.setProperty('--hdr',(o.getBoundingClientRect().top+scrollY)+'px')};addEventListener('resize',hdr);addEventListener('load',hdr);hdr();
  // первый экран всегда влезает в окно: если случайные тексты справа (игра, статусы) его вытянули — прячем последних юродивых, пока не влезет (двое остаются всегда)
  const fit=()=>{const ps=[...document.querySelectorAll('.screen-one .friends .person')];ps.forEach(p=>p.hidden=false);const d=demo();
-  if(!d||!document.documentElement.classList.contains('snap')||innerWidth<=760)return;const over=()=>d.getBoundingClientRect().top+scrollY>innerHeight+1;
+  if(!d||!document.documentElement.classList.contains('snap')||innerWidth<=760)return;const side=document.querySelector('.screen-one .sidebar'),lay=document.querySelector('.screen-one>.layout');
+  const over=()=>d.getBoundingClientRect().top+scrollY>innerHeight+1||(side&&lay&&side.getBoundingClientRect().bottom>lay.getBoundingClientRect().bottom+1);
   for(let i=ps.length;over()&&i>2;)ps[--i].hidden=true};
  addEventListener('resize',fit);addEventListener('load',fit);addEventListener('hashchange',()=>setTimeout(fit,0));document.fonts?.ready.then(fit);
  {const f=document.querySelector('.screen-one .friends');if(f)new MutationObserver(fit).observe(f,{childList:true})}
