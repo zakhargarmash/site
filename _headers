@@ -101,6 +101,9 @@
 /assets/demo-thumb-afad1da5b2.png
   Cache-Control: public, max-age=31536000, immutable
 
+/assets/demo2-thumb-5aba7ef4a0.png
+  Cache-Control: public, max-age=31536000, immutable
+
 /assets/door-1db8f42d4b.webp
   Cache-Control: public, max-age=31536000, immutable
 
