@@ -265,15 +265,19 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // в низком окне уменьшаем, в высоком увеличиваем (не шире окна). Внутренняя ширина всегда одна, поэтому переносы строк
  // и расстановка не меняются от экрана к экрану. Высоту меряем по следующему блоку — так одинаково в Chrome, Firefox и Safari.
  const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
-  const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);
+  const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);root.classList.remove('scene-locked');
   if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');
   const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0,next=one.nextElementSibling;
   const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-gap;root.style.setProperty('--avail',avail+'px');
   const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
-  const zMax=Math.min(1.8,(innerWidth-48)/pw),apply=z=>set(z,pw*(1-z)/(2*z));
+  // комната на фоне масштабируется вместе с блоком: блок всегда стоит между шкафом и дверью (на картинке 1700 px: x 340–1370),
+  // поэтому шкаф и дверь видны одинаково на любом экране. Блок не шире, чем позволяет шкаф целиком в окне.
+  const zMax=Math.min(1.8,(innerWidth-48)/pw,(innerWidth*1030/1550)/pw),apply=z=>{set(z,pw*(1-z)/(2*z));const k=pw*z/1030;root.style.setProperty('--scene-w',1700*k+'px');root.style.setProperty('--scene-l',(innerWidth/2-855*k)+'px')};
   let z=Math.min(zMax,Math.max(.6,avail/H()));apply(z);
   for(let i=0;i<4;i++){const h=H();if(h<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h-.002);apply(z)}
-  root.classList.remove('measuring')};
+  // если высоты осталось больше, чем нужно, юродивые слегка расходятся (не больше 28 px между строками), остальное забирают карточки
+  const free=Math.max(0,avail-H());root.style.setProperty('--fgap',Math.min(28,10+free/z/4)+'px');
+  root.classList.add('scene-locked');root.classList.remove('measuring')};
  // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
  let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
  addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);

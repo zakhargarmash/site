@@ -914,5 +914,8 @@ body:not(.inner-page) .sidebar .playing{height:2lh;align-items:flex-start;overfl
 body:not(.inner-page) .person b,body:not(.inner-page) .person small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .adm-row input.is-long{border-color:#e5384d!important;box-shadow:0 0 0 1px #e5384d}
 
-/* правая колонка первого экрана: если по ширине больше не увеличить, остаток высоты ровно делится между юродивыми — список доходит до низа карточек */
-@media(min-width:761px){html.snap body:not(.inner-page) .sidebar{display:flex;flex-direction:column}html.snap body:not(.inner-page) .sidebar>.friends{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}}
+/* правая колонка первого экрана: промежуток между юродивыми задаёт fit (10–28 px) */
+@media(min-width:761px){html.snap body:not(.inner-page) .sidebar{display:flex;flex-direction:column}html.snap body:not(.inner-page) .sidebar>.friends{display:flex;flex-direction:column;gap:var(--fgap,10px)}}
+
+/* компьютер: комната привязана к блоку (размер и место задаёт fit в app.js) — шкаф слева и дверь справа всегда на своих местах */
+@media(min-width:761px){html.scene-locked body:not(.inner-page) .scene-art{width:var(--scene-w);left:var(--scene-l);transform:none}}
