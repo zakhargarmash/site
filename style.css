@@ -884,7 +884,7 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 
 /* Первый экран целиком масштабируется под высоту окна — ничего не обрезается и не прячется (масштаб считает app.js) */
 @media(min-width:761px){
- html.snap .screen-one{zoom:var(--z,1)}
+ html.snap .screen-one{zoom:var(--z,1);margin-inline:var(--mx,0px);min-height:calc(var(--avail,100svh) / var(--z,1))}
  html.snap.measuring .screen-one{min-height:0}
 }
 /* шапки разделов поверх комнаты: та же подложка, что у панелей, иначе текст тонет в картинке */
@@ -913,3 +913,6 @@ body:not(.inner-page) .badge small,body:not(.inner-page) .badge span,body:not(.i
 body:not(.inner-page) .sidebar .playing{height:2lh;align-items:flex-start;overflow:hidden}body:not(.inner-page) .sidebar .playing::before{margin-top:calc((1lh - 10px) / 2)}
 body:not(.inner-page) .person b,body:not(.inner-page) .person small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
 .adm-row input.is-long{border-color:#e5384d!important;box-shadow:0 0 0 1px #e5384d}
+
+/* правая колонка первого экрана: если по ширине больше не увеличить, остаток высоты ровно делится между юродивыми — список доходит до низа карточек */
+@media(min-width:761px){html.snap body:not(.inner-page) .sidebar{display:flex;flex-direction:column}html.snap body:not(.inner-page) .sidebar>.friends{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:10px}}
