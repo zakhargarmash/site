@@ -265,10 +265,17 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');
   const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-16;/* от реального верха экрана: --hdr меняется после загрузки */let z=1;
   // при уменьшении текст переносится иначе — уточняем масштаб в несколько проходов
-  for(let i=0;i<5;i++){const h=one.getBoundingClientRect().height;if(h<=avail+.5)break;z=Math.max(.6,z*avail/h-.003);root.style.setProperty('--z',String(z));if(z===.6)break}
+  // высоту меряем по метке сразу после экрана: так одинаково в Chrome, Firefox и Safari (там getBoundingClientRect у элемента с zoom считает по-разному)
+  let mark=one.nextElementSibling;if(!mark||!mark.classList.contains('fit-mark')){mark=document.createElement('i');mark.className='fit-mark';mark.setAttribute('aria-hidden','true');one.after(mark)}
+  const H=()=>mark.getBoundingClientRect().top-one.getBoundingClientRect().top;
+  for(let i=0;i<6;i++){const h=H();if(h<=avail+.5)break;z=Math.max(.6,z*avail/h-.003);root.style.setProperty('--z',String(z));if(z===.6)break}
   root.classList.remove('measuring')};
- addEventListener('resize',fit);addEventListener('load',fit);document.fonts?.ready.then(fit);addEventListener('hashchange',()=>setTimeout(fit,0));
- {const f=document.querySelector('.screen-one .friends');if(f)new MutationObserver(fit).observe(f,{childList:true})}
+ // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
+ let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
+ addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);
+ addEventListener('hashchange',()=>{for(const d of [0,120,500,1500])setTimeout(refit,d)});
+ {const o=document.querySelector('.screen-one');if(o)new MutationObserver(refit).observe(o,{childList:true,subtree:true,characterData:true});
+  const img=o&&o.querySelectorAll('img');img&&img.forEach(i=>i.complete||i.addEventListener('load',refit,{once:true}))}
  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
  // перелистывание: сами ведём прокрутку плавной кривой — не зависит от настроек плавной прокрутки браузера.
  // Если в системе просят меньше движения — вместо проезда короткое затемнение
