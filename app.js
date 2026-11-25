@@ -256,10 +256,16 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 {const one=()=>document.querySelector('.screen-one'),demo=()=>document.querySelector('#kilka-demo');
  const hdr=()=>{const o=one();if(o)document.documentElement.style.setProperty('--hdr',(o.getBoundingClientRect().top+scrollY)+'px')};addEventListener('resize',hdr);addEventListener('load',hdr);hdr();
  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
+ // перелистывание: сами ведём прокрутку плавной кривой — не зависит от настроек плавной прокрутки браузера.
+ // Если в системе просят меньше движения — вместо проезда короткое затемнение
+ const veil=document.createElement('div');veil.className='page-veil';document.body.append(veil);
+ const glide=to=>{if(!smooth){veil.classList.add('on');setTimeout(()=>{scrollTo({top:to,behavior:'instant'});veil.classList.remove('on')},180);return}
+  const from=scrollY,d=to-from,t0=performance.now(),T=560,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const step=now=>{const t=Math.min(1,(now-t0)/T);scrollTo({top:from+d*ease(t),behavior:'instant'});if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
  const page=dir=>{const html=document.documentElement,d=demo();if(!html.classList.contains('snap')||innerWidth<=760||!d||document.querySelector('dialog[open]'))return false;
   if(performance.now()<lock)return true;const y=scrollY,top=d.getBoundingClientRect().top+y,vh=innerHeight;
-  const end=Math.max(0,top-vh);let to=null;if(dir>0){if(y>=end-2&&y<top-2)to=top;else if(y<end-2&&y+140>end)to=end}else if(y>end+2&&y<=top+2)to=end;
-  if(to===null)return false;lock=performance.now()+700;scrollTo({top:to,behavior:smooth?'smooth':'auto'});return true};
+  const end=Math.max(0,top-vh);let to=null;if(dir>0){if(y<end-2)to=end;else if(y<top-2)to=top}else{if(y>end+2&&y<=top+2)to=end;else if(y>2&&y<=end+2)to=0}
+  if(to===null)return false;lock=performance.now()+800;glide(to);return true};
  addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<4||e.ctrlKey)return;if(page(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
  let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
  addEventListener('touchmove',e=>{if(ty===null)return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)>30){if(page(Math.sign(dy)))e.preventDefault();ty=null}},{passive:false});

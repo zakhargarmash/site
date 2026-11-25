@@ -801,3 +801,6 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 @media(max-width:760px){.st-player .demo-stage{max-width:300px;justify-self:center}}
 .st-player .demo-stage{position:relative;display:block}
 .st-player .demo-stage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+
+/* затемнение при перелистывании, если в системе выключены анимации */
+.page-veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .18s ease}.page-veil.on{opacity:.85}
