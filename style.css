@@ -851,3 +851,32 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 .sw-capsule.has-art .sw-capsule-name{font-size:26px}
 /* «Рукоблудие»: середина уже — окно со шторами и шкаф видны целиком по бокам */
 @media(min-width:1101px){body.screen-catalog main{width:840px;max-width:840px}}
+
+/* Ранний доступ и цена, как в Стиме: синяя плашка, кнопка наезжает на нижний край блока, зелёная скидка */
+.sw-ea{margin:16px 0 12px;padding:16px 20px;background:#1c2a33;border:1px solid #3d5566}
+.sw-ea b{display:block;margin-bottom:6px;font:400 18px/24px 'Russo',Arial,sans-serif;color:#fff}
+.sw-ea p{margin:0;font-size:14px;line-height:21px;color:#c6d4df}.sw-ea a{color:#66c0f4}
+.sw-buy{position:relative;display:block;padding:18px 24px 30px;margin-bottom:30px}
+.sw-buy-sub{margin:6px 0 0;font-size:14px;color:var(--iz-mute)}
+.sw-buy .sw-buy-row{position:absolute;right:16px;bottom:-16px;display:flex;align-items:stretch;padding:2px;background:#000;margin:0}
+.sw-disc{display:flex;align-items:center;padding:0 10px;font-size:22px;font-weight:700;color:#d6e9a8;background:#4c6b22}
+.sw-price{display:flex;flex-direction:column;justify-content:center;line-height:15px}
+.sw-old{font-size:12px;color:#8f7d64}
+.sw-disc:not([hidden])+.sw-price{background:#2b1d12;color:#d6e9a8}
+@media(max-width:760px){.sw-buy .sw-buy-row{position:static;margin-top:14px;width:auto}.sw-buy{padding-bottom:18px;margin-bottom:16px}}
+.sw-buy a.sw-store,.sw-buy a.sw-store:visited{color:#fff}
+
+/* Особенности значками и языки таблицей, как в Стиме */
+.sw-traits{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.sw-traits li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#2b1d12;font-size:14px;line-height:19px}
+.sw-traits li::before{content:none}
+.sw-traits li i{flex:none;width:20px;text-align:center;font-style:normal;color:#d39a5c}
+.sw-langs{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.sw-langs th{font-weight:400;font-size:11px;color:var(--iz-mute);text-align:center;padding:0 2px 6px}
+.sw-langs td{padding:6px 2px;text-align:center;border-top:1px solid var(--iz-line);color:#d39a5c}
+.sw-langs th:first-child,.sw-langs td:first-child{text-align:left;width:42%;color:var(--iz-txt)}
+/* Отзывы плотнее */
+.sw-reviews{gap:8px!important}
+.sw-review-head{padding:8px 10px!important;gap:10px!important}
+.sw-rev-ava{width:32px!important;height:32px!important}
+.sw-review p{padding:8px 10px 10px!important;font-size:14px!important;line-height:20px!important}
