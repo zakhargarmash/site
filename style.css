@@ -841,3 +841,10 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
  .sw-strip.is-fit{height:auto}
  .sw-strip.is-fit .sw-strip-shot{height:auto;width:calc((100% - 24px - (var(--n) - 1) * 10px) / var(--n))}}
 @media(max-width:760px){.sw-buy{grid-template-columns:1fr}.sw-buy-row{grid-column:1;grid-row:auto;width:100%}}
+/* Отзывы: аватар автора как у юродивых (рамка, тёмная подложка), имя, справа оценка */
+.sw-rev-ava{flex:none;width:40px;height:40px;box-sizing:border-box;border:2px solid #4fa9b8;background:#152025;object-fit:cover}
+.sw-rev-ava.is-letter{display:flex;align-items:center;justify-content:center;font:400 18px/1 'Russo',Arial,sans-serif;color:#7fd0dc}
+.sw-rev-who{flex:1;min-width:0}
+.sw-rev-who small{display:block;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-verdict{display:flex;align-items:center;gap:6px;flex:none;font-size:13px;line-height:18px;color:#fff}
+.sw-verdict .sw-thumbmark{font-size:18px}

@@ -54,6 +54,8 @@ for(const p of content.projects||[]){const k=p.page==='prichal'||p.page==='dalsh
 if((content.demoStore||0)<5){content.demoStore=5
 const third={prichal:'assets/prichal-focus-bf882e1e0f.webp',dalshe:'assets/dalshe-courses-8d5d1b0135.webp'}
 for(const p of content.projects||[])if(third[p.page]&&!p.shot3)p.shot3=third[p.page]}
+// аватары всех юродивых по имени (рус. и англ.) — для отзывов на страницах диковин
+content.avatars=Object.fromEntries([...GUEST_FRIENDS.flatMap(f=>[[f.name,f.avatar],[f.name_en,f.avatar]]),['Рыбак','assets/ava-fisher-d812f0d635.png'],['Fisherman','assets/ava-fisher-d812f0d635.png']].filter(([k,v])=>k&&v))
 return {revision:row.revision,content}}
 const nightLines=['лучше бы спал','смотрит в потолок','думает о жизни. зря','придумал гениальную идею. забудет к утру','листает ленту третий час','«ещё одно видео и спать»','слушает, как гудит холодильник','проверяет, закрыта ли дверь'];
 const morningLines=['спит наконец','видит сны про баги','перезагружается','не беспокоить: заряжается','спит. дверь, кажется, закрыта','выключен до 9:00'];
