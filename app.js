@@ -260,6 +260,12 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 // Два экрана на главной: первый занимает ровно окно, колесо и свайп перелистывают к демо и обратно. Если первый экран выше окна — обычная прокрутка
 {const one=()=>document.querySelector('.screen-one'),demo=()=>document.querySelector('#kilka-demo');
  const hdr=()=>{const o=one();if(o)document.documentElement.style.setProperty('--hdr',(o.getBoundingClientRect().top+scrollY)+'px')};addEventListener('resize',hdr);addEventListener('load',hdr);hdr();
+ // первый экран всегда влезает в окно: если случайные тексты справа (игра, статусы) его вытянули — прячем последних юродивых, пока не влезет (двое остаются всегда)
+ const fit=()=>{const ps=[...document.querySelectorAll('.screen-one .friends .person')];ps.forEach(p=>p.hidden=false);const d=demo();
+  if(!d||!document.documentElement.classList.contains('snap')||innerWidth<=760)return;const over=()=>d.getBoundingClientRect().top+scrollY>innerHeight+1;
+  for(let i=ps.length;over()&&i>2;)ps[--i].hidden=true};
+ addEventListener('resize',fit);addEventListener('load',fit);addEventListener('hashchange',()=>setTimeout(fit,0));document.fonts?.ready.then(fit);
+ {const f=document.querySelector('.screen-one .friends');if(f)new MutationObserver(fit).observe(f,{childList:true})}
  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
  // перелистывание: сами ведём прокрутку плавной кривой — не зависит от настроек плавной прокрутки браузера.
  // Если в системе просят меньше движения — вместо проезда короткое затемнение
