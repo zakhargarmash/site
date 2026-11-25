@@ -5,9 +5,9 @@ import {staticResponse} from './static.mjs';
 import {fileURLToPath} from 'node:url';
 const file=name=>fileURLToPath(new URL('../'+name,import.meta.url));
 test('logo MIME and immutable cache; conditional request avoids body',async()=>{
- const response=await staticResponse(file('assets/logo-love-40-71d07b0452.webp'),new Request('http://localhost/logo'));
- assert.equal(response.headers.get('content-type'),'image/webp');assert.match(response.headers.get('cache-control'),/immutable/);assert.equal((await response.arrayBuffer()).byteLength,712);
- const cached=await staticResponse(file('assets/logo-love-40-71d07b0452.webp'),new Request('http://localhost/logo',{headers:{'If-None-Match':response.headers.get('etag')}}));assert.equal(cached.status,304);assert.equal((await cached.arrayBuffer()).byteLength,0);
+ const response=await staticResponse(file('assets/logo-love-80-53c31664e9.webp'),new Request('http://localhost/logo'));
+ assert.equal(response.headers.get('content-type'),'image/webp');assert.match(response.headers.get('cache-control'),/immutable/);assert.equal((await response.arrayBuffer()).byteLength,2192);
+ const cached=await staticResponse(file('assets/logo-love-80-53c31664e9.webp'),new Request('http://localhost/logo',{headers:{'If-None-Match':response.headers.get('etag')}}));assert.equal(cached.status,304);assert.equal((await cached.arrayBuffer()).byteLength,0);
 });
 test('text compression preserves content; HTML revalidates and HEAD sends no body',async()=>{
  const plain=await staticResponse(file('index.html'),new Request('http://localhost/'));
