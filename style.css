@@ -853,9 +853,9 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 @media(min-width:1101px){body.screen-catalog main{width:840px;max-width:840px}}
 
 /* Ранний доступ и цена, как в Стиме: синяя плашка, кнопка наезжает на нижний край блока, зелёная скидка */
-.sw-ea{margin:16px 0 12px;padding:16px 20px;background:#1c2a33;border:1px solid #3d5566}
-.sw-ea b{display:block;margin-bottom:6px;font:400 18px/24px 'Russo',Arial,sans-serif;color:#fff}
-.sw-ea p{margin:0;font-size:14px;line-height:21px;color:#c6d4df}.sw-ea a{color:#66c0f4}
+.sw-ea{margin:14px 0 0;padding:12px 14px;background:#1c2a33;border:1px solid #3d5566}
+.sw-ea b{display:block;margin-bottom:4px;font:400 15px/20px 'Russo',Arial,sans-serif;color:#fff}
+.sw-ea p{margin:0;font-size:13px;line-height:19px;color:#c6d4df}.sw-ea a{color:#66c0f4}
 .sw-buy{position:relative;display:block;padding:18px 24px 30px;margin-bottom:30px}
 .sw-buy-sub{margin:6px 0 0;font-size:14px;color:var(--iz-mute)}
 .sw-buy .sw-buy-row{position:absolute;right:16px;bottom:-16px;display:flex;align-items:stretch;padding:2px;background:#000;margin:0}
