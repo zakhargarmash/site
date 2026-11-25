@@ -308,3 +308,5 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   finally{say.disabled=false}};
  window.__zatDone=async()=>{done=true;window.__wallPass='';try{localStorage.setItem('spm-wall-done','1')}catch{}panel.classList.add('is-locked');set(L('Сказал своё. Больше не пущу.','You have said your piece. Not letting you in again.'));await wait(700);await close()};
 })();
+// телефон: меню прокручивается вбок — активный раздел всегда виден
+(()=>{const show=()=>{const a=document.querySelector('header nav [aria-current="page"]'),n=a&&a.closest('nav');if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)};addEventListener('hashchange',()=>setTimeout(show,0));addEventListener('load',show)})();
