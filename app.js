@@ -263,8 +263,10 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // первый экран всегда влезает в окно: если он выше окна, весь экран уменьшается целиком (zoom), ничего не прячем
  const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;root.style.setProperty('--z','1');
   if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');
-  const hdr=parseFloat(getComputedStyle(root).getPropertyValue('--hdr'))||79,need=one.getBoundingClientRect().height,avail=innerHeight-hdr-16;
-  root.classList.remove('measuring');if(need>avail)root.style.setProperty('--z',String(Math.max(.6,avail/need)))};
+  const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-16;/* от реального верха экрана: --hdr меняется после загрузки */let z=1;
+  // при уменьшении текст переносится иначе — уточняем масштаб в несколько проходов
+  for(let i=0;i<5;i++){const h=one.getBoundingClientRect().height;if(h<=avail+.5)break;z=Math.max(.6,z*avail/h-.003);root.style.setProperty('--z',String(z));if(z===.6)break}
+  root.classList.remove('measuring')};
  addEventListener('resize',fit);addEventListener('load',fit);document.fonts?.ready.then(fit);addEventListener('hashchange',()=>setTimeout(fit,0));
  {const f=document.querySelector('.screen-one .friends');if(f)new MutationObserver(fit).observe(f,{childList:true})}
  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
