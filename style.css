@@ -803,3 +803,10 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 
 /* затемнение при перелистывании, если в системе выключены анимации */
 .page-veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .18s ease}.page-veil.on{opacity:.85}
+
+/* Фон «Рукоблудия»: та же изба, другая стена — окно с луной слева, шкаф со свечой справа. Как на главной: приклеен к окну, по высоте целиком, края видны по бокам от карточек. */
+.room-bg{display:none}
+body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:var(--iz-bg)}
+.room-bg img{position:absolute;left:50%;bottom:0;width:max(100%,calc(100dvh * 1672 / 941));height:auto;aspect-ratio:1672/941;transform:translateX(-50%);image-rendering:pixelated}
+body.screen-projects [data-screen="projects"].page-screen{background:transparent}
+@media(max-width:760px){.room-bg img{left:88%;transform:translateX(-88%)}.room-bg::after{content:"";position:absolute;inset:0;background:#080504a6}}
