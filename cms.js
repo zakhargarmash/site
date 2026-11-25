@@ -85,7 +85,12 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
   head.append(ava,txt,verdict);card.append(head,el('p',r.text));return card}));
  const more=(siteContent?.projects||[]).filter(x=>x!==p&&x.name!==p.name&&x.visible!==false).slice(0,4);w.querySelector('.sw-more-box').hidden=!more.length;
  w.querySelector('.sw-more').replaceChildren(...more.map(x=>{const b=el('button','','sw-more-item');b.type='button';b.append(x.icon?img(x.icon,''):el('span',(x.name.trim()[0]||'?').toUpperCase(),'sw-more-letter'),el('span',x.name));b.onclick=()=>openProjectWindow(x);return b}));
- const traits=String(p.traits||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-traits-box').hidden=!traits.length;w.querySelector('.sw-traits').replaceChildren(...traits.map(t=>el('li',t)));
+ const traits=String(p.traits||'').split(',').map(x=>x.trim()).filter(Boolean);w.querySelector('.sw-traits-box').hidden=!traits.length;// особенности как в Стиме: строка со значком
+ const ICON=[[/фокус|focus/i,'◎'],[/итог|график|summary|chart/i,'▤'],[/рыбак|причал|fisher|pier/i,'⚓'],[/сери|заморозк|streak/i,'✷'],[/виджет|widget/i,'▣'],[/британ|американ|british/i,'⚑'],[/гост|guest|игра|game/i,'☗'],[/достижен|achiev/i,'★'],[/интернет|offline|internet/i,'☾']];
+ w.querySelector('.sw-traits').replaceChildren(...traits.map(t=>{const li=el('li');li.append(el('i',(ICON.find(([r])=>r.test(t))||[0,'✦'])[1]),el('span',t));return li}));
+ // языки таблицей: «Русский|1|0» — интерфейс, озвучка
+ const langs=lines(SITE_LANG==='en'&&p.languages_en?p.languages_en:p.languages).map(l=>l.split('|').map(x=>x.trim()));w.querySelector('.sw-langs-box').hidden=!langs.length;
+ w.querySelector('.sw-langs tbody').replaceChildren(...langs.map(([n,ui,au])=>{const tr=el('tr');tr.append(el('td',n),el('td',ui==='1'?'✔':'—'),el('td',au==='1'?'✔':'—'));return tr}));
  const docs=[[p.privacy,'Политика конфиденциальности'],[p.terms,'Условия использования']].filter(d=>d[0]);w.querySelector('.sw-docs-box').hidden=!docs.length;
  w.querySelector('.sw-docs').replaceChildren(...docs.map(([href,label])=>{const a=el('a',label,'sw-doc');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}));
  w.querySelector('.sw-side').hidden=!traits.length&&!docs.length&&!more.length&&!specs.length}
