@@ -68,6 +68,11 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const storeLink=(href,label)=>{const a=el('a',label,'sw-store');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
  if(p.gplay)stores.append(storeLink(p.gplay,'Google Play'));if(p.rustore)stores.append(storeLink(p.rustore,'RuStore'));if(p.url&&!p.gplay&&!p.rustore){const a=el('a','Открыть','sw-store');a.href=p.url;a.target='_blank';a.rel='noopener noreferrer';stores.append(a)}
  if(!stores.children.length)stores.append(el('span','Google Play — скоро','sw-store is-soon'));
+ // пока приложения нет в магазине — ранний доступ, как в Стиме; вышло — стимовская скидка-шутка −100%
+ const out=!!(p.gplay||p.rustore||p.url),en=SITE_LANG==='en';const ea=w.querySelector('.sw-ea');ea.hidden=out;
+ if(!out){const t=w.querySelector('.sw-ea-text');const build=({prichal:en?'is still being built: planks laid, piles driven.':'ещё строится: доски кладут, сваи вбивают.',dalshe:en?'is still learning its words.':'ещё сам учит слова.'})[p.page]||(en?'is still being built.':'ещё в трудах.');
+  const a=el('a',en?"master's notes":'Записках мастера');a.href='#blog';t.replaceChildren('«'+p.name+'» '+build+(en?' What is ready and what is coming — in the ':' Что уже готово и что будет — в '),a,'.')}
+ w.querySelector('.sw-disc').hidden=!out;w.querySelector('.sw-old').hidden=!out;w.querySelector('.sw-buy-sub').hidden=!out;
  w.querySelector('.sw-about-text').replaceChildren(...lines(p.about||p.description).map(t=>el('p',t)));w.querySelector('.sw-features').replaceChildren(...lines(p.features).map(t=>el('li',t)));
  const specs=lines(p.specs).map(t=>{const i=t.indexOf(':');return i>0?[t.slice(0,i).trim(),t.slice(i+1).trim()]:['',t]});w.querySelector('.sw-specs-box').hidden=!specs.length;
  w.querySelector('.sw-specs').replaceChildren(...specs.map(([k,v])=>{const d=el('div');d.append(el('dt',k?k+':':''),el('dd',v));return d}));
