@@ -43,7 +43,9 @@ const projectSlug=p=>p.slug||'app';
 function openProjectWindow(p){location.hash='#app/'+projectSlug(p)}  // у каждой диковины — своя страница в духе магазина Steam, как у «Хоррора»
 function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>projectSlug(x)===slug);if(!siteContent)return;if(!p){location.replace('#projects');return}
  const w=$('[data-screen="app"]'),img=(src,cls)=>{const i=el('img','',cls);i.src=src;i.alt='';i.loading='lazy';return i};
- document.title=p.name+' · Zakhar Garmash';w.querySelector('.sw-crumb-kind').textContent=p.kind==='game'?'Игры':'Приложения';w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
+ document.title=p.name+' · Zakhar Garmash';w.querySelector('.sw-crumb-kind').textContent=p.kind==='game'?'Игры':'Приложения';
+ // «Диковины»/«Забавы» в хлебных крошках ведут в Рукоблудие с этим же фильтром
+ w.querySelector('.sw-crumb-kind').onclick=()=>{const k=p.kind==='game'?'game':'app';setTimeout(()=>document.querySelector('.catalog-tabs [data-filter="'+k+'"]')?.click(),0)};w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
  const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
  // приложение для телефона: высокие экраны лентой (как в Google Play и App Store), у игр — широкий кадр и миниатюры, как в Стиме
  stage.classList.toggle('is-strip',p.kind!=='game'&&shots.length>0);
