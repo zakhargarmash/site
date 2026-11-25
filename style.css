@@ -881,14 +881,9 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 .sw-rev-ava{width:32px!important;height:32px!important}
 .sw-review p{padding:8px 10px 10px!important;font-size:14px!important;line-height:20px!important}
 
-/* Первый экран всегда ровно по окну: витрина ужимается под оставшееся место (плитки обрезают картинки, а не вылезают вниз).
-   Совсем низкое окно — как раньше, обычная прокрутка. */
-@media(min-width:761px) and (min-height:560px){
- html.snap .screen-one{height:calc(100svh - var(--hdr,79px) - 16px);min-height:0;box-sizing:border-box}
- html.snap .screen-one>.layout,html.snap .screen-one .main-column,html.snap .screen-one #profile-projects,html.snap .screen-one #profile-projects>.panel-body,html.snap .screen-one .project-grid{min-height:0}
- html.snap .screen-one .project-grid{grid-auto-rows:minmax(0,1fr)}
- html.snap .screen-one .pcard{min-height:0}
+
+/* Первый экран целиком масштабируется под высоту окна — ничего не обрезается и не прячется (масштаб считает app.js) */
+@media(min-width:761px){
+ html.snap .screen-one{zoom:var(--z,1);min-height:calc((100svh - var(--hdr,79px) - 16px) / var(--z,1))}
+ html.snap.measuring .screen-one{min-height:0}
 }
-/* в низкой плитке ужимается только описание, название и «Отворить» остаются целыми */
-.pcard-text>*{flex:none}.pcard-text>.pcard-desc{flex:0 1 auto;min-height:0;overflow:hidden;clip-path:inset(0)}
-@media(max-height:700px){.pcard-text>.pcard-desc{display:block}}
