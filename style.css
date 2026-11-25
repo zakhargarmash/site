@@ -814,3 +814,10 @@ body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-event
 .room-bg i:last-child{right:0;background-position:right bottom}
 body.screen-projects [data-screen="projects"].page-screen{background:transparent}
 @media(max-width:760px){.room-bg i:first-child{display:none}.room-bg i:last-child{width:100%;background-position:88% bottom}.room-bg::after{content:"";position:absolute;inset:0;background:#080504a6}}
+
+/* Снимок окна-лендинга на странице диковины: нажимается и открывает само окно */
+.sw-shot-open{all:unset;position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:zoom-in}
+.sw-shot-open:focus-visible{outline:2px solid var(--iz-acc);outline-offset:-2px}
+.sw-open-hint{position:absolute;right:12px;bottom:12px;padding:6px 12px;font-size:13px;line-height:20px;color:#fff;background:#000000b3;border:1px solid var(--iz-line);opacity:0;transform:translateY(4px);transition:opacity .2s ease,transform .2s ease}
+.sw-shot-open:hover .sw-open-hint,.sw-shot-open:focus-visible .sw-open-hint{opacity:1;transform:none}
+@media(hover:none){.sw-open-hint{opacity:1;transform:none}}

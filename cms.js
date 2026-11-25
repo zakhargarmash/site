@@ -44,8 +44,10 @@ function openProjectWindow(p){location.hash='#app/'+projectSlug(p)}  // у ка�
 function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>projectSlug(x)===slug);if(!siteContent)return;if(!p){location.replace('#projects');return}
  const w=$('[data-screen="app"]'),img=(src,cls)=>{const i=el('img','',cls);i.src=src;i.alt='';i.loading='lazy';return i};
  document.title=p.name+' · Zakhar Garmash';w.querySelector('.sw-crumb-kind').textContent=p.kind==='game'?'Игры':'Приложения';w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
- const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
- const show=i=>{stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
+ // у Причала и Дальше есть свои окна-лендинги: их снимок идёт первым, нажатие открывает само окно
+ const LAND={"prichal": "assets/landing-prichal-10c273d5eb.webp", "dalshe": "assets/landing-dalshe-e9cb7a203e.webp"},own=p.page&&$('#'+p.page+'-window'),land=own&&LAND[p.page];
+ const shots=[land,p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
+ const show=i=>{if(land&&shots[i]===land){const b=el('button','','sw-shot-open');b.type='button';b.setAttribute('aria-label','Открыть «'+p.name+'»');b.append(img(land,'sw-shot'),el('span','Открыть','sw-open-hint'));b.onclick=()=>own.showModal();stage.replaceChildren(b)}else stage.replaceChildren(img(shots[i],'sw-shot'));thumbs.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('is-on',i===j))};
  thumbs.replaceChildren(...shots.map((src,i)=>{const b=el('button','','sw-thumb');b.type='button';b.setAttribute('aria-label','Скриншот '+(i+1));b.append(img(src,''));b.onclick=()=>show(i);return b}));
  thumbs.hidden=shots.length<2;if(shots.length)show(0);else stage.replaceChildren(p.icon?img(p.icon,'sw-stage-icon'):el('span',(p.name.trim()[0]||'?').toUpperCase(),'sw-stage-letter'),el('span','Скриншоты появятся позже','sw-stage-note'));
  const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
