@@ -929,3 +929,6 @@ body:not(.inner-page) .person b,body:not(.inner-page) .person small{display:bloc
 body.screen-catalog [data-screen="projects"] .catalog-tabs{margin-bottom:0}
 /* телефон: без «Паръ» меню и EN помещаются в одну строку — меню листается, EN справа */
 @media(max-width:760px){.topbar-in{flex-wrap:nowrap}.topbar-nav{order:0;width:auto;flex:1;min-width:0}.lang-switch{flex:none}}
+
+/* окна 761–1100 px: колонка уже, под статус три строки */
+@media(min-width:761px) and (max-width:1100px){body:not(.inner-page) .sidebar .playing{height:3lh}}

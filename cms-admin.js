@@ -127,7 +127,7 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
  const status=pane('status','Статус','Справа на профиле. Зависит от московского времени.','playing');let slot='playing';const lists=el('div');
  const preview=el('div','','adm-preview');const lines={playing:['Сейчас в игре','playing'],nightLines:['Сейчас в сети','online'],morningLines:['Сейчас не в сети','offline']};
  const drawStatus=()=>{lists.replaceChildren();const [title,tone]=lines[slot];preview.className='adm-preview '+tone;preview.replaceChildren(el('small','Так это видно на сайте'),el('b',title),el('span',c[slot].find(v=>v.trim())||'—'));rowList(lists,c,slot,slot==='playing'?'Добавить игру':'Добавить строку',slot==='playing'?'Игра':'Подпись')};
- segmented(status,[['playing','Днём · 9–24','playing'],['nightLines','Ночью · 0–6','online'],['morningLines','Утром · 6–9','offline']],slot,v=>{slot=v;drawStatus()},'Время суток');status.append(preview,lists);drawStatus();
+ segmented(status,[['playing','Днём · 12–24','playing'],['nightLines','Ночью · 0–6','online'],['morningLines','Утром · 6–12','offline']],slot,v=>{slot=v;drawStatus()},'Время суток');status.append(preview,lists);drawStatus();
 
  // Друзья
  const friends=pane('friends','Друзья','Справа на профиле. Каждый заход — случайные друзья и статусы.','friends');stepper(friends,c.friends,'count','Показывать по',1,15,'из '+c.friends.items.length);
