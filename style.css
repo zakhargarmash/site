@@ -887,10 +887,14 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
  html.snap .screen-one{zoom:var(--z,1);margin-inline:var(--mx,0px);min-height:calc(var(--avail,100svh) / var(--z,1))}
  html.snap.measuring .screen-one{min-height:0}
 }
-/* шапки разделов поверх комнаты: та же подложка, что у панелей, иначе текст тонет в картинке */
-body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{display:block;margin:0;padding:0 16px;background:var(--iz-panel)}
-body.screen-projects [data-screen="projects"]>.back-profile{padding-top:12px;padding-bottom:8px}
-body.screen-projects [data-screen="projects"]>.page-subtitle{padding-bottom:16px;margin-bottom:16px}
+/* «Рукоблудие»: заголовок — верх того же блока, что вкладки и список (а не отдельная плашка); второй заголовок «Рукоблудие» внутри не повторяем */
+body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{display:block;margin:0;padding:0 16px;background:#0f0906}
+body.screen-projects [data-screen="projects"]>.back-profile{padding-top:16px;padding-bottom:8px}
+body.screen-projects [data-screen="projects"]>.page-subtitle{padding-bottom:8px;margin-bottom:0}
+@media(min-width:761px){body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{width:calc(100% - 304px)}}
+@media(min-width:761px) and (max-width:1100px){body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{width:calc(100% - 284px)}}
+body.screen-catalog [data-screen="projects"] .page-layout{margin-top:0}
+body.screen-catalog [data-screen="projects"] .page-layout>div:first-child>.panel>h2{display:none}
 body.screen-projects .sw-head{background:var(--iz-panel);padding:12px 16px 16px}
 .sw-review-head small{color:#b3a28a} /* на коричневой шапке отзыва обычный приглушённый не дотягивал до 4.5:1 */
 /* аудит веба: 320 px без горизонтальной прокрутки, место под скриншоты заранее, «▾» нажимается пальцем */
@@ -919,3 +923,9 @@ body:not(.inner-page) .person b,body:not(.inner-page) .person small{display:bloc
 
 /* компьютер: комната привязана к блоку (размер и место задаёт fit в app.js) — шкаф слева и дверь справа всегда на своих местах */
 @media(min-width:761px){html.scene-locked body:not(.inner-page) .scene-art{width:var(--scene-w);left:var(--scene-l);transform:none}}
+
+/* меню без «Паръ»: разделы занимают всю ширину до соцсетей */
+@media(min-width:761px){.topbar-nav{flex:1;justify-content:space-between}}
+body.screen-catalog [data-screen="projects"] .catalog-tabs{margin-bottom:0}
+/* телефон: без «Паръ» меню и EN помещаются в одну строку — меню листается, EN справа */
+@media(max-width:760px){.topbar-in{flex-wrap:nowrap}.topbar-nav{order:0;width:auto;flex:1;min-width:0}.lang-switch{flex:none}}
