@@ -278,9 +278,15 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
   // комната на фоне масштабируется вместе с блоком: блок всегда стоит между шкафом и дверью (на картинке 1700 px: x 340–1370),
   // поэтому шкаф и дверь видны одинаково на любом экране. Блок не шире, чем позволяет шкаф целиком в окне.
-  const vw=root.clientWidth,zMax=Math.min(1.8,(vw-48)/pw,(vw*1030/1680)/pw),apply=z=>{set(z,pw*(1-z)/(2*z));const k=pw*z/1030;root.style.setProperty('--scene-w',1700*k+'px');root.style.setProperty('--scene-l',(vw/2-855*k)+'px')};
-  let z=Math.min(zMax,Math.max(.6,avail/H()));apply(z);
-  for(let i=0;i<4;i++){const h=H();if(h<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h-.002);apply(z)}
+  // на низких широких экранах текст упирается в ширину (шкаф и дверь должны быть целиком), а по высоте остаётся запас:
+  // тогда блок делается уже (до 82% ширины) и крупнее — пустая высота превращается в размер текста
+  const vw=root.clientWidth;let W=pw,z=1;
+  const apply=(zz,w)=>{set(zz,(pw-w*zz)/(2*zz));const k=w*zz/1030;root.style.setProperty('--scene-w',1700*k+'px');root.style.setProperty('--scene-l',(vw/2-855*k)+'px')};
+  const solve=w=>{const zMax=Math.min(1.8,(vw-48)/w,(vw*1030/1680)/w);apply(1,w);let zz=Math.min(zMax,Math.max(.6,avail/H()));apply(zz,w);
+   for(let i=0;i<4;i++){const h=H();if(h<=avail+.5||zz<=.6)break;zz=Math.max(.6,zz*avail/h-.002);apply(zz,w)}return zz};
+  let best=solve(pw),bw=pw;
+  if(best<.85)for(const f of [.94,.88,.82]){if(H()<avail-24){const zz=solve(pw*f);if(zz>best+.005){best=zz;bw=pw*f}else break}else break}
+  W=bw;z=solve(W);
   // строки юродивых всегда на одном шаге (это один список); лишняя высота уходит в зазор между «Ныне забавляется» и списком (не больше 40 px), остальное забирают карточки
   const free=Math.max(0,avail-H());root.style.setProperty('--sgap',Math.min(40,free/z/2)+'px');
   root.classList.add('scene-locked');root.classList.remove('measuring')};
