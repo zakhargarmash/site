@@ -79,6 +79,7 @@ if((content.demoStore||0)<10){content.demoStore=10
  const SH={"Наделяет мудростью": "Наделяет мудростью", "В игре: парень с собакой": "В игре: парень с собакой", "Забавляется: Coin Flip Simulator": "Забавляется: Coin Flip Simulator", "Листает твою историю браузера": "Листает твою историю браузера", "Всё хорошо, не спрашивайте": "Всё хорошо, не спрашивайте", "Reading your browser history": "Reading your browser history", "Guarding a farm in Nowhere": "Guarding a farm in Nowhere", "In-game: a boy with a dog": "In-game: a boy with a dog", "Playing: Coin Flip Simulator": "Playing: Coin Flip Simulator", "Bestowing wisdom": "Bestowing wisdom"},PL={"Battlefield DLC: Дегустатор майонеза под малой токмачкой": "Battlefield DLC: Дегустатор майонеза"}
  for(const f of content.friends?.items||[]){f.statuses=(f.statuses||[]).map(v=>SH[v]||v);f.statuses_en=(f.statuses_en||[]).map(v=>SH[v]||v)}
  content.playing=(content.playing||[]).map(v=>PL[v]||v);content.playing_en=(content.playing_en||[]).map(v=>PL[v]||v)}
+if((content.demoStore||0)<11){content.demoStore=11;const pr=content.profile||(content.profile={});pr.badgeTitle='Щитпост машина';pr.badgeTitle_en='Shitpostmachine';pr.badgeText='I Have No Brain, and I Must Post';pr.badgeText_en='I Have No Brain, and I Must Post'}
 // аватары всех юродивых по имени (рус. и англ.) — для отзывов на страницах диковин
 content.avatars=Object.fromEntries([...GUEST_FRIENDS.flatMap(f=>[[f.name,f.avatar],[f.name_en,f.avatar]])].filter(([k,v])=>k&&v))
 return {revision:row.revision,content}}
