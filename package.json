@@ -8,6 +8,7 @@
   "scripts": {
     "start": "node server/local.mjs",
     "check": "node --check server/api.mjs && node --check server/local.mjs && node --check app.js",
-    "test": "node --test server/*.test.mjs"
+    "test": "node --test server/*.test.mjs",
+    "check:layout": "LOCAL_FILES=1 python3 tools/layout_check.py https://zakhar.garmash.workers.dev/"
   }
 }

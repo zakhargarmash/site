@@ -467,7 +467,7 @@ footer .foot-top,footer .foot-bottom{width:min(976px,calc(100% - 32px));margin:0
 footer .foot-top>b{color:#fff;font-weight:400;font-size:15px}
 .foot-links{margin-left:auto;display:flex;gap:20px}.foot-links a{color:#c6d4df;text-decoration:none}.foot-links a:hover{color:#fff}
 footer .foot-bottom{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff14;font-size:13px;color:#8f98a0;justify-content:space-between}
-footer .personal-description{margin:0;font-style:italic;color:#6b7682;text-align:right;background:none;padding:0}
+footer .personal-description{margin:0;font-style:italic;color:#8b949e;text-align:right;background:none;padding:0}
 /* достижение за визит */
 .visit-ach{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;gap:12px;align-items:center;width:300px;padding:12px 14px;background:linear-gradient(110deg,#2a475e,#1b2838);border:1px solid #66c0f4;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:transform .35s ease}
 .visit-ach.is-on{transform:none}.visit-ach-icon{flex:none}

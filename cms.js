@@ -49,7 +49,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
  // приложение для телефона: высокие экраны лентой (как в Google Play и App Store), у игр — широкий кадр и миниатюры, как в Стиме
  stage.classList.toggle('is-strip',p.kind!=='game'&&shots.length>0);
- if(p.kind!=='game'&&shots.length){thumbs.hidden=true;const row=el('div','','sw-strip');shots.forEach((src,i)=>{const im=img(src,'sw-strip-shot');im.alt='Экран '+(i+1)+' из '+shots.length;im.loading='lazy';row.append(im)});
+ if(p.kind!=='game'&&shots.length){thumbs.hidden=true;const row=el('div','','sw-strip');row.tabIndex=0;row.setAttribute('role','region');row.setAttribute('aria-label','Скриншоты');shots.forEach((src,i)=>{const im=img(src,'sw-strip-shot');im.alt='Экран '+(i+1)+' из '+shots.length;im.loading='lazy';row.append(im)});
   const nav=(d,label)=>{const b=el('button',d<0?'‹':'›','sw-strip-nav '+(d<0?'is-prev':'is-next'));b.type='button';b.setAttribute('aria-label',label);b.onclick=()=>row.scrollBy({left:d*row.clientWidth*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return b};
   const prev=nav(-1,'Предыдущие экраны'),next=nav(1,'Следующие экраны');
   const upd=()=>{const over=row.scrollWidth>row.clientWidth+2;row.classList.toggle('is-over',over);prev.hidden=!over||row.scrollLeft<4;next.hidden=!over||row.scrollLeft>row.scrollWidth-row.clientWidth-4};
