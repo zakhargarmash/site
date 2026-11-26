@@ -29,7 +29,7 @@ test('content privacy, sampled variants, authenticated editing, conflicts, resto
 
 test('status follows Moscow time of day',()=>{
  const at=h=>presenceAt('Очередь в МФЦ',new Date(Date.UTC(2026,10,22,(h-3+24)%24)));
- assert.equal(at(2).title,'Сейчас в сети');assert.equal(at(7).title,'Сейчас не в сети');assert.ok(at(2).line.length>0);
+ assert.equal(at(2).title,'Сейчас в сети');assert.equal(at(7).title,'Сейчас не в сети');assert.equal(at(11).title,'Сейчас не в сети');assert.equal(at(12).title,'Сейчас в игре');assert.ok(at(2).line.length>0);
  assert.equal(at(15).title,'Сейчас в игре');assert.equal(at(15).line,'Очередь в МФЦ');
 });
 
