@@ -270,7 +270,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // и расстановка не меняются от экрана к экрану. Высоту меряем по следующему блоку — так одинаково в Chrome, Firefox и Safari.
  const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
   const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);root.classList.remove('scene-locked');
-  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');
+  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--fgap','10px');
   const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0,next=one.nextElementSibling;
   const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-gap;root.style.setProperty('--avail',avail+'px');
   const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
@@ -286,6 +286,8 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
  addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);
  addEventListener('hashchange',()=>{for(const d of [0,120,500,1500])setTimeout(refit,d)});
+ // возврат на «Лик»: пересчитать сразу, в том же кадре, когда страница становится главной, — иначе первый кадр рисуется без масштаба и юродивые прыгают
+ {let was=document.documentElement.classList.contains('snap');new MutationObserver(()=>{const now=document.documentElement.classList.contains('snap');if(now!==was){was=now;fit()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
  {const o=document.querySelector('.screen-one');if(o)new MutationObserver(refit).observe(o,{childList:true,subtree:true,characterData:true});
   const img=o&&o.querySelectorAll('img');img&&img.forEach(i=>i.complete||i.addEventListener('load',refit,{once:true}))}
  const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
