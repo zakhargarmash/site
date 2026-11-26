@@ -48,9 +48,11 @@ let articleBusy=false;
 $('#article-message').oninput=()=>$('#article-send').disabled=articleBusy||!$('#article-message').value.trim();
 $('#article-comment-form').onsubmit=async event=>{event.preventDefault();if(articleBusy||!currentArticle)return;const postId=currentArticle,status=$('#article-comment-status');articleBusy=true;$('#article-send').disabled=true;status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/comments','POST',{name:$('#article-name').value.trim()||anonName,body:$('#article-message').value.trim(),postId});if(currentArticle===postId){event.target.reset();status.textContent=result.message}toast(result.message)}catch(error){if(currentArticle===postId)showError(status,error)}finally{articleBusy=false;$('#article-send').disabled=!$('#article-message').value.trim()}};
 const sectionTitles={profile:'Профиль',projects:'Мои проекты',blog:'Блог',gallery:'Галерея'};
+// два экрана с масштабом — только на широких экранах; планшеты и узкие окна листают обычную страницу с читаемым текстом
+const SNAP_MQ=matchMedia('(min-width:1101px)');SNAP_MQ.addEventListener?.('change',()=>document.documentElement.classList.toggle('snap',!document.body.classList.contains('inner-page')&&SNAP_MQ.matches));
 function route(){
  const hash=location.hash.slice(1),postMatch=hash.match(/^post\/([a-f0-9-]{36})$/),appMatch=hash.match(/^app\/([a-z0-9-]+)$/);let screen=postMatch?'article':appMatch?'app':Object.hasOwn(sectionTitles,hash)?hash:'profile';const previous=currentArticle;currentArticle=postMatch?postMatch[1]:null;
- document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.body.classList.toggle('screen-projects',screen==='projects'||screen==='app');document.body.classList.toggle('screen-catalog',screen==='projects');document.documentElement.classList.toggle('snap',screen==='profile');document.title=(typeof tr==='function'?tr(sectionTitles[screen]||'Запись'):(sectionTitles[screen]||'Запись'))+' · Zakhar Garmash';document.querySelectorAll('nav a').forEach(a=>{const selected=a.hash==='#'+(screen==='article'?'blog':screen==='app'?'projects':screen);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.body.classList.toggle('screen-projects',screen==='projects'||screen==='app');document.body.classList.toggle('screen-catalog',screen==='projects');document.documentElement.classList.toggle('snap',screen==='profile'&&SNAP_MQ.matches);document.title=(typeof tr==='function'?tr(sectionTitles[screen]||'Запись'):(sectionTitles[screen]||'Запись'))+' · Zakhar Garmash';document.querySelectorAll('nav a').forEach(a=>{const selected=a.hash==='#'+(screen==='article'?'blog':screen==='app'?'projects':screen);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(currentArticle){if(currentArticle!==previous){$('#article-comment-form').reset();$('#article-send').disabled=true;$('#article-comment-status').textContent='';$('#article-comment-list').replaceChildren()}loadArticle(currentArticle)}else routeVersion++;if(appMatch)window.__renderApp?.(appMatch[1]);window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
@@ -270,17 +272,17 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // и расстановка не меняются от экрана к экрану. Высоту меряем по следующему блоку — так одинаково в Chrome, Firefox и Safari.
  const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
   const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);root.classList.remove('scene-locked');
-  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--fgap','10px');
+  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--sgap','0px');
   const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0,next=one.nextElementSibling;
   const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-gap;root.style.setProperty('--avail',avail+'px');
   const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
   // комната на фоне масштабируется вместе с блоком: блок всегда стоит между шкафом и дверью (на картинке 1700 px: x 340–1370),
   // поэтому шкаф и дверь видны одинаково на любом экране. Блок не шире, чем позволяет шкаф целиком в окне.
-  const zMax=Math.min(1.8,(innerWidth-48)/pw,(innerWidth*1030/1550)/pw),apply=z=>{set(z,pw*(1-z)/(2*z));const k=pw*z/1030;root.style.setProperty('--scene-w',1700*k+'px');root.style.setProperty('--scene-l',(innerWidth/2-855*k)+'px')};
+  const vw=root.clientWidth,zMax=Math.min(1.8,(vw-48)/pw,(vw*1030/1680)/pw),apply=z=>{set(z,pw*(1-z)/(2*z));const k=pw*z/1030;root.style.setProperty('--scene-w',1700*k+'px');root.style.setProperty('--scene-l',(vw/2-855*k)+'px')};
   let z=Math.min(zMax,Math.max(.6,avail/H()));apply(z);
   for(let i=0;i<4;i++){const h=H();if(h<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h-.002);apply(z)}
-  // если высоты осталось больше, чем нужно, юродивые слегка расходятся (не больше 28 px между строками), остальное забирают карточки
-  const free=Math.max(0,avail-H());root.style.setProperty('--fgap',Math.min(28,10+free/z/4)+'px');
+  // строки юродивых всегда на одном шаге (это один список); лишняя высота уходит в зазор между «Ныне забавляется» и списком (не больше 40 px), остальное забирают карточки
+  const free=Math.max(0,avail-H());root.style.setProperty('--sgap',Math.min(40,free/z/2)+'px');
   root.classList.add('scene-locked');root.classList.remove('measuring')};
  // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
  let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};

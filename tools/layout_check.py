@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Проверка раскладки главной («Лик») на матрице экранов и крайнего контента.
+
+Запуск: python3 tools/layout_check.py [URL] [папка_для_скриншотов]
+По умолчанию URL — локальный сервер http://localhost:4173/.
+С LOCAL_FILES=1 страница берёт контент с URL (например, живого сайта),
+а index.html, style.css и скрипты — из рабочей папки: так правка проверяется на настоящем контенте до слияния.
+Код выхода 1, если нарушено хоть одно правило. Скриншоты кладутся в папку,
+чтобы глазами сравнить с одобренными.
+
+Правила (то, что раньше «слетало»):
+  R1  нет ошибок JS на странице;
+  R2  комната целиком по ширине: ружьё у шкафа и косяк двери в кадре (картинка x 20…1690);
+  R3  блок стоит между шкафом и дверью (картинка x 300…1410);
+  R4  юродивые идут с одним шагом, зазор между строками не больше 12 px до масштаба;
+  R5  первый экран помещается в окно, без прокрутки внутри экрана;
+  R6  нет горизонтальной прокрутки;
+  R7  «Ныне забавляется» помещается в свои две строки;
+  R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
+  R9  основной текст не мельче 12 px (предупреждение, не ошибка).
+"""
+import sys, json, os
+from playwright.sync_api import sync_playwright
+
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
+OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp/layout'
+os.makedirs(OUT, exist_ok=True)
+
+SCREENS = [(1155, 657), (1210, 660), (1280, 720), (1366, 768), (1440, 900), (1536, 864),
+           (1920, 1080), (2560, 1440), (1024, 768), (820, 1180), (390, 844)]
+LONG_PLAY = 'RPG Maker: Делает никому не нужную хрень'
+SHORT_PLAY = 'Need for Sleep'
+VARIANTS = {'короткий': SHORT_PLAY, 'длинный': LONG_PLAY}
+
+MEASURE = r"""(play)=>new Promise(res=>{
+  const p=document.querySelector('.sidebar .playing');
+  if(p&&play!==null){const t=p.querySelector('span,b,a')||p;t.textContent=play}
+  setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const de=document.documentElement,cs=getComputedStyle(de),vw=de.clientWidth,vh=innerHeight;
+  const r=e=>{if(!e)return null;const b=e.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height,b:b.bottom,r:b.right}};
+  const one=document.querySelector('.screen-one'),art=document.querySelector('.scene-art');
+  const rows=[...document.querySelectorAll('.sidebar .friends .person')].map(e=>r(e));
+  const gaps=rows.slice(1).map((q,i)=>Math.round((q.y-rows[i].b)*10)/10);
+  const bio=document.querySelector('.bio p');
+  res({snap:de.classList.contains('snap'),locked:de.classList.contains('scene-locked'),z:parseFloat(cs.getPropertyValue('--z'))||1,
+    vw,vh,sw:de.scrollWidth,one:r(one),art:r(art),gaps,
+    play:p?{sh:p.scrollHeight,ch:p.clientHeight}:null,
+    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--z'))||1):null})
+  })),400)})"""
+
+def check(m, errs):
+    bad, warn = [], []
+    if errs: bad.append('R1 ошибки JS: ' + '; '.join(errs[:2]))
+    if m['snap'] and m['vw'] > 760:
+        a = m['art']; k = a['w'] / 1700
+        if a['x'] + 20 * k < -1 or a['x'] + 1690 * k > m['vw'] + 1:
+            bad.append(f"R2 комната обрезана по ширине: видно картинку x {max(0,-a['x']/k):.0f}…{(m['vw']-a['x'])/k:.0f}")
+        o = m['one']
+        if o['x'] < a['x'] + 300 * k - 2 or o['r'] > a['x'] + 1410 * k + 2:
+            bad.append('R3 блок налез на шкаф или дверь')
+        if m['gaps'] and (max(m['gaps']) - min(m['gaps']) > 1.5 or max(m['gaps']) > 12 * m['z'] + 1.5):
+            bad.append(f"R4 шаг юродивых неровный или большой: {m['gaps']}")
+        if o['b'] > m['vh'] + 1:
+            bad.append(f"R5 первый экран не влез: низ {o['b']:.0f} при окне {m['vh']}")
+        if m['bioPx'] and m['bioPx'] < 12:
+            warn.append(f"R9 текст мелкий: {m['bioPx']:.1f} px")
+    if m['sw'] > m['vw'] + 1: bad.append(f"R6 горизонтальная прокрутка: {m['sw']} > {m['vw']}")
+    if m['play'] and m['play']['sh'] > m['play']['ch'] + 1: bad.append('R7 «Ныне забавляется» не влезает в две строки')
+    return bad, warn
+
+def nav_stable(page):
+    page.goto(URL + '#blog', wait_until='load'); page.wait_for_timeout(1500)
+    page.evaluate("""()=>{window.__f=[];const t0=performance.now();const f=()=>{const ps=[...document.querySelectorAll('.sidebar .friends .person')];
+      if(ps.length&&ps[0].getBoundingClientRect().height>0)window.__f.push(ps.map(x=>Math.round(x.getBoundingClientRect().top)).join());
+      if(performance.now()-t0<2500)requestAnimationFrame(f)};requestAnimationFrame(f)}""")
+    page.click('a[data-nav=profile]'); page.wait_for_timeout(2700)
+    fr = page.evaluate('window.__f'); return len(set(fr)) <= 1, fr[:1] + fr[-1:]
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CT = {'html': 'text/html', 'css': 'text/css', 'js': 'text/javascript'}
+
+def new_page(b, w, h):
+    pg = b.new_page(viewport={'width': w, 'height': h}, locale='ru-RU')
+    if os.environ.get('LOCAL_FILES'):
+        for f in ('style.css', 'app.js', 'cms.js', 'i18n.js'):
+            body = open(os.path.join(ROOT, f), 'rb').read()
+            pg.route('**/' + f + '*', lambda r, q, body=body, f=f: r.fulfill(body=body, content_type=CT[f.split('.')[-1]]))
+        html = open(os.path.join(ROOT, 'index.html'), 'rb').read()
+        pg.route(lambda u: u.split('#')[0].rstrip('/') == URL.rstrip('/'), lambda r, q: r.fulfill(body=html, content_type='text/html'))
+    return pg
+
+def main():
+    failed = 0
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for (w, h) in SCREENS:
+            for name, play in VARIANTS.items():
+                pg = new_page(b, w, h)
+                errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+                pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
+                m = pg.evaluate(MEASURE, play)
+                bad, warn = check(m, errs)
+                if name == 'короткий' and w > 760:
+                    ok, fr = nav_stable(pg)
+                    if not ok: bad.append(f'R8 прыжок при переходе на «Лик»: {fr}')
+                    pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
+                pg.screenshot(path=f'{OUT}/{w}x{h}-{name}.png')
+                tag = 'ОК ' if not bad else 'СБОЙ'
+                print(f"{tag} {w}x{h} {name:8} z={m['z']:.2f} " + ' | '.join(bad + warn))
+                failed += bool(bad); pg.close()
+        b.close()
+    print(f'\nнарушений: {failed}. скриншоты: {OUT}')
+    sys.exit(1 if failed else 0)
+
+if __name__ == '__main__':
+    main()
