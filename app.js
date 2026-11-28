@@ -351,21 +351,26 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 // Затворник: кривотолки заперты, в окошке спрашивают пароль. Один кривотолк на человека — дальше окошко не открывается.
 (()=>{const box=$('#zat'),panel=document.querySelector('.comments-panel');if(!box||!panel)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru;
  const cv=$('#zat-canvas'),ctx=cv.getContext('2d'),line=$('#zat-line'),form=$('#zat-form'),pass=$('#zat-pass'),knock=$('#zat-knock'),say=$('#zat-say');
- pass.placeholder=L('Пароль','Password');say.textContent=L('Сказать','Say it');knock.textContent=L('Постучать','Knock');
+ pass.placeholder=L('Шепни пароль','Whisper the password');say.textContent=L('Шепнуть','Whisper');knock.textContent=L('Постучать','Knock');
  const sheet=new Image();sheet.src='assets/zatvornik-54fb2d1877.png';ctx.imageSmoothingEnabled=false;
- let f=0,clip=[0,1,true],rev=false,onEnd=null;const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,64,48);ctx.drawImage(sheet,f*64,0,64,48,0,0,64,48)}};sheet.onload=draw;
+ let f=0,clip=[0,1,true],rev=false,onEnd=null,mood=null,dx=0;const HOLE='#060403',px=(x,y,w,h,c)=>{ctx.fillStyle=c||'#57cbde';ctx.fillRect(x,y,w,h)};
+ const eyes=()=>{if(mood==='look'){px(26+dx,23,3,2);px(35+dx,23,3,2)}else if(mood==='slit'){px(26,22,3,1);px(35,22,3,1)}else if(mood==='angry'){px(26,21,3,2);px(35,21,3,2);px(25,18,2,1);px(27,19,2,1);px(37,18,2,1);px(35,19,2,1)}else if(mood==='wide'){px(26,20,3,4);px(35,20,3,4);px(26,20,1,1,'#fff');px(35,20,1,1,'#fff')}};
+ const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,64,48);if(mood&&f>=7){ctx.drawImage(sheet,10*64,0,64,48,0,0,64,48);px(24,18,16,8,HOLE);eyes()}else ctx.drawImage(sheet,f*64,0,64,48,0,0,64,48)}};sheet.onload=draw;
  setInterval(()=>{const [a,b,loop]=clip;if(rev){if(f>a)f--;else if(onEnd){const cb=onEnd;onEnd=null;cb()}}else if(f<b-1)f++;else if(loop)f=a;else if(onEnd){const cb=onEnd;onEnd=null;cb()}draw()},140);
  const play=(a,b,loop,back=false)=>new Promise(done=>{rev=back;clip=[a,b,loop];f=back?b-1:a;if(loop)done();else onEnd=done});
- const open=async()=>{await play(0,6,false);await play(6,7,false);play(7,17,true)},close=async()=>{await play(0,6,false,true);play(0,1,true)};
+ const open=async()=>{mood=null;await play(0,6,false);await play(6,7,false);play(7,17,true)},close=async()=>{mood=null;await play(0,6,false,true);play(0,1,true)};
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
  let done=false;try{done=localStorage.getItem('spm-wall-done')==='1'}catch{}
  const set=(t)=>{line.textContent=t};
  if(done){knock.hidden=true;set(L('Окошко заколочено. Ты своё уже сказал.','The hatch is nailed shut. You have had your say.'))}else set(L('Кривотолки заперты.','The wall is locked.'));
- knock.onclick=async()=>{knock.hidden=true;set('');await open();set(L('Чего надо? Пароль.','What do you want? Password.'));form.hidden=false;pass.value='';pass.focus()};
+ knock.onclick=async()=>{knock.hidden=true;set('');await open();set(L('Кто там?','Who’s there?'));form.hidden=false;pass.value='';pass.focus()};
+ pass.oninput=()=>{if(!pass.value){mood=null;return}if(mood!=='look')set(L('Ну-ну.','Go on.'));mood='look';dx=Math.max(-3,Math.min(3,Math.round(pass.value.length/2)-3));draw()};
+ let miss=0;try{miss=+localStorage.getItem('spm-zat-miss')||0}catch{}
+ const MISS=[[ 'slit',L('Не тот.','Wrong.')],['slit',L('Опять ты.','You again.')],['angry',L('Не тот. Я тебя запомнил.','Wrong. I’ll remember you.')],['norm',L('Не знаешь — поспрашивай у народа. Кто-нибудь да проболтается.','Don’t know it? Ask around. Someone always blabs.')]];
  form.onsubmit=async e=>{e.preventDefault();const p=pass.value.trim();if(!p)return;say.disabled=true;
-  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;play(17,19,false);set(L('Проходи. Одно слово — и всё.','Come in. One word, and that is all.'));panel.classList.remove('is-locked');const cf=$('#comment-form');if($('#message')?.value.trim())cf?.requestSubmit();else $('#message')?.focus()}
+  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;mood='wide';draw();set(L('Ишь ты. Проходи.','Well, well. Come in.'));try{localStorage.removeItem('spm-zat-miss')}catch{}panel.classList.remove('is-locked');const cf=$('#comment-form');if($('#message')?.value.trim())cf?.requestSubmit();else $('#message')?.focus()}
   catch(err){form.hidden=true;if(err.status===409){done=true;try{localStorage.setItem('spm-wall-done','1')}catch{}set(L('Ты уже говорил. Больше не пущу.','You already spoke. Not letting you in again.'));await wait(900);await close()}
-   else{set(err.status===429?L('Хватит стучать. Приходи позже.','Stop knocking. Come back later.'):L('Не тот. Ступай.','Wrong. Off you go.'));await wait(900);await close();knock.hidden=false;knock.textContent=L('Постучать снова','Knock again')}}
+   else{if(err.status===429){mood='angry';set(L('Хватит стучать. Приходи позже.','Stop knocking. Come back later.'))}else{const [m,t]=MISS[Math.min(miss,MISS.length-1)];miss++;try{localStorage.setItem('spm-zat-miss',miss)}catch{}mood=m==='norm'?null:m;draw();set(t)}await wait(miss>=4?2600:1400);await close();knock.hidden=false;knock.textContent=L('Постучать снова','Knock again')}}
   finally{say.disabled=false}};
  // нажали «Отправить» на запертой стене — затворник выглядывает и спрашивает пароль
  window.__zatAsk=()=>{box.hidden=false;if(done)return;if(!form.hidden){pass.focus();return}if(!knock.hidden)knock.onclick()};
