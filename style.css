@@ -949,7 +949,7 @@ body.screen-catalog [data-screen="projects"] .catalog-tabs{margin-bottom:0}
 .screen-three{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start;align-content:center;margin-top:16px}
 .screen-three>.panel{margin:0}
 .wall-form{display:flex;gap:12px;margin-bottom:12px}
-.wall-ava{width:40px;height:40px;flex:none;border:1px solid var(--iz-line,#3a2e24);background:url(assets/wall-ava-a064078423.svg) center/cover}
+.wall-ava{width:40px;height:40px;flex:none;border:1px solid var(--iz-line,#3a2e24);background:url(assets/wall-ava-075dcea407.png) center/cover}
 .wall-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
 .wall-fields label{font-size:13px;line-height:18px;color:#b3a28a;margin:0}
 .wall-fields #name{max-width:280px}

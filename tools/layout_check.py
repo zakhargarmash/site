@@ -9,7 +9,7 @@
 чтобы глазами сравнить с одобренными.
 
 Правила (то, что раньше «слетало»):
-  R1  нет ошибок JS на странице и ничего не заблокировано политикой безопасности (CSP);
+  R1  нет ошибок JS, ничего не заблокировано политикой безопасности (CSP) и все картинки сайта загрузились;
   R2  комната целиком по ширине: ружьё у шкафа и косяк двери в кадре (картинка x 20…1690);
   R3  блок стоит между шкафом и дверью (картинка x 300…1410);
   R4  юродивые идут с одним шагом, зазор между строками не больше 12 px до масштаба;
@@ -89,6 +89,11 @@ def new_page(b, w, h):
         for f in ('style.css', 'app.js', 'cms.js', 'i18n.js'):
             body = open(os.path.join(ROOT, f), 'rb').read()
             pg.route('**/' + f + '*', lambda r, q, body=body, f=f: r.fulfill(body=body, content_type=CT[f.split('.')[-1]]))
+        def asset(r, q):
+            p = os.path.join(ROOT, 'assets', r.request.url.split('/assets/')[1].split('?')[0])
+            if os.path.isfile(p): r.fulfill(body=open(p, 'rb').read(), content_type={'png': 'image/png', 'webp': 'image/webp', 'woff2': 'font/woff2'}.get(p.rsplit('.', 1)[-1], 'application/octet-stream'))
+            else: r.continue_()
+        pg.route('**/assets/**', asset)
         html = open(os.path.join(ROOT, 'index.html'), 'rb').read()
         pg.route(lambda u: u.split('#')[0].rstrip('/') == URL.rstrip('/'), lambda r, q: r.fulfill(body=html, content_type='text/html', headers={'Content-Security-Policy': CSP}))
     return pg
@@ -100,7 +105,7 @@ def main():
         for (w, h) in SCREENS:
             for name, play in VARIANTS.items():
                 pg = new_page(b, w, h)
-                errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security Policy' in m.text else None)
+                errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and ('Content Security Policy' in m.text or 'Failed to load resource' in m.text) else None); pg.on('requestfailed', lambda r: errs.append('не загрузилось: ' + r.url)); pg.on('response', lambda r: errs.append(f'{r.status}: {r.url}') if r.status >= 400 and '/assets/' in r.url else None)
                 pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
