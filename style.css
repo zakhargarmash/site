@@ -975,8 +975,8 @@ body.screen-catalog [data-screen="projects"] .catalog-tabs{margin-bottom:0}
 .ach-item:not(.is-got) .ach-ic{opacity:.4;filter:grayscale(1)}
 .ach-item b{display:block;font-size:15px;line-height:20px;color:#efe3cf;font-weight:500}
 .ach-item small{display:block;font-size:13px;line-height:18px;color:#b3a28a}
-.ach-item:not(.is-got) b{color:#6f6253}
-.ach-item:not(.is-got) small{color:#5a4e42}
+.ach-item:not(.is-got) b{color:#a3927b}
+.ach-item:not(.is-got) small{color:#968670}
 @media(max-width:760px){.screen-three{grid-template-columns:1fr}.ach-panel{order:-1}}
 html.snap body:not(.inner-page) main{margin-bottom:0}
 html.snap body:not(.inner-page) main>div{padding-bottom:16px}
