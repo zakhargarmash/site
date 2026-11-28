@@ -1034,3 +1034,29 @@ footer{position:relative;z-index:2}
 .name-history-toggle{position:relative}.name-history-toggle::after{content:'';position:absolute;inset:-8px}
 /* фон «Проектов» в том же масштабе, что изба на главной: там комната ужимается, чтобы шкаф и дверь были целиком (≈ ширина окна × 1700/1680) */
 @media(min-width:1101px){body.screen-projects .room-bg{--W:calc(100vw * 1672 / 1680)}}
+/* «Проекты»: живой свет — лампа мерцает как на главной, свеча дрожит и задувается, лунный свет из окна дышит.
+   Координаты в пикселях картинки 1672×941; левая половина привязана к левому краю, правая — к правому */
+.room-bg .rl{position:absolute;display:block;pointer-events:none;width:calc(var(--W) * var(--w) / 1672);height:calc(var(--W) * var(--h) / 1672);bottom:calc(var(--W) * var(--b) / 1672)}
+.room-bg i:first-child .rl{left:calc(var(--W) * var(--l) / 1672)}
+.room-bg i:last-child .rl{right:calc(var(--W) * var(--r) / 1672)}
+.rl-lamp{--r:-128;--b:493;--w:660;--h:660;background:radial-gradient(closest-side,rgba(255,196,120,.42),rgba(255,160,70,.14) 40%,rgba(255,150,60,0));mix-blend-mode:plus-lighter;animation:rl-lamp 7s linear infinite}
+.rl-bulb{--r:157;--b:774;--w:90;--h:90;background:radial-gradient(closest-side,rgba(255,236,190,.9),rgba(255,190,110,.3) 60%,rgba(255,190,110,0));mix-blend-mode:plus-lighter;animation:rl-lamp 7s linear infinite}
+.rl-candle{--r:82;--b:331;--w:240;--h:240;background:radial-gradient(closest-side,rgba(255,200,120,.7),rgba(255,140,50,.2) 50%,rgba(255,140,50,0));mix-blend-mode:plus-lighter;animation:rl-candle 1.7s steps(1) infinite}
+.rl-out{--r:192;--b:436;--w:20;--h:29;display:none!important;image-rendering:pixelated}
+.rl-smoke{--r:194;--b:461;--w:16;--h:40;display:none!important}
+.rl-smoke b{position:absolute;left:0;bottom:0;width:30%;aspect-ratio:1;border-radius:50%;background:rgba(170,170,165,.5);animation:rl-smoke 1.6s ease-out infinite}
+.rl-smoke b:nth-child(2){animation-delay:.5s;left:20%}.rl-smoke b:nth-child(3){animation-delay:1s;left:-10%}
+.rl-hit{--r:172;--b:396;--w:60;--h:90;pointer-events:auto!important;background:none;border:0;padding:0;cursor:pointer;z-index:1}
+.rl-hit:focus-visible{outline:2px solid var(--iz-acc);outline-offset:2px}
+.room-bg.is-out .rl-candle{display:none}.room-bg.is-out .rl-out,.room-bg.is-out .rl-smoke{display:block!important}
+.room-bg.is-lit .rl-candle{animation:rl-flare .5s ease-out}
+.rl-moon{--l:181;--b:603;--w:140;--h:140;background:radial-gradient(closest-side,rgba(200,225,255,.55),rgba(150,190,255,0));mix-blend-mode:plus-lighter;animation:rl-moon 5s ease-in-out infinite alternate}
+.rl-win{--l:60;--b:361;--w:320;--h:400;background:radial-gradient(closest-side,rgba(140,180,255,.22),rgba(140,180,255,0));mix-blend-mode:plus-lighter;animation:rl-moon 5s ease-in-out infinite alternate}
+.rl-shaft{--l:360;--b:281;--w:420;--h:440;background:radial-gradient(closest-side,rgba(140,180,255,.14),rgba(140,180,255,0));mix-blend-mode:plus-lighter;animation:rl-moon 5s ease-in-out infinite alternate .6s}
+@keyframes rl-lamp{0%,100%{opacity:.85}20%{opacity:1}38%{opacity:.9}39%{opacity:.2}40%{opacity:.8}41%{opacity:.1}42.5%{opacity:.95}60%{opacity:.85}78%{opacity:1}79%{opacity:.4}80%{opacity:.95}}
+@keyframes rl-candle{0%{opacity:.9;transform:scale(1)}17%{opacity:.75;transform:scale(.95)}33%{opacity:1;transform:scale(1.04)}50%{opacity:.8;transform:scale(.97)}67%{opacity:.95;transform:scale(1.02)}83%{opacity:.7;transform:scale(.94)}}
+@keyframes rl-flare{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.25)}100%{opacity:.9;transform:scale(1)}}
+@keyframes rl-moon{from{opacity:.35}to{opacity:1}}
+@keyframes rl-smoke{0%{transform:translate(0,0) scale(.6);opacity:.7}100%{transform:translate(30%,-500%) scale(2.2);opacity:0}}
+@media(max-width:760px){.room-bg i:last-child .rl{right:calc((100% - var(--W)) * .12 + var(--W) * var(--r) / 1672)}}
+@media(prefers-reduced-motion:reduce){.room-bg .rl{animation:none!important}.rl-smoke b{animation:none;opacity:.4}}

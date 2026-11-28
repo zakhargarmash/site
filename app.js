@@ -230,7 +230,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(reduce)show(text);else for(let i=1;i<=text.length;i++){if(fast){show(text);break}show(text.slice(0,i));await wait(/[.,!?…—]/.test(text[i-1])?260:55)}
   skip=null;if(pose==='S'||mouth&&!acting&&cur.f===SEQ.talkF)still();if(!hold)return;
   await new Promise(go=>{const done=()=>{skip=null;go()};skip=done;buttons([['Дальше ▸',done]])});choices.replaceChildren()}
- function grant(title,sub){try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(title))localStorage.setItem('spm-ach',JSON.stringify([...got,title]))}catch{}achCount();document.dispatchEvent(new Event('spm-ach'));
+ window.__grant=(t,s)=>grant(t,s);function grant(title,sub){try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(title))localStorage.setItem('spm-ach',JSON.stringify([...got,title]))}catch{}achCount();document.dispatchEvent(new Event('spm-ach'));
   const a=document.querySelector('#visit-ach');if(!a)return;const s=a.querySelector('span');s.replaceChildren();const sm=document.createElement('small'),b=document.createElement('b'),em=document.createElement('em');
   sm.textContent='Грамота пожалована';b.textContent=title;em.textContent=sub;s.append(sm,b,em);a.hidden=false;requestAnimationFrame(()=>a.classList.add('is-on'));setTimeout(()=>{a.classList.remove('is-on');setTimeout(()=>a.hidden=true,400)},6500)}
  // сколько грамот демо уже есть — без названий, чтобы не выдать, кто за дверью
@@ -341,11 +341,13 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const FISH=box('#10302e','#5fc9b8','<path d="M12 26c6-8 18-8 24 0-6 8-18 8-24 0z" fill="#5fc9b8"/><path d="M36 26l8-6v12z" fill="#5fc9b8"/><circle cx="18" cy="24.5" r="1.6" fill="#0b1f22"/>');
  const EYE=box('#10302e','#5fc9b8','<path d="M10 26c8-10 24-10 32 0-8 10-24 10-32 0z" fill="none" stroke="#5fc9b8" stroke-width="2.5"/><circle cx="26" cy="26" r="5" fill="#5fc9b8"/>');
  const MOLD=box('#1e2a12','#9ac45a','<path d="M12 34c0-10 6-16 14-16s14 6 14 16z" fill="#8a6a3a"/><circle cx="20" cy="27" r="3" fill="#9ac45a"/><circle cx="30" cy="24" r="2.4" fill="#9ac45a"/><circle cx="33" cy="30" r="2" fill="#9ac45a"/>');
+ const CANDLE=box('#3a2410','#e8a24a','<path d="M26 9c4 5 4 8 1.5 10.5h-3C22 17 22 14 26 9z" fill="#ffb347"/><rect x="21" y="21" width="10" height="18" fill="#efe3cf"/><rect x="15" y="39" width="22" height="4" fill="#c08a4e"/>');
  const LOCK=box('#16110d','#3a2e24','<rect x="18" y="24" width="16" height="13" rx="2" fill="#3a2e24"/><path d="M21 24v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#3a2e24" stroke-width="3"/>');
  const ALL=[{t:'Заглянул на огонёк',en:'Dropped by',sub:L('Первый гость за луну','First guest in a moon'),icon:DOOR,always:true},
   {t:'Рыбий любимец',en:'Fish favourite',sub:L('Пройди первое демо','Finish the first demo'),got:L('Килька тебя запомнила','She remembers you'),icon:FISH},
   {t:'Видевший Кильку',en:'Saw her face',secret:true,got:L('Мало кто видел её лицо','Few have seen her face'),icon:EYE},
-  {t:'Плесень',en:'Mould',secret:true,got:L('Жизнь возвращается','Life finds a way'),icon:MOLD}];
+  {t:'Плесень',en:'Mould',secret:true,got:L('Жизнь возвращается','Life finds a way'),icon:MOLD},
+  {t:'Пламя детям не игрушка',en:'Fire is not a toy',secret:true,got:L('Задул свечу в шкафу','Blew out the cupboard candle'),icon:CANDLE}];
  const draw=()=>{let have=[];try{have=JSON.parse(localStorage.getItem('spm-ach')||'[]')}catch{}
   const on=ALL.map(a=>a.always||have.includes(a.t)),n=on.filter(Boolean).length;
   $('#ach-count').textContent=n+'/'+ALL.length;$('#ach-prog-n').textContent=n+L(' из ',' of ')+ALL.length;$('#ach-bar').style.width=(100*n/ALL.length)+'%';
@@ -410,3 +412,10 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  addEventListener('keydown',e=>{if(e.key==='Escape'&&card){const r=cur;hide();r?.focus()}});
  addEventListener('scroll',()=>{if(card&&WIDE.matches)hide()},{passive:true});addEventListener('hashchange',hide);addEventListener('resize',hide);
  new MutationObserver(()=>{if(cur&&!cur.isConnected)hide()}).observe(list,{childList:true})})();
+
+// «Проекты»: свечу в шкафу можно задуть — гаснет, дымок, через 3 с загорается; в первый раз — скрытая грамота
+(()=>{const bg=document.querySelector('.room-bg'),hit=bg?.querySelector('.rl-hit');if(!hit)return;let t=0;
+ hit.addEventListener('click',()=>{if(bg.classList.contains('is-out'))return;bg.classList.remove('is-lit');bg.classList.add('is-out');clearTimeout(t);
+  let had=[];try{had=JSON.parse(localStorage.getItem('spm-ach')||'[]')}catch{}
+  if(!had.includes('Пламя детям не игрушка'))window.__grant?.('Пламя детям не игрушка',typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?'Blew out the cupboard candle':'Задул свечу в шкафу');
+  t=setTimeout(()=>{bg.classList.remove('is-out');bg.classList.add('is-lit');setTimeout(()=>bg.classList.remove('is-lit'),600)},3000)})})();
