@@ -811,9 +811,9 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 941))}
 .room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-0fb0406ad0.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
 .room-bg i:first-child{left:0;background-position:left bottom}
-.room-bg i:last-child{right:0;background-position:right bottom}
+.room-bg i:last-of-type{right:0;background-position:right bottom}
 body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [data-screen="app"].page-screen{background:transparent}
-@media(max-width:760px){.room-bg i:first-child{display:none}.room-bg i:last-child{width:100%;background-position:88% bottom}.room-bg::after{content:"";position:absolute;inset:0;background:#080504a6}}
+@media(max-width:760px){.room-bg i:first-child{display:none}.room-bg i:last-of-type{width:100%;background-position:88% bottom}.room-bg::after{content:"";position:absolute;inset:0;background:#080504a6}}
 
 /* Приложение для телефона: высокие экраны лентой в том же стимовском окне. Стрелки и ползунок — только когда экраны не влезают */
 .sw-stage.is-strip{justify-content:flex-start;align-items:stretch}
@@ -1038,7 +1038,7 @@ footer{position:relative;z-index:2}
    Координаты в пикселях картинки 1672×941; левая половина привязана к левому краю, правая — к правому */
 .room-bg .rl{position:absolute;display:block;pointer-events:none;width:calc(var(--W) * var(--w) / 1672);height:calc(var(--W) * var(--h) / 1672);bottom:calc(var(--W) * var(--b) / 1672)}
 .room-bg i:first-child .rl{left:calc(var(--W) * var(--l) / 1672)}
-.room-bg i:last-child .rl{right:calc(var(--W) * var(--r) / 1672)}
+.room-bg i:last-of-type .rl{right:calc(var(--W) * var(--r) / 1672)}
 .rl-lamp{--r:-128;--b:493;--w:660;--h:660;background:radial-gradient(closest-side,rgba(255,196,120,.42),rgba(255,160,70,.14) 40%,rgba(255,150,60,0));mix-blend-mode:plus-lighter;animation:rl-lamp 9s ease-in-out infinite}
 .rl-bulb{--r:157;--b:774;--w:90;--h:90;background:radial-gradient(closest-side,rgba(255,236,190,.9),rgba(255,190,110,.3) 60%,rgba(255,190,110,0));mix-blend-mode:plus-lighter;animation:rl-lamp 9s ease-in-out infinite}
 .rl-candle{--r:82;--b:331;--w:240;--h:240;background:radial-gradient(closest-side,rgba(255,200,120,.7),rgba(255,140,50,.2) 50%,rgba(255,140,50,0));mix-blend-mode:plus-lighter;animation:rl-candle 2.3s ease-in-out infinite,rl-candle-s 1.3s ease-in-out infinite alternate;transform-origin:50% 60%}
@@ -1060,5 +1060,30 @@ footer{position:relative;z-index:2}
 /* облако набегает на луну: свет из окна медленно гаснет и возвращается */
 @keyframes rl-cloud{0%,100%{opacity:1}30%{opacity:.95}45%{opacity:.15}55%{opacity:.1}70%{opacity:.9}}
 @keyframes rl-smoke{0%{transform:translate(0,0) scale(.6);opacity:.7}100%{transform:translate(30%,-500%) scale(2.2);opacity:0}}
-@media(max-width:760px){.room-bg i:last-child .rl{right:calc((100% - var(--W)) * .12 + var(--W) * var(--r) / 1672)}}
+@media(max-width:760px){.room-bg i:last-of-type .rl{right:calc((100% - var(--W)) * .12 + var(--W) * var(--r) / 1672)}}
 
+
+/* лунное пятно от окна на стене: медленно ползёт (луна идёт по небу) и гаснет, когда набегает облако */
+.rl-beam{--l:390;--b:300;--w:300;--h:330;background:radial-gradient(closest-side,rgba(170,205,255,.42),rgba(150,190,255,.16) 70%,rgba(150,190,255,0));mix-blend-mode:plus-lighter;
+ -webkit-mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%),linear-gradient(#000 46%,transparent 46% 54%,#000 54%);-webkit-mask-composite:source-in;
+ mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%),linear-gradient(#000 46%,transparent 46% 54%,#000 54%);mask-composite:intersect;
+ transform:skewY(28deg);filter:blur(1.5px);animation:rl-beam 24s ease-in-out infinite alternate,rl-cloud 14s ease-in-out infinite .8s}
+@keyframes rl-beam{from{translate:calc(var(--W) * -40 / 1672) calc(var(--W) * 20 / 1672)}to{translate:calc(var(--W) * 70 / 1672) calc(var(--W) * -25 / 1672)}}
+/* окно нажимается, как глазок на главной: в него смотрит Дуб Штейн и говорит мудрость */
+.room-bg .rl-left{position:absolute;left:0;top:0;bottom:0;width:50%;display:block}
+@media(max-width:760px){.room-bg .rl-left{display:none}}
+.room-bg .rl-left .rl{left:calc(var(--W) * var(--l) / 1672)}
+.rl-win-hit{--l:95;--b:401;--w:245;--h:325;pointer-events:auto!important;background:none;border:0;padding:0;cursor:pointer;border-radius:4px}
+.rl-win-hit:hover,.rl-win-hit:focus-visible{box-shadow:0 0 0 2px #8fb4e0,0 0 22px #8fb4e099;outline:none}
+.rl-oak{position:fixed!important;z-index:65;height:auto!important;display:flex!important;gap:10px;align-items:flex-start;pointer-events:auto!important;
+ padding:10px 12px;background:#efe3cf;color:#1a120c;border:3px solid #1a120c;box-shadow:4px 4px 0 #000;font:14px/1.35 Roboto,Arial,sans-serif;animation:rl-oak-in .25s ease-out;min-width:220px;max-width:min(340px,calc(100vw - 24px));width:auto!important;bottom:auto!important}
+.rl-oak[hidden]{display:none!important}
+.rl-oak img{width:44px;height:44px;flex:none;image-rendering:pixelated;border:2px solid #57cbde}
+.rl-oak b{display:block;font:400 13px/18px 'Russo',Arial,sans-serif}.rl-oak q{quotes:none;display:block}
+.rl-oak::before{content:'';position:absolute;left:-15px;top:14px;border:6px solid transparent;border-right-color:#1a120c}
+@keyframes rl-oak-in{from{opacity:0;transform:translateY(6px)}}
+/* лунный свет на полу под окном — квадраты рамы лежат на половике и медленно ползут */
+.rl-floor{--l:40;--b:30;--w:420;--h:190;background:radial-gradient(closest-side,rgba(170,205,255,.45),rgba(150,190,255,.15) 70%,rgba(150,190,255,0));mix-blend-mode:plus-lighter;
+ -webkit-mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%),linear-gradient(#000 44%,transparent 44% 56%,#000 56%);-webkit-mask-composite:source-in;
+ mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%),linear-gradient(#000 44%,transparent 44% 56%,#000 56%);mask-composite:intersect;
+ transform:skewX(-38deg);filter:blur(1.5px);animation:rl-beam 24s ease-in-out infinite alternate,rl-cloud 14s ease-in-out infinite .8s}
