@@ -282,7 +282,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
   const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);root.classList.remove('scene-locked');
   if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--sgap','0px');
-  const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0,next=one.nextElementSibling;
+  const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0;
+  // следующий ВИДИМЫЙ блок: на английской версии демо «Заперто» скрыто, и замер по нему давал отрицательную высоту — первый экран сжимался до 0,6
+  let next=one.nextElementSibling;while(next&&!next.getClientRects().length)next=next.nextElementSibling;
   const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-gap;root.style.setProperty('--avail',avail+'px');
   const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
   // комната на фоне масштабируется вместе с блоком: блок всегда стоит между шкафом и дверью (на картинке 1700 px: x 340–1370),
