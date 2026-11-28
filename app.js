@@ -11,15 +11,20 @@ async function api(path,method='GET',data){
  if(!response.ok){const error=new Error(result.error||'Запрос не выполнен.');error.status=response.status;throw error}return result;
 }
 function showError(target,error){target.textContent=error.message;target.classList.add('error')}
-function renderComments(comments){const list=$('#comment-list');list.replaceChildren();$('#comment-count').textContent=comments.length;if(!comments.length)list.append(el('p','Пока нет комментариев.','empty'));for(const c of comments){const row=el('article','','comment'),body=el('div');row.append(el('span',c.name.slice(0,1).toUpperCase(),'comment-icon'));const head=el('div');head.append(el('b',c.name),el('small',' '+date(c.created_at)));body.append(head,el('p',c.body));row.append(body);list.append(row)}}
+// Кривотолки: на стене пять свежих, новый сдвигает старый вниз; старые раскрываются по три
+const rtf=(()=>{try{return new Intl.RelativeTimeFormat(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?'en':'ru',{numeric:'auto'})}catch{return null}})();
+const ago=v=>{const d=(new Date(v)-Date.now())/1000,a=Math.abs(d);if(!rtf||a>30*86400)return date(v);for(const [u,s] of [['day',86400],['hour',3600],['minute',60]])if(a>=s)return rtf.format(Math.round(d/s),u);return rtf.format(0,'minute')};
+let wallAll=[],wallShown=5;
+function renderComments(comments){if(comments)wallAll=comments,wallShown=5;const list=$('#comment-list');list.replaceChildren();$('#comment-count').textContent=wallAll.length;if(!wallAll.length)list.append(el('p','Пока нет комментариев.','empty'));
+ wallAll.slice(0,wallShown).forEach((c,k)=>{if(k===5)list.append(el('div','Старые','wall-old'));const row=el('article','','comment'),body=el('div');row.append(el('span','','wall-ava'));const head=el('div','','comment-head');head.append(el('b',c.name),el('small',ago(c.created_at)));body.append(head,el('p',c.body));row.append(body);list.append(row)});
+ const more=$('#wall-more'),less=$('#wall-less');if(more){const rest=wallAll.length-wallShown;more.hidden=rest<=0;more.textContent=(wallShown===5?'Раскрыть старые кривотолки':'Ещё')+' · '+rest;less.hidden=wallShown<=5}}
+$('#wall-more')?.addEventListener('click',()=>{wallShown+=3;renderComments()});$('#wall-less')?.addEventListener('click',()=>{wallShown=5;renderComments()});
 function renderPosts(posts){
  for(const selector of ['#published-posts','#blog-posts']){const list=$(selector);if(!list)continue;list.replaceChildren();if(!posts.length)list.append(el('p','Пока нет публикаций.','empty panel-body'));for(const post of posts){const row=el('article','','published-post blog-preview');const title=el('h3',post.title),link=el('a','Читать запись');link.href='#post/'+post.id;row.append(el('small',date(post.created_at)),title,el('p',post.body.length>220?post.body.slice(0,220)+'…':post.body),link);list.append(row)}}
 }
 async function refreshPublic(){const results=await Promise.allSettled([api('/comments'),api('/posts')]);if(results[0].status==='fulfilled')renderComments(results[0].value.comments);else showError($('#comment-status'),results[0].reason);if(results[1].status==='fulfilled')renderPosts(results[1].value.posts);else{for(const selector of ['#published-posts','#blog-posts'])$(selector).replaceChildren(el('p',results[1].reason.message,'empty panel-body'))}}
 $('#message').addEventListener('input',()=>$('#send').disabled=busy||!$('#message').value.trim());
-// Кривотолки свёрнуты в одно поле: имя и кнопка появляются, когда человек начал писать.
-{const f=$('#comment-form'),m=$('#message'),sync=()=>f.classList.toggle('is-open',document.activeElement===m||!!m.value.trim()||f.contains(document.activeElement)&&document.activeElement!==document.body);m.addEventListener('focus',sync);m.addEventListener('input',sync);f.addEventListener('focusout',()=>setTimeout(sync,0));f.addEventListener('reset',()=>setTimeout(sync,0));sync()}
-$('#comment-form').onsubmit=async event=>{event.preventDefault();if(busy||!$('#message').value.trim())return;busy=true;$('#send').disabled=true;const status=$('#comment-status');status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/comments','POST',{name:$('#name').value.trim()||anonName,body:$('#message').value.trim(),password:window.__wallPass||''});event.target.reset();status.textContent=result.message;toast(result.message);window.__zatDone?.()}catch(error){showError(status,error)}finally{busy=false;$('#send').disabled=!$('#message').value.trim()}};
+$('#comment-form').onsubmit=async event=>{event.preventDefault();if(busy||!$('#message').value.trim())return;if(document.querySelector('.comments-panel')?.classList.contains('is-locked')){window.__zatAsk?.();return}busy=true;$('#send').disabled=true;const status=$('#comment-status');status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/comments','POST',{name:$('#name').value.trim()||anonName,body:$('#message').value.trim(),password:window.__wallPass||''});event.target.reset();status.textContent=result.message;toast(result.message);window.__zatDone?.()}catch(error){showError(status,error)}finally{busy=false;$('#send').disabled=!$('#message').value.trim()}};
 async function syncSession(){session=await api('/session');$('#login-form').hidden=session.authenticated;$('#admin-workspace').hidden=!session.authenticated;$('#admin-dialog').classList.toggle('adm-wide',!!session.authenticated);$('.adm-user').hidden=!session.authenticated;$('#signed-in-name').textContent=session.name||'';$('#admin-password').minLength=session.setupRequired?12:1;$('#admin-password').autocomplete=session.setupRequired?'new-password':'current-password';$('#setup-key-row').hidden=!session.setupRequired||location.hostname==='127.0.0.1'||location.hostname==='localhost';$('#login-submit').textContent=session.setupRequired?'Создать администратора':'Войти';$('#login-help').textContent=session.setupRequired?'Первоначальная настройка. Задайте имя и пароль от 12 символов.':'Войдите, чтобы управлять публикациями и комментариями.';if(session.setupRequired&&!session.setupAllowed){$('#login-form').hidden=true;$('#admin-status').textContent='Первоначальная настройка ещё не разрешена на сервере.'}if(session.authenticated)await loadAdmin()}
 const openAdmin=async event=>{event?.preventDefault();if(!$('#admin-dialog').open)$('#admin-dialog').showModal();$('#admin-status').textContent='Подключение…';$('#admin-status').classList.remove('error');try{await syncSession();if(session.setupAllowed||!session.setupRequired)$('#admin-status').textContent=''}catch(error){showError($('#admin-status'),error)}};
 $('#login-form').onsubmit=async event=>{event.preventDefault();const button=$('#login-submit');button.disabled=true;$('#admin-status').classList.remove('error');$('#admin-status').textContent='Подключение…';const data={name:$('#admin-name').value.trim(),password:$('#admin-password').value,setupKey:$('#setup-key').value};try{if(session.setupRequired)await api('/setup','POST',data);await api('/login','POST',data);$('#admin-password').value='';$('#setup-key').value='';await syncSession();$('#admin-status').textContent='Вход выполнен.'}catch(error){showError($('#admin-status'),error)}finally{button.disabled=false}};
@@ -223,7 +228,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(reduce)show(text);else for(let i=1;i<=text.length;i++){if(fast){show(text);break}show(text.slice(0,i));await wait(/[.,!?…—]/.test(text[i-1])?260:55)}
   skip=null;if(pose==='S'||mouth&&!acting&&cur.f===SEQ.talkF)still();if(!hold)return;
   await new Promise(go=>{const done=()=>{skip=null;go()};skip=done;buttons([['Дальше ▸',done]])});choices.replaceChildren()}
- function grant(title,sub){try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(title))localStorage.setItem('spm-ach',JSON.stringify([...got,title]))}catch{}achCount();
+ function grant(title,sub){try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(title))localStorage.setItem('spm-ach',JSON.stringify([...got,title]))}catch{}achCount();document.dispatchEvent(new Event('spm-ach'));
   const a=document.querySelector('#visit-ach');if(!a)return;const s=a.querySelector('span');s.replaceChildren();const sm=document.createElement('small'),b=document.createElement('b'),em=document.createElement('em');
   sm.textContent='Грамота пожалована';b.textContent=title;em.textContent=sub;s.append(sm,b,em);a.hidden=false;requestAnimationFrame(()=>a.classList.add('is-on'));setTimeout(()=>{a.classList.remove('is-on');setTimeout(()=>a.hidden=true,400)},6500)}
  // сколько грамот демо уже есть — без названий, чтобы не выдать, кто за дверью
@@ -289,7 +294,16 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   W=bw;z=solve(W);
   // строки юродивых всегда на одном шаге (это один список); лишняя высота уходит в зазор между «Ныне забавляется» и списком (не больше 40 px), остальное забирают карточки
   const free=Math.max(0,avail-H());root.style.setProperty('--sgap',Math.min(40,free/z/2)+'px');
-  root.classList.add('scene-locked');root.classList.remove('measuring')};
+  root.classList.add('scene-locked');root.classList.remove('measuring');sizeThree()};
+ // третий экран (кривотолки и грамоты) вместе с подвалом ровно в одно окно
+ function sizeThree(){const s=document.querySelector('#screen-three'),root=document.documentElement;if(!s)return;s.style.minHeight='';s.style.zoom='';if(!root.classList.contains('snap')||innerWidth<=760)return;
+  // тот же масштаб, что у первого экрана; если пять кривотолков с полем не влезают над подвалом — чуть мельче (не меньше 0.6)
+  const z1=parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;s.style.zoom=z1;
+  const tail=root.scrollHeight-(s.getBoundingClientRect().bottom+scrollY),avail=Math.max(200,innerHeight-tail),h=s.getBoundingClientRect().height;
+  let z=h>avail?Math.max(.6,z1*avail/h):z1;s.style.zoom=z;
+  for(let i=0;i<3;i++){const h2=s.getBoundingClientRect().height;if(h2<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h2-.003);s.style.zoom=z}
+  s.style.minHeight=(avail/z)+'px'}
+ addEventListener('resize',()=>requestAnimationFrame(sizeThree));new MutationObserver(()=>requestAnimationFrame(sizeThree)).observe(document.querySelector('#comment-list')||document.body,{childList:true});
  // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
  let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
  addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);
@@ -309,13 +323,31 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(performance.now()<lock)return true;const y=scrollY,top=d.getBoundingClientRect().top+y,vh=innerHeight;
   const end=Math.max(0,top-vh);
   // первый экран не влез в окно (низкое окно, зум, панель закладок) — листаем обычной прокруткой, без лишней остановки посередине
-  if(end>2)return false;let to=null;if(dir>0){if(y<end-2)to=end;else if(y<top-2)to=top}else{if(y>end+2&&y<=top+2)to=end;else if(y>2&&y<=end+2)to=0}
+  if(end>2)return false;const bot=Math.max(top,document.documentElement.scrollHeight-vh);let to=null;if(dir>0){if(y<end-2)to=end;else if(y<top-2)to=top;else if(y<bot-2)to=bot}else{if(y>top+2&&y<=bot+2)to=top;else if(y>end+2&&y<=top+2)to=end;else if(y>2&&y<=end+2)to=0}
   if(to===null)return false;lock=performance.now()+800;glide(to);return true};
  addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<4||e.ctrlKey)return;if(page(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
  let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
  addEventListener('touchmove',e=>{if(ty===null)return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)>30){if(page(Math.sign(dy)))e.preventDefault();ty=null}},{passive:false});
  addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;const k={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(k&&page(e.shiftKey&&e.key===' '?-1:k))e.preventDefault()})}
 
+// Грамоты гостя на третьем экране: считаются по его браузеру; скрытые не выдаём, пока не получены
+(()=>{const list=$('#ach-list');if(!list)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru;
+ const box=(bg,stroke,inner)=>`<svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" fill="${bg}"/><rect x="3" y="3" width="46" height="46" fill="#0e0a08" stroke="${stroke}" stroke-width="2"/>${inner}</svg>`;
+ const DOOR=box('#3a2a10','#c9a55a','<rect x="16" y="10" width="20" height="34" fill="#5a3a1e" stroke="#2a1a0c" stroke-width="2"/><circle cx="32" cy="28" r="1.8" fill="#e8c46a"/><circle cx="41" cy="12" r="3" fill="#ffd27a"/>');
+ const FISH=box('#10302e','#5fc9b8','<path d="M12 26c6-8 18-8 24 0-6 8-18 8-24 0z" fill="#5fc9b8"/><path d="M36 26l8-6v12z" fill="#5fc9b8"/><circle cx="18" cy="24.5" r="1.6" fill="#0b1f22"/>');
+ const EYE=box('#10302e','#5fc9b8','<path d="M10 26c8-10 24-10 32 0-8 10-24 10-32 0z" fill="none" stroke="#5fc9b8" stroke-width="2.5"/><circle cx="26" cy="26" r="5" fill="#5fc9b8"/>');
+ const MOLD=box('#1e2a12','#9ac45a','<path d="M12 34c0-10 6-16 14-16s14 6 14 16z" fill="#8a6a3a"/><circle cx="20" cy="27" r="3" fill="#9ac45a"/><circle cx="30" cy="24" r="2.4" fill="#9ac45a"/><circle cx="33" cy="30" r="2" fill="#9ac45a"/>');
+ const LOCK=box('#16110d','#3a2e24','<rect x="18" y="24" width="16" height="13" rx="2" fill="#3a2e24"/><path d="M21 24v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#3a2e24" stroke-width="3"/>');
+ const ALL=[{t:'Заглянул на огонёк',en:'Dropped by',sub:L('Первый гость за луну','First guest in a moon'),icon:DOOR,always:true},
+  {t:'Рыбий любимец',en:'Fish favourite',sub:L('Пройди первое демо','Finish the first demo'),got:L('Килька тебя запомнила','She remembers you'),icon:FISH},
+  {t:'Видевший Кильку',en:'Saw her face',secret:true,got:L('Мало кто видел её лицо','Few have seen her face'),icon:EYE},
+  {t:'Плесень',en:'Mould',secret:true,got:L('Жизнь возвращается','Life finds a way'),icon:MOLD}];
+ const draw=()=>{let have=[];try{have=JSON.parse(localStorage.getItem('spm-ach')||'[]')}catch{}
+  const on=ALL.map(a=>a.always||have.includes(a.t)),n=on.filter(Boolean).length;
+  $('#ach-count').textContent=n+'/'+ALL.length;$('#ach-prog-n').textContent=n+L(' из ',' of ')+ALL.length;$('#ach-bar').style.width=(100*n/ALL.length)+'%';
+  list.replaceChildren(...ALL.map((a,k)=>{const row=el('div','','ach-item'+(on[k]?' is-got':''));const ic=el('span','','ach-ic');ic.innerHTML=on[k]||!a.secret?a.icon:LOCK;const tx=el('div');
+   tx.append(el('b',on[k]||!a.secret?L(a.t,a.en):'???'),el('small',on[k]?(a.got||a.sub):(a.secret?L('Скрыто, пока не увидишь','Hidden until you see it'):a.sub)));row.append(ic,tx);return row}))};
+ draw();document.addEventListener('spm-ach',draw);addEventListener('storage',e=>{if(e.key==='spm-ach')draw()})})();
 // Затворник: кривотолки заперты, в окошке спрашивают пароль. Один кривотолк на человека — дальше окошко не открывается.
 (()=>{const box=$('#zat'),panel=document.querySelector('.comments-panel');if(!box||!panel)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru;
  const cv=$('#zat-canvas'),ctx=cv.getContext('2d'),line=$('#zat-line'),form=$('#zat-form'),pass=$('#zat-pass'),knock=$('#zat-knock'),say=$('#zat-say');
@@ -331,11 +363,13 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  if(done){knock.hidden=true;set(L('Окошко заколочено. Ты своё уже сказал.','The hatch is nailed shut. You have had your say.'))}else set(L('Кривотолки заперты.','The wall is locked.'));
  knock.onclick=async()=>{knock.hidden=true;set('');await open();set(L('Чего надо? Пароль.','What do you want? Password.'));form.hidden=false;pass.value='';pass.focus()};
  form.onsubmit=async e=>{e.preventDefault();const p=pass.value.trim();if(!p)return;say.disabled=true;
-  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;play(17,19,false);set(L('Проходи. Одно слово — и всё.','Come in. One word, and that is all.'));panel.classList.remove('is-locked');$('#message')?.focus()}
+  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;play(17,19,false);set(L('Проходи. Одно слово — и всё.','Come in. One word, and that is all.'));panel.classList.remove('is-locked');const cf=$('#comment-form');if($('#message')?.value.trim())cf?.requestSubmit();else $('#message')?.focus()}
   catch(err){form.hidden=true;if(err.status===409){done=true;try{localStorage.setItem('spm-wall-done','1')}catch{}set(L('Ты уже говорил. Больше не пущу.','You already spoke. Not letting you in again.'));await wait(900);await close()}
    else{set(err.status===429?L('Хватит стучать. Приходи позже.','Stop knocking. Come back later.'):L('Не тот. Ступай.','Wrong. Off you go.'));await wait(900);await close();knock.hidden=false;knock.textContent=L('Постучать снова','Knock again')}}
   finally{say.disabled=false}};
- window.__zatDone=async()=>{done=true;window.__wallPass='';try{localStorage.setItem('spm-wall-done','1')}catch{}panel.classList.add('is-locked');set(L('Сказал своё. Больше не пущу.','You have said your piece. Not letting you in again.'));await wait(700);await close()};
+ // нажали «Отправить» на запертой стене — затворник выглядывает и спрашивает пароль
+ window.__zatAsk=()=>{box.hidden=false;if(done)return;if(!form.hidden){pass.focus();return}if(!knock.hidden)knock.onclick()};
+ window.__zatDone=async()=>{box.hidden=false;done=true;window.__wallPass='';try{localStorage.setItem('spm-wall-done','1')}catch{}panel.classList.add('is-locked');set(L('Сказал своё. Больше не пущу.','You have said your piece. Not letting you in again.'));await wait(700);await close()};
 })();
 // телефон: меню прокручивается вбок — активный раздел всегда виден
 (()=>{const show=()=>{const a=document.querySelector('header nav [aria-current="page"]'),n=a&&a.closest('nav');if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)};addEventListener('hashchange',()=>setTimeout(show,0));addEventListener('load',show)})();

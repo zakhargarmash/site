@@ -17,7 +17,8 @@
   R6  нет горизонтальной прокрутки;
   R7  «Ныне забавляется» помещается в свои две строки;
   R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
-  R9  основной текст не мельче 12 px (предупреждение, не ошибка).
+  R9  основной текст не мельче 12 px (предупреждение, не ошибка);
+  R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке.
 """
 import sys, json, os
 from playwright.sync_api import sync_playwright
@@ -100,6 +101,11 @@ def main():
                 pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
+                if m['snap'] and w > 760:
+                    pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
+                    t3 = pg.evaluate("(()=>{const s=document.querySelector('#screen-three'),f=document.querySelector('footer');if(!s||!f)return null;return [s.getBoundingClientRect().top,f.getBoundingClientRect().bottom,innerHeight]})()")
+                    if t3 and (t3[0] < -1 or t3[1] > t3[2] + 1): bad.append(f'R10 третий экран не в окне: верх {t3[0]:.0f}, низ подвала {t3[1]:.0f} при окне {t3[2]}')
+                    pg.evaluate('scrollTo(0,0)'); pg.wait_for_timeout(300)
                 if name == 'короткий' and w > 760:
                     ok, fr = nav_stable(pg)
                     if not ok: bad.append(f'R8 прыжок при переходе на «Лик»: {fr}')
