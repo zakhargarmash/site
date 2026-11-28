@@ -443,7 +443,7 @@ body.adm-dragging,body.adm-dragging *{cursor:grabbing!important}
 .topbar-nav a:hover{color:#fff}.topbar-nav a.is-on{color:#1a9fff;border-bottom-color:#1a9fff}
 .socials{display:flex;gap:6px}.socials a{display:grid;place-items:center;width:36px;height:34px;background:#ffffff12;color:#dcdedf;text-decoration:none;transition:background .15s,color .15s}
 .socials a:hover{background:#66c0f4;color:#0e141b}.socials a:focus-visible{outline:2px solid #66c0f4;outline-offset:2px}
-.socials-top{margin-left:auto}.socials-foot a{width:44px;height:40px}
+.socials-top{margin-left:auto}.socials-foot a{width:36px;height:34px}@media(pointer:coarse){.socials-foot a{width:44px;height:40px}}
 
 
 
