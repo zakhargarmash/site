@@ -11,7 +11,7 @@ const EN={
 'К содержимому':'Skip to content','Разделы сайта':'Site sections','Профиль':'Profile','Витрина':'Apps','Блог':'Blog','Соцсети':'Social links','Почта':'Email',
 'Фото автора':'Author photo','Другие имена пользователя':'Other names','Другие имена пользователя:':'Other names:','Уровень':'Level',
 'Витрина приложений':'App Showcase','Друзья':'Friends','Узнать о релизе первым':'Be first to hear about releases','Новости в Telegram':'News on Telegram',
-'Комментарии':'Comments','Имя (можно не писать)':'Name (optional)','Аноним':'Anonymous','Комментарий':'Comment','Напишите что-нибудь на стене…':'Write something on the wall…','Без имени вы будете':'Without a name you will be','Отправить':'Post',
+'Комментарии':'Comments','Имя (можно не писать)':'Name (optional)','Аноним':'Anonymous','Задуть свечу':'Blow out the candle','Отправишь — в окошко выглянет затворник':'Send it and the hermit peeks out of the hatch','Комментарий':'Comment','Напишите что-нибудь на стене…':'Write something on the wall…','Без имени вы будете':'Without a name you will be','Отправить':'Post',
 'Пока нет комментариев.':'No comments yet.','Отправка…':'Sending…','Комментарий отправлен на модерацию.':'Comment sent for moderation.','Ошибка сервера. Попробуйте позже.':'Server error. Please try again later.',
 'Сейчас в игре':'Currently In-Game','Сейчас в сети':'Currently Online','Сейчас не в сети':'Currently Offline',
 '← На главную':'← Back to profile','Мои проекты':'My projects','Приложения, игры и то, что пока не помещается ни в одну категорию.':'Apps, games and things that don’t fit any category yet.',
@@ -64,7 +64,7 @@ const SLAV={
 
 
 
-'Почта':'Голубятня',
+
 
 'Последние записи':'Свежие записки','Все записи':'Все записки','Разработка, обновления и мысли между делом.':'Труды, обновы и думы промеж дел.','О блоге':'О записках','Дневник разработки':'Записки мастера','Читать запись':'Читать записку',
 'Пока нет публикаций.':'Записок пока нет.','Публикаций пока нет.':'Записок пока нет.','Загрузка публикаций…':'Разворачиваем свитки…','Загрузка записи…':'Разворачиваем свиток…',
@@ -90,6 +90,6 @@ function translateTree(root){const skip=n=>n.closest?.('#admin-dialog,[data-no-i
 {const run=()=>{translateTree(document.body);new MutationObserver(list=>{for(const m of list){if(m.type==='characterData'){if(m.target.parentElement?.closest('#admin-dialog,[data-no-i18n]'))continue;const v=tr(m.target.nodeValue,m.target.parentElement);if(v!==m.target.nodeValue)m.target.nodeValue=v}else for(const n of m.addedNodes){if(n.nodeType===3){if(!n.parentElement?.closest('#admin-dialog,[data-no-i18n]')){const v=tr(n.nodeValue,n.parentElement);if(v!==n.nodeValue)n.nodeValue=v}}else if(n.nodeType===1)translateTree(n)}}}).observe(document.body,{childList:true,subtree:true,characterData:true})};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run()}
 document.addEventListener('DOMContentLoaded',()=>{const b=document.querySelector('.lang-switch');if(!b)return;b.textContent=SITE_LANG==='en'?'RU':'EN';b.setAttribute('aria-label',SITE_LANG==='en'?'Читать на русском':'Read in English');
- b.onclick=()=>{const next=SITE_LANG==='en'?'ru':'en';try{localStorage.setItem('spm-lang',next)}catch{}const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}});
+ b.onclick=()=>{const next=SITE_LANG==='en'?'ru':'en';try{localStorage.setItem('spm-lang',next)}catch{}const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');location.replace(u.toString())}else location.reload()}});
 // В английской версии новости о релизах — в X, а не в Telegram.
 document.addEventListener('DOMContentLoaded',()=>{if(SITE_LANG!=='en')return;const a=document.querySelector('.release-btn');if(!a)return;a.href='https://x.com/zakhargarmash';a.replaceChildren();const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');svg.setAttribute('width','18');svg.setAttribute('height','18');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d','M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z');path.setAttribute('fill','currentColor');svg.append(path);a.append(svg,document.createTextNode('Follow on X'))});
