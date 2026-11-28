@@ -9,7 +9,7 @@
 чтобы глазами сравнить с одобренными.
 
 Правила (то, что раньше «слетало»):
-  R1  нет ошибок JS на странице;
+  R1  нет ошибок JS на странице и ничего не заблокировано политикой безопасности (CSP);
   R2  комната целиком по ширине: ружьё у шкафа и косяк двери в кадре (картинка x 20…1690);
   R3  блок стоит между шкафом и дверью (картинка x 300…1410);
   R4  юродивые идут с одним шагом, зазор между строками не больше 12 px до масштаба;
@@ -78,6 +78,9 @@ def nav_stable(page):
     fr = page.evaluate('window.__f'); return len(set(fr)) <= 1, fr[:1] + fr[-1:]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# та же политика безопасности, что отдаёт сервер: без неё проверка не видит заблокированные картинки и скрипты
+import re as _re
+CSP = _re.search(r"'Content-Security-Policy':\"([^\"]+)\"", open(os.path.join(ROOT, 'server', 'headers.mjs'), encoding='utf-8').read()).group(1)
 CT = {'html': 'text/html', 'css': 'text/css', 'js': 'text/javascript'}
 
 def new_page(b, w, h):
@@ -87,7 +90,7 @@ def new_page(b, w, h):
             body = open(os.path.join(ROOT, f), 'rb').read()
             pg.route('**/' + f + '*', lambda r, q, body=body, f=f: r.fulfill(body=body, content_type=CT[f.split('.')[-1]]))
         html = open(os.path.join(ROOT, 'index.html'), 'rb').read()
-        pg.route(lambda u: u.split('#')[0].rstrip('/') == URL.rstrip('/'), lambda r, q: r.fulfill(body=html, content_type='text/html'))
+        pg.route(lambda u: u.split('#')[0].rstrip('/') == URL.rstrip('/'), lambda r, q: r.fulfill(body=html, content_type='text/html', headers={'Content-Security-Policy': CSP}))
     return pg
 
 def main():
@@ -97,7 +100,7 @@ def main():
         for (w, h) in SCREENS:
             for name, play in VARIANTS.items():
                 pg = new_page(b, w, h)
-                errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+                errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and 'Content Security Policy' in m.text else None)
                 pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
