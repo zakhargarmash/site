@@ -87,3 +87,11 @@ test('без LOGOVO_TOKEN ключ не работает',async()=>{
  const DB=openDatabase(':memory:');
  try{const r=await handleApi(new Request('https://site.test/api/admin/settings',{headers:{Authorization:'Bearer '+'a'.repeat(40)}}),{DB,clientIP:'test'});assert.equal(r.status,401)}finally{DB.close()}
 });
+test('юродивые: у каждого мини-профиль, Монетчика нет, Керли в мужском роде',async()=>{
+ const f=fixture();
+ for(const lang of ['ru','en']){const c=(await f.call('/site'+(lang==='en'?'?lang=en':''))).data.content;
+  assert.ok(c.friends.length>0);for(const fr of c.friends){assert.ok(fr.card,'нет карточки у '+fr.name);assert.ok(fr.card.bio&&fr.card.games.length&&fr.card.ach.length)}}
+ const {friendCard,FRIEND_CARD_NAMES}=await import('./friend-cards.mjs');
+ assert.ok(!FRIEND_CARD_NAMES.includes('Монетчик'));
+ for(const n of FRIEND_CARD_NAMES)for(const l of ['ru','en']){const c=friendCard(n,l);assert.ok(c.bio&&c.games.every(g=>g.t)&&c.ach.every(a=>a.t&&typeof a.p==='number'),n+' '+l)}
+});
