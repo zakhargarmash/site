@@ -995,3 +995,16 @@ footer{position:relative;z-index:2}
 @media(prefers-reduced-motion:reduce){.comments-panel .zat{animation:none}}
 .comments-panel .panel-body{container-type:inline-size}
 @container (max-width:560px){.comments-panel .zat{flex-wrap:wrap;align-content:center;gap:12px}.comments-panel .zat canvas{width:128px;height:96px}.comments-panel .zat-talk{display:contents}.comments-panel .zat-line{flex:1;min-width:0;align-self:center}.comments-panel .zat-form,.comments-panel .zat-knock{flex:1 1 100%;max-width:none}}
+/* имя и заглушка логотипа слева в шапке — на всех страницах; логотип потом нарисует Захар */
+.topbar-brand{display:flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:#fff}
+.topbar-logo{width:32px;height:32px;display:grid;place-items:center;border:2px dashed var(--iz-acc);color:var(--iz-acc);font:400 12px/1 'Russo',Arial,sans-serif;letter-spacing:.04em}
+.topbar-brand .topbar-name{font-size:16px;letter-spacing:.02em;text-transform:none}
+.topbar-brand:hover .topbar-name{color:var(--iz-acc)}
+@media(max-width:1000px){.topbar-brand .topbar-name{display:none}}
+/* метки на странице игры — простой текст: в Стиме метки нажимаются, у нас вести некуда */
+.st-tags span{background:none!important;padding:0!important;font-size:13px;color:var(--iz-txt)}
+.st-tags span:not(:last-child)::after{content:' ·';color:var(--iz-txt2,#8b7c68)}
+.st-tags{gap:4px 6px}
+.sw-tags{gap:4px 6px}.sw-tag{background:none!important;padding:0!important;font-size:13px}
+.sw-tag:not(:last-child)::after{content:' ·';color:var(--iz-txt2,#8b7c68)}
+@media(max-width:480px){.topbar-brand{display:none}}

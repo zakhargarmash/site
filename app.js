@@ -86,7 +86,9 @@ for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySel
  win.addEventListener('close',closeStores)}
 
 // Достижение «Зашёл на этот сайт» — один раз на браузер.
-(()=>{let seen=false;try{seen=!!localStorage.getItem('spm-visit');localStorage.setItem('spm-visit','1')}catch{seen=true}if(seen||new URLSearchParams(location.search).has('preview'))return;const box=$('#visit-ach');setTimeout(()=>{box.hidden=false;requestAnimationFrame(()=>box.classList.add('is-on'))},1200);setTimeout(()=>{box.classList.remove('is-on');setTimeout(()=>box.hidden=true,400)},7200)})();
+(()=>{let seen=false;try{seen=!!localStorage.getItem('spm-visit');localStorage.setItem('spm-visit','1')}catch{seen=true}if(seen||new URLSearchParams(location.search).has('preview'))return;const box=$('#visit-ach');let gone=false;const off=()=>{if(gone)return;gone=true;box.classList.remove('is-on');setTimeout(()=>box.hidden=true,400)};setTimeout(()=>{if(gone||scrollY>innerHeight*.3)return;box.hidden=false;requestAnimationFrame(()=>box.classList.add('is-on'))},1200);setTimeout(off,7200);
+ // плашка живёт только на первом экране: ушёл ниже или в другой раздел — убираем, чтобы не закрывала призывы
+ addEventListener('scroll',()=>{if(scrollY>innerHeight*.3)off()},{passive:true});addEventListener('hashchange',off)})();
 // Подсветка текущего раздела в верхней полосе.
 function syncTopNav(){const key=(location.hash.replace('#','')||'profile').split('/')[0];const map={article:'blog',app:'projects'};const cur=map[key]||key;document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('is-on',a.dataset.nav===cur||(cur!=='projects'&&cur!=='blog'&&cur!=='gallery'&&a.dataset.nav==='profile')))}
 addEventListener('hashchange',syncTopNav);syncTopNav();
