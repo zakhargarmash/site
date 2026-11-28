@@ -18,7 +18,8 @@
   R7  «Ныне забавляется» помещается в свои две строки;
   R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
-  R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке.
+  R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
+  R11 затворник выглянул с самой длинной фразой: поле пароля не уже 160 px, фраза не вылезает из облачка, нет горизонтальной прокрутки, третий экран с подвалом всё ещё в окне.
 """
 import sys, json, os
 from playwright.sync_api import sync_playwright
@@ -98,6 +99,9 @@ def new_page(b, w, h):
         pg.route(lambda u: u.split('#')[0].rstrip('/') == URL.rstrip('/'), lambda r, q: r.fulfill(body=html, content_type='text/html', headers={'Content-Security-Policy': CSP}))
     return pg
 
+ZAT_OPEN = "(()=>{const z=document.querySelector('#zat');if(!z)return;z.hidden=false;document.querySelector('#zat-form').hidden=false;document.querySelector('#zat-knock').hidden=true;document.querySelector('#zat-line').textContent='Не знаешь — поспрашивай у народа. Кто-нибудь да проболтается.'})()"
+ZAT_MEASURE = "(()=>{const d=document.documentElement,i=document.querySelector('#zat-pass').getBoundingClientRect(),s=document.querySelector('#screen-three').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect();const ln=document.querySelector('#zat-line');return {over:ln.scrollWidth>ln.clientWidth+1,inp:Math.round(i.width),hs:d.scrollWidth>d.clientWidth,top:Math.round(s.top),fb:Math.round(f.bottom),vh:innerHeight}})()"
+
 def main():
     failed = 0
     with sync_playwright() as p:
@@ -114,6 +118,16 @@ def main():
                     t3 = pg.evaluate("(()=>{const s=document.querySelector('#screen-three'),f=document.querySelector('footer');if(!s||!f)return null;return [s.getBoundingClientRect().top,f.getBoundingClientRect().bottom,innerHeight]})()")
                     if t3 and (t3[0] < -1 or t3[1] > t3[2] + 1): bad.append(f'R10 третий экран не в окне: верх {t3[0]:.0f}, низ подвала {t3[1]:.0f} при окне {t3[2]}')
                     pg.evaluate('scrollTo(0,0)'); pg.wait_for_timeout(300)
+                if name == 'короткий':
+                    pg.evaluate(ZAT_OPEN); pg.wait_for_timeout(400)
+                    if w > 760 and m['snap']: pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
+                    z = pg.evaluate(ZAT_MEASURE)
+                    if z['inp'] < 160: bad.append(f"R11 поле пароля у затворника {z['inp']} px")
+                    if z['hs']: bad.append('R11 горизонтальная прокрутка с затворником')
+                    if z['over']: bad.append('R11 фраза затворника вылезает из облачка')
+                    if w > 760 and m['snap'] and (z['top'] < -1 or z['fb'] > z['vh'] + 1): bad.append(f"R11 с затворником третий экран не в окне: верх {z['top']}, низ подвала {z['fb']} при окне {z['vh']}")
+                    pg.screenshot(path=f'{OUT}/{w}x{h}-затворник.png')
+                    pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 if name == 'короткий' and w > 760:
                     ok, fr = nav_stable(pg)
                     if not ok: bad.append(f'R8 прыжок при переходе на «Лик»: {fr}')

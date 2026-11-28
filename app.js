@@ -359,7 +359,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  setInterval(()=>{const [a,b,loop]=clip;if(rev){if(f>a)f--;else if(onEnd){const cb=onEnd;onEnd=null;cb()}}else if(f<b-1)f++;else if(loop)f=a;else if(onEnd){const cb=onEnd;onEnd=null;cb()}draw()},140);
  const play=(a,b,loop,back=false)=>new Promise(done=>{rev=back;clip=[a,b,loop];f=back?b-1:a;if(loop)done();else onEnd=done});
  const open=async()=>{mood=null;await play(0,6,false);await play(6,7,false);play(7,17,true)},close=async()=>{mood=null;await play(0,6,false,true);play(0,1,true)};
- const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));let hideT=0;const hide=(ms=0)=>{clearTimeout(hideT);hideT=setTimeout(()=>{box.hidden=true},ms)};
  let done=false;try{done=localStorage.getItem('spm-wall-done')==='1'}catch{}
  const set=(t)=>{line.textContent=t};
  if(done){knock.hidden=true;set(L('Окошко заколочено. Ты своё уже сказал.','The hatch is nailed shut. You have had your say.'))}else set(L('Кривотолки заперты.','The wall is locked.'));
@@ -368,13 +368,14 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  let miss=0;try{miss=+localStorage.getItem('spm-zat-miss')||0}catch{}
  const MISS=[[ 'slit',L('Не тот.','Wrong.')],['slit',L('Опять ты.','You again.')],['angry',L('Не тот. Я тебя запомнил.','Wrong. I’ll remember you.')],['norm',L('Не знаешь — поспрашивай у народа. Кто-нибудь да проболтается.','Don’t know it? Ask around. Someone always blabs.')]];
  form.onsubmit=async e=>{e.preventDefault();const p=pass.value.trim();if(!p)return;say.disabled=true;
-  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;mood='wide';draw();set(L('Ишь ты. Проходи.','Well, well. Come in.'));try{localStorage.removeItem('spm-zat-miss')}catch{}panel.classList.remove('is-locked');const cf=$('#comment-form');if($('#message')?.value.trim())cf?.requestSubmit();else $('#message')?.focus()}
-  catch(err){form.hidden=true;if(err.status===409){done=true;try{localStorage.setItem('spm-wall-done','1')}catch{}set(L('Ты уже говорил. Больше не пущу.','You already spoke. Not letting you in again.'));await wait(900);await close()}
-   else{if(err.status===429){mood='angry';set(L('Хватит стучать. Приходи позже.','Stop knocking. Come back later.'))}else{const [m,t]=MISS[Math.min(miss,MISS.length-1)];miss++;try{localStorage.setItem('spm-zat-miss',miss)}catch{}mood=m==='norm'?null:m;draw();set(t)}await wait(miss>=4?2600:1400);await close();knock.hidden=false;knock.textContent=L('Постучать снова','Knock again')}}
+  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;mood='wide';draw();set(L('Ишь ты. Проходи.','Well, well. Come in.'));try{localStorage.removeItem('spm-zat-miss')}catch{}panel.classList.remove('is-locked');const cf=$('#comment-form');if($('#message')?.value.trim())cf?.requestSubmit();else{await wait(900);await close();hide();$('#message')?.focus()}}
+  catch(err){form.hidden=true;if(err.status===409){done=true;try{localStorage.setItem('spm-wall-done','1')}catch{}set(L('Ты уже говорил. Больше не пущу.','You already spoke. Not letting you in again.'));await wait(900);await close();hide(1200)}
+   else{if(err.status===429){mood='angry';set(L('Хватит стучать. Приходи позже.','Stop knocking. Come back later.'))}else{const [m,t]=MISS[Math.min(miss,MISS.length-1)];miss++;try{localStorage.setItem('spm-zat-miss',miss)}catch{}mood=m==='norm'?null:m;draw();set(t)}await wait(miss>=4?2600:1400);await close();hide();knock.hidden=false;knock.textContent=L('Постучать снова','Knock again')}}
   finally{say.disabled=false}};
  // нажали «Отправить» на запертой стене — затворник выглядывает и спрашивает пароль
- window.__zatAsk=()=>{box.hidden=false;if(done)return;if(!form.hidden){pass.focus();return}if(!knock.hidden)knock.onclick()};
- window.__zatDone=async()=>{box.hidden=false;done=true;window.__wallPass='';try{localStorage.setItem('spm-wall-done','1')}catch{}panel.classList.add('is-locked');set(L('Сказал своё. Больше не пущу.','You have said your piece. Not letting you in again.'));await wait(700);await close()};
+ window.__zatAsk=()=>{clearTimeout(hideT);box.hidden=false;if(done){hide(2200);return}if(!form.hidden){pass.focus();return}if(!knock.hidden)knock.onclick()};
+ window.__zatDone=async()=>{box.hidden=false;done=true;window.__wallPass='';try{localStorage.setItem('spm-wall-done','1')}catch{}panel.classList.add('is-locked');set(L('Сказал своё. Больше не пущу.','You have said your piece. Not letting you in again.'));await wait(700);await close();hide(1200)};
+ pass.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();form.hidden=true;knock.hidden=false;close().then(()=>hide());$('#message')?.focus()}};
 })();
 // телефон: меню прокручивается вбок — активный раздел всегда виден
 (()=>{const show=()=>{const a=document.querySelector('header nav [aria-current="page"]'),n=a&&a.closest('nav');if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)};addEventListener('hashchange',()=>setTimeout(show,0));addEventListener('load',show)})();
