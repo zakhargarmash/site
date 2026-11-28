@@ -11,7 +11,7 @@ const EN={
 'К содержимому':'Skip to content','Разделы сайта':'Site sections','Профиль':'Profile','Витрина':'Apps','Блог':'Blog','Соцсети':'Social links','Почта':'Email',
 'Фото автора':'Author photo','Другие имена пользователя':'Other names','Другие имена пользователя:':'Other names:','Уровень':'Level',
 'Витрина приложений':'App Showcase','Друзья':'Friends','Узнать о релизе первым':'Be first to hear about releases','Новости в Telegram':'News on Telegram',
-'Комментарии':'Comments','Имя (можно не писать)':'Name (optional)','Аноним':'Anonymous','Комментарий':'Comment','Напишите что-нибудь на стене…':'Write something on the wall…','Без имени вы будете':'Without a name you will be','Отправить':'Post',
+'Комментарии':'Comments','Имя (можно не писать)':'Name (optional)','Аноним':'Anonymous','Отправишь — в окошко выглянет затворник':'Send it and the hermit peeks out of the hatch','Комментарий':'Comment','Напишите что-нибудь на стене…':'Write something on the wall…','Без имени вы будете':'Without a name you will be','Отправить':'Post',
 'Пока нет комментариев.':'No comments yet.','Отправка…':'Sending…','Комментарий отправлен на модерацию.':'Comment sent for moderation.','Ошибка сервера. Попробуйте позже.':'Server error. Please try again later.',
 'Сейчас в игре':'Currently In-Game','Сейчас в сети':'Currently Online','Сейчас не в сети':'Currently Offline',
 '← На главную':'← Back to profile','Мои проекты':'My projects','Приложения, игры и то, что пока не помещается ни в одну категорию.':'Apps, games and things that don’t fit any category yet.',
@@ -64,7 +64,7 @@ const SLAV={
 
 
 
-'Почта':'Голубятня',
+
 
 'Последние записи':'Свежие записки','Все записи':'Все записки','Разработка, обновления и мысли между делом.':'Труды, обновы и думы промеж дел.','О блоге':'О записках','Дневник разработки':'Записки мастера','Читать запись':'Читать записку',
 'Пока нет публикаций.':'Записок пока нет.','Публикаций пока нет.':'Записок пока нет.','Загрузка публикаций…':'Разворачиваем свитки…','Загрузка записи…':'Разворачиваем свиток…',

@@ -73,7 +73,7 @@ addEventListener('hashchange',closeNameHistory);
 
 // One random anonymous name per visitor, shown before sending.
 const anonName=(()=>{const make=()=>'Аноним'+(1000+crypto.getRandomValues(new Uint16Array(1))[0]%9000);try{let name=localStorage.getItem('spm-anon');if(!/^Аноним\d{4}$/.test(name||'')){name=make();localStorage.setItem('spm-anon',name)}return name}catch{return make()}})();
-document.querySelectorAll('#name,#article-name').forEach(input=>input.placeholder=anonName);$('#anon-name').textContent=anonName;
+document.querySelectorAll('#name,#article-name').forEach(input=>input.placeholder=anonName);
 // The admin login is not linked publicly: open it with /#admin.
 function adminFromHash(){if(location.hash!=='#admin')return;history.replaceState(null,'',location.pathname+location.search);openAdmin()}
 addEventListener('hashchange',adminFromHash);

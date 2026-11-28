@@ -1032,3 +1032,5 @@ footer{position:relative;z-index:2}
 /* аудит главной: панели третьего экрана одной высоты; стрелка имён — зона нажатия больше (первый экран уменьшается зумом) */
 @media(min-width:761px){.screen-three{align-items:stretch}}
 .name-history-toggle{position:relative}.name-history-toggle::after{content:'';position:absolute;inset:-8px}
+/* фон «Проектов» в том же масштабе, что изба на главной: там комната ужимается, чтобы шкаф и дверь были целиком (≈ ширина окна × 1700/1680) */
+@media(min-width:1101px){body.screen-projects .room-bg{--W:calc(100vw * 1672 / 1680)}}
