@@ -490,7 +490,7 @@ body:not(.inner-page) .panel{background:#000000a6;border-radius:0}
 body:not(.inner-page) .panel h2{background:linear-gradient(90deg,#00000066,#0000);border-bottom:1px solid #ffffff12;font-size:17px;padding:14px 16px}
 body:not(.inner-page) .sidebar{background:#000000a6;border-radius:0;padding:16px}
 body:not(.inner-page) .layout{gap:16px}
-body:not(.inner-page) .comments-panel{margin-top:16px}
+
 .foot-links a{font-weight:400;font-size:14px}
 @media(max-width:760px){body:not(.inner-page) [data-screen="profile"]{padding:40px 0 24px}body:not(.inner-page) .profile-header{padding:16px}}
 
@@ -702,8 +702,8 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .topbar-nav a{white-space:nowrap}
 .identity .release-note{margin:16px 0 8px}
 @media(max-width:1100px){.socials-top{display:none}}
-#comment-form:not(.is-open) label[for=name],#comment-form:not(.is-open) #name,#comment-form:not(.is-open) .form-bottom{display:none}
-#comment-form:not(.is-open) #message{height:48px;min-height:48px;resize:none;overflow:hidden}
+
+
 /* Витрина и юродивые заканчиваются на одной линии: колонки тянутся по более высокой */
 @media(min-width:761px){body:not(.inner-page) [data-screen="profile"] .layout{align-items:stretch}body:not(.inner-page) .layout>aside{display:flex;flex-direction:column}body:not(.inner-page) .layout>aside>.sidebar{flex:1}}
 /* Блок 1: витрина и юродивые — одной высоты, карточки делят высоту поровну */
@@ -727,7 +727,7 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!important}
 @media(min-width:761px){body:not(.inner-page) #profile-projects{margin-bottom:0}}
 /* Затворник: маленькое окошко вместо формы кривотолков */
-.comments-panel.is-locked #comment-form{display:none}
+
 .zat{display:flex;gap:16px;align-items:center;margin-bottom:16px}
 .zat canvas{width:128px;height:96px;flex:none;image-rendering:pixelated;border-radius:4px}
 .zat-talk{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1;min-height:96px;justify-content:center}
@@ -944,3 +944,43 @@ body.screen-catalog [data-screen="projects"] .catalog-tabs{margin-bottom:0}
 .visitor-feet.is-griff{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-griff-86c02fcc3d.png)}
 
 .visitor-feet.is-hater{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-hater-38966c2256.png)}
+
+/* третий экран главной: кривотолки + грамоты гостя, внизу подвал */
+.screen-three{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:24px;align-items:start;align-content:center;margin-top:16px}
+.screen-three>.panel{margin:0}
+.wall-form{display:flex;gap:12px;margin-bottom:12px}
+.wall-ava{width:40px;height:40px;flex:none;border:1px solid var(--iz-line,#3a2e24);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%231f2a33'/%3E%3Ccircle cx='20' cy='15' r='7' fill='%233d4f5e'/%3E%3Cpath d='M7 38c2-9 8-13 13-13s11 4 13 13z' fill='%233d4f5e'/%3E%3C/svg%3E") center/cover}
+.wall-fields{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.wall-fields label{font-size:13px;line-height:18px;color:#b3a28a;margin:0}
+.wall-fields #name{max-width:280px}
+.wall-fields #message{min-height:64px;resize:vertical}
+.wall-form .form-bottom small{color:#8b949e}
+.comments-panel .zat{margin:4px 0 12px;padding:12px;background:#1a120c;border:1px solid var(--iz-line,#3a2e24)}
+.comment .wall-ava{margin-top:2px}
+.comment-head{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.comment-head small{color:#8b7c68}
+.comment b{color:#66c0f4}
+.comment p{margin:4px 0 0}
+.wall-old{padding:10px 0 4px;border-top:1px solid #2a1f17;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#8b7c68}
+.wall-more{display:flex;gap:20px;padding-top:12px;border-top:1px solid #2a1f17}
+.wall-more:not(:has(button:not([hidden]))){display:none}
+.link-btn{background:none;border:0;padding:0;min-height:24px;color:#c9823f;text-decoration:underline;font:inherit;font-size:14px;cursor:pointer}
+.ach-prog{display:flex;justify-content:space-between;font-size:13px;color:#b3a28a;margin:4px 0 6px}
+.ach-prog b{color:#efe3cf;font-weight:500}
+.ach-bar{height:6px;background:#241a12;margin-bottom:8px}
+.ach-bar i{display:block;height:100%;width:0;background:#c9823f;transition:width .3s}
+.ach-item{display:flex;gap:12px;align-items:center;padding:8px 0}
+.ach-ic{width:52px;height:52px;flex:none}
+.ach-ic svg{width:100%;height:100%;display:block}
+.ach-item:not(.is-got) .ach-ic{opacity:.4;filter:grayscale(1)}
+.ach-item b{display:block;font-size:15px;line-height:20px;color:#efe3cf;font-weight:500}
+.ach-item small{display:block;font-size:13px;line-height:18px;color:#b3a28a}
+.ach-item:not(.is-got) b{color:#6f6253}
+.ach-item:not(.is-got) small{color:#5a4e42}
+@media(max-width:760px){.screen-three{grid-template-columns:1fr}.ach-panel{order:-1}}
+html.snap body:not(.inner-page) main{margin-bottom:0}
+html.snap body:not(.inner-page) main>div{padding-bottom:16px}
+.comment{padding:10px 0;gap:10px}
+.comment .wall-ava{width:32px;height:32px}
+.wall-fields label{display:flex;gap:8px;align-items:center}
+footer{position:relative;z-index:2}
