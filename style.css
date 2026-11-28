@@ -1029,3 +1029,6 @@ footer{position:relative;z-index:2}
 .fcard-ach{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid #2a1f17}.fcard-ach b{font-weight:500;font-size:13px}.fcard-ach small{font-size:12px;color:#a3927b;white-space:nowrap}
 .fcard-from{border-top:1px solid #2a1f17;padding-top:10px;margin-top:4px;font-size:13px;color:#b3a28a}
 .fcard-btn{display:block;margin-top:10px;text-align:center;padding:11px 12px;background:linear-gradient(#8a5a2b,#6a3f1c);color:#efe3cf;font-size:14px;text-decoration:none}.fcard-btn:hover{filter:brightness(1.1)}
+/* аудит главной: панели третьего экрана одной высоты; стрелка имён — зона нажатия больше (первый экран уменьшается зумом) */
+@media(min-width:761px){.screen-three{align-items:stretch}}
+.name-history-toggle{position:relative}.name-history-toggle::after{content:'';position:absolute;inset:-8px}
