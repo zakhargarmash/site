@@ -1008,3 +1008,4 @@ footer{position:relative;z-index:2}
 .sw-tags{gap:4px 6px}.sw-tag{background:none!important;padding:0!important;font-size:13px}
 .sw-tag:not(:last-child)::after{content:' ·';color:var(--iz-txt2,#8b7c68)}
 @media(max-width:480px){.topbar-brand{display:none}}
+@media(max-width:480px){.st-act a.primary{white-space:nowrap;padding-left:12px;padding-right:12px;font-size:14px}.st-act span{padding:0 10px}}

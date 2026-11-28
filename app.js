@@ -260,7 +260,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(emo.length)act(emo); // эмоция играет вместе с репликой
   if(words)await say(words,hold);if(rest.length)await act(rest);
   return run(kids)}
- function end(){window.__spmQuiet=false;skip=null;
+ // после демо нижняя кнопка — второй шанс подписаться: прямо говорит, зачем она
+ const liked=()=>{const c=box.querySelector('.st-act a.primary');if(c)c.textContent='Понравилось? Следить в обозе'};try{if(localStorage.getItem('spm-demo-done'))liked()}catch{}
+ function end(){window.__spmQuiet=false;skip=null;try{localStorage.setItem('spm-demo-done','1')}catch{}liked();
   lead.textContent=gone?'Гость ушёл.':pose==='S'?'Гость отвернулся.':'Гость снова смотрит в пол.';if(gone)show('');
   if(!gone&&pose==='F')play([E.down],true);
   buttons([[gone?'Позвать обратно':'Поговорить ещё раз',restart]])}
