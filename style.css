@@ -984,3 +984,4 @@ html.snap body:not(.inner-page) main>div{padding-bottom:16px}
 .comment .wall-ava{width:32px;height:32px}
 .wall-fields label{display:flex;gap:8px;align-items:center}
 footer{position:relative;z-index:2}
+@media(max-width:420px){header nav.topbar-nav,.topbar-nav{gap:6px;padding-right:4px}}
