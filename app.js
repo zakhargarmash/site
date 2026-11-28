@@ -210,12 +210,12 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // эмоции до поворота: кадры и сколько держать последний
  const EMO={'косится':[[E.right,E.right,E.right,E.right,E.left,E.left,E.left,E.neutral],0],'смотрит в пол':[[E.down],3500],'закатывает глаза':[[E.upleft,E.up,E.up,E.upright,E.up,E.half,E.neutral],0],
   'злится':[[E.angry,E.angryR,E.angryL,E.angryR,E.angryL,E.angry],3000],'удивлена':[[E.wide],2500],'прищур':[[E.half],3000]};
- let cur={f:[E.down],i:0,loop:true,end:null},pose='F',acting=false;const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let cur={f:[E.down],i:0,loop:true,end:null},pose='F',acting=false;const reduce=false;// анимации всегда — по решению автора, даже при «меньше движения» в системе
  // свет лампы на складках плаща: редко и едва заметно вспыхивает и гаснет
  const glow=new Image();glow.src='assets/peep-kilka-glow-b92939ffd4.png';let light=0;
  const draw=()=>{if(!(sheet.complete&&sheet.naturalWidth))return;ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,cur.f[cur.i]*112,0,112,112,0,0,112,112);
   if(light&&glow.complete&&pose==='F'&&cur.f[cur.i]>=104){ctx.globalCompositeOperation=light>0?'lighter':'destination-out';ctx.globalAlpha=Math.abs(light);ctx.drawImage(glow,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}};sheet.onload=draw;
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches)(async function lamp(){for(;;){await new Promise(r=>setTimeout(r,30000+Math.random()*30000));if(pose!=='F'||acting)continue;for(const v of [.04,.08,.1,.05,0,-.05,-.08,-.04,0]){light=v;draw();await new Promise(r=>setTimeout(r,140))}light=0;draw()}})();
+ (async function lamp(){for(;;){await new Promise(r=>setTimeout(r,30000+Math.random()*30000));if(pose!=='F'||acting)continue;for(const v of [.04,.08,.1,.05,0,-.05,-.08,-.04,0]){light=v;draw();await new Promise(r=>setTimeout(r,140))}light=0;draw()}})();
  setInterval(()=>{if(cur.i<cur.f.length-1)cur.i++;else if(cur.loop)cur.i=0;else if(cur.end){const cb=cur.end;cur.end=null;cb()}draw()},140);
  let tok=0;const play=(frames,loop)=>new Promise(done=>{const prev=cur.end;tok++;cur={f:frames,i:0,loop,end:loop?null:done};draw();if(loop)done();prev?.()});
  const still=()=>play(pose==='S'?SEQ.idleS:[E.neutral],true);
@@ -282,7 +282,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
   const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);root.classList.remove('scene-locked');
   if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--sgap','0px');
-  const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0,next=one.nextElementSibling;
+  const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0;
+  // следующий ВИДИМЫЙ блок: на английской версии демо «Заперто» скрыто, и замер по нему давал отрицательную высоту — первый экран сжимался до 0,6
+  let next=one.nextElementSibling;while(next&&!next.getClientRects().length)next=next.nextElementSibling;
   const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-gap;root.style.setProperty('--avail',avail+'px');
   const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
   // комната на фоне масштабируется вместе с блоком: блок всегда стоит между шкафом и дверью (на картинке 1700 px: x 340–1370),
@@ -316,7 +318,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  {let was=document.documentElement.classList.contains('snap');new MutationObserver(()=>{const now=document.documentElement.classList.contains('snap');if(now!==was){was=now;fit()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
  {const o=document.querySelector('.screen-one');if(o)new MutationObserver(refit).observe(o,{childList:true,subtree:true,characterData:true});
   const img=o&&o.querySelectorAll('img');img&&img.forEach(i=>i.complete||i.addEventListener('load',refit,{once:true}))}
- const smooth=!matchMedia('(prefers-reduced-motion: reduce)').matches;let lock=0;
+ const smooth=true;let lock=0;
  // перелистывание: сами ведём прокрутку плавной кривой — не зависит от настроек плавной прокрутки браузера.
  // Если в системе просят меньше движения — вместо проезда короткое затемнение
  const veil=document.createElement('div');veil.className='page-veil';document.body.append(veil);

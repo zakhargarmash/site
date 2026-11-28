@@ -19,6 +19,7 @@
   R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
+  R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
   R11 затворник выглянул с самой длинной фразой: поле пароля не уже 160 px, фраза не вылезает из облачка, нет горизонтальной прокрутки, третий экран с подвалом всё ещё в окне.
 """
 import sys, json, os
@@ -107,12 +108,13 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         for (w, h) in SCREENS:
-            for name, play in VARIANTS.items():
+            for name, play in [*VARIANTS.items(), ('англ', VARIANTS['короткий'])]:
                 pg = new_page(b, w, h)
                 errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and ('Content Security Policy' in m.text or 'Failed to load resource' in m.text) else None); pg.on('requestfailed', lambda r: errs.append('не загрузилось: ' + r.url)); pg.on('response', lambda r: errs.append(f'{r.status}: {r.url}') if r.status >= 400 and '/assets/' in r.url else None)
-                pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
+                pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
+                if m['snap'] and w > 760 and m['z'] <= 0.601: bad.append(f"R12 первый экран сжат до минимума (z={m['z']:.2f}) — замер сломан")
                 if m['snap'] and w > 760:
                     pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
                     t3 = pg.evaluate("(()=>{const s=document.querySelector('#screen-three'),f=document.querySelector('footer');if(!s||!f)return null;return [s.getBoundingClientRect().top,f.getBoundingClientRect().bottom,innerHeight]})()")

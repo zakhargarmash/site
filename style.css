@@ -24,7 +24,7 @@ input::placeholder,textarea::placeholder{color:#77828d;opacity:1}
 
 .project-status{border-top:1px solid #2a475e;padding-top:16px;color:#8f98a0;font-size:13px}
 .activity small{overflow-wrap:anywhere;white-space:pre-line}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
 .form-status{font-size:13px;color:#5bd0b3;line-height:1.6;min-height:20px}.form-status.error{color:#ff8787}.reference-activity summary{padding:12px 16px;color:#8f98a0;cursor:pointer;font-size:13px}.reference-activity summary:hover{color:#66c0f4}.published-post{padding:16px;border-bottom:1px solid #141c22}.published-post h3{color:white;font-size:18px;margin:0 0 8px}.published-post p{line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}dialog{max-height:90vh;overflow:auto}#admin-dialog{max-width:760px}.dialog-heading,.admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px}.dialog-heading h2{margin:0}.admin-toolbar{padding:12px 0;border-bottom:1px solid #2a475e}.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}select{display:block;background:#0f1924;border:1px solid #2a4057;color:#c6d4df;padding:10px;width:100%;font:inherit}.moderation-item small{display:block;margin:8px 0}.moderation-item p{white-space:pre-wrap}.moderation-item button{margin-right:8px}#admin-status{position:sticky;top:-24px;background:#111c27;padding:8px 0;z-index:2}#login-form{max-width:420px}input[type=password]{letter-spacing:1px}#post-body{height:150px}
 .door{border:0;background:url("assets/door-3082c44151.png") center/220px 620px no-repeat;box-shadow:none}.door .peephole,.door .handle{display:none}.door .number{top:-40px;left:86px}
 /* Approved section sketches: projects, blog, article. */
@@ -98,7 +98,7 @@ footer>div{align-items:center;line-height:20px}
 #toast{animation:toast-in .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes toast-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 #more{display:grid;place-items:center}#more svg{transition:transform .16s ease}#more[aria-expanded=true] svg{transform:rotate(180deg)}
-@media (prefers-reduced-motion: reduce){.profile-menu,.friend-links,#toast{animation:none}#more svg{transition:none}}
+
 @font-face{font-family:'Roboto';font-style:normal;font-weight:300;font-display:swap;src:url('assets/roboto-light-8f358d6fa7.woff2') format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:400;font-display:swap;src:url('assets/roboto-regular-31de12d355.woff2') format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:500;font-display:swap;src:url('assets/roboto-medium-425fbadd7c.woff2') format('woff2')}@font-face{font-family:'Roboto';font-style:normal;font-weight:700;font-display:swap;src:url('assets/roboto-bold-5d02f3bb10.woff2') format('woff2')}
 dialog.pw{width:min(1120px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:1px solid #3d4450;background:#171a21;border-radius:0;box-shadow:0 24px 80px #000b;overflow:hidden}
 dialog.pw[open]{display:flex;flex-direction:column;animation:pw-in .22s cubic-bezier(.2,.8,.2,1)}
@@ -131,7 +131,7 @@ dialog.pw::backdrop{background:#000a}
 @keyframes pw-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.2px)}}@keyframes pw-glow{0%,100%{opacity:.12}50%{opacity:.26}}@keyframes pw-rod{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg)}}
 .pw-w1{animation:pw-flow 11s linear infinite}.pw-w2{animation:pw-flowr 15s linear infinite}.pw-w3{animation:pw-flow 19s linear infinite}.pw-bob{animation:pw-bob 2.4s ease-in-out infinite}.pw-glow{animation:pw-glow 4s ease-in-out infinite}.pw-rod{animation:pw-rod 5s ease-in-out infinite;transform-origin:205px 90px}
 @media (max-width:900px){dialog.pw{width:100vw;height:100dvh;max-height:none;margin:0;border:0}.pw-body{grid-template-columns:1fr;padding:28px 20px 140px;gap:28px}.pw-title{font-size:56px}.pw-lead{font-size:24px}.pw-fan{justify-self:center;width:100%;max-width:360px;height:330px}.pw-phone{width:140px;height:306px;border-radius:20px}.pw-phone img{border-radius:17px}.pw-phone-1{left:0;top:30px}.pw-phone-2{left:calc(50% - 70px);top:0}.pw-phone-3{left:auto;right:0;top:30px}.pw-body{padding-bottom:0}.pw-scene{position:static;grid-column:1/-1;width:calc(100% + 40px);height:120px;margin:0 -20px}}
-@media (prefers-reduced-motion: reduce){dialog.pw[open],.pw-menu,.pw-w1,.pw-w2,.pw-w3,.pw-bob,.pw-glow,.pw-rod{animation:none}}
+
 
 /* ===== Управление сайтом ===== */
 #admin-dialog.adm-wide{width:min(1160px,calc(100vw - 32px));max-width:none;height:min(820px,calc(100dvh - 32px));max-height:none;padding:0;overflow:hidden;background:#1b2838;border:1px solid #3d4450;border-radius:0}
@@ -225,7 +225,7 @@ dialog.pw::backdrop{background:#000a}
  .adm-acc-body{padding-left:14px}
  .adm-user #signed-in-name{display:none}
 }
-@media (prefers-reduced-motion: reduce){.adm-acc-body{animation:none}.adm-switch i,.adm-switch i::after,.adm-chev{transition:none}}
+
 .adm-nav-item{width:100%;justify-content:flex-start;margin:0;box-shadow:none}
 .adm-row input{height:44px;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;line-height:normal}
 .adm-field input,.adm-field select,.adm-field textarea,.adm-form input,.adm-form select,.adm-form textarea{margin:0}
@@ -472,7 +472,7 @@ footer .personal-description{margin:0;font-style:italic;color:#8b949e;text-align
 .visit-ach{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;gap:12px;align-items:center;width:300px;padding:12px 14px;background:linear-gradient(110deg,#2a475e,#1b2838);border:1px solid #66c0f4;box-shadow:0 10px 30px #000a;transform:translateY(140%);transition:transform .35s ease}
 .visit-ach.is-on{transform:none}.visit-ach-icon{flex:none}
 .visit-ach small{display:block;font-size:12px;color:#8f98a0}.visit-ach b{display:block;color:#fff;font-weight:400}.visit-ach em{display:block;font-style:normal;font-size:12px;color:#66c0f4;margin-top:2px}
-@media(prefers-reduced-motion:reduce){.visit-ach{transition:none}}
+
 @media(max-width:900px){.topbar-in{gap:20px}.topbar-nav{gap:16px}}
 @media(max-width:760px){.topbar-in{flex-wrap:wrap;gap:6px 14px;padding:10px 0}.topbar-name{font-size:18px}.topbar-nav{order:3;width:100%;overflow-x:auto;gap:18px;font-size:12px}.topbar-nav a{padding:8px 0}.socials-top a{width:32px;height:30px}
 
@@ -992,7 +992,7 @@ footer{position:relative;z-index:2}
 .comments-panel .wall-form,.comments-panel .zat{grid-area:1/1}
 .comments-panel .zat{z-index:2;margin:0 0 12px;align-self:stretch;box-sizing:border-box;animation:zatIn .2s ease-out}
 @keyframes zatIn{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.comments-panel .zat{animation:none}}
+
 .comments-panel .panel-body{container-type:inline-size}
 @container (max-width:560px){.comments-panel .zat{flex-wrap:wrap;align-content:center;gap:12px}.comments-panel .zat canvas{width:128px;height:96px}.comments-panel .zat-talk{display:contents}.comments-panel .zat-line{flex:1;min-width:0;align-self:center}.comments-panel .zat-form,.comments-panel .zat-knock{flex:1 1 100%;max-width:none}}
 /* имя и заглушка логотипа слева в шапке — на всех страницах; логотип потом нарисует Захар */
@@ -1014,7 +1014,7 @@ footer{position:relative;z-index:2}
 .fcard{width:312px;box-sizing:border-box;background:#120c08;border:1px solid #3a2e24;box-shadow:0 12px 32px #000c;color:#efe3cf;font:14px/1.35 Roboto,Arial,sans-serif;text-align:left;animation:fcardIn .15s ease-out;cursor:auto}
 .fcard.is-float{position:fixed;z-index:70}
 .fcard:not(.is-float){width:100%;margin:6px 0 8px}
-@keyframes fcardIn{from{opacity:0}}@media(prefers-reduced-motion:reduce){.fcard{animation:none}}
+@keyframes fcardIn{from{opacity:0}}
 .fcard-top{display:flex;gap:12px;align-items:center;padding:14px;background:linear-gradient(120deg,#0d2a2c,#1a120c 70%)}
 .fcard-top img{width:64px;height:64px;flex:none;border:2px solid currentColor;image-rendering:pixelated;background:#152025}
 .fcard.online .fcard-top img,.fcard.online .fcard-status{color:#57cbde}.fcard.playing .fcard-top img,.fcard.playing .fcard-status{color:#90ba3c}.fcard.offline .fcard-top img,.fcard.offline .fcard-status{color:#8b949e}
@@ -1059,4 +1059,4 @@ footer{position:relative;z-index:2}
 @keyframes rl-moon{from{opacity:.35}to{opacity:1}}
 @keyframes rl-smoke{0%{transform:translate(0,0) scale(.6);opacity:.7}100%{transform:translate(30%,-500%) scale(2.2);opacity:0}}
 @media(max-width:760px){.room-bg i:last-child .rl{right:calc((100% - var(--W)) * .12 + var(--W) * var(--r) / 1672)}}
-@media(prefers-reduced-motion:reduce){.room-bg .rl{animation:none!important}.rl-smoke b{animation:none;opacity:.4}}
+
