@@ -7,6 +7,7 @@ export const WALL_SEED=[
  {id:'seed-homie',name:'Свой',name_en:'Homie',avatar:'assets/ava-alien-896bfdf646.png',body:'Первый! Вылупился раньше всех.',body_en:'First! Hatched before everyone.',created_at:'2026-09-01T03:00:00.000Z'},
  {id:'seed-tyler',name:'Тайно Дергал',name_en:"Tyler Jerkin'",avatar:'assets/ava-tyler-344176dd8d.png',body:'Ставлю лайк одной рукой.',body_en:'Liking this one-handed.',created_at:'2026-11-20T23:40:00.000Z'},
  {id:'seed-pension',name:'Пенсия',name_en:'Pension',avatar:'assets/ava-aging-95f8be091b.png',body:'А второй рукой что делаешь, милок?',body_en:"And what's the other hand doing, dear?",created_at:'2026-11-21T07:15:00.000Z'},
+ {id:'seed-anomalo',name:'Аномалокарис',name_en:'Anomalocaris',avatar:'assets/ava-anomalo-5d51e44655.png',body:'Я тоже был первым.',body_en:'I was first too.',created_at:'2026-11-26T04:20:00.000Z'},
  // ссылка «на релиз» ведёт на рикролл
  {id:'seed-raptor',name:'Велоцирэппер',name_en:'Velocirapper',avatar:'assets/ava-raptor-7b0a2e7f95.png',body:'Зацените мой новый релиз',body_en:'Check out my new release',link:{href:'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=43s',text:'Велоцирэппер — На самом деле в перьях',text_en:'Velocirapper — Actually Has Feathers'},created_at:'2026-11-24T19:05:00.000Z'}];
 export const digest=async value=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(value)));
