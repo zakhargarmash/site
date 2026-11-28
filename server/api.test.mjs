@@ -22,11 +22,11 @@ test('setup, authentication, publication lifecycle, moderation and logout',async
  assert.equal((await f.call('/admin/content','GET',undefined,{anonymous:true})).status,401);
  assert.equal((await f.call('/admin/posts/'+created.data.id,'PATCH',{title:'hijack',body:'x',status:'published'},{anonymous:true})).status,401);
  assert.equal((await f.call('/comments','POST',{name:"O'Connor",body:'A real visitor comment',password:'Килька'})).status,201);
- assert.equal((await f.call('/comments')).data.comments.length,0);
+ assert.equal((await f.call('/comments')).data.comments.filter(c=>!String(c.id).startsWith('seed-')).length,0);
  const pending=(await f.call('/admin/content')).data.comments[0];assert.equal(pending.status,'pending');
  assert.equal((await f.call('/admin/comments/'+pending.id,'PATCH',{status:'approved'})).status,200);
- assert.equal((await f.call('/comments')).data.comments.length,1);
- await f.call('/admin/comments/'+pending.id,'PATCH',{status:'hidden'});assert.equal((await f.call('/comments')).data.comments.length,0);
+ assert.equal((await f.call('/comments')).data.comments.filter(c=>!String(c.id).startsWith('seed-')).length,1);
+ await f.call('/admin/comments/'+pending.id,'PATCH',{status:'hidden'});assert.equal((await f.call('/comments')).data.comments.filter(c=>!String(c.id).startsWith('seed-')).length,0);
  await f.call('/admin/posts/'+created.data.id,'PATCH',{title:'Hidden draft',body:'x',status:'draft'});assert.equal((await f.call('/posts')).data.posts.length,0);
  assert.equal((await f.call('/logout','POST',{})).status,200);assert.equal((await f.call('/session')).data.authenticated,false);
  }finally{f.DB.close()}
@@ -60,8 +60,9 @@ test('article comments stay scoped; unpublished articles reject reading and new 
  assert.equal((await f.call('/comments','POST',{body:'Article-only comment',postId:post.id})).status,201);
  const comment=(await f.call('/admin/content')).data.comments[0];assert.equal(comment.post_id,post.id);
  await f.call('/admin/comments/'+comment.id,'PATCH',{status:'approved'});
- assert.equal((await f.call('/comments')).data.comments.length,0);
+ assert.equal((await f.call('/comments')).data.comments.filter(c=>!String(c.id).startsWith('seed-')).length,0);
  assert.equal((await f.call('/comments?post='+post.id)).data.comments.length,1);
+ assert.ok((await f.call('/comments')).data.comments.some(c=>c.id==='seed-homie'),'кривотолки юродивых на стене главной');
  await f.call('/admin/posts/'+post.id,'PATCH',{title:'Article',body:'Article body',status:'draft'});
  assert.equal((await f.call('/posts/'+post.id)).status,404);
  assert.equal((await f.call('/comments?post='+post.id)).status,404);

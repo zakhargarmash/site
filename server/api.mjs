@@ -1,6 +1,14 @@
 import {readContent,publicContent,validateContent,saveContent} from './content.mjs';
 const encoder=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+// Кривотолки юродивых на стене главной: лежат в коде, а не в базе; новые от гостей ложатся сверху и сдвигают их вниз.
+// «Свой» — самый старый, внизу: вечный «первый».
+export const WALL_SEED=[
+ {id:'seed-homie',name:'Свой',name_en:'Homie',avatar:'assets/ava-alien-896bfdf646.png',body:'Первый! Вылупился раньше всех.',body_en:'First! Hatched before everyone.',created_at:'2026-09-01T03:00:00.000Z'},
+ {id:'seed-tyler',name:'Тайно Дергал',name_en:"Tyler Jerkin'",avatar:'assets/ava-tyler-344176dd8d.png',body:'Ставлю лайк одной рукой.',body_en:'Liking this one-handed.',created_at:'2026-11-20T23:40:00.000Z'},
+ {id:'seed-pension',name:'Пенсия',name_en:'Pension',avatar:'assets/ava-aging-95f8be091b.png',body:'А второй рукой что делаешь, милок?',body_en:"And what's the other hand doing, dear?",created_at:'2026-11-21T07:15:00.000Z'},
+ // ссылка «на релиз» ведёт на рикролл
+ {id:'seed-raptor',name:'Велоцирэппер',name_en:'Velocirapper',avatar:'assets/ava-raptor-7b0a2e7f95.png',body:'Зацените мой новый релиз',body_en:'Check out my new release',link:{href:'https://www.youtube.com/watch?v=dQw4w9WgXcQ',text:'Велоцирэппер — На самом деле в перьях',text_en:'Velocirapper — Actually Has Feathers'},created_at:'2026-11-24T19:05:00.000Z'}];
 export const digest=async value=>hex(await crypto.subtle.digest('SHA-256',encoder.encode(value)));
 export async function passwordHash(password,salt=crypto.randomUUID()){
  const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveBits']);
@@ -37,7 +45,8 @@ export async function handleApi(request,env){
  if(method==='GET'&&path==='/api/comments'){
   const postId=url.searchParams.get('post');
   if(postId){if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first())throw new HttpError(404,'Запись не найдена.');return json({comments:(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id=? ORDER BY created_at DESC LIMIT 200",postId).all()).results})}
-  return json({comments:(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id IS NULL ORDER BY created_at DESC LIMIT 200").all()).results});
+  const real=(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id IS NULL ORDER BY created_at DESC LIMIT 200").all()).results;
+  return json({comments:[...real,...WALL_SEED].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))});
  }
  if(!['POST','PATCH','DELETE'].includes(method)&&!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
  if(['POST','PATCH','DELETE'].includes(method)&&!viaLogovo)sameOrigin(request);
