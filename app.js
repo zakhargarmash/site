@@ -383,3 +383,30 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 })();
 // телефон: меню прокручивается вбок — активный раздел всегда виден
 (()=>{const show=()=>{const a=document.querySelector('header nav [aria-current="page"]'),n=a&&a.closest('nav');if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)};addEventListener('hashchange',()=>setTimeout(show,0));addEventListener('load',show)})();
+
+// Мини-профиль юродивого, как в Стиме: наведение на аватар показывает, уход — прячет; нажатие на строку закрепляет. На телефоне раскрывается под строкой
+(()=>{const list=document.querySelector('.friends');if(!list)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru,loc=EN?'en-US':'ru-RU';
+ const WIDE=matchMedia('(hover:hover) and (min-width:761px)');let card=null,cur=null,pinned=false,tShow=0,tHide=0;
+ const mk=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+ const fmt=n=>Number(n).toLocaleString(loc,{maximumFractionDigits:2});
+ function build(f){const c=f.card,box=mk('div','fcard '+f.state);box.id='fcard';box.setAttribute('role','dialog');box.setAttribute('aria-label',f.name);
+  const top=mk('div','fcard-top'),img=mk('img');img.src=f.avatar||'';img.alt='';const who=mk('div','fcard-who'),nm=mk('div','fcard-name');nm.append(mk('b','',f.name),mk('span','fcard-lvl',String(c.lvl)));who.append(nm,mk('div','fcard-status',f.status));top.append(img,who);
+  const body=mk('div','fcard-body');body.append(mk('p','fcard-bio',c.bio));
+  if(c.games?.length){body.append(mk('div','fcard-h',L('Последние забавы','Recently played')));for(const g of c.games){const r=mk('div','fcard-game'),ic=mk('span','fcard-gi',g.t.slice(0,1)),tx=mk('div');tx.append(mk('div','fcard-gt',g.t));if(g.h!=null)tx.append(mk('div','fcard-gh',EN?fmt(g.h)+' hrs on record':fmt(g.h)+' ч в игре'));if(g.n)tx.append(mk('div','fcard-gn',g.n));r.append(ic,tx);body.append(r)}}
+  if(c.ach?.length){body.append(mk('div','fcard-h',L('Грамоты','Achievements')));for(const x of c.ach){const r=mk('div','fcard-ach');r.append(mk('b','',x.t),mk('small','',EN?fmt(x.p)+'% of guests have it':'есть у '+fmt(x.p)+'% гостей'));body.append(r)}}
+  const foot=mk('div','fcard-from',c.door?L('Стучится в дверь в «Заперто»','Knocks on the door in Zaperto'):L('Гость избы','Guest of the hut'));body.append(foot);
+  if(c.door){const a=mk('a','fcard-btn',L('Следить за «Заперто»','Follow Zaperto'));a.href='https://t.me/makimaidinaxyu';a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
+  box.append(top,body);box.addEventListener('mouseenter',()=>clearTimeout(tHide));box.addEventListener('mouseleave',()=>{if(!pinned)hideSoon()});return box}
+ function place(row){if(WIDE.matches){card.classList.add('is-float');document.body.append(card);const r=row.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;let x=r.left-w-14;if(x<8)x=Math.min(r.right+14,innerWidth-w-8);const y=Math.max(8,Math.min(r.top-10,innerHeight-h-8));card.style.left=x+'px';card.style.top=y+'px'}else{card.classList.remove('is-float');card.style.left=card.style.top='';row.after(card)}}
+ function show(row,pin){clearTimeout(tHide);clearTimeout(tShow);if(cur===row&&card){pinned=pinned||pin;return}hide();cur=row;pinned=pin;card=build(row._f);place(row);row.classList.add('is-open');row.setAttribute('aria-expanded','true')}
+ function hide(){clearTimeout(tHide);if(card)card.remove();if(cur){cur.classList.remove('is-open');cur.setAttribute('aria-expanded','false')}card=null;cur=null;pinned=false}
+ const hideSoon=()=>{clearTimeout(tHide);tHide=setTimeout(hide,150)};
+ list.addEventListener('mouseover',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av)return;const row=av.parentElement;clearTimeout(tHide);clearTimeout(tShow);if(cur!==row)tShow=setTimeout(()=>show(row,false),250)});
+ list.addEventListener('mouseout',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av||av.contains(e.relatedTarget))return;clearTimeout(tShow);if(!pinned&&!(card&&card.contains(e.relatedTarget)))hideSoon()});
+ const toggle=row=>{if(cur===row&&pinned)hide();else show(row,true)};
+ list.addEventListener('click',e=>{const row=e.target.closest('.person.has-card');if(row)toggle(row)});
+ list.addEventListener('keydown',e=>{const row=e.target.closest('.person.has-card');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(row)}});
+ document.addEventListener('click',e=>{if(card&&!card.contains(e.target)&&!e.target.closest('.person.has-card'))hide()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&card){const r=cur;hide();r?.focus()}});
+ addEventListener('scroll',()=>{if(card&&WIDE.matches)hide()},{passive:true});addEventListener('hashchange',hide);addEventListener('resize',hide);
+ new MutationObserver(()=>{if(cur&&!cur.isConnected)hide()}).observe(list,{childList:true})})();

@@ -1,3 +1,4 @@
+import {friendCard} from './friend-cards.mjs';
 const fail=message=>{throw Object.assign(new Error(message),{status:400})};
 const text=(v,max=2000)=>typeof v==='string'&&v.length<=max?v:fail('Проверьте длину текста.');
 const number=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max?v:fail('Число вне допустимого диапазона.');
@@ -134,12 +135,12 @@ function localize(content,lang){if(lang!=='en')return content;const c=fillEnglis
 // Адрес страницы проекта строится из русского названия, поэтому одинаков в обеих версиях сайта.
 const TRANSLIT={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 export const projectSlug=name=>String(name||'').toLowerCase().split('').map(ch=>TRANSLIT[ch]??ch).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';
-export function publicContent(raw,now=new Date(),lang='ru'){raw={...raw,projects:(raw.projects||[]).map(p=>({...p,slug:projectSlug(p.name)}))};const content=localize(raw,lang);
+export function publicContent(raw,now=new Date(),lang='ru'){raw={...raw,projects:(raw.projects||[]).map(p=>({...p,slug:projectSlug(p.name)}))};if(raw.friends?.items)raw.friends={...raw.friends,items:raw.friends.items.map(f=>({...f,card:friendCard(f.name,lang)}))};const content=localize(raw,lang);
  const pool=content.friends.items.map(f=>({...f}));
  if(content.friends.random)for(let i=pool.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[pool[i],pool[j]]=[pool[j],pool[i]]}
  // цвет следует за выпавшим статусом: «Был в сети…» серый, «В игре/Забавляется…» зелёный, прочее у «играющего» синий
  const stateOf=(st,base)=>/^(В игре|Забавляется|In-game|Playing)/.test(st)?'playing':/^(Был в сети|Не в сети|Бодрствовал |Почивает|Last online|Offline)/.test(st)?'offline':base==='playing'?'online':base;
- const friends=pool.slice(0,content.friends.count).map(f=>{const status=f.statuses.length?f.statuses[content.friends.random?crypto.getRandomValues(new Uint32Array(1))[0]%f.statuses.length:0]:'';return {name:f.name,state:stateOf(status,f.state),avatar:f.avatar||'',status}});
+ const friends=pool.slice(0,content.friends.count).map(f=>{const status=f.statuses.length?f.statuses[content.friends.random?crypto.getRandomValues(new Uint32Array(1))[0]%f.statuses.length:0]:'';return {name:f.name,state:stateOf(status,f.state),avatar:f.avatar||'',status,card:f.card||null}});
  const choose=items=>items.length?items[crypto.getRandomValues(new Uint32Array(1))[0]%items.length]:'';
  const achievements=[...content.achievements];for(let i=achievements.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[achievements[i],achievements[j]]=[achievements[j],achievements[i]]}
  const {quotes,playing,achievementCount,nightLines:night,morningLines:morning,...publicFields}=content;
