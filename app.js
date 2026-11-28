@@ -86,7 +86,9 @@ for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySel
  win.addEventListener('close',closeStores)}
 
 // Достижение «Зашёл на этот сайт» — один раз на браузер.
-(()=>{let seen=false;try{seen=!!localStorage.getItem('spm-visit');localStorage.setItem('spm-visit','1')}catch{seen=true}if(seen||new URLSearchParams(location.search).has('preview'))return;const box=$('#visit-ach');setTimeout(()=>{box.hidden=false;requestAnimationFrame(()=>box.classList.add('is-on'))},1200);setTimeout(()=>{box.classList.remove('is-on');setTimeout(()=>box.hidden=true,400)},7200)})();
+(()=>{let seen=false;try{seen=!!localStorage.getItem('spm-visit');localStorage.setItem('spm-visit','1')}catch{seen=true}if(seen||new URLSearchParams(location.search).has('preview'))return;const box=$('#visit-ach');let gone=false;const off=()=>{if(gone)return;gone=true;box.classList.remove('is-on');setTimeout(()=>box.hidden=true,400)};setTimeout(()=>{if(gone||scrollY>innerHeight*.3)return;box.hidden=false;requestAnimationFrame(()=>box.classList.add('is-on'))},1200);setTimeout(off,7200);
+ // плашка живёт только на первом экране: ушёл ниже или в другой раздел — убираем, чтобы не закрывала призывы
+ addEventListener('scroll',()=>{if(scrollY>innerHeight*.3)off()},{passive:true});addEventListener('hashchange',off)})();
 // Подсветка текущего раздела в верхней полосе.
 function syncTopNav(){const key=(location.hash.replace('#','')||'profile').split('/')[0];const map={article:'blog',app:'projects'};const cur=map[key]||key;document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('is-on',a.dataset.nav===cur||(cur!=='projects'&&cur!=='blog'&&cur!=='gallery'&&a.dataset.nav==='profile')))}
 addEventListener('hashchange',syncTopNav);syncTopNav();
@@ -258,7 +260,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(emo.length)act(emo); // эмоция играет вместе с репликой
   if(words)await say(words,hold);if(rest.length)await act(rest);
   return run(kids)}
- function end(){window.__spmQuiet=false;skip=null;
+ // после демо нижняя кнопка — второй шанс подписаться: прямо говорит, зачем она
+ const liked=()=>{const c=box.querySelector('.st-act a.primary');if(c)c.textContent='Понравилось? Следить в обозе'};try{if(localStorage.getItem('spm-demo-done'))liked()}catch{}
+ function end(){window.__spmQuiet=false;skip=null;try{localStorage.setItem('spm-demo-done','1')}catch{}liked();
   lead.textContent=gone?'Гость ушёл.':pose==='S'?'Гость отвернулся.':'Гость снова смотрит в пол.';if(gone)show('');
   if(!gone&&pose==='F')play([E.down],true);
   buttons([[gone?'Позвать обратно':'Поговорить ещё раз',restart]])}
@@ -351,25 +355,58 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 // Затворник: кривотолки заперты, в окошке спрашивают пароль. Один кривотолк на человека — дальше окошко не открывается.
 (()=>{const box=$('#zat'),panel=document.querySelector('.comments-panel');if(!box||!panel)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru;
  const cv=$('#zat-canvas'),ctx=cv.getContext('2d'),line=$('#zat-line'),form=$('#zat-form'),pass=$('#zat-pass'),knock=$('#zat-knock'),say=$('#zat-say');
- pass.placeholder=L('Пароль','Password');say.textContent=L('Сказать','Say it');knock.textContent=L('Постучать','Knock');
+ pass.placeholder=L('Шепни пароль','Whisper the password');say.textContent=L('Шепнуть','Whisper');knock.textContent=L('Постучать','Knock');
  const sheet=new Image();sheet.src='assets/zatvornik-54fb2d1877.png';ctx.imageSmoothingEnabled=false;
- let f=0,clip=[0,1,true],rev=false,onEnd=null;const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,64,48);ctx.drawImage(sheet,f*64,0,64,48,0,0,64,48)}};sheet.onload=draw;
+ let f=0,clip=[0,1,true],rev=false,onEnd=null,mood=null,dx=0;const HOLE='#060403',px=(x,y,w,h,c)=>{ctx.fillStyle=c||'#57cbde';ctx.fillRect(x,y,w,h)};
+ const eyes=()=>{if(mood==='look'){px(26+dx,23,3,2);px(35+dx,23,3,2)}else if(mood==='slit'){px(26,22,3,1);px(35,22,3,1)}else if(mood==='angry'){px(26,21,3,2);px(35,21,3,2);px(25,18,2,1);px(27,19,2,1);px(37,18,2,1);px(35,19,2,1)}else if(mood==='wide'){px(26,20,3,4);px(35,20,3,4);px(26,20,1,1,'#fff');px(35,20,1,1,'#fff')}};
+ const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,64,48);if(mood&&f>=7){ctx.drawImage(sheet,10*64,0,64,48,0,0,64,48);px(24,18,16,8,HOLE);eyes()}else ctx.drawImage(sheet,f*64,0,64,48,0,0,64,48)}};sheet.onload=draw;
  setInterval(()=>{const [a,b,loop]=clip;if(rev){if(f>a)f--;else if(onEnd){const cb=onEnd;onEnd=null;cb()}}else if(f<b-1)f++;else if(loop)f=a;else if(onEnd){const cb=onEnd;onEnd=null;cb()}draw()},140);
  const play=(a,b,loop,back=false)=>new Promise(done=>{rev=back;clip=[a,b,loop];f=back?b-1:a;if(loop)done();else onEnd=done});
- const open=async()=>{await play(0,6,false);await play(6,7,false);play(7,17,true)},close=async()=>{await play(0,6,false,true);play(0,1,true)};
- const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const open=async()=>{mood=null;await play(0,6,false);await play(6,7,false);play(7,17,true)},close=async()=>{mood=null;await play(0,6,false,true);play(0,1,true)};
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));let hideT=0;const hide=(ms=0)=>{clearTimeout(hideT);hideT=setTimeout(()=>{box.hidden=true},ms)};
  let done=false;try{done=localStorage.getItem('spm-wall-done')==='1'}catch{}
  const set=(t)=>{line.textContent=t};
  if(done){knock.hidden=true;set(L('Окошко заколочено. Ты своё уже сказал.','The hatch is nailed shut. You have had your say.'))}else set(L('Кривотолки заперты.','The wall is locked.'));
- knock.onclick=async()=>{knock.hidden=true;set('');await open();set(L('Чего надо? Пароль.','What do you want? Password.'));form.hidden=false;pass.value='';pass.focus()};
+ knock.onclick=async()=>{knock.hidden=true;set('');await open();set(L('Кто там?','Who’s there?'));form.hidden=false;pass.value='';pass.focus()};
+ pass.oninput=()=>{if(!pass.value){mood=null;return}if(mood!=='look')set(L('Ну-ну.','Go on.'));mood='look';dx=Math.max(-3,Math.min(3,Math.round(pass.value.length/2)-3));draw()};
+ let miss=0;try{miss=+localStorage.getItem('spm-zat-miss')||0}catch{}
+ const MISS=[[ 'slit',L('Не тот.','Wrong.')],['slit',L('Опять ты.','You again.')],['angry',L('Не тот. Я тебя запомнил.','Wrong. I’ll remember you.')],['norm',L('Не знаешь — поспрашивай у народа. Кто-нибудь да проболтается.','Don’t know it? Ask around. Someone always blabs.')]];
  form.onsubmit=async e=>{e.preventDefault();const p=pass.value.trim();if(!p)return;say.disabled=true;
-  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;play(17,19,false);set(L('Проходи. Одно слово — и всё.','Come in. One word, and that is all.'));panel.classList.remove('is-locked');const cf=$('#comment-form');if($('#message')?.value.trim())cf?.requestSubmit();else $('#message')?.focus()}
-  catch(err){form.hidden=true;if(err.status===409){done=true;try{localStorage.setItem('spm-wall-done','1')}catch{}set(L('Ты уже говорил. Больше не пущу.','You already spoke. Not letting you in again.'));await wait(900);await close()}
-   else{set(err.status===429?L('Хватит стучать. Приходи позже.','Stop knocking. Come back later.'):L('Не тот. Ступай.','Wrong. Off you go.'));await wait(900);await close();knock.hidden=false;knock.textContent=L('Постучать снова','Knock again')}}
+  try{await api('/wall-key','POST',{password:p});window.__wallPass=p;form.hidden=true;mood='wide';draw();set(L('Ишь ты. Проходи.','Well, well. Come in.'));try{localStorage.removeItem('spm-zat-miss')}catch{}panel.classList.remove('is-locked');const cf=$('#comment-form');if($('#message')?.value.trim())cf?.requestSubmit();else{await wait(900);await close();hide();$('#message')?.focus()}}
+  catch(err){form.hidden=true;if(err.status===409){done=true;try{localStorage.setItem('spm-wall-done','1')}catch{}set(L('Ты уже говорил. Больше не пущу.','You already spoke. Not letting you in again.'));await wait(900);await close();hide(1200)}
+   else{if(err.status===429){mood='angry';set(L('Хватит стучать. Приходи позже.','Stop knocking. Come back later.'))}else{const [m,t]=MISS[Math.min(miss,MISS.length-1)];miss++;try{localStorage.setItem('spm-zat-miss',miss)}catch{}mood=m==='norm'?null:m;draw();set(t)}await wait(miss>=4?2600:1400);await close();hide();knock.hidden=false;knock.textContent=L('Постучать снова','Knock again')}}
   finally{say.disabled=false}};
  // нажали «Отправить» на запертой стене — затворник выглядывает и спрашивает пароль
- window.__zatAsk=()=>{box.hidden=false;if(done)return;if(!form.hidden){pass.focus();return}if(!knock.hidden)knock.onclick()};
- window.__zatDone=async()=>{box.hidden=false;done=true;window.__wallPass='';try{localStorage.setItem('spm-wall-done','1')}catch{}panel.classList.add('is-locked');set(L('Сказал своё. Больше не пущу.','You have said your piece. Not letting you in again.'));await wait(700);await close()};
+ window.__zatAsk=()=>{clearTimeout(hideT);box.hidden=false;if(done){hide(2200);return}if(!form.hidden){pass.focus();return}if(!knock.hidden)knock.onclick()};
+ window.__zatDone=async()=>{box.hidden=false;done=true;window.__wallPass='';try{localStorage.setItem('spm-wall-done','1')}catch{}panel.classList.add('is-locked');set(L('Сказал своё. Больше не пущу.','You have said your piece. Not letting you in again.'));await wait(700);await close();hide(1200)};
+ pass.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();form.hidden=true;knock.hidden=false;close().then(()=>hide());$('#message')?.focus()}};
 })();
 // телефон: меню прокручивается вбок — активный раздел всегда виден
 (()=>{const show=()=>{const a=document.querySelector('header nav [aria-current="page"]'),n=a&&a.closest('nav');if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)};addEventListener('hashchange',()=>setTimeout(show,0));addEventListener('load',show)})();
+
+// Мини-профиль юродивого, как в Стиме: наведение на аватар показывает, уход — прячет; нажатие на строку закрепляет. На телефоне раскрывается под строкой
+(()=>{const list=document.querySelector('.friends');if(!list)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru,loc=EN?'en-US':'ru-RU';
+ const WIDE=matchMedia('(hover:hover) and (min-width:761px)');let card=null,cur=null,pinned=false,tShow=0,tHide=0;
+ const mk=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+ const fmt=n=>Number(n).toLocaleString(loc,{maximumFractionDigits:2});
+ function build(f){const c=f.card,box=mk('div','fcard '+f.state);box.id='fcard';box.setAttribute('role','dialog');box.setAttribute('aria-label',f.name);
+  const top=mk('div','fcard-top'),img=mk('img');img.src=f.avatar||'';img.alt='';const who=mk('div','fcard-who'),nm=mk('div','fcard-name');nm.append(mk('b','',f.name),mk('span','fcard-lvl',String(c.lvl)));who.append(nm,mk('div','fcard-status',f.status));top.append(img,who);
+  const body=mk('div','fcard-body');body.append(mk('p','fcard-bio',c.bio));
+  if(c.games?.length){body.append(mk('div','fcard-h',L('Последние забавы','Recently played')));for(const g of c.games){const r=mk('div','fcard-game'),ic=mk('span','fcard-gi',g.t.slice(0,1)),tx=mk('div');tx.append(mk('div','fcard-gt',g.t));if(g.h!=null)tx.append(mk('div','fcard-gh',EN?fmt(g.h)+' hrs on record':fmt(g.h)+' ч в игре'));if(g.n)tx.append(mk('div','fcard-gn',g.n));r.append(ic,tx);body.append(r)}}
+  if(c.ach?.length){body.append(mk('div','fcard-h',L('Грамоты','Achievements')));for(const x of c.ach){const r=mk('div','fcard-ach');r.append(mk('b','',x.t),mk('small','',EN?fmt(x.p)+'% of guests have it':'есть у '+fmt(x.p)+'% гостей'));body.append(r)}}
+  const foot=mk('div','fcard-from',c.door?L('Стучится в дверь в «Заперто»','Knocks on the door in Zaperto'):L('Гость избы','Guest of the hut'));body.append(foot);
+  {const a=mk('a','fcard-btn',L('Следить за «Заперто»','Follow Zaperto'));a.href='https://t.me/makimaidinaxyu';a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
+  box.append(top,body);box.addEventListener('mouseenter',()=>clearTimeout(tHide));box.addEventListener('mouseleave',()=>{if(!pinned)hideSoon()});return box}
+ function place(row){if(WIDE.matches){card.classList.add('is-float');document.body.append(card);const r=row.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;let x=r.left-w-14;if(x<8)x=Math.min(r.right+14,innerWidth-w-8);const y=Math.max(8,Math.min(r.top-10,innerHeight-h-8));card.style.left=x+'px';card.style.top=y+'px'}else{card.classList.remove('is-float');card.style.left=card.style.top='';row.after(card)}}
+ function show(row,pin){clearTimeout(tHide);clearTimeout(tShow);if(cur===row&&card){pinned=pinned||pin;return}hide();cur=row;pinned=pin;card=build(row._f);place(row);row.classList.add('is-open');row.setAttribute('aria-expanded','true')}
+ function hide(){clearTimeout(tHide);if(card)card.remove();if(cur){cur.classList.remove('is-open');cur.setAttribute('aria-expanded','false')}card=null;cur=null;pinned=false}
+ const hideSoon=()=>{clearTimeout(tHide);tHide=setTimeout(hide,150)};
+ list.addEventListener('mouseover',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av)return;const row=av.parentElement;clearTimeout(tHide);clearTimeout(tShow);if(cur!==row)tShow=setTimeout(()=>show(row,false),250)});
+ list.addEventListener('mouseout',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av||av.contains(e.relatedTarget))return;clearTimeout(tShow);if(!pinned&&!(card&&card.contains(e.relatedTarget)))hideSoon()});
+ const toggle=row=>{if(cur===row&&pinned)hide();else show(row,true)};
+ list.addEventListener('click',e=>{const row=e.target.closest('.person.has-card');if(row)toggle(row)});
+ list.addEventListener('keydown',e=>{const row=e.target.closest('.person.has-card');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(row)}});
+ document.addEventListener('click',e=>{if(card&&!card.contains(e.target)&&!e.target.closest('.person.has-card'))hide()});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&card){const r=cur;hide();r?.focus()}});
+ addEventListener('scroll',()=>{if(card&&WIDE.matches)hide()},{passive:true});addEventListener('hashchange',hide);addEventListener('resize',hide);
+ new MutationObserver(()=>{if(cur&&!cur.isConnected)hide()}).observe(list,{childList:true})})();

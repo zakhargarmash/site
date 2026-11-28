@@ -729,12 +729,12 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 /* Затворник: маленькое окошко вместо формы кривотолков */
 
 .zat{display:flex;gap:16px;align-items:center;margin-bottom:16px}
-.zat canvas{width:128px;height:96px;flex:none;image-rendering:pixelated;border-radius:4px}
-.zat-talk{display:flex;flex-direction:column;gap:10px;min-width:0;flex:1;min-height:96px;justify-content:center}
-.zat-line{margin:0;font-family:'Russo',Arial,sans-serif;font-size:16px;line-height:22px;color:var(--iz-txt);min-height:22px}
-.zat-form{display:flex;gap:8px;max-width:360px}.zat-form input{flex:1;min-width:0;height:44px}.zat-form button{height:44px;padding:0 16px}
+.zat canvas{width:192px;height:144px;flex:none;image-rendering:pixelated;border-radius:4px}
+.zat-talk{display:flex;flex-direction:column;gap:12px;min-width:0;flex:1;min-height:144px;justify-content:center;align-items:flex-start}
+.zat-line{position:relative;margin:0 0 0 12px;max-width:340px;font-family:'Russo',Arial,sans-serif;font-size:16px;line-height:22px;color:#1a120c;background:#efe3cf;border:3px solid #1a120c;box-shadow:4px 4px 0 #000;padding:8px 12px}.zat-line{overflow-wrap:anywhere;hyphens:auto}.zat-line:empty{visibility:hidden}.zat-line::before{content:'';position:absolute;left:-15px;top:10px;border:6px solid transparent;border-right-color:#1a120c}
+.zat-form{display:flex;gap:8px;width:100%;max-width:360px}.zat-form input{flex:1;min-width:0;height:44px}.zat-form button{height:44px;padding:0 16px}
 .zat-knock{align-self:flex-start;min-height:44px;padding:0 16px}
-@media(max-width:760px){.zat canvas{width:96px;height:72px}.zat-talk{min-height:72px}}
+@media(max-width:760px){.zat canvas{width:128px;height:96px}.zat-talk{min-height:96px}}
 /* Второй экран: анонс игры «Заперто», устроен как страница игры в Steam */
 #kilka-demo .st{display:flex;flex-direction:column;gap:16px;padding:16px 24px 24px}
 .st-crumbs{font-size:12px;line-height:16px;color:var(--iz-mute)}.st-crumbs a{color:var(--iz-mute);text-decoration:none}.st-crumbs a:hover{color:var(--iz-txt)}
@@ -975,8 +975,8 @@ body.screen-catalog [data-screen="projects"] .catalog-tabs{margin-bottom:0}
 .ach-item:not(.is-got) .ach-ic{opacity:.4;filter:grayscale(1)}
 .ach-item b{display:block;font-size:15px;line-height:20px;color:#efe3cf;font-weight:500}
 .ach-item small{display:block;font-size:13px;line-height:18px;color:#b3a28a}
-.ach-item:not(.is-got) b{color:#6f6253}
-.ach-item:not(.is-got) small{color:#5a4e42}
+.ach-item:not(.is-got) b{color:#a3927b}
+.ach-item:not(.is-got) small{color:#968670}
 @media(max-width:760px){.screen-three{grid-template-columns:1fr}.ach-panel{order:-1}}
 html.snap body:not(.inner-page) main{margin-bottom:0}
 html.snap body:not(.inner-page) main>div{padding-bottom:16px}
@@ -987,3 +987,45 @@ footer{position:relative;z-index:2}
 @media(max-width:420px){header nav.topbar-nav,.topbar-nav{gap:6px;padding-right:4px}}
 .wall-link{color:#66c0f4}
 .wall-link::before{content:'♪ ';}
+/* затворник выглядывает поверх формы: высота стены не меняется, ничего не прыгает */
+.comments-panel .panel-body{display:grid;grid-template-columns:minmax(0,1fr)}
+.comments-panel .wall-form,.comments-panel .zat{grid-area:1/1}
+.comments-panel .zat{z-index:2;margin:0 0 12px;align-self:stretch;box-sizing:border-box;animation:zatIn .2s ease-out}
+@keyframes zatIn{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.comments-panel .zat{animation:none}}
+.comments-panel .panel-body{container-type:inline-size}
+@container (max-width:560px){.comments-panel .zat{flex-wrap:wrap;align-content:center;gap:12px}.comments-panel .zat canvas{width:128px;height:96px}.comments-panel .zat-talk{display:contents}.comments-panel .zat-line{flex:1;min-width:0;align-self:center}.comments-panel .zat-form,.comments-panel .zat-knock{flex:1 1 100%;max-width:none}}
+/* имя и заглушка логотипа слева в шапке — на всех страницах; логотип потом нарисует Захар */
+.topbar-brand{display:flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:#fff}
+.topbar-logo{width:32px;height:32px;display:grid;place-items:center;border:2px dashed var(--iz-acc);color:var(--iz-acc);font:400 12px/1 'Russo',Arial,sans-serif;letter-spacing:.04em}
+.topbar-brand .topbar-name{font-size:16px;letter-spacing:.02em;text-transform:none}
+.topbar-brand:hover .topbar-name{color:var(--iz-acc)}
+@media(max-width:1000px){.topbar-brand .topbar-name{display:none}}
+/* метки на странице игры — простой текст: в Стиме метки нажимаются, у нас вести некуда */
+.st-tags span{background:none!important;padding:0!important;font-size:13px;color:var(--iz-txt)}
+.st-tags span:not(:last-child)::after{content:' ·';color:var(--iz-txt2,#8b7c68)}
+.st-tags{gap:4px 6px}
+.sw-tags{gap:4px 6px}.sw-tag{background:none!important;padding:0!important;font-size:13px}
+.sw-tag:not(:last-child)::after{content:' ·';color:var(--iz-txt2,#8b7c68)}
+@media(max-width:480px){.topbar-brand{display:none}}
+@media(max-width:480px){.st-act a.primary{white-space:nowrap;padding-left:12px;padding-right:12px;font-size:14px}.st-act span{padding:0 10px}}
+/* мини-профиль юродивого */
+.person.has-card{cursor:pointer}.person.has-card:focus-visible{outline:2px solid var(--iz-acc);outline-offset:2px}.person.is-open{background:#2a1f17}
+.fcard{width:312px;box-sizing:border-box;background:#120c08;border:1px solid #3a2e24;box-shadow:0 12px 32px #000c;color:#efe3cf;font:14px/1.35 Roboto,Arial,sans-serif;text-align:left;animation:fcardIn .15s ease-out;cursor:auto}
+.fcard.is-float{position:fixed;z-index:70}
+.fcard:not(.is-float){width:100%;margin:6px 0 8px}
+@keyframes fcardIn{from{opacity:0}}@media(prefers-reduced-motion:reduce){.fcard{animation:none}}
+.fcard-top{display:flex;gap:12px;align-items:center;padding:14px;background:linear-gradient(120deg,#0d2a2c,#1a120c 70%)}
+.fcard-top img{width:64px;height:64px;flex:none;border:2px solid currentColor;image-rendering:pixelated;background:#152025}
+.fcard.online .fcard-top img,.fcard.online .fcard-status{color:#57cbde}.fcard.playing .fcard-top img,.fcard.playing .fcard-status{color:#90ba3c}.fcard.offline .fcard-top img,.fcard.offline .fcard-status{color:#8b949e}
+.fcard-who{min-width:0}.fcard-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fcard-name b{font:400 18px/22px 'Russo',Arial,sans-serif;color:#efe3cf}
+.fcard-lvl{min-width:26px;height:26px;padding:0 5px;box-sizing:border-box;border:2px solid #527a36;border-radius:13px;display:grid;place-items:center;font-size:11px;color:#efe3cf}
+.fcard-status{font-size:13px;line-height:18px;margin-top:2px}
+.fcard-body{padding:4px 14px 14px}.fcard-bio{margin:10px 0 4px;font-size:14px;line-height:20px;color:#d8ccb8}
+.fcard-h{font-size:12px;line-height:16px;color:#a3927b;padding:10px 0 4px}
+.fcard-game{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #2a1f17}
+.fcard-gi{width:40px;height:40px;flex:none;display:grid;place-items:center;background:#2a1f17;border:1px solid #3a2e24;font:400 16px 'Russo',Arial,sans-serif;color:#c9a55a}
+.fcard-gt{font-size:14px;line-height:18px}.fcard-gh{font-size:12px;line-height:16px;color:#b3a28a}.fcard-gn{font-size:12px;line-height:16px;color:#a3927b}
+.fcard-ach{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid #2a1f17}.fcard-ach b{font-weight:500;font-size:13px}.fcard-ach small{font-size:12px;color:#a3927b;white-space:nowrap}
+.fcard-from{border-top:1px solid #2a1f17;padding-top:10px;margin-top:4px;font-size:13px;color:#b3a28a}
+.fcard-btn{display:block;margin-top:10px;text-align:center;padding:11px 12px;background:linear-gradient(#8a5a2b,#6a3f1c);color:#efe3cf;font-size:14px;text-decoration:none}.fcard-btn:hover{filter:brightness(1.1)}

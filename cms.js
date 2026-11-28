@@ -9,7 +9,7 @@ function applySiteContent(c){
  const phrase=$('.personal-description');phrase.textContent=c.quote||'';
  $('.profile-presence')?.remove();const presence=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};$('.sidebar>h2').textContent=presence.title;$('.sidebar>h2').className='presence-'+presence.state;$('.playing').textContent=presence.line;
  
- const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div'),ava=el('i');if(f.avatar){const img=el('img');img.src=f.avatar;img.alt='';img.loading='lazy';ava.append(img)}const sm=el('small',f.status);sm.title=f.status;body.append(el('b',f.name),sm);row.append(ava,body);friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
+ const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div'),ava=el('i');if(f.avatar){const img=el('img');img.src=f.avatar;img.alt='';img.loading='lazy';ava.append(img)}const sm=el('small',f.status);sm.title=f.status;body.append(el('b',f.name),sm);row.append(ava,body);if(f.card){row._f=f;row.classList.add('has-card');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');row.setAttribute('aria-label',f.name+(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?' — profile':' — профиль'))}friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
  catalogData.splice(0,catalogData.length,...c.projects);renderCmsCatalog();
  {const m=location.hash.match(/^#app\/([a-z0-9-]+)$/);if(m)renderAppPage(m[1])}
  const showcase=$('#cms-projects');showcase.replaceChildren();const shown=c.projects.filter(p=>p.kind!=='game');
