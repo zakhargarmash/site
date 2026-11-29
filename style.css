@@ -1069,7 +1069,7 @@ footer{position:relative;z-index:2}
  mask:linear-gradient(90deg,#000 46%,transparent 46% 54%,#000 54%),linear-gradient(#000 46%,transparent 46% 54%,#000 54%);mask-composite:intersect;
  transform:skewY(28deg);filter:blur(1.5px);animation:rl-beam 24s ease-in-out infinite alternate,rl-cloud 14s ease-in-out infinite .8s}
 @keyframes rl-beam{from{translate:calc(var(--W) * -40 / 1672) calc(var(--W) * 20 / 1672)}to{translate:calc(var(--W) * 70 / 1672) calc(var(--W) * -25 / 1672)}}
-/* окно нажимается, как глазок на главной: в него смотрит Дуб Штейн и говорит мудрость */
+/* окно нажимается, как глазок на главной: в него смотрит Мудрый дуб и говорит мудрость */
 .room-bg .rl-left{position:absolute;left:0;top:0;bottom:0;width:50%;display:block}
 @media(max-width:760px){.room-bg .rl-left{display:none}}
 .room-bg .rl-left .rl{left:calc(var(--W) * var(--l) / 1672)}
