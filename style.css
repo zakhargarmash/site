@@ -1138,3 +1138,22 @@ footer{position:relative;z-index:2}
 .pd-dots button.is-on::before{background:#c08a4e;transform:scale(1.25)}
 @media(max-width:760px){.sw-stage.is-demo{height:min(560px,140vw)}.pd-ph[data-pos=l]{transform:translateX(calc(-50% - 46cqw)) scale(.8)}.pd-ph[data-pos=r]{transform:translateX(calc(-50% + 46cqw)) scale(.8)}}
 .sw-capsule.has-word .sw-capsule-name{visibility:hidden}
+
+/* Страница приложения в два экрана (Pier, Дальше, Plait): заголовок — в правой колонке рядом со значком, сверху описание и факты, снизу «Ранний доступ» и языки; полоса «Скачать» кончает первый экран; «Особенности» и требования убраны */
+.app-page.is-compact .sw-title{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sw-name{display:none}
+.app-page.is-compact .sw-name{display:flex;align-items:center;gap:14px}
+.sw-name-icon{width:64px;height:64px;border-radius:14px;flex:none}
+.sw-name-text{font:400 48px/1 'Russo',Arial,sans-serif;color:#fff;overflow-wrap:anywhere}
+.app-page.is-compact .sw-capsule,.app-page.is-compact .sw-traits-box,.app-page.is-compact .sw-specs-box{display:none}
+.app-page.is-compact .sw-info{gap:12px}
+.app-page.is-compact .sw-desc{font-size:17px;line-height:25px;color:#efe3cf}
+.app-page.is-compact .sw-meta{gap:8px;margin-top:4px;padding-top:16px;border-top:1px solid var(--iz-line)}
+.app-page.is-compact .sw-meta div{align-items:baseline;gap:12px}
+.app-page.is-compact .sw-meta dt{min-width:116px;font-size:12px;letter-spacing:.04em}
+.app-page.is-compact .sw-meta dd{font-size:14px}
+.app-page.is-compact .sw-foot{margin-top:auto;padding-top:8px;display:flex;flex-direction:column;gap:24px}
+.app-page.is-compact .sw-foot .sw-ea{margin:0}
+.app-page.is-compact .sw-foot .sw-langs-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;font-weight:400;color:var(--iz-mute)}
+@media(max-width:760px){.sw-name-text{font-size:40px}.app-page.is-compact .sw-foot{margin-top:8px}}
+.app-page.is-compact .sw-foot .sw-langs-box{padding:0;background:none}
