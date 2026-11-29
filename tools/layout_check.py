@@ -99,7 +99,8 @@ def new_page(b, w, h):
             else: r.continue_()
         pg.route('**/assets/**', asset)
         html = open(os.path.join(ROOT, 'index.html'), 'rb').read()
-        pg.route(lambda u: u.split('#')[0].rstrip('/') == URL.rstrip('/'), lambda r, q: r.fulfill(body=html, content_type='text/html', headers={'Content-Security-Policy': CSP}))
+        pg.route(lambda u: u.split('#')[0].split('?')[0].rstrip('/') == URL.rstrip('/'),  # и ?lang=en тоже берёт локальную разметку
+              lambda r, q: r.fulfill(body=html, content_type='text/html', headers={'Content-Security-Policy': CSP}))
     return pg
 
 ZAT_OPEN = "(()=>{const z=document.querySelector('#zat');if(!z)return;z.hidden=false;document.querySelector('#zat-form').hidden=false;document.querySelector('#zat-knock').hidden=true;document.querySelector('#zat-line').textContent='Не знаешь — поспрашивай у народа. Кто-нибудь да проболтается.'})()"
