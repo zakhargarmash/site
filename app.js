@@ -434,6 +434,8 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const blink=()=>{if(!dlg.open)return;if(!talking&&!busy){const seq=[[1,55],[2,95],[1,55],[0,0]];if(Math.random()<.18)seq.splice(3,0,[0,120],[1,55],[2,85],[1,55]);let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}}later(blink,2200+Math.random()*3800)};
  // речь: текст печатается, рот ходит по трём кадрам, на знаках препинания пауза
  const vis=document.createTextNode(''),rest=document.createElement('i');txt.replaceChildren(vis,rest);const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
+ // плашка сразу высотой с самую длинную мудрость: при смене реплик ничего не прыгает
+ const reserve=()=>{const keep=[vis.data,rest.textContent];txt.style.minHeight='';vis.data='';let h=0;for(const w of W){rest.textContent=w;h=Math.max(h,txt.offsetHeight)}vis.data=keep[0];rest.textContent=keep[1];txt.style.minHeight=h+'px'};
  const say=line=>{full=line;talking=true;busy=false;show(0);let k=0,mouth=0;
   const mt=()=>{if(!talking){setF(0);return}const r=Math.random();mouth=mouth?(r<.45?0:r<.75?3:4):(r<.5?4:3);setF(mouth);later(mt,80+Math.random()*70)};mt();
   const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];show(k);later(step,/[.,!?…—]/.test(ch)?(ch===','?190:340):34)};step();
@@ -474,7 +476,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const breathe=e=>{const r=frame.getBoundingClientRect();fog.style.left=((e.clientX-r.left)/r.width*100)+'%';fog.style.top=((e.clientY-r.top)/r.height*100)+'%';fog.classList.remove('is-on');void fog.offsetWidth;fog.classList.add('is-on')};
  // наезд из окошка в комнате к стеклу и обратно
  const fromWin=()=>{const a=hit.getBoundingClientRect(),b=frame.getBoundingClientRect();return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,a.height/b.height)})`};
- const open=()=>{if(dlg.open)return;show(0);dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();setF(0);
+ const open=()=>{if(dlg.open)return;show(0);dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();reserve();setF(0);
   frame.animate([{transform:fromWin(),opacity:.4,borderRadius:'4px'},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
   last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(blink,3200);later(idle,9000)};
  const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;busy=false;gust=0;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
@@ -483,4 +485,4 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('oak-hint'))close();else if(frame.contains(e.target)){breathe(e);next()}});
  $('.oak-more').addEventListener('click',e=>{e.stopPropagation();next()});
- addEventListener('resize',()=>{if(dlg.open)fit()});addEventListener('hashchange',close)})();
+ addEventListener('resize',()=>{if(dlg.open){fit();reserve()}});addEventListener('hashchange',close)})();
