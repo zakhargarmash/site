@@ -1,47 +1,11 @@
 // Public renderer. The editor is loaded only for an authenticated administrator.
-// Plait на странице проекта: вместо скриншотов — маленький живой телефон. Показывает по кругу,
-// как приложение работает: пишешь «Кино с Олей в 19» → поле само понимает, что это событие, и строка встаёт в «Весь день»;
-// дело отмечается, привычка добирает серию, чипы фильтруют разделы. Цвета разделов: дела — зелёный, события — синий, привычки — оранжевый.
-function plaitDemo(en){const T=en?{date:'November 23',day:'Monday',all:'All day',tasks:'Tasks',events:'Events',habits:'Habits',no:'No time',ph:'A task, a meeting or a habit',typed:'Movie with Olya at 7 pm',ev:'Event · 19:00',rows:[['h','9:00','Morning workout','done · 30 days',1],['e','10:00','Meeting with Anya','10:00–11:00',1],['t','14:30','Pick up photos','Home'],['e','16:00','Dentist','16:00–17:00'],['h','21:00','Read 20 minutes','dots'],['t','','Pay the fine','Since yesterday',0,1],['t','','Call mom','']],newRow:['e','19:00','Movie with Olya','19:00–21:00'],streak:'done · 8 days'}
- :{date:'23 ноября',day:'Понедельник',all:'Весь день',tasks:'Дела',events:'События',habits:'Привычки',no:'Без времени',ph:'Дело, встреча или привычка',typed:'Кино с Олей в 19',ev:'Событие · 19:00',rows:[['h','9:00','Зарядка','сделано · 30 дней',1],['e','10:00','Встреча с Аней','10:00–11:00',1],['t','14:30','Забрать фото','Дом'],['e','16:00','Стоматолог','16:00–17:00'],['h','21:00','Читать 20 минут','dots'],['t','','Оплатить штраф','Со вчера',0,1],['t','','Позвонить маме','']],newRow:['e','19:00','Кино с Олей','19:00–21:00'],streak:'сделано · 8 дней'};
- const mk=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
- const root=mk('div','pd');root.setAttribute('role','img');root.setAttribute('aria-label',en?'Plait in action: one input understands whether you wrote a task, an event or a habit and puts it into “All day”':'Plait в работе: одно поле понимает, дело это, встреча или привычка, и ставит запись в «Весь день»');
- const ph=mk('div','pd-phone');root.append(ph);
- const head=mk('div','pd-head');head.append(mk('b','',T.date),mk('span','',T.day));
- const chips=mk('div','pd-chips');const C={};[['all',T.all],['t',T.tasks],['e',T.events],['h',T.habits]].forEach(([k,s],i)=>{const c=mk('span','pd-chip'+(i?'':' is-on'));if(!i){const d=mk('i','pd-dots');d.append(mk('i','k-t'),mk('i','k-e'),mk('i','k-h'));c.append(d)}c.append(s);C[k]=c;chips.append(c)});
- const list=mk('div','pd-list');
- const row=([k,time,title,sub,done,late])=>{const r=mk('div','pd-row k-'+k+(done?' is-done':''));r.dataset.k=k;const t=mk('span','pd-time',time);const m=mk('span','pd-mark');
-  const body=mk('span','pd-body');body.append(mk('span','pd-title',title));
-  if(sub==='dots'){const ds=mk('span','pd-hdots');for(let i=0;i<7;i++)ds.append(mk('i',i===3?'':'on'));body.append(ds)}else if(sub)body.append(mk('span','pd-sub'+(late?' is-late':''),sub));
-  r.append(t,m,body);return r};
- const rows=T.rows.map(row);rows.splice(5,0,mk('div','pd-sep',T.no));rows[5].dataset.k='sep';
- list.append(...rows);
- const bar=mk('div','pd-input');const field=mk('span','pd-field',T.ph);const send=mk('span','pd-send');bar.append(field,send);
- const hint=mk('div','pd-hint');hint.append(mk('i','k-e'),T.ev);
- ph.append(head,chips,list,hint,bar);
- const timers=[];const at=(ms,f)=>timers.push(setTimeout(()=>{if(!root.isConnected){timers.forEach(clearTimeout);return}f()},ms));
- const pick=k=>{Object.entries(C).forEach(([key,c])=>c.classList.toggle('is-on',key===k));list.querySelectorAll('[data-k]').forEach(r=>r.classList.toggle('is-hide',k!=='all'&&r.dataset.k!==k))};
- let newEl=null;
- const run=()=>{timers.length=0;
-  // сброс
-  pick('all');newEl?.remove();newEl=null;field.textContent=T.ph;field.classList.remove('is-typing');hint.classList.remove('is-on');send.className='pd-send';
-  rows[2].classList.remove('is-done');const hd=rows[4].querySelector('.pd-hdots i:nth-child(4)');hd.className='';rows[4].classList.remove('is-done');
-  let t=1200;
-  // 1. пишем — поле понимает, что это событие
-  at(t,()=>{field.textContent='';field.classList.add('is-typing')});
-  [...T.typed].forEach((ch,i)=>at(t+=70,()=>{field.textContent=T.typed.slice(0,i+1);if(i===T.typed.length-3){hint.classList.add('is-on');send.classList.add('k-e')}}));
-  at(t+=700,()=>send.classList.add('is-press'));
-  at(t+=250,()=>{hint.classList.remove('is-on');field.textContent=T.ph;field.classList.remove('is-typing');send.className='pd-send';newEl=row(T.newRow);newEl.classList.add('is-new');list.insertBefore(newEl,rows[4])});
-  // 2. дело отмечено
-  at(t+=1600,()=>rows[2].classList.add('is-tap'));
-  at(t+=220,()=>{rows[2].classList.remove('is-tap');rows[2].classList.add('is-done')});
-  // 3. привычка добирает серию
-  at(t+=1300,()=>rows[4].classList.add('is-tap'));
-  at(t+=220,()=>{rows[4].classList.remove('is-tap');rows[4].classList.add('is-done');hd.className='on';const s=rows[4].querySelector('.pd-hdots');s.classList.add('is-pop')});
-  // 4. чипы: только дела, только события, только привычки, снова весь день
-  at(t+=1500,()=>pick('t'));at(t+=1500,()=>pick('e'));at(t+=1500,()=>pick('h'));at(t+=1500,()=>pick('all'));
-  at(t+=2200,run)};
- run();return root}
+// Plait на странице проекта: вместо скриншотов — витрина на всю ширину: четыре телефона в ряд, на каждом своё настоящее видео из приложения.
+const PLAIT_VIDEOS=[["assets/plait-demo1-551847da56.mp4", "assets/plait-poster1-6441a4db34.webp"], ["assets/plait-demo2-28c360c9c6.mp4", "assets/plait-poster2-6441a4db34.webp"], ["assets/plait-demo3-c5d8da6a9c.mp4", "assets/plait-poster3-d82c189de8.webp"], ["assets/plait-demo4-3a7235f386.mp4", "assets/plait-poster4-6441a4db34.webp"]];
+function plaitDemo(en){const caps=en?['All day','Just type it','Habits','Sections']:['Весь день','Пишешь как есть','Привычки','Разделы'];
+ const wall=document.createElement('div');wall.className='pd-wall';
+ PLAIT_VIDEOS.forEach(([src,poster],i)=>{const f=document.createElement('figure');f.className='pd-ph';const v=document.createElement('video');v.src=src;v.poster=poster;v.muted=true;v.defaultMuted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='auto';v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-label',caps[i]);
+  const c=document.createElement('figcaption');c.textContent=caps[i];f.append(v,c);wall.append(f);v.play?.().catch(()=>{})});
+ return wall}
 let siteContent=null;
 function applySiteContent(c){
  siteContent=c;const p=c.profile;window.SPM_GUESTS=c.guests||null;dispatchEvent(new Event('spm-guests'));
@@ -105,7 +69,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
  w.querySelector('.sw-capsule-name').textContent=p.name;
  // обложка капсулы, как в Стиме: своя картинка (p.capsule), у Причала — причал с рыбаком; без неё — значок и название
- const cap=w.querySelector('.sw-capsule'),art=p.capsule||({prichal:'assets/capsule-prichal-a03c6ec95b.png'})[p.page]||'';cap.classList.toggle('has-art',!!art);cap.style.backgroundImage=art?'url('+art+')':'';w.querySelector('.sw-desc').textContent=p.description||'';
+ const cap=w.querySelector('.sw-capsule'),art=p.capsule||({prichal:'assets/capsule-prichal-a03c6ec95b.png'})[p.page]||'';cap.classList.toggle('has-art',!!art);cap.classList.toggle('has-word',p.page==='plait');cap.style.backgroundImage=art?'url('+art+')':'';w.querySelector('.sw-desc').textContent=p.description||'';
  const reviews=lines(p.reviews).map(r=>{const bad=r.startsWith('-'),t=r.replace(/^[-+]\s*/,''),i=t.indexOf(':');return {bad,who:i>0?t.slice(0,i).trim():'Гость',text:i>0?t.slice(i+1).trim():t}});
  w.querySelector('.sw-row-reviews').hidden=!reviews.length;const good=reviews.filter(r=>!r.bad).length;const share=reviews.length?good/reviews.length:0,mood=share>=.8?['Очень положительные','good']:share>=.6?['В основном положительные','good']:share>=.4?['Смешанные','mixed']:['Крайне тревожные','bad'];const rc=w.querySelector('.sw-reviews-count');rc.textContent=reviews.length?mood[0]+' ('+reviews.length+')':'';rc.className='sw-reviews-count is-'+mood[1];
  w.querySelector('.sw-row-release').hidden=!p.release&&!p.status;w.querySelector('.sw-release').textContent=p.release||p.status||'';
