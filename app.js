@@ -421,3 +421,12 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   let had=[];try{had=JSON.parse(localStorage.getItem('spm-ach')||'[]')}catch{}
   if(!had.includes('Пламя детям не игрушка'))window.__grant?.('Пламя детям не игрушка',typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?'Blew out the cupboard candle':'Задул свечу в шкафу');
   t=setTimeout(()=>{bg.classList.remove('is-out');bg.classList.add('is-lit');setTimeout(()=>bg.classList.remove('is-lit'),600)},3000)})})();
+
+// «Проекты»: окно нажимается — в него заглядывает Дуб Штейн и говорит мудрость; каждое нажатие — следующая
+(()=>{const hit=document.querySelector('.rl-win-hit'),box=document.querySelector('.rl-oak');if(!hit||!box)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';
+ const W=EN?['Not all that glitters is gold. Sometimes it’s just the lamp.','Gaze long into the window, and the window gazes back.','Roots go deeper than you think. So do problems.','I’ve stood here for 300 years. No rush. For you either.','Blew out the candle? The tree remembers.','Wisdom comes with age. Sometimes age comes alone.','Want advice? Don’t ask a tree.','A leaf doesn’t fall because it’s weak. It’s just autumn.','The squirrel won again. That’s a lesson too.']
+  :['Не всё то золото, что блестит. Иногда это просто лампа.','Если долго смотреть в окно, окно начнёт смотреть в тебя.','Корни глубже, чем ты думаешь. У проблем тоже.','Я стою здесь триста лет. Торопиться некуда. Тебе тоже.','Свечу задул? Дерево запомнило.','Мудрость приходит с годами. Иногда годы приходят одни.','Хочешь совет? Не проси совета у дерева.','Лист падает не потому, что слаб. Просто осень.','Белка опять выиграла. Это тоже урок.'];
+ if(EN)box.querySelector('b').textContent='Oak Stein';let i=Math.floor(Math.random()*W.length),t=0;
+ const hide=()=>{box.hidden=true;clearTimeout(t)};
+ hit.addEventListener('click',e=>{e.stopPropagation();i=(i+1)%W.length;box.querySelector('q').textContent=W[i];document.body.append(box);box.hidden=false;const r=hit.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;let x=r.right+14;if(x+bw>innerWidth-12)x=Math.max(12,innerWidth-bw-12);box.style.left=x+'px';box.style.top=Math.max(12,Math.min(r.top+r.height*.12,innerHeight-bh-12))+'px';box.style.animation='none';box.offsetWidth;box.style.animation='';clearTimeout(t);t=setTimeout(hide,9000)});
+ document.addEventListener('click',e=>{if(!box.hidden&&!box.contains(e.target))hide()});addEventListener('keydown',e=>{if(e.key==='Escape')hide()});addEventListener('hashchange',hide)})();

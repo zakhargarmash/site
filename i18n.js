@@ -11,7 +11,7 @@ const EN={
 'К содержимому':'Skip to content','Разделы сайта':'Site sections','Профиль':'Profile','Витрина':'Apps','Блог':'Blog','Соцсети':'Social links','Почта':'Email',
 'Фото автора':'Author photo','Другие имена пользователя':'Other names','Другие имена пользователя:':'Other names:','Уровень':'Level',
 'Витрина приложений':'App Showcase','Друзья':'Friends','Узнать о релизе первым':'Be first to hear about releases','Новости в Telegram':'News on Telegram',
-'Комментарии':'Comments','Имя (можно не писать)':'Name (optional)','Аноним':'Anonymous','Задуть свечу':'Blow out the candle','Отправишь — в окошко выглянет затворник':'Send it and the hermit peeks out of the hatch','Комментарий':'Comment','Напишите что-нибудь на стене…':'Write something on the wall…','Без имени вы будете':'Without a name you will be','Отправить':'Post',
+'Комментарии':'Comments','Имя (можно не писать)':'Name (optional)','Аноним':'Anonymous','Задуть свечу':'Blow out the candle','Постучать в окно':'Knock on the window','Отправишь — в окошко выглянет затворник':'Send it and the hermit peeks out of the hatch','Комментарий':'Comment','Напишите что-нибудь на стене…':'Write something on the wall…','Без имени вы будете':'Without a name you will be','Отправить':'Post',
 'Пока нет комментариев.':'No comments yet.','Отправка…':'Sending…','Комментарий отправлен на модерацию.':'Comment sent for moderation.','Ошибка сервера. Попробуйте позже.':'Server error. Please try again later.',
 'Сейчас в игре':'Currently In-Game','Сейчас в сети':'Currently Online','Сейчас не в сети':'Currently Offline',
 '← На главную':'← Back to profile','Мои проекты':'My projects','Приложения, игры и то, что пока не помещается ни в одну категорию.':'Apps, games and things that don’t fit any category yet.',
