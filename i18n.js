@@ -37,7 +37,7 @@ const EN={
 'Слишком много попыток. Попробуйте позже.':'Too many attempts. Please try again later.','Некорректный запрос.':'Invalid request.','Слишком большой запрос.':'Request is too large.',
 'Запрос должен быть отправлен с этого сайта.':'The request must come from this website.','Не найдено.':'Not found.','Проверьте длину текста.':'Please check the text length.',
 // окна проектов
-'Причал':'Prichal','Дальше':'Dalshe','Закрыть окно проекта':'Close project window','ЭКРАННОЕ ВРЕМЯ · ANDROID 8+':'SCREEN TIME · ANDROID 8+','Берег.':'Shore.','Знакомо?':'Sound familiar?',
+'Причал':'Pier','Дальше':'Dalshe','Закрыть окно проекта':'Close project window','ЭКРАННОЕ ВРЕМЯ · ANDROID 8+':'SCREEN TIME · ANDROID 8+','Берег.':'Shore.','Знакомо?':'Sound familiar?',
 'Лимиты на приложения, сайты, Reels и Shorts. Фокус-режим и честная статистика —':'Limits for apps, sites, Reels and Shorts. Focus mode and honest stats —','спокойно, но твёрдо':'calm, but firm',
 'скоро в':'coming to','Другие магазины':'Other stores','скоро':'soon','Скачать APK':'Download APK','Главный экран Причала':'Prichal home screen','Экран «Итоги»':'Summary screen','Экран «Фокус»':'Focus screen',
 'АНГЛИЙСКИЙ · ANDROID 8+':'ENGLISH · ANDROID 8+','Английский по методу,':'English vocabulary,','проверенному исследованиями.':'the research-backed way.',
