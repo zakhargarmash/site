@@ -428,16 +428,17 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   :['Не всё то золото, что блестит. Иногда это просто лампа.','Если долго смотреть в окно, окно начнёт смотреть в тебя.','Корни глубже, чем ты думаешь. У проблем тоже.','Я стою здесь триста лет. Торопиться некуда. Тебе тоже.','Свечу задул? Дерево запомнило.','Мудрость приходит с годами. Иногда годы приходят одни.','Хочешь совет? Не проси совета у дерева.','Лист падает не потому, что слаб. Просто осень.','Белка опять выиграла. Это тоже урок.'];
  const $=s=>dlg.querySelector(s),frame=$('.oak-frame'),scene=$('.oak-scene'),tree=$('.oak-tree'),spr=$('.oak-tree i'),txt=$('.oak-line span'),fog=$('.oak-fog'),cb=$('.oak-snow-back'),cf=$('.oak-snow-front');
  if(EN)$('.oak-line b').textContent='Wise Oak';
- let i=Math.floor(Math.random()*W.length),timers=[],talking=false,raf=0,full='';
+ let i=Math.floor(Math.random()*W.length),timers=[],talking=false,busy=false,raf=0,full='',gust=0;
  const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t},stopAll=()=>{timers.forEach(clearTimeout);timers=[]},setF=f=>spr.dataset.f=f;
  // моргание: полузакрыто → закрыто → полузакрыто, иногда дважды
- const blink=()=>{if(!dlg.open)return;if(!talking){const seq=[[1,55],[2,95],[1,55],[0,0]];if(Math.random()<.18)seq.splice(3,0,[0,120],[1,55],[2,85],[1,55]);let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}}later(blink,2200+Math.random()*3800)};
+ const blink=()=>{if(!dlg.open)return;if(!talking&&!busy){const seq=[[1,55],[2,95],[1,55],[0,0]];if(Math.random()<.18)seq.splice(3,0,[0,120],[1,55],[2,85],[1,55]);let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}}later(blink,2200+Math.random()*3800)};
  // речь: текст печатается, рот ходит по трём кадрам, на знаках препинания пауза
- const say=line=>{full=line;talking=true;txt.textContent='';let k=0,mouth=0;
+ const vis=document.createTextNode(''),rest=document.createElement('i');txt.replaceChildren(vis,rest);const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
+ const say=line=>{full=line;talking=true;busy=false;show(0);let k=0,mouth=0;
   const mt=()=>{if(!talking){setF(0);return}const r=Math.random();mouth=mouth?(r<.45?0:r<.75?3:4):(r<.5?4:3);setF(mouth);later(mt,80+Math.random()*70)};mt();
-  const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];txt.textContent=line.slice(0,k);later(step,/[.,!?…—]/.test(ch)?(ch===','?190:340):34)};step();
+  const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];show(k);later(step,/[.,!?…—]/.test(ch)?(ch===','?190:340):34)};step();
   puff(.55);spr.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 1.1%',rotate:'-.35deg',offset:.4},{translate:'0 0',rotate:'0deg'}],{duration:950,easing:'ease-in-out'})};
- const next=()=>{if(talking){stopAll();talking=false;txt.textContent=full;setF(0);later(blink,1500);return}i=(i+1)%W.length;stopAll();say(W[i]);later(blink,2600)};
+ const next=()=>{if(talking){stopAll();talking=false;show(full.length);setF(0);later(blink,1500);later(idle,5000);return}i=(i+1)%W.length;stopAll();say(W[i]);later(blink,2600);later(idle,7000)};
  // снег: дальний слой за дубом, ближний перед ним; при реплике с кроны осыпается снег
  const back=[],front=[],bits=[];let cw=0,ch=0,px=1;
  const fit=()=>{const r=scene.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cw=Math.round(r.width*d);ch=Math.round(r.height*d);px=Math.max(1,Math.round(cw/420));for(const c of[cb,cf]){c.width=cw;c.height=ch}};
@@ -445,19 +446,38 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  for(let k=0;k<90;k++)back.push(flake(true));for(let k=0;k<26;k++)front.push(flake(false));
  function puff(n){for(let k=0;k<70*n;k++)bits.push({x:.3+Math.random()*.42,y:.04+Math.random()*.3,vx:(Math.random()-.5)*.03,vy:-.01+Math.random()*.02,s:1+Math.round(Math.random()),a:1,life:1.6+Math.random()*1.4})}
  let last=0;const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;const gb=cb.getContext('2d'),gf=cf.getContext('2d');gb.clearRect(0,0,cw,ch);gf.clearRect(0,0,cw,ch);
-  const wind=Math.sin(t/4200)*.012;
-  const draw=(g,arr,far)=>{g.fillStyle='#dbe7ff';for(const f of arr){f.y+=f.v*dt;f.w+=dt*(far?.8:1.3);f.x+=(wind+Math.sin(f.w)*(far?.004:.009))*dt*6;if(f.y>1.02){Object.assign(f,flake(far,-.02))}if(f.x<-.02)f.x+=1.04;if(f.x>1.02)f.x-=1.04;g.globalAlpha=f.a;const s=f.s*px;g.fillRect(Math.round(f.x*cw/px)*px,Math.round(f.y*ch/px)*px,s,s)}};
+  gust*=Math.pow(.6,dt);const wind=Math.sin(t/4200)*.012+gust;
+  const draw=(g,arr,far)=>{g.fillStyle='#dbe7ff';for(const f of arr){f.y+=f.v*dt;f.w+=dt*(far?.8:1.3);f.x+=(wind+Math.sin(f.w)*(far?.004:.009))*dt*6;if(f.y>1.02){Object.assign(f,flake(far,-.02))}if(f.x<-.02)f.x+=1.04;if(f.x>1.02)f.x-=1.04;g.globalAlpha=f.a;f.y+=Math.abs(gust)*dt*(far?.3:.6);const s=f.s*px;g.fillRect(Math.round(f.x*cw/px)*px,Math.round(f.y*ch/px)*px,s,s)}};
   draw(gb,back,true);draw(gf,front,false);
   gf.fillStyle='#eef4ff';for(let k=bits.length-1;k>=0;k--){const b=bits[k];b.vy+=.09*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||b.y>1){bits.splice(k,1);continue}gf.globalAlpha=Math.min(1,b.life);const s=b.s*px;gf.fillRect(Math.round(b.x*cw/px)*px,Math.round(b.y*ch/px)*px,s,s)}
   gb.globalAlpha=gf.globalAlpha=1;raf=requestAnimationFrame(tick)};
+
+ // бездействие: дуб живёт сам — смотрит по сторонам, щурится, зевает, отряхивается; ветер, ком снега с ветки, облако на луне, падающая звезда
+ const star=$('.oak-star'),cloud=$('.oak-cloud'),replay=(el,cls='is-on')=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
+ const hold=(seq,done)=>{busy=true;let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}later(()=>{busy=false;if(!talking)setF(0);done&&done()},t)};
+ const sway=(deg,ms,n=3)=>{const k=[];for(let j=0;j<=n*2;j++)k.push({rotate:(j%2?deg:-deg)*(1-j/(n*2))+'deg'});k[0].rotate=k[k.length-1].rotate='0deg';spr.animate(k,{duration:ms,easing:'ease-in-out'})};
+ const clump=()=>{const x=.28+Math.random()*.46,y=.08+Math.random()*.25;for(let k=0;k<26;k++)bits.push({x:x+(Math.random()-.5)*.03,y:y+(Math.random()-.5)*.02,vx:(Math.random()-.5)*.01,vy:Math.random()*.01,s:1+Math.round(Math.random()*1.5),a:1,life:2.2+Math.random()})};
+ const ACTS=[
+  [4,()=>{const a=Math.random()<.5?5:6;hold([[a,900+Math.random()*700],[0,250],[a===5?6:5,700],[0,0]])}],
+  [2,()=>hold([[1,1300+Math.random()*900]])],
+  [1.5,()=>{hold([[1,120],[2,160],[7,1500],[2,250],[1,120]]);spr.animate([{translate:'0 0'},{translate:'0 -1.2%',offset:.45},{translate:'0 .4%',offset:.8},{translate:'0 0'}],{duration:2200,easing:'ease-in-out'})}],
+  [2,()=>{hold([[2,700],[0,0]]);sway(.7,800,3);puff(1.2)}],
+  [2.5,()=>{gust=(Math.random()<.5?-1:1)*.09;sway(.35,2400,2)}],
+  [2.5,clump],
+  [1,()=>{star.style.left=(30+Math.random()*45)+'%';star.style.top=(4+Math.random()*16)+'%';replay(star);later(()=>hold([[5,1100]]),250)}],
+  [1,()=>replay(cloud)]];
+ const idle=()=>{if(!dlg.open)return;if(!talking&&!busy){let r=Math.random()*ACTS.reduce((a,b)=>a+b[0],0);for(const[w,f]of ACTS){if((r-=w)<0){f();break}}}later(idle,3500+Math.random()*4500)};
+ // глаза следят за курсором: левее лица — смотрит влево, правее — вправо
+ let lastLook=0;frame.addEventListener('pointermove',e=>{if(talking||busy||e.timeStamp-lastLook<120)return;lastLook=e.timeStamp;const r=frame.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;setF(x<.36?5:x>.64?6:0)});
+ frame.addEventListener('pointerleave',()=>{if(!talking&&!busy)setF(0)});
  // дыхание на стекле там, куда нажали
  const breathe=e=>{const r=frame.getBoundingClientRect();fog.style.left=((e.clientX-r.left)/r.width*100)+'%';fog.style.top=((e.clientY-r.top)/r.height*100)+'%';fog.classList.remove('is-on');void fog.offsetWidth;fog.classList.add('is-on')};
  // наезд из окошка в комнате к стеклу и обратно
  const fromWin=()=>{const a=hit.getBoundingClientRect(),b=frame.getBoundingClientRect();return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,a.height/b.height)})`};
- const open=()=>{if(dlg.open)return;dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();setF(0);txt.textContent='';
+ const open=()=>{if(dlg.open)return;show(0);dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();setF(0);
   frame.animate([{transform:fromWin(),opacity:.4,borderRadius:'4px'},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
-  last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(blink,3200)};
- const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
+  last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(blink,3200);later(idle,9000)};
+ const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;busy=false;gust=0;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
   a.onfinish=()=>{dlg.close();delete dlg.dataset.closing;dlg.classList.remove('is-in');cancelAnimationFrame(raf);bits.length=0}};
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
