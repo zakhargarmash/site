@@ -20,6 +20,7 @@
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
+  R14 страницы приложений с роликами (Pier, Дальше, Plait): старые и неизвестные ссылки не ломаются, карусель на месте, в центре один телефон целиком в блоке, подпись есть, без горизонтальной прокрутки.
   R13 окно «Проектов» с Мудрым дубом: открывается, сцена и плашка целиком в окне, высота плашки не меняется при смене реплик, Esc закрывает, без ошибок.
   R11 затворник выглянул с самой длинной фразой: поле пароля не уже 160 px, фраза не вылезает из облачка, нет горизонтальной прокрутки, третий экран с подвалом всё ещё в окне.
 """
@@ -94,7 +95,7 @@ def new_page(b, w, h):
             pg.route('**/' + f + '*', lambda r, q, body=body, f=f: r.fulfill(body=body, content_type=CT[f.split('.')[-1]]))
         def asset(r, q):
             p = os.path.join(ROOT, 'assets', r.request.url.split('/assets/')[1].split('?')[0])
-            if os.path.isfile(p): r.fulfill(body=open(p, 'rb').read(), content_type={'png': 'image/png', 'webp': 'image/webp', 'woff2': 'font/woff2'}.get(p.rsplit('.', 1)[-1], 'application/octet-stream'))
+            if os.path.isfile(p): r.fulfill(body=open(p, 'rb').read(), content_type={'png': 'image/png', 'webp': 'image/webp', 'woff2': 'font/woff2', 'mp4': 'video/mp4'}.get(p.rsplit('.', 1)[-1], 'application/octet-stream'))
             else: r.continue_()
         pg.route('**/assets/**', asset)
         html = open(os.path.join(ROOT, 'index.html'), 'rb').read()
@@ -123,6 +124,24 @@ def oak_check(pg):
     if not o['closed']: bad.append('R13 Esc не закрыл окно с дубом')
     return bad
 
+APPS = r"""()=>{const st=document.querySelector('.sw-stage.is-demo');if(!st)return{ok:false};const s=st.getBoundingClientRect(),ph=[...st.querySelectorAll('.pd-ph')],c=ph.filter(f=>f.dataset.pos==='c');
+ const r=c[0]?.getBoundingClientRect();return{ok:true,n:ph.length,c:c.length,inside:!!r&&r.left>=s.left-1&&r.right<=s.right+1&&r.top>=s.top-1&&r.bottom<=s.bottom+1,cap:(st.querySelector('.pd-cap')?.textContent||'').length,h:Math.round(s.height),sw:document.documentElement.scrollWidth,vw:innerWidth}}"""
+
+def apps_check(pg, lang):
+    bad = []
+    pg.goto(URL.split('#')[0] + '#app/nosuch', wait_until='load'); pg.wait_for_timeout(1200)
+    if not pg.url.endswith('#projects'): bad.append('R14 неизвестная ссылка на приложение не ведёт в «Проекты»')
+    for slug in ('prichal', 'dalshe', 'plait'):  # prichal — старая ссылка на Pier, проверяет и переадресацию
+        pg.goto(URL.split('#')[0] + ('?lang=en' if lang else '') + '#app/' + slug, wait_until='load'); pg.wait_for_timeout(1500)
+        o = pg.evaluate(APPS)
+        if not o['ok']: bad.append(f'R14 {slug}: нет карусели роликов'); continue
+        if o['n'] != 4 or o['c'] != 1: bad.append(f"R14 {slug}: телефонов {o['n']}, в центре {o['c']}")
+        if not o['inside']: bad.append(f'R14 {slug}: центральный телефон вылезает за блок')
+        if not o['cap']: bad.append(f'R14 {slug}: нет подписи под роликом')
+        if o['h'] < 300: bad.append(f"R14 {slug}: блок слишком низкий ({o['h']} px)")
+        if o['sw'] > o['vw'] + 1: bad.append(f"R14 {slug}: горизонтальная прокрутка ({o['sw']} > {o['vw']})")
+    return bad
+
 def main():
     failed = 0
     with sync_playwright() as p:
@@ -130,7 +149,7 @@ def main():
         for (w, h) in SCREENS:
             for name, play in [*VARIANTS.items(), ('англ', VARIANTS['короткий'])]:
                 pg = new_page(b, w, h)
-                errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and ('Content Security Policy' in m.text or 'Failed to load resource' in m.text) else None); pg.on('requestfailed', lambda r: errs.append('не загрузилось: ' + r.url)); pg.on('response', lambda r: errs.append(f'{r.status}: {r.url}') if r.status >= 400 and '/assets/' in r.url else None)
+                errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and ('Content Security Policy' in m.text or 'Failed to load resource' in m.text) else None); pg.on('requestfailed', lambda r: None if (r.resource_type == 'media' and 'ABORTED' in (r.failure or '')) else errs.append('не загрузилось: ' + r.url))  # ролик, брошенный при уходе со страницы, — не поломка; pg.on('response', lambda r: errs.append(f'{r.status}: {r.url}') if r.status >= 400 and '/assets/' in r.url else None)
                 pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
@@ -152,7 +171,7 @@ def main():
                     pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 if name in ('короткий', 'англ'):
                     pg.goto(URL + ('?lang=en' if name == 'англ' else ''), wait_until='load'); pg.wait_for_timeout(300)
-                    n0 = len(errs); bad += oak_check(pg); bad += [f'R13 ошибка: {e}' for e in errs[n0:]]; pg.screenshot(path=f'{OUT}/{w}x{h}-{name}-дуб.png')
+                    n0 = len(errs); bad += apps_check(pg, name == 'англ'); bad += oak_check(pg); bad += [f'R13 ошибка: {e}' for e in errs[n0:]]; pg.screenshot(path=f'{OUT}/{w}x{h}-{name}-дуб.png')
                     pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 if name == 'короткий' and w > 760:
                     ok, fr = nav_stable(pg)

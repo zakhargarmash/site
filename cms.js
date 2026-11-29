@@ -55,7 +55,7 @@ const lines=v=>String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
 const projectSlug=p=>p.slug||'app';
 // Своё окно (Причал, Дальше) открывается поверх, остальные проекты — отдельной страницей как в магазине Steam.
 function openProjectWindow(p){location.hash='#app/'+projectSlug(p)}  // у каждой диковины — своя страница в духе магазина Steam, как у «Хоррора»
-function renderAppPage(slug){const P=siteContent?.projects||[],p=P.find(x=>projectSlug(x)===slug)||P.find(x=>x.page===slug); // старые ссылки (#app/prichal) ведут на переименованное приложениеif(!siteContent)return;if(!p){location.replace('#projects');return}
+function renderAppPage(slug){const P=siteContent?.projects||[],p=P.find(x=>projectSlug(x)===slug)||P.find(x=>x.page===slug);/* старые ссылки (#app/prichal) ведут на переименованное приложение */if(!siteContent)return;if(!p){location.replace('#projects');return}
  const w=$('[data-screen="app"]'),img=(src,cls)=>{const i=el('img','',cls);i.src=src;i.alt='';i.loading='lazy';return i};
  document.title=p.name+' · Zakhar Garmash';w.querySelector('.sw-crumb-kind').textContent=p.kind==='game'?'Игры':'Приложения';
  // «Диковины»/«Забавы» в хлебных крошках ведут в Рукоблудие с этим же фильтром
