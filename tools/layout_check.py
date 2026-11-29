@@ -20,6 +20,7 @@
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
+  R13 окно «Проектов» с Мудрым дубом: открывается, сцена и плашка целиком в окне, высота плашки не меняется при смене реплик, Esc закрывает, без ошибок.
   R11 затворник выглянул с самой длинной фразой: поле пароля не уже 160 px, фраза не вылезает из облачка, нет горизонтальной прокрутки, третий экран с подвалом всё ещё в окне.
 """
 import sys, json, os
@@ -103,6 +104,25 @@ def new_page(b, w, h):
 ZAT_OPEN = "(()=>{const z=document.querySelector('#zat');if(!z)return;z.hidden=false;document.querySelector('#zat-form').hidden=false;document.querySelector('#zat-knock').hidden=true;document.querySelector('#zat-line').textContent='Не знаешь — поспрашивай у народа. Кто-нибудь да проболтается.'})()"
 ZAT_MEASURE = "(()=>{const d=document.documentElement,i=document.querySelector('#zat-pass').getBoundingClientRect(),s=document.querySelector('#screen-three').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect();const ln=document.querySelector('#zat-line');return {over:ln.scrollWidth>ln.clientWidth+1,inp:Math.round(i.width),hs:d.scrollWidth>d.clientWidth,top:Math.round(s.top),fb:Math.round(f.bottom),vh:innerHeight}})()"
 
+OAK = r"""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),d=document.getElementById('oak-view');document.querySelector('.rl-win-hit').click();await w(2600);
+  const f=d.querySelector('.oak-frame').getBoundingClientRect(),t=d.querySelector('.oak-talk').getBoundingClientRect(),hint=d.querySelector('.oak-hint').getBoundingClientRect(),hs=new Set();
+  for(let k=0;k<25;k++){d.querySelector('.oak-more').click();await w(30);d.querySelector('.oak-more').click();await w(30);hs.add(Math.round(d.querySelector('.oak-talk').getBoundingClientRect().height))}
+  const hintT=Math.round(hint.top),r={open:d.open,hintTop:hintT,frame:[f.left,f.top,f.right,f.bottom].map(Math.round),talkB:Math.round(t.bottom),hintB:Math.round(hint.bottom),vw:innerWidth,vh:innerHeight,heights:[...hs]};
+  d.dispatchEvent(new Event('cancel',{cancelable:true}));await w(700);r.closed=!d.open;return r}"""
+
+def oak_check(pg):
+    bad = []
+    pg.goto(URL.split('#')[0] + '#projects', wait_until='load'); pg.wait_for_timeout(1200)
+    o = pg.evaluate(OAK)
+    if not o['open']: bad.append('R13 окно с дубом не открылось')
+    l, t, r, b = o['frame']
+    if l < -1 or t < -1 or r > o['vw'] + 1 or b > o['vh'] + 1: bad.append(f"R13 сцена с дубом не в окне: {o['frame']} при {o['vw']}x{o['vh']}")
+    if o['talkB'] > o['vh'] + 1: bad.append(f"R13 плашка с мудростью ниже окна: {o['talkB']} при {o['vh']}")
+    if o['hintB'] > o['vh'] + 1 or o['hintTop'] < o['talkB'] - 1: bad.append(f"R13 подсказка «Кликни мимо» налезает на плашку или ниже окна: верх {o['hintTop']}, низ плашки {o['talkB']}, низ {o['hintB']} при {o['vh']}")
+    if len(o['heights']) > 1: bad.append(f"R13 плашка меняет высоту: {o['heights']}")
+    if not o['closed']: bad.append('R13 Esc не закрыл окно с дубом')
+    return bad
+
 def main():
     failed = 0
     with sync_playwright() as p:
@@ -130,6 +150,10 @@ def main():
                     if w > 760 and m['snap'] and (z['top'] < -1 or z['fb'] > z['vh'] + 1): bad.append(f"R11 с затворником третий экран не в окне: верх {z['top']}, низ подвала {z['fb']} при окне {z['vh']}")
                     pg.screenshot(path=f'{OUT}/{w}x{h}-затворник.png')
                     pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
+                if name in ('короткий', 'англ'):
+                    pg.goto(URL + ('?lang=en' if name == 'англ' else ''), wait_until='load'); pg.wait_for_timeout(300)
+                    n0 = len(errs); bad += oak_check(pg); bad += [f'R13 ошибка: {e}' for e in errs[n0:]]; pg.screenshot(path=f'{OUT}/{w}x{h}-{name}-дуб.png')
+                    pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 if name == 'короткий' and w > 760:
                     ok, fr = nav_stable(pg)
                     if not ok: bad.append(f'R8 прыжок при переходе на «Лик»: {fr}')
