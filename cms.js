@@ -2,16 +2,16 @@
 // Plait на странице проекта: вместо скриншотов — витрина на всю ширину: четыре телефона в ряд, на каждом своё настоящее видео из приложения.
 const PLAIT_VIDEOS=[["assets/plait-demo1-551847da56.mp4", "assets/plait-poster1-6441a4db34.webp"], ["assets/plait-demo2-28c360c9c6.mp4", "assets/plait-poster2-6441a4db34.webp"], ["assets/plait-demo3-c5d8da6a9c.mp4", "assets/plait-poster3-d82c189de8.webp"], ["assets/plait-demo4-3a7235f386.mp4", "assets/plait-poster4-6441a4db34.webp"]];
 function plaitDemo(en){const caps=en?['All day','Just type it','Habits','Sections']:['Весь день','Пишешь как есть','Привычки','Разделы'],n=PLAIT_VIDEOS.length;
- // карусель: в центре один телефон с видео, соседи по краям приглушены и стоят; каждые 20 с — следующий, по клику на соседа или точку — сразу он
+ // карусель: в центре один телефон с видео, соседи по краям приглушены и стоят; ролик доиграл (12 с) — следующий, по клику на соседа или точку — сразу он
  const wall=document.createElement('div');wall.className='pd-wall';const figs=[],vids=[];let idx=0,timer=0;
- PLAIT_VIDEOS.forEach(([src,poster],i)=>{const f=document.createElement('figure');f.className='pd-ph';const v=document.createElement('video');v.src=src;v.poster=poster;v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.preload=i?'metadata':'auto';v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-label',caps[i]);
+ PLAIT_VIDEOS.forEach(([src,poster],i)=>{const f=document.createElement('figure');f.className='pd-ph';const v=document.createElement('video');v.src=src;v.poster=poster;v.muted=true;v.defaultMuted=true;v.loop=false;v.playsInline=true;v.preload=i?'metadata':'auto';v.onended=()=>{if(i===idx&&root.isConnected)go(idx+1)};v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-label',caps[i]);
   const b=document.createElement('button');b.type='button';b.className='pd-hit';b.setAttribute('aria-label',caps[i]);b.onclick=()=>go(i);f.append(v,b);wall.append(f);figs.push(f);vids.push(v)});
  const cap=document.createElement('p');cap.className='pd-cap';const dots=document.createElement('div');dots.className='pd-dots';
  const dotEls=caps.map((c,i)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',c);d.onclick=()=>go(i);dots.append(d);return d});
  const root=document.createElement('div');root.className='pd-car';root.append(wall,cap,dots);
  function go(k){idx=(k+n)%n;figs.forEach((f,i)=>{const d=(i-idx+n)%n,pos=d===0?'c':d===1?'r':d===n-1?'l':'h';f.dataset.pos=pos;f.querySelector('.pd-hit').tabIndex=pos==='l'||pos==='r'?0:-1;
    const v=vids[i];if(pos==='c'){v.currentTime=0;v.play?.().catch(()=>{})}else{v.pause();v.currentTime=0}});
-  cap.textContent=caps[idx];dotEls.forEach((d,i)=>d.classList.toggle('is-on',i===idx));clearTimeout(timer);timer=setTimeout(()=>{if(root.isConnected)go(idx+1)},20000)}
+  cap.textContent=caps[idx];dotEls.forEach((d,i)=>d.classList.toggle('is-on',i===idx));clearTimeout(timer);timer=setTimeout(()=>{if(root.isConnected)go(idx+1)},14000)}
  go(0);return root}
 let siteContent=null;
 function applySiteContent(c){
