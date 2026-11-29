@@ -422,11 +422,45 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   if(!had.includes('Пламя детям не игрушка'))window.__grant?.('Пламя детям не игрушка',typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?'Blew out the cupboard candle':'Задул свечу в шкафу');
   t=setTimeout(()=>{bg.classList.remove('is-out');bg.classList.add('is-lit');setTimeout(()=>bg.classList.remove('is-lit'),600)},3000)})})();
 
-// «Проекты»: окно нажимается — в него заглядывает Мудрый дуб и говорит мудрость; каждое нажатие — следующая
-(()=>{const hit=document.querySelector('.rl-win-hit'),box=document.querySelector('.rl-oak');if(!hit||!box)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';
+// «Проекты»: окно нажимается — камера прижимается к стеклу, за ним стоит Мудрый дуб: дышит, моргает, говорит, стряхивает снег
+(()=>{const hit=document.querySelector('.rl-win-hit'),dlg=document.getElementById('oak-view');if(!hit||!dlg)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';
  const W=EN?['Not all that glitters is gold. Sometimes it’s just the lamp.','Gaze long into the window, and the window gazes back.','Roots go deeper than you think. So do problems.','I’ve stood here for 300 years. No rush. For you either.','Blew out the candle? The tree remembers.','Wisdom comes with age. Sometimes age comes alone.','Want advice? Don’t ask a tree.','A leaf doesn’t fall because it’s weak. It’s just autumn.','The squirrel won again. That’s a lesson too.']
   :['Не всё то золото, что блестит. Иногда это просто лампа.','Если долго смотреть в окно, окно начнёт смотреть в тебя.','Корни глубже, чем ты думаешь. У проблем тоже.','Я стою здесь триста лет. Торопиться некуда. Тебе тоже.','Свечу задул? Дерево запомнило.','Мудрость приходит с годами. Иногда годы приходят одни.','Хочешь совет? Не проси совета у дерева.','Лист падает не потому, что слаб. Просто осень.','Белка опять выиграла. Это тоже урок.'];
- if(EN)box.querySelector('b').textContent='Wise Oak';let i=Math.floor(Math.random()*W.length),t=0;
- const hide=()=>{box.hidden=true;clearTimeout(t)};
- hit.addEventListener('click',e=>{e.stopPropagation();i=(i+1)%W.length;box.querySelector('q').textContent=W[i];document.body.append(box);box.hidden=false;const r=hit.getBoundingClientRect(),bw=box.offsetWidth,bh=box.offsetHeight;let x=r.right+14;if(x+bw>innerWidth-12)x=Math.max(12,innerWidth-bw-12);box.style.left=x+'px';box.style.top=Math.max(12,Math.min(r.top+r.height*.12,innerHeight-bh-12))+'px';box.style.animation='none';box.offsetWidth;box.style.animation='';clearTimeout(t);t=setTimeout(hide,9000)});
- document.addEventListener('click',e=>{if(!box.hidden&&!box.contains(e.target))hide()});addEventListener('keydown',e=>{if(e.key==='Escape')hide()});addEventListener('hashchange',hide)})();
+ const $=s=>dlg.querySelector(s),frame=$('.oak-frame'),scene=$('.oak-scene'),tree=$('.oak-tree'),spr=$('.oak-tree i'),txt=$('.oak-line span'),fog=$('.oak-fog'),cb=$('.oak-snow-back'),cf=$('.oak-snow-front');
+ if(EN)$('.oak-line b').textContent='Wise Oak';
+ let i=Math.floor(Math.random()*W.length),timers=[],talking=false,raf=0,full='';
+ const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t},stopAll=()=>{timers.forEach(clearTimeout);timers=[]},setF=f=>spr.dataset.f=f;
+ // моргание: полузакрыто → закрыто → полузакрыто, иногда дважды
+ const blink=()=>{if(!dlg.open)return;if(!talking){const seq=[[1,55],[2,95],[1,55],[0,0]];if(Math.random()<.18)seq.splice(3,0,[0,120],[1,55],[2,85],[1,55]);let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}}later(blink,2200+Math.random()*3800)};
+ // речь: текст печатается, рот ходит по трём кадрам, на знаках препинания пауза
+ const say=line=>{full=line;talking=true;txt.textContent='';let k=0,mouth=0;
+  const mt=()=>{if(!talking){setF(0);return}const r=Math.random();mouth=mouth?(r<.45?0:r<.75?3:4):(r<.5?4:3);setF(mouth);later(mt,80+Math.random()*70)};mt();
+  const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];txt.textContent=line.slice(0,k);later(step,/[.,!?…—]/.test(ch)?(ch===','?190:340):34)};step();
+  puff(.55);spr.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 1.1%',rotate:'-.35deg',offset:.4},{translate:'0 0',rotate:'0deg'}],{duration:950,easing:'ease-in-out'})};
+ const next=()=>{if(talking){stopAll();talking=false;txt.textContent=full;setF(0);later(blink,1500);return}i=(i+1)%W.length;stopAll();say(W[i]);later(blink,2600)};
+ // снег: дальний слой за дубом, ближний перед ним; при реплике с кроны осыпается снег
+ const back=[],front=[],bits=[];let cw=0,ch=0,px=1;
+ const fit=()=>{const r=scene.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cw=Math.round(r.width*d);ch=Math.round(r.height*d);px=Math.max(1,Math.round(cw/420));for(const c of[cb,cf]){c.width=cw;c.height=ch}};
+ const flake=(far,y)=>({x:Math.random(),y:y??Math.random(),s:far?1:1+Math.round(Math.random()*1.4),v:(far?.018:.05)+Math.random()*(far?.02:.05),w:Math.random()*6.28,a:far?.55+Math.random()*.3:.75+Math.random()*.25});
+ for(let k=0;k<90;k++)back.push(flake(true));for(let k=0;k<26;k++)front.push(flake(false));
+ function puff(n){for(let k=0;k<70*n;k++)bits.push({x:.3+Math.random()*.42,y:.04+Math.random()*.3,vx:(Math.random()-.5)*.03,vy:-.01+Math.random()*.02,s:1+Math.round(Math.random()),a:1,life:1.6+Math.random()*1.4})}
+ let last=0;const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;const gb=cb.getContext('2d'),gf=cf.getContext('2d');gb.clearRect(0,0,cw,ch);gf.clearRect(0,0,cw,ch);
+  const wind=Math.sin(t/4200)*.012;
+  const draw=(g,arr,far)=>{g.fillStyle='#dbe7ff';for(const f of arr){f.y+=f.v*dt;f.w+=dt*(far?.8:1.3);f.x+=(wind+Math.sin(f.w)*(far?.004:.009))*dt*6;if(f.y>1.02){Object.assign(f,flake(far,-.02))}if(f.x<-.02)f.x+=1.04;if(f.x>1.02)f.x-=1.04;g.globalAlpha=f.a;const s=f.s*px;g.fillRect(Math.round(f.x*cw/px)*px,Math.round(f.y*ch/px)*px,s,s)}};
+  draw(gb,back,true);draw(gf,front,false);
+  gf.fillStyle='#eef4ff';for(let k=bits.length-1;k>=0;k--){const b=bits[k];b.vy+=.09*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;if(b.life<=0||b.y>1){bits.splice(k,1);continue}gf.globalAlpha=Math.min(1,b.life);const s=b.s*px;gf.fillRect(Math.round(b.x*cw/px)*px,Math.round(b.y*ch/px)*px,s,s)}
+  gb.globalAlpha=gf.globalAlpha=1;raf=requestAnimationFrame(tick)};
+ // дыхание на стекле там, куда нажали
+ const breathe=e=>{const r=frame.getBoundingClientRect();fog.style.left=((e.clientX-r.left)/r.width*100)+'%';fog.style.top=((e.clientY-r.top)/r.height*100)+'%';fog.classList.remove('is-on');void fog.offsetWidth;fog.classList.add('is-on')};
+ // наезд из окошка в комнате к стеклу и обратно
+ const fromWin=()=>{const a=hit.getBoundingClientRect(),b=frame.getBoundingClientRect();return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,a.height/b.height)})`};
+ const open=()=>{if(dlg.open)return;dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();setF(0);txt.textContent='';
+  frame.animate([{transform:fromWin(),opacity:.4,borderRadius:'4px'},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
+  last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(blink,3200)};
+ const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
+  a.onfinish=()=>{dlg.close();delete dlg.dataset.closing;dlg.classList.remove('is-in');cancelAnimationFrame(raf);bits.length=0}};
+ hit.addEventListener('click',e=>{e.stopPropagation();open()});
+ dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('oak-hint'))close();else if(frame.contains(e.target)){breathe(e);next()}});
+ $('.oak-more').addEventListener('click',e=>{e.stopPropagation();next()});
+ addEventListener('resize',()=>{if(dlg.open)fit()});addEventListener('hashchange',close)})();
