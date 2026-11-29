@@ -480,7 +480,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   frame.animate([{transform:fromWin(),opacity:.4,borderRadius:'4px'},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
   last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(blink,3200);later(idle,9000)};
  const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;busy=false;gust=0;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
-  a.onfinish=()=>{dlg.close();delete dlg.dataset.closing;dlg.classList.remove('is-in');cancelAnimationFrame(raf);bits.length=0}};
+  const done=()=>{if(!dlg.dataset.closing)return;dlg.close();delete dlg.dataset.closing;dlg.classList.remove('is-in');cancelAnimationFrame(raf);bits.length=0};a.onfinish=done;setTimeout(done,480)};
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('oak-hint'))close();else if(frame.contains(e.target)){breathe(e);next()}});
