@@ -1,4 +1,11 @@
 // Public renderer. The editor is loaded only for an authenticated administrator.
+// Plait на странице проекта: вместо скриншотов — витрина на всю ширину: четыре телефона в ряд, на каждом своё настоящее видео из приложения.
+const PLAIT_VIDEOS=[["assets/plait-demo1-551847da56.mp4", "assets/plait-poster1-6441a4db34.webp"], ["assets/plait-demo2-28c360c9c6.mp4", "assets/plait-poster2-6441a4db34.webp"], ["assets/plait-demo3-c5d8da6a9c.mp4", "assets/plait-poster3-d82c189de8.webp"], ["assets/plait-demo4-3a7235f386.mp4", "assets/plait-poster4-6441a4db34.webp"]];
+function plaitDemo(en){const caps=en?['All day','Just type it','Habits','Sections']:['Весь день','Пишешь как есть','Привычки','Разделы'];
+ const wall=document.createElement('div');wall.className='pd-wall';
+ PLAIT_VIDEOS.forEach(([src,poster],i)=>{const f=document.createElement('figure');f.className='pd-ph';const v=document.createElement('video');v.src=src;v.poster=poster;v.muted=true;v.defaultMuted=true;v.loop=true;v.autoplay=true;v.playsInline=true;v.preload='auto';v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-label',caps[i]);
+  const c=document.createElement('figcaption');c.textContent=caps[i];f.append(v,c);wall.append(f);v.play?.().catch(()=>{})});
+ return wall}
 let siteContent=null;
 function applySiteContent(c){
  siteContent=c;const p=c.profile;window.SPM_GUESTS=c.guests||null;dispatchEvent(new Event('spm-guests'));
@@ -48,8 +55,9 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  w.querySelector('.sw-crumb-kind').onclick=()=>{const k=p.kind==='game'?'game':'app';setTimeout(()=>document.querySelector('.catalog-tabs [data-filter="'+k+'"]')?.click(),0)};w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
  const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
  // приложение для телефона: высокие экраны лентой (как в Google Play и App Store), у игр — широкий кадр и миниатюры, как в Стиме
- stage.classList.toggle('is-strip',p.kind!=='game'&&shots.length>0);
- if(p.kind!=='game'&&shots.length){thumbs.hidden=true;const row=el('div','','sw-strip');row.tabIndex=0;row.setAttribute('role','region');row.setAttribute('aria-label','Скриншоты');shots.forEach((src,i)=>{const im=img(src,'sw-strip-shot');im.alt='Экран '+(i+1)+' из '+shots.length;im.loading='lazy';row.append(im)});
+ const demo=p.page==='plait';stage.classList.toggle('is-strip',!demo&&p.kind!=='game'&&shots.length>0);stage.classList.toggle('is-demo',demo);
+ if(demo){thumbs.hidden=true;stage.replaceChildren(plaitDemo(SITE_LANG==='en'))}
+ else if(p.kind!=='game'&&shots.length){thumbs.hidden=true;const row=el('div','','sw-strip');row.tabIndex=0;row.setAttribute('role','region');row.setAttribute('aria-label','Скриншоты');shots.forEach((src,i)=>{const im=img(src,'sw-strip-shot');im.alt='Экран '+(i+1)+' из '+shots.length;im.loading='lazy';row.append(im)});
   const nav=(d,label)=>{const b=el('button',d<0?'‹':'›','sw-strip-nav '+(d<0?'is-prev':'is-next'));b.type='button';b.setAttribute('aria-label',label);b.onclick=()=>row.scrollBy({left:d*row.clientWidth*.8,behavior:'smooth'});return b};
   const prev=nav(-1,'Предыдущие экраны'),next=nav(1,'Следующие экраны');
   const upd=()=>{const over=row.scrollWidth>row.clientWidth+2;row.classList.toggle('is-over',over);prev.hidden=!over||row.scrollLeft<4;next.hidden=!over||row.scrollLeft>row.scrollWidth-row.clientWidth-4};
@@ -61,7 +69,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  const icon=w.querySelector('.sw-icon'),noIcon=w.querySelector('.sw-icon-empty');icon.hidden=!p.icon;noIcon.hidden=!!p.icon;if(p.icon)icon.src=p.icon;else noIcon.textContent=(p.name.trim()[0]||'?').toUpperCase();
  w.querySelector('.sw-capsule-name').textContent=p.name;
  // обложка капсулы, как в Стиме: своя картинка (p.capsule), у Причала — причал с рыбаком; без неё — значок и название
- const cap=w.querySelector('.sw-capsule'),art=p.capsule||({prichal:'assets/capsule-prichal-a03c6ec95b.png'})[p.page]||'';cap.classList.toggle('has-art',!!art);cap.style.backgroundImage=art?'url('+art+')':'';w.querySelector('.sw-desc').textContent=p.description||'';
+ const cap=w.querySelector('.sw-capsule'),art=p.capsule||({prichal:'assets/capsule-prichal-a03c6ec95b.png'})[p.page]||'';cap.classList.toggle('has-art',!!art);cap.classList.toggle('has-word',p.page==='plait');cap.style.backgroundImage=art?'url('+art+')':'';w.querySelector('.sw-desc').textContent=p.description||'';
  const reviews=lines(p.reviews).map(r=>{const bad=r.startsWith('-'),t=r.replace(/^[-+]\s*/,''),i=t.indexOf(':');return {bad,who:i>0?t.slice(0,i).trim():'Гость',text:i>0?t.slice(i+1).trim():t}});
  w.querySelector('.sw-row-reviews').hidden=!reviews.length;const good=reviews.filter(r=>!r.bad).length;const share=reviews.length?good/reviews.length:0,mood=share>=.8?['Очень положительные','good']:share>=.6?['В основном положительные','good']:share>=.4?['Смешанные','mixed']:['Крайне тревожные','bad'];const rc=w.querySelector('.sw-reviews-count');rc.textContent=reviews.length?mood[0]+' ('+reviews.length+')':'';rc.className='sw-reviews-count is-'+mood[1];
  w.querySelector('.sw-row-release').hidden=!p.release&&!p.status;w.querySelector('.sw-release').textContent=p.release||p.status||'';
@@ -72,7 +80,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  if(!stores.children.length)stores.append(el('span','Google Play — скоро','sw-store is-soon'));
  // пока приложения нет в магазине — ранний доступ, как в Стиме; вышло — стимовская скидка-шутка −100%
  const out=!!(p.gplay||p.rustore||p.url),en=SITE_LANG==='en';const ea=w.querySelector('.sw-ea');ea.hidden=out;
- if(!out){const t=w.querySelector('.sw-ea-text');const build=({prichal:en?'is still being built: planks laid, piles driven.':'ещё строится: доски кладут, сваи вбивают.',dalshe:en?'is still learning its words.':'ещё сам учит слова.'})[p.page]||(en?'is still being built.':'ещё в трудах.');
+ if(!out){const t=w.querySelector('.sw-ea-text');const build=({prichal:en?'is still being built: planks laid, piles driven.':'ещё строится: доски кладут, сваи вбивают.',dalshe:en?'is still learning its words.':'ещё сам учит слова.',plait:en?'is still being braided: three strands, almost one.':'ещё заплетается: три пряди почти в одну.'})[p.page]||(en?'is still being built.':'ещё в трудах.');
   const a=el('a',en?"master's notes":'Записках мастера');a.href='#blog';t.replaceChildren('«'+p.name+'» '+build+(en?' What is ready and what is coming — in the ':' Что уже готово и что будет — в '),a,'.')}
  w.querySelector('.sw-disc').hidden=!out;w.querySelector('.sw-old').hidden=!out;w.querySelector('.sw-buy-sub').hidden=!out;
  w.querySelector('.sw-about-text').replaceChildren(...lines(p.about||p.description).map(t=>el('p',t)));w.querySelector('.sw-features').replaceChildren(...lines(p.features).map(t=>el('li',t)));

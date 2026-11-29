@@ -415,12 +415,14 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  addEventListener('scroll',()=>{if(card&&WIDE.matches)hide()},{passive:true});addEventListener('hashchange',hide);addEventListener('resize',hide);
  new MutationObserver(()=>{if(cur&&!cur.isConnected)hide()}).observe(list,{childList:true})})();
 
-// «Проекты»: свечу в шкафу можно задуть — гаснет, дымок, через 3 с загорается; в первый раз — скрытая грамота
-(()=>{const bg=document.querySelector('.room-bg'),hit=bg?.querySelector('.rl-hit');if(!hit)return;let t=0;
- hit.addEventListener('click',()=>{if(bg.classList.contains('is-out'))return;bg.classList.remove('is-lit');bg.classList.add('is-out');clearTimeout(t);
+// «Проекты»: свечу в шкафу можно задуть — гаснет и дымит пару секунд; сама не загорается, зажечь можно тем же кликом; в первый раз — скрытая грамота
+(()=>{const bg=document.querySelector('.room-bg'),hit=bg?.querySelector('.rl-hit');if(!hit)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';let t=0;
+ const label=out=>{const s=out?(EN?'Light the candle':'Зажечь свечу'):(EN?'Blow out the candle':'Задуть свечу');hit.setAttribute('aria-label',s);hit.title=s};
+ hit.addEventListener('click',()=>{clearTimeout(t);
+  if(bg.classList.contains('is-out')){bg.classList.remove('is-out','is-smoke');bg.classList.add('is-lit');t=setTimeout(()=>bg.classList.remove('is-lit'),600);label(false);return}
+  bg.classList.remove('is-lit');bg.classList.add('is-out','is-smoke');label(true);t=setTimeout(()=>bg.classList.remove('is-smoke'),3200);
   let had=[];try{had=JSON.parse(localStorage.getItem('spm-ach')||'[]')}catch{}
-  if(!had.includes('Пламя детям не игрушка'))window.__grant?.('Пламя детям не игрушка',typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?'Blew out the cupboard candle':'Задул свечу в шкафу');
-  t=setTimeout(()=>{bg.classList.remove('is-out');bg.classList.add('is-lit');setTimeout(()=>bg.classList.remove('is-lit'),600)},3000)})})();
+  if(!had.includes('Пламя детям не игрушка'))window.__grant?.('Пламя детям не игрушка',EN?'Blew out the cupboard candle':'Задул свечу в шкафу')})})();
 
 // «Проекты»: окно нажимается — камера прижимается к стеклу, за ним стоит Мудрый дуб: дышит, моргает, говорит, стряхивает снег
 (()=>{const hit=document.querySelector('.rl-win-hit'),dlg=document.getElementById('oak-view');if(!hit||!dlg)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';
