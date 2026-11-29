@@ -72,7 +72,7 @@ function renderAppPage(slug){const p=(siteContent?.projects||[]).find(x=>project
  if(!stores.children.length)stores.append(el('span','Google Play — скоро','sw-store is-soon'));
  // пока приложения нет в магазине — ранний доступ, как в Стиме; вышло — стимовская скидка-шутка −100%
  const out=!!(p.gplay||p.rustore||p.url),en=SITE_LANG==='en';const ea=w.querySelector('.sw-ea');ea.hidden=out;
- if(!out){const t=w.querySelector('.sw-ea-text');const build=({prichal:en?'is still being built: planks laid, piles driven.':'ещё строится: доски кладут, сваи вбивают.',dalshe:en?'is still learning its words.':'ещё сам учит слова.'})[p.page]||(en?'is still being built.':'ещё в трудах.');
+ if(!out){const t=w.querySelector('.sw-ea-text');const build=({prichal:en?'is still being built: planks laid, piles driven.':'ещё строится: доски кладут, сваи вбивают.',dalshe:en?'is still learning its words.':'ещё сам учит слова.',potihonku:en?'is in no hurry: it is building itself slowly.':'никуда не спешит: доделывает себя потихоньку.'})[p.page]||(en?'is still being built.':'ещё в трудах.');
   const a=el('a',en?"master's notes":'Записках мастера');a.href='#blog';t.replaceChildren('«'+p.name+'» '+build+(en?' What is ready and what is coming — in the ':' Что уже готово и что будет — в '),a,'.')}
  w.querySelector('.sw-disc').hidden=!out;w.querySelector('.sw-old').hidden=!out;w.querySelector('.sw-buy-sub').hidden=!out;
  w.querySelector('.sw-about-text').replaceChildren(...lines(p.about||p.description).map(t=>el('p',t)));w.querySelector('.sw-features').replaceChildren(...lines(p.features).map(t=>el('li',t)));
