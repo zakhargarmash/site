@@ -1214,6 +1214,6 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 .vk-shot i{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 .vk-pbg{inset:0;background:url(assets/vk-por-bg-fadf438d00.png) 0 0/100% 100%}
 .vk-pbody{inset:0;background:url(assets/vk-por-body-f9185a3df3.png) 0 0/100% 100%}
-.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-0650bb3508.png) 0 0/2700% 100%}
+.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-0f681f5071.png) 0 0/2700% 100%}
 .vk-shot[data-up="1"] .vk-pbody,.vk-shot[data-up="2"] .vk-pbody{translate:0 -.3676%}
 .vk-shot[data-up="2"] .vk-phead{translate:0 -.5076%}
