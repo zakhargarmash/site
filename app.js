@@ -521,9 +521,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   return{start(){on=true;e=m=s=0;shot.dataset.up=0;draw();at(blink,1500);at(breathe,400)},
    stop(){on=false;tm.forEach(clearTimeout);tm=[];m=0;draw()},
    talk(v){talking=v;if(!v){m=0;draw()}},
-   chr(ch){if(!talking||!on)return;const now=performance.now();if(/[\s.,!?—:;«»…]/.test(ch||'')){m=0;draw();return}if(now-last<70)return;last=now;m=m===0?(Math.random()<.6?1:2):m===2?1:(Math.random()<.5?0:2);draw()}}})();
+   chr(ch){if(!talking||!on)return;const now=performance.now();if(/[\s.,!?—:;«»…]/.test(ch||'')){m=0;draw();return}if(now-last<90)return;last=now;m=m===0?(Math.random()<.6?1:2):m===2?1:(Math.random()<.5?0:2);draw()}}})();
  let w=Math.floor(Math.random()*L.W.length),typing=0;
- const say=t=>{clearInterval(typing);line.textContent='';let c=0;por.talk(true);typing=setInterval(()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.chr(ch);if(c>=t.length){clearInterval(typing);por.talk(false)}},18)};
+ const say=t=>{clearInterval(typing);line.textContent='';let c=0;por.talk(true);typing=setInterval(()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.chr(ch);if(c>=t.length){clearInterval(typing);por.talk(false)}},34)};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a])=>btn(q,()=>say(a))),btn(L.more,()=>say(L.W[w=(w+1)%L.W.length]),true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,1600)}))};
  const reserve=()=>{const p=line.parentElement;p.style.minHeight='';let m=0;for(const t of [L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W]){line.textContent=t;m=Math.max(m,p.offsetHeight)}line.textContent='';p.style.minHeight=m+'px'};
