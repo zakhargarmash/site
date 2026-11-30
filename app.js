@@ -493,7 +493,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 (()=>{const vk=document.querySelector('.gl-vk'),fl=document.querySelector('.gl-flame'),hit=document.querySelector('.gl-hit'),dlg=document.getElementById('vk-view');if(!vk||!hit||!dlg)return;
  const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',shot=dlg.querySelector('.vk-shot'),line=dlg.querySelector('.vk-line span'),box=dlg.querySelector('.vk-choices');
  const T=[[0,900],[2,500],[4,1100],[2,400],[0,500],[3,700],[0,500],[1,1100],[0,300],[5,110],[0,700],[6,1400],[7,1100],[8,110],[6,600],[0,800],[2,500],[4,1000],[2,400],[0,600],[3,700]];
- let k=0,look=0,lt=0;const setF=f=>{vk.dataset.f=f;shot.dataset.f=f};
+ let k=0,look=0,lt=0;const setF=f=>{vk.dataset.f=f};
  // пока с ним говорят — чуть поворачивает голову и смотрит на зрителя, изредка моргает
  const step=()=>{if(look){setTimeout(step,200);return}const[f,ms]=T[k];setF(f);k=(k+1)%T.length;setTimeout(step,ms)};step();
  const gaze=()=>{if(!look)return;setF(10);lt=setTimeout(()=>{if(look)setF(9);lt=setTimeout(gaze,2500+Math.random()*2500)},110)};
@@ -512,13 +512,23 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
    ["Когда новые записки?","Когда мастер напишет. А напишет, когда допишет. А допишет, когда начнёт. Мудрость сия круглая, как колесо: с какой стороны ни возьмись — едет."]],
   more:"Дай мудрость",bye:"Бывай, дед",byeT:"Ступай. Дверь сам найдёшь: она там же, где была, когда ты пришёл.",
   W:["Мне триста лет, отрок. Из них двести девяносто девять я был черновиком.","Нарисовали меня серым, потом раскрасили. Теперь вот глаза одинаковые. Радуюсь, как дитё.","Отрок, чего ты на меня так долго смотришь? Записки — там, левее. Левее, говорю.","Свечу не задувай. Задуешь — мастер дорисует, а мне сидеть в темноте до следующего обновления.","Обновишь страницу — дед скажет то же самое. Сие не старость. Сие код.","На узком экране я под записками прячусь. Не ищи. Надо будет — сам выйду.","Не возжелай лешего, отрок: ярлык дуболожца местного не стоит дупла древесного."]};
+ // крупный план: e — глаза (0 открыты, 1 прикрыты, 2 закрыты), m — рот (0..2), s — борода (0, вправо, влево), up — вдох
+ const head=dlg.querySelector('.vk-phead'),por=(()=>{let e=0,m=0,s=0,talking=false,on=false,tm=[],last=0;
+  const draw=()=>{head.style.backgroundPositionX=((e*9+m*3+s)/26*100)+'%'};
+  const at=(f,ms)=>tm.push(setTimeout(f,ms));
+  const blink=()=>{if(!on)return;e=1;draw();at(()=>{e=2;draw()},60);at(()=>{e=1;draw()},150);at(()=>{e=0;draw()},210);at(blink,2200+Math.random()*3800)};
+  const breathe=()=>{if(!on)return;shot.dataset.up=1;at(()=>{shot.dataset.up=2},350);at(()=>{s=1;draw()},700);at(()=>{shot.dataset.up=1},1700);at(()=>{shot.dataset.up=0;s=0;draw()},2000);at(()=>{s=2;draw()},2600);at(()=>{s=0;draw()},3200);at(breathe,3900)};
+  return{start(){on=true;e=m=s=0;shot.dataset.up=0;draw();at(blink,1500);at(breathe,400)},
+   stop(){on=false;tm.forEach(clearTimeout);tm=[];m=0;draw()},
+   talk(v){talking=v;if(!v){m=0;draw()}},
+   chr(ch){if(!talking||!on)return;const now=performance.now();if(/[\s.,!?—:;«»…]/.test(ch||'')){m=0;draw();return}if(now-last<70)return;last=now;m=m===0?(Math.random()<.6?1:2):m===2?1:(Math.random()<.5?0:2);draw()}}})();
  let w=Math.floor(Math.random()*L.W.length),typing=0;
- const say=t=>{clearInterval(typing);line.textContent='';let c=0;typing=setInterval(()=>{line.textContent=t.slice(0,++c);if(c>=t.length)clearInterval(typing)},18)};
+ const say=t=>{clearInterval(typing);line.textContent='';let c=0;por.talk(true);typing=setInterval(()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.chr(ch);if(c>=t.length){clearInterval(typing);por.talk(false)}},18)};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a])=>btn(q,()=>say(a))),btn(L.more,()=>say(L.W[w=(w+1)%L.W.length]),true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,1600)}))};
  const reserve=()=>{const p=line.parentElement;p.style.minHeight='';let m=0;for(const t of [L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W]){line.textContent=t;m=Math.max(m,p.offsetHeight)}line.textContent='';p.style.minHeight=m+'px'};
- const open=()=>{if(dlg.open)return;turn(1);dlg.showModal();menu();reserve();say(L.hi);box.querySelector('button')?.focus()};
- const close=()=>{clearInterval(typing);if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
+ const open=()=>{if(dlg.open)return;turn(1);dlg.showModal();por.start();menu();reserve();say(L.hi);box.querySelector('button')?.focus()};
+ const close=()=>{clearInterval(typing);por.stop();if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});dlg.addEventListener('close',()=>{if(look)turn(0)});
  addEventListener('hashchange',()=>{if(dlg.open)close()});addEventListener('resize',()=>{if(dlg.open){const t=line.textContent;reserve();line.textContent=t}})})();
