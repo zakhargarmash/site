@@ -809,7 +809,7 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
    правая — к правому краю. Шов посередине прячется за карточками. Картинка грузится только когда страница открыта. */
 .room-bg{display:none}
 body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 941))}
-.room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-0fb0406ad0.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
+.room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-f28adf651b.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
 .room-bg i:first-child{left:0;background-position:left bottom}
 .room-bg i:last-of-type{right:0;background-position:right bottom}
 body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [data-screen="app"].page-screen{background:transparent}
