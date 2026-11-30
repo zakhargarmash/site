@@ -1214,6 +1214,11 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 .vk-shot i{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
 .vk-pbg{inset:0;background:url(assets/vk-por-bg-fadf438d00.png) 0 0/100% 100%}
 .vk-pbody{inset:0;background:url(assets/vk-por-body-f9185a3df3.png) 0 0/100% 100%}
-.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-0f681f5071.png) 0 0/2700% 100%}
+.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-175f291ff3.png) 0 0/900% 1500%}
 .vk-shot[data-up="1"] .vk-pbody,.vk-shot[data-up="2"] .vk-pbody{translate:0 -.3676%}
 .vk-shot[data-up="2"] .vk-phead{translate:0 -.5076%}
+.vk-shot[data-nod="1"] .vk-phead{translate:0 .5076%}.vk-shot[data-nod="2"] .vk-phead{translate:0 1.0152%}
+.vk-plight{inset:0;background:radial-gradient(60% 70% at 8% 45%,rgba(255,170,80,.22),rgba(255,140,50,0) 70%);mix-blend-mode:plus-lighter;opacity:.6}
+.vk-zz{position:absolute;right:14%;top:6%;font:700 clamp(14px,3.4vh,24px)/1 'Russo',Arial,sans-serif;color:#dfe6ff;opacity:0;transition:opacity .4s;text-shadow:0 2px 0 #0008}
+.vk-shot[data-doze="1"] .vk-zz{opacity:.85;animation:vk-zz 2.4s steps(3) infinite}
+@keyframes vk-zz{0%{translate:0 0}100%{translate:0 -12px}}
