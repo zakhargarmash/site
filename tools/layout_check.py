@@ -21,6 +21,7 @@
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
+  R16 Виктор Корнеплод в «Записках»: на ширине больше 760 px виден целиком в окне, пустые блоки страницы его не перекрывают (под настоящими записками прячется), нажатие открывает разговор с вариантами; ответ не сдвигает кнопки.
   R14 страницы приложений с роликами (Pier, Дальше, Plait): старые и неизвестные ссылки не ломаются, карусель на месте, в центре один телефон целиком в блоке, подпись есть, без горизонтальной прокрутки.
   R13 окно «Проектов» с Мудрым дубом: открывается, сцена и плашка целиком в окне, высота плашки не меняется при смене реплик, Esc закрывает, без ошибок.
   R11 затворник выглянул с самой длинной фразой: поле пароля не уже 160 px, фраза не вылезает из облачка, нет горизонтальной прокрутки, третий экран с подвалом всё ещё в окне.
@@ -156,6 +157,24 @@ def apps_check(pg, lang):
     pg.goto(base + '#projects', wait_until='load'); pg.wait_for_timeout(1000)
     pg.click('[data-filter="app"]'); pg.wait_for_timeout(300)
     if not pg.url.endswith('#projects/apps'): bad.append('R15 вкладка «Приложения» не пишется в адрес')
+    # R16 Виктор Корнеплод
+    pg.goto(base + '#blog', wait_until='load'); pg.wait_for_timeout(1000)
+    v = pg.evaluate("(()=>{const h=document.querySelector('.gl-hit');if(!h)return{none:1};const r=h.getBoundingClientRect();const vis=getComputedStyle(h).display!=='none'&&r.width>0;const m=document.querySelector('[data-screen=blog] .blog-main, [data-screen=blog] .card, [data-screen=blog] section, [data-screen=blog]');const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{vis,inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0,vw:innerWidth,top:e===h,card:!!e?.closest('.panel,article,.page-layout')}})()")
+    if v.get('none'): bad.append('R16 нет Виктора в «Записках»')
+    elif v['vw'] > 760:
+        if not v['vis']: bad.append('R16 Виктор не виден')
+        elif not v['inside']: bad.append('R16 Виктор обрезан окном')
+        elif not v['top'] and not v['card']: bad.append('R16 пустой блок страницы перекрывает Виктора')
+        elif not v['top']: pass  # под настоящими записками дед прячется — так задумано
+        else:
+            pg.click('.gl-hit'); pg.wait_for_timeout(1300)
+            d = pg.evaluate("(()=>{const d=document.getElementById('vk-view');const b=d.querySelector('.vk-choices button');return{open:d.open,n:d.querySelectorAll('.vk-choices button').length,y:b?.getBoundingClientRect().top}})()")
+            if not d['open'] or d['n'] < 5: bad.append(f"R16 разговор не открылся (вариантов {d['n']})")
+            else:
+                pg.click('.vk-choices button'); pg.wait_for_timeout(3500)
+                y2 = pg.evaluate("document.querySelector('.vk-choices button').getBoundingClientRect().top")
+                if abs(y2 - d['y']) > 1: bad.append(f"R16 ответ сдвинул кнопки на {round(y2-d['y'])} px")
+            pg.keyboard.press('Escape')
     return bad
 
 def main():
