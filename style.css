@@ -809,7 +809,7 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
    правая — к правому краю. Шов посередине прячется за карточками. Картинка грузится только когда страница открыта. */
 .room-bg{display:none}
 body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 941))}
-.room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-0fb0406ad0.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
+.room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-f28adf651b.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
 .room-bg i:first-child{left:0;background-position:left bottom}
 .room-bg i:last-of-type{right:0;background-position:right bottom}
 body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [data-screen="app"].page-screen{background:transparent}
@@ -1157,3 +1157,63 @@ footer{position:relative;z-index:2}
 .app-page.is-compact .sw-foot .sw-langs-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;font-weight:400;color:var(--iz-mute)}
 @media(max-width:760px){.sw-name-text{font-size:40px}.app-page.is-compact .sw-foot{margin-top:8px}}
 .app-page.is-compact .sw-foot .sw-langs-box{padding:0;background:none}
+
+/* Навигация по Кругу, гл. 6: крошки — последний пункт выделен и не ссылка; знак сайта на телефоне; страница «Такой избы нет» */
+.sw-crumbs .sw-crumb-name,.crumbs .crumb-here{font-weight:700;color:#fff}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px;font-size:13px;line-height:20px;color:var(--iz-mute)}
+.crumbs a{color:#bfae94}
+.crumbs a:hover{color:#fff}
+.crumbs i{font-style:normal}
+.notfound{max-width:720px}
+.notfound h1{margin:0 0 10px}
+.notfound code{color:var(--iz-acc)}
+.notfound-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.notfound-links a{display:inline-block;padding:10px 16px;background:#2b1d12;border:1px solid #452c18;color:#efe3cf;text-decoration:none;font-weight:500}
+.notfound-links a.primary{background:var(--iz-acc);border-color:var(--iz-acc);color:#1b1008}
+.notfound-links a:hover{filter:brightness(1.12)}
+/* Знак сайта виден и на телефоне (тест багажника: чей сайт и как домой) — только значок ZG, разделы чуть плотнее */
+@media(max-width:480px){.topbar-brand{display:flex}.topbar-logo{width:28px;height:28px;font-size:11px}.topbar-in{flex-wrap:wrap;row-gap:0;padding:6px 0 0;min-height:0}.topbar-brand{order:0}.lang-switch{margin-left:auto}.topbar-nav{order:3;flex:none;width:100%;justify-content:space-between;overflow:visible;gap:8px;-webkit-mask-image:none;mask-image:none;padding-right:0}.topbar-nav a{font-size:12.5px;letter-spacing:.02em}}
+@media(max-width:340px){.topbar-nav a{font-size:11.5px;letter-spacing:0}}
+
+/* Горница на «Записках»: Виктор Корнеплод у окна (пиксель 2, как фон), свеча на столе; нажатие — разговор */
+.gor-bg{display:none}
+body.screen-blog .gor-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 940))}
+@media(min-width:1101px){body.screen-blog .gor-bg{--W:calc(100vw * 1672 / 1680)}}
+.gor-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-gornica-0abbe43056.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
+.gor-bg i:first-child{left:0;background-position:left bottom}
+.gor-bg i:last-of-type{right:0;background-position:right bottom}
+.gor-bg .gl{position:absolute;display:block;pointer-events:none;right:calc(var(--W) * var(--r) / 1672);bottom:calc(var(--W) * var(--b) / 1672);width:calc(var(--W) * var(--w) / 1672);height:calc(var(--W) * var(--h) / 1672)}
+.gl-vk{background:url(assets/gor-viktor-cb24131be8.png) 0 0/1200% 100% no-repeat;image-rendering:pixelated}
+.gl-vk{--r:0;--b:268;--w:200;--h:224}
+.gl-vk[data-f="1"]{background-position-x:9.091%}.gl-vk[data-f="2"]{background-position-x:18.182%}.gl-vk[data-f="3"]{background-position-x:27.273%}.gl-vk[data-f="4"]{background-position-x:36.364%}.gl-vk[data-f="5"]{background-position-x:45.455%}.gl-vk[data-f="6"]{background-position-x:54.545%}.gl-vk[data-f="7"]{background-position-x:63.636%}.gl-vk[data-f="8"]{background-position-x:72.727%}.gl-vk[data-f="9"]{background-position-x:81.818%}.gl-vk[data-f="10"]{background-position-x:90.909%}.gl-vk[data-f="11"]{background-position-x:100.000%}
+.gl-flame{--r:496;--b:406;--w:26;--h:34;background:url(assets/gor-flame-c2bb4c200b.png) 0 0/400% 100% no-repeat;image-rendering:pixelated}
+.gl-flame[data-f="1"]{background-position-x:33.333%}.gl-flame[data-f="2"]{background-position-x:66.667%}.gl-flame[data-f="3"]{background-position-x:100%}
+.gl-candle{--r:390;--b:298;--w:240;--h:240;background:radial-gradient(closest-side,rgba(255,200,120,.45),rgba(255,140,50,.14) 50%,rgba(255,140,50,0));mix-blend-mode:plus-lighter;animation:rl-candle 2.3s ease-in-out infinite,rl-candle-s 1.3s ease-in-out infinite alternate}
+.gl-hit{--r:0;--b:58;--w:233;--h:430;pointer-events:auto!important;background:none;border:0;padding:0;cursor:pointer;border-radius:6px}
+.gl-hit:hover,.gl-hit:focus-visible{box-shadow:0 0 0 2px #8fb4e0,0 0 22px #8fb4e099;outline:none}
+@media(max-width:760px){.gor-bg i:first-child{display:none}.gor-bg i:last-of-type{width:100%;background-position:right bottom}.gor-bg::after{content:"";position:absolute;inset:0;background:#080504a6}.gor-bg .gl{display:none}}
+.vk-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#070405;display:none;cursor:pointer;overflow:hidden}
+.vk-view[open]{display:grid;align-content:center;justify-items:center;gap:16px}
+.vk-view::backdrop{background:#070405}
+.vk-frame{height:min(52dvh,480px);aspect-ratio:264/272;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 30px 80px #000c;cursor:default}
+.vk-shot{position:absolute;inset:0}
+.vk-talk{width:min(92vw,620px);display:grid;gap:10px;cursor:default;animation:peep-rise .45s .25s ease-out backwards}
+.vk-line{margin:0;padding:12px 16px;min-height:6.6em;background:#1a100a;border:1px solid #4a3020;border-radius:10px;color:#f1e4cf;font:17px/1.45 'Russo',Arial,sans-serif}
+.vk-line b{display:block;color:var(--iz-acc);font-size:15px;margin-bottom:4px}
+.vk-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vk-choices:empty{display:none}
+.vk-choices .peep-choice:last-child:nth-child(odd){grid-column:1/-1}
+.vk-choices .peep-choice{min-height:44px;font-size:14px}
+.vk-choices .peep-choice:not(.primary){background:#2b1d12;border:1px solid #452c18;color:#efe3cf}
+@media(max-width:560px){.vk-choices{grid-template-columns:1fr}.vk-frame{height:min(40dvh,360px)}}
+/* пустые края «Записок» пропускают нажатие к Виктору; сами записки нажимаются как обычно */
+body.screen-blog main,body.screen-blog [data-screen=blog]{pointer-events:none}
+body.screen-blog [data-screen=blog]>*{pointer-events:auto}
+
+/* крупный план Виктора: фон горницы, тело и голова отдельными слоями — дыхание, моргание, речь, борода */
+.vk-shot i{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
+.vk-pbg{inset:0;background:url(assets/vk-por-bg-fadf438d00.png) 0 0/100% 100%}
+.vk-pbody{inset:0;background:url(assets/vk-por-body-f9185a3df3.png) 0 0/100% 100%}
+.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-0f681f5071.png) 0 0/2700% 100%}
+.vk-shot[data-up="1"] .vk-pbody,.vk-shot[data-up="2"] .vk-pbody{translate:0 -.3676%}
+.vk-shot[data-up="2"] .vk-phead{translate:0 -.5076%}
