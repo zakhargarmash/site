@@ -20,6 +20,7 @@
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
+  R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
   R14 страницы приложений с роликами (Pier, Дальше, Plait): старые и неизвестные ссылки не ломаются, карусель на месте, в центре один телефон целиком в блоке, подпись есть, без горизонтальной прокрутки.
   R13 окно «Проектов» с Мудрым дубом: открывается, сцена и плашка целиком в окне, высота плашки не меняется при смене реплик, Esc закрывает, без ошибок.
   R11 затворник выглянул с самой длинной фразой: поле пароля не уже 160 px, фраза не вылезает из облачка, нет горизонтальной прокрутки, третий экран с подвалом всё ещё в окне.
@@ -141,6 +142,20 @@ def apps_check(pg, lang):
         if not o['cap']: bad.append(f'R14 {slug}: нет подписи под роликом')
         if o['h'] < 300: bad.append(f"R14 {slug}: блок слишком низкий ({o['h']} px)")
         if o['sw'] > o['vw'] + 1: bad.append(f"R14 {slug}: горизонтальная прокрутка ({o['sw']} > {o['vw']})")
+    # R15 навигация по Кругу
+    base = URL.split('#')[0] + ('?lang=en' if lang else '')
+    pg.goto(base + '#nosuch-page', wait_until='load'); pg.wait_for_timeout(1000)
+    n = pg.evaluate("(()=>{const b=document.querySelector('.topbar-brand');const nf=document.querySelector('[data-screen=notfound]');return{brand:!!b&&b.getBoundingClientRect().width>0,nf:!!nf&&!nf.hidden,act:[...document.querySelectorAll('.topbar-nav a.active')].length}})()")
+    if not n['brand']: bad.append('R15 нет знака сайта ZG в шапке')
+    if not n['nf']: bad.append('R15 неизвестный адрес не показывает «Такой избы нет»')
+    if n['act']: bad.append('R15 на «Такой избы нет» подсвечен пункт меню')
+    pg.goto(base + '#app/pier', wait_until='load'); pg.wait_for_timeout(1200)
+    c = pg.evaluate("(()=>{const c=document.querySelector('.sw-crumbs');const first=c?.querySelector('a')?.textContent.trim();const nav=document.querySelector('.topbar-nav a[href=\"#projects\"]')?.textContent.trim();const last=c?.lastElementChild;return{same:first&&nav&&first.toLowerCase()===nav.toLowerCase(),lastLink:last?.tagName==='A'}})()")
+    if not c['same']: bad.append('R15 первая крошка не совпадает с разделом в шапке')
+    if c['lastLink']: bad.append('R15 последняя крошка — ссылка')
+    pg.goto(base + '#projects', wait_until='load'); pg.wait_for_timeout(1000)
+    pg.click('[data-filter="app"]'); pg.wait_for_timeout(300)
+    if not pg.url.endswith('#projects/apps'): bad.append('R15 вкладка «Приложения» не пишется в адрес')
     return bad
 
 def main():

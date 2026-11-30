@@ -1157,3 +1157,20 @@ footer{position:relative;z-index:2}
 .app-page.is-compact .sw-foot .sw-langs-box h3{margin:0 0 8px;font-size:12px;letter-spacing:.06em;font-weight:400;color:var(--iz-mute)}
 @media(max-width:760px){.sw-name-text{font-size:40px}.app-page.is-compact .sw-foot{margin-top:8px}}
 .app-page.is-compact .sw-foot .sw-langs-box{padding:0;background:none}
+
+/* Навигация по Кругу, гл. 6: крошки — последний пункт выделен и не ссылка; знак сайта на телефоне; страница «Такой избы нет» */
+.sw-crumbs .sw-crumb-name,.crumbs .crumb-here{font-weight:700;color:#fff}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 16px;font-size:13px;line-height:20px;color:var(--iz-mute)}
+.crumbs a{color:#bfae94}
+.crumbs a:hover{color:#fff}
+.crumbs i{font-style:normal}
+.notfound{max-width:720px}
+.notfound h1{margin:0 0 10px}
+.notfound code{color:var(--iz-acc)}
+.notfound-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.notfound-links a{display:inline-block;padding:10px 16px;background:#2b1d12;border:1px solid #452c18;color:#efe3cf;text-decoration:none;font-weight:500}
+.notfound-links a.primary{background:var(--iz-acc);border-color:var(--iz-acc);color:#1b1008}
+.notfound-links a:hover{filter:brightness(1.12)}
+/* Знак сайта виден и на телефоне (тест багажника: чей сайт и как домой) — только значок ZG, разделы чуть плотнее */
+@media(max-width:480px){.topbar-brand{display:flex}.topbar-logo{width:28px;height:28px;font-size:11px}.topbar-in{flex-wrap:wrap;row-gap:0;padding:6px 0 0;min-height:0}.topbar-brand{order:0}.lang-switch{margin-left:auto}.topbar-nav{order:3;flex:none;width:100%;justify-content:space-between;overflow:visible;gap:8px;-webkit-mask-image:none;mask-image:none;padding-right:0}.topbar-nav a{font-size:12.5px;letter-spacing:.02em}}
+@media(max-width:340px){.topbar-nav a{font-size:11.5px;letter-spacing:0}}

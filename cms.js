@@ -24,7 +24,7 @@ function applySiteContent(c){
  $('.profile-presence')?.remove();const presence=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};$('.sidebar>h2').textContent=presence.title;$('.sidebar>h2').className='presence-'+presence.state;$('.playing').textContent=presence.line;
  
  const friends=$('.friends');friends.replaceChildren();for(const f of c.friends){const row=el('div','','person '+f.state),body=el('div'),ava=el('i');if(f.avatar){const img=el('img');img.src=f.avatar;img.alt='';img.loading='lazy';ava.append(img)}const sm=el('small',f.status);sm.title=f.status;body.append(el('b',f.name),sm);row.append(ava,body);if(f.card){row._f=f;row.classList.add('has-card');row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-expanded','false');row.setAttribute('aria-label',f.name+(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?' — profile':' — профиль'))}friends.append(row)}$('.sidebar h3 span').textContent=c.friends.length;
- catalogData.splice(0,catalogData.length,...c.projects);renderCmsCatalog();
+ catalogData.splice(0,catalogData.length,...c.projects);renderCmsCatalog(window.__projectsFilter||'all');
  {const m=location.hash.match(/^#app\/([a-z0-9-]+)$/);if(m)renderAppPage(m[1])}
  const showcase=$('#cms-projects');showcase.replaceChildren();const shown=c.projects.filter(p=>p.kind!=='game');
  const openProject=openProjectWindow;
@@ -59,7 +59,7 @@ function renderAppPage(slug){const P=siteContent?.projects||[],p=P.find(x=>proje
  const w=$('[data-screen="app"]'),img=(src,cls)=>{const i=el('img','',cls);i.src=src;i.alt='';i.loading='lazy';return i};
  document.title=p.name+' · Zakhar Garmash';w.querySelector('.sw-crumb-kind').textContent=p.kind==='game'?'Игры':'Приложения';
  // «Диковины»/«Забавы» в хлебных крошках ведут в Рукоблудие с этим же фильтром
- w.querySelector('.sw-crumb-kind').onclick=()=>{const k=p.kind==='game'?'game':'app';setTimeout(()=>document.querySelector('.catalog-tabs [data-filter="'+k+'"]')?.click(),0)};w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
+ {const ck=w.querySelector('.sw-crumb-kind');ck.onclick=null;ck.href=p.kind==='game'?'#projects/games':'#projects/apps';/* в английском раздел «Витрина» и так зовётся Apps — не повторяем одно слово дважды */const T=typeof tr==='function'?x=>tr(x):x=>x,same=SITE_LANG==='en'&&p.kind!=='game'&&T('Витрина')===T('Приложения');ck.hidden=same;ck.previousElementSibling.hidden=same}w.querySelector('.sw-crumb-name').textContent=p.name;w.querySelector('.sw-title').textContent=p.name;
  const shots=[p.shot,p.shot2,p.shot3,p.shot4,p.shotLeft,p.shotRight].filter((x,i,a)=>x&&a.indexOf(x)===i),stage=w.querySelector('.sw-stage'),thumbs=w.querySelector('.sw-thumbs');
  // приложение для телефона: высокие экраны лентой (как в Google Play и App Store), у игр — широкий кадр и миниатюры, как в Стиме
  const demo=!!APP_DEMOS[p.page];w.classList.toggle('is-compact',demo&&!!w.querySelector('.sw-name'));/* страница приложения в два экрана: имя и значок в правой колонке, «Ранний доступ» и языки внизу её, без «Особенностей» и требований */{const nm=w.querySelector('.sw-name-icon'),nt=w.querySelector('.sw-name-text'),ft=w.querySelector('.sw-foot'),lb=w.querySelector('.sw-langs-box');/* старая разметка из кэша браузера не ломает страницу */if(nm){nm.hidden=!p.icon;if(p.icon)nm.src=p.icon}if(nt)nt.textContent=p.name;if(lb&&ft){if(demo)ft.append(lb);else w.querySelector('.sw-traits-box')?.after(lb)}}stage.classList.toggle('is-strip',!demo&&p.kind!=='game'&&shots.length>0);stage.classList.toggle('is-demo',demo);
@@ -115,7 +115,10 @@ window.__renderApp=renderAppPage;
 function renderCmsCatalog(filter='all'){
  const catalog=$('#catalog');catalog.replaceChildren();for(const p of catalogData.filter(p=>filter==='all'||p.kind===filter)){const row=el('article','','catalog-item'),icon=el('span','','catalog-icon');if(p.icon){const img=el('img');img.src=p.icon;img.alt='';img.loading='lazy';icon.append(img)}const body=el('div');body.append(el('h3',p.name),el('p',p.description),el('span',p.kind==='game'?'Игра':'Приложение','tag'),el('span',p.status,'tag'));row.append(icon,body);row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Открыть «'+p.name+'»');row.onclick=()=>openProjectWindow(p);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProjectWindow(p)}};catalog.append(row)}
 }
-document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));renderCmsCatalog(button.dataset.filter)});
+/* вкладка «Проектов» живёт в адресе: #projects, #projects/apps, #projects/games — её можно прислать ссылкой, а крошка «Приложения» ведёт сюда */
+const FILTER_HASH={all:'#projects',app:'#projects/apps',game:'#projects/games'};
+window.__applyProjectsFilter=()=>{const f=window.__projectsFilter||'all';document.querySelectorAll('[data-filter]').forEach(item=>item.setAttribute('aria-pressed',String(item.dataset.filter===f)));if(siteContent)renderCmsCatalog(f)};
+document.querySelectorAll('[data-filter]').forEach(button=>button.onclick=()=>{const h=FILTER_HASH[button.dataset.filter]||'#projects';if(location.hash!==h)history.replaceState(null,'',h);window.__projectsFilter=button.dataset.filter;window.__applyProjectsFilter()});
 let cmsEditorPromise;
 const originalSyncSession=syncSession;
 syncSession=async function(){await originalSyncSession();if(session.authenticated){if(!cmsEditorPromise)cmsEditorPromise=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='cms-admin.js';s.onload=resolve;s.onerror=()=>{cmsEditorPromise=null;reject(new Error('Редактор не загрузился. Откройте управление ещё раз.'))};document.body.append(s)});await cmsEditorPromise;await window.loadSiteEditor()}};
