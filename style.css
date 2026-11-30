@@ -1222,3 +1222,27 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 .vk-zz{position:absolute;right:14%;top:6%;font:700 clamp(14px,3.4vh,24px)/1 'Russo',Arial,sans-serif;color:#dfe6ff;opacity:0;transition:opacity .4s;text-shadow:0 2px 0 #0008}
 .vk-shot[data-doze="1"] .vk-zz{opacity:.85;animation:vk-zz 2.4s steps(3) infinite}
 @keyframes vk-zz{0%{translate:0 0}100%{translate:0 -12px}}
+
+/* Главная: шкаф, ружьё и лампа откликаются на нажатие — дверца чуть отходит, ружьё качается, лампа покачивается */
+.sc-u,.sc-hit{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat;background-size:100% 100%}
+.sc-hit{border:0;padding:0;margin:0;background-color:transparent;cursor:pointer;pointer-events:auto}
+@media(hover:hover){.sc-hit:hover{filter:brightness(1.3)}}
+.sc-door,.sc-door-u{left:12cqw;top:27.824cqh;width:5.647cqw;height:62.552cqh}
+.sc-door-u{background:#0b0706}
+.sc-door{background-image:url(assets/sc-door-d514280f50.png);transform-origin:100% 50%}
+.sc-gun,.sc-gun-u{left:.824cqw;top:52.929cqh;width:7.765cqw;height:43.096cqh}
+.sc-gun-u{background-image:url(assets/sc-gun-u-1dd5262d31.png)}
+.sc-gun{background-image:url(assets/sc-gun-fc46683489.png);transform-origin:74.24% 98.06%}
+.sc-lamp,.sc-lamp-u{left:87.294cqw;top:0;width:9.176cqw;height:13.389cqh}
+.sc-lamp-u{background-image:url(assets/sc-lamp-u-0fb78e6d64.png)}
+.sc-lamp{background-image:url(assets/sc-lamp-acb08e1ec3.png);transform-origin:49.36% 0}
+.sc-door.is-push{animation:sc-door .7s ease-out}
+.sc-gun.is-push{animation:sc-gun .75s ease-out}
+.sc-lamp.is-push{animation:sc-lamp 2.4s ease-in-out}
+.scene.lamp-swing .light-lamp{transform-origin:57.88% 0;animation:sc-lamp 2.4s ease-in-out,lamp-flicker 7s linear infinite}
+@keyframes sc-door{0%{transform:scaleX(1)}25%{transform:scaleX(.955)}50%{transform:scaleX(1)}70%{transform:scaleX(.982)}100%{transform:scaleX(1)}}
+@keyframes sc-gun{0%{transform:rotate(0)}25%{transform:rotate(-1.6deg)}55%{transform:rotate(.7deg)}80%{transform:rotate(-.25deg)}100%{transform:rotate(0)}}
+@keyframes sc-lamp{0%{transform:rotate(0)}15%{transform:rotate(3deg)}35%{transform:rotate(-2.2deg)}55%{transform:rotate(1.4deg)}75%{transform:rotate(-.7deg)}90%{transform:rotate(.25deg)}100%{transform:rotate(0)}}
+/* пустые края главной пропускают нажатие к шкафу, ружью и лампе; сами блоки нажимаются как обычно */
+body:not(.inner-page) #site-main,body:not(.inner-page) #site-main>div{pointer-events:none}
+body:not(.inner-page) #site-main>div>*{pointer-events:auto}

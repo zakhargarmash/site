@@ -518,24 +518,25 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   const at=(f,ms)=>{const t=setTimeout(f,ms);tm.push(t);return t};
   const seq=(steps)=>{busy++;let t=0;for(const[ms,f]of steps){at(f,t);t+=ms}at(()=>{busy--},t);return t};
   const set=(o)=>{if('e'in o)e=o.e;if('br'in o)br=o.br;if('nod'in o)shot.dataset.nod=o.nod;draw()};
-  const blink=()=>{if(!on)return;if(!busy&&!dozing&&e===0)seq([[60,()=>set({e:1})],[90,()=>set({e:2})],[60,()=>set({e:1})],[0,()=>set({e:0})]]);at(blink,2200+Math.random()*3800)};
-  const breathe=()=>{if(!on)return;const k=dozing?2:1;shot.dataset.up=1;at(()=>{shot.dataset.up=2},350*k);at(()=>{s=1;draw()},700*k);at(()=>{shot.dataset.up=1},1700*k);at(()=>{shot.dataset.up=0;s=0;draw()},2000*k);at(()=>{s=2;draw()},2600*k);at(()=>{s=0;draw()},3200*k);at(breathe,3900*k)};
+  const blink=()=>{if(!on)return;if(!busy&&!dozing&&e===0)seq([[60,()=>set({e:1})],[90,()=>set({e:2})],[60,()=>set({e:1})],[0,()=>set({e:0})]]);at(blink,3200+Math.random()*3800)};
+  const breathe=()=>{if(!on)return;const k=dozing?2:1.25;shot.dataset.up=1;at(()=>{shot.dataset.up=2},350*k);at(()=>{s=1;draw()},700*k);at(()=>{shot.dataset.up=1},1700*k);at(()=>{shot.dataset.up=0;s=0;draw()},2000*k);at(()=>{s=2;draw()},2600*k);at(()=>{s=0;draw()},3200*k);at(breathe,3900*k)};
   // сценки, пока дед молчит
   const ACTS={
-   left:()=>seq([[900,()=>set({e:3})],[0,()=>set({e:0})]]),
-   right:()=>seq([[900,()=>set({e:4})],[0,()=>set({e:0})]]),
-   shifty:()=>seq([[500,()=>set({e:3})],[500,()=>set({e:4})],[300,()=>set({e:3})],[0,()=>set({e:0})]]),
-   brow:()=>seq([[700,()=>set({br:1})],[0,()=>set({br:0})]]),
-   squint:()=>seq([[1200,()=>set({e:1,br:2})],[0,()=>set({e:0,br:0})]]),
-   nod:()=>seq([[160,()=>set({nod:1})],[220,()=>set({nod:2})],[160,()=>set({nod:1})],[0,()=>set({nod:0})]]),
-   hmm:()=>seq([[500,()=>set({br:2})],[700,()=>set({e:4,br:2})],[0,()=>set({e:0,br:0})]])};
-  const idle=()=>{if(!on)return;if(!talking&&!busy&&!dozing){if(performance.now()-lastAct>15000){doze();}else{const k=Object.keys(ACTS).filter(x=>x!=='nod');ACTS[k[Math.floor(Math.random()*k.length)]]()}}idleT=at(idle,2600+Math.random()*3000)};
+   left:()=>seq([[1600,()=>set({e:3})],[0,()=>set({e:0})]]),
+   right:()=>seq([[1600,()=>set({e:4})],[0,()=>set({e:0})]]),
+   shifty:()=>seq([[900,()=>set({e:3})],[900,()=>set({e:4})],[0,()=>set({e:0})]]),
+   brow:()=>seq([[1100,()=>set({br:1})],[0,()=>set({br:0})]]),
+   squint:()=>seq([[1600,()=>set({e:1,br:2})],[0,()=>set({e:0,br:0})]]),
+   nod:()=>seq([[260,()=>set({nod:1})],[0,()=>set({nod:0})]]),
+   hmm:()=>seq([[900,()=>set({br:2})],[1200,()=>set({e:4,br:2})],[0,()=>set({e:0,br:0})]]),
+   rest:()=>seq([[2200,()=>set({e:1})],[0,()=>set({e:0})]])};
+  const idle=()=>{if(!on)return;if(!talking&&!busy&&!dozing){if(performance.now()-lastAct>22000){doze();}else{const k=['left','right','rest','rest','brow','hmm','left','right'];ACTS[k[Math.floor(Math.random()*k.length)]]()}}idleT=at(idle,5500+Math.random()*5000)};
   // задремал: глаза закрываются, голова клонится, дыхание медленнее; просыпается от движения мыши или нажатия
   const doze=()=>{dozing=true;busy++;set({e:1});at(()=>set({e:2,nod:1}),500);at(()=>{shot.dataset.doze=1},1200)};
   const wake=()=>{lastAct=performance.now();if(!dozing)return;dozing=false;busy--;shot.dataset.doze=0;seq([[700,()=>set({e:0,br:1,nod:0})],[0,()=>set({br:0})]])};
   // свеча слева: свет на лице дрожит
   const flick=()=>{if(!on)return;light.style.opacity=(.45+Math.random()*.35).toFixed(2);at(flick,90+Math.random()*170)};
-  const mouth=()=>{if(!talking||!on)return;m=m?0:(Math.random()<.55?1:2);draw();mt=setTimeout(mouth,m?150+Math.random()*80:90+Math.random()*60)};
+  const mouth=()=>{if(!talking||!on)return;m=m?0:(Math.random()<.55?1:2);draw();mt=setTimeout(mouth,m?180+Math.random()*90:120+Math.random()*80)};
   ['pointermove','keydown','pointerdown'].forEach(t=>dlg.addEventListener(t,wake));
   return{start(){on=true;e=br=m=s=0;busy=0;dozing=false;lastAct=performance.now();shot.dataset.up=0;shot.dataset.nod=0;shot.dataset.doze=0;draw();at(blink,1500);at(breathe,400);at(idle,3000);flick()},
    stop(){on=false;tm.forEach(clearTimeout);tm=[];clearTimeout(mt);talking=false;dozing=false;m=0;draw()},
@@ -555,3 +556,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});dlg.addEventListener('close',()=>{if(look)turn(0)});
  addEventListener('hashchange',()=>{if(dlg.open)close()});addEventListener('resize',()=>{if(dlg.open){const t=line.textContent;reserve();line.textContent=t}})})();
+
+// главная: нажатие на шкаф, ружьё и лампу — лёгкий толчок и обратно
+(()=>{const scene=document.querySelector('.scene');if(!scene)return;
+ scene.querySelectorAll('.sc-hit').forEach(b=>b.addEventListener('click',()=>{b.classList.remove('is-push');void b.offsetWidth;b.classList.add('is-push');
+  if(b.classList.contains('sc-lamp')){scene.classList.remove('lamp-swing');void scene.offsetWidth;scene.classList.add('lamp-swing')}}));
+ scene.addEventListener('animationend',e=>{if(e.animationName.startsWith('sc-')){e.target.classList.remove('is-push');if(e.animationName==='sc-lamp')scene.classList.remove('lamp-swing')}})})();
