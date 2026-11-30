@@ -513,22 +513,26 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   more:"Дай мудрость",bye:"Бывай, дед",byeT:"Ступай. Дверь сам найдёшь: она там же, где была, когда ты пришёл.",
   W:["Мне триста лет, отрок. Из них двести девяносто девять я был черновиком.","Нарисовали меня серым, потом раскрасили. Теперь вот глаза одинаковые. Радуюсь, как дитё.","Отрок, чего ты на меня так долго смотришь? Записки — там, левее. Левее, говорю.","Свечу не задувай. Задуешь — мастер дорисует, а мне сидеть в темноте до следующего обновления.","Обновишь страницу — дед скажет то же самое. Сие не старость. Сие код.","На узком экране я под записками прячусь. Не ищи. Надо будет — сам выйду.","Не возжелай лешего, отрок: ярлык дуболожца местного не стоит дупла древесного."]};
  // крупный план: e — глаза (0 открыты, 1 прикрыты, 2 закрыты), m — рот (0..2), s — борода (0, вправо, влево), up — вдох
- const head=dlg.querySelector('.vk-phead'),por=(()=>{let e=0,m=0,s=0,talking=false,on=false,tm=[],last=0;
+ const head=dlg.querySelector('.vk-phead'),por=(()=>{let e=0,m=0,s=0,talking=false,on=false,tm=[],mt=0;
+  const mouth=()=>{if(!talking||!on)return;m=m?0:(Math.random()<.55?1:2);draw();mt=setTimeout(mouth,m?150+Math.random()*80:90+Math.random()*60)};
   const draw=()=>{head.style.backgroundPositionX=((e*9+m*3+s)/26*100)+'%'};
   const at=(f,ms)=>tm.push(setTimeout(f,ms));
   const blink=()=>{if(!on)return;e=1;draw();at(()=>{e=2;draw()},60);at(()=>{e=1;draw()},150);at(()=>{e=0;draw()},210);at(blink,2200+Math.random()*3800)};
   const breathe=()=>{if(!on)return;shot.dataset.up=1;at(()=>{shot.dataset.up=2},350);at(()=>{s=1;draw()},700);at(()=>{shot.dataset.up=1},1700);at(()=>{shot.dataset.up=0;s=0;draw()},2000);at(()=>{s=2;draw()},2600);at(()=>{s=0;draw()},3200);at(breathe,3900)};
   return{start(){on=true;e=m=s=0;shot.dataset.up=0;draw();at(blink,1500);at(breathe,400)},
-   stop(){on=false;tm.forEach(clearTimeout);tm=[];m=0;draw()},
-   talk(v){talking=v;if(!v){m=0;draw()}},
-   chr(ch){if(!talking||!on)return;const now=performance.now();if(/[\s.,!?—:;«»…]/.test(ch||'')){m=0;draw();return}if(now-last<90)return;last=now;m=m===0?(Math.random()<.6?1:2):m===2?1:(Math.random()<.5?0:2);draw()}}})();
+   stop(){on=false;tm.forEach(clearTimeout);tm=[];clearTimeout(mt);m=0;draw()},
+   talk(v){talking=v;clearTimeout(mt);if(v){mouth()}else{m=0;draw()}},
+   hold(ms){clearTimeout(mt);m=0;draw();mt=setTimeout(mouth,ms)}}})();
  let w=Math.floor(Math.random()*L.W.length),typing=0;
- const say=t=>{clearInterval(typing);line.textContent='';let c=0;por.talk(true);typing=setInterval(()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.chr(ch);if(c>=t.length){clearInterval(typing);por.talk(false)}},34)};
+ const say=t=>{clearTimeout(typing);line.textContent='';let c=0;por.talk(true);
+  // речь деда: по букве раз в 55 мс, на запятых и точках — пауза, рот в паузе закрыт
+  const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);if(c>=t.length){por.talk(false);return}
+   const pause=/[.!?…]/.test(ch)?520:/[,—:;]/.test(ch)?260:0;if(pause){por.hold(pause)}typing=setTimeout(tick,55+pause)};tick()};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
- const menu=()=>{box.replaceChildren(...L.q.map(([q,a])=>btn(q,()=>say(a))),btn(L.more,()=>say(L.W[w=(w+1)%L.W.length]),true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,1600)}))};
+ const menu=()=>{box.replaceChildren(...L.q.map(([q,a])=>btn(q,()=>say(a))),btn(L.more,()=>say(L.W[w=(w+1)%L.W.length]),true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,L.byeT.length*60+1800)}))};
  const reserve=()=>{const p=line.parentElement;p.style.minHeight='';let m=0;for(const t of [L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W]){line.textContent=t;m=Math.max(m,p.offsetHeight)}line.textContent='';p.style.minHeight=m+'px'};
  const open=()=>{if(dlg.open)return;turn(1);dlg.showModal();por.start();menu();reserve();say(L.hi);box.querySelector('button')?.focus()};
- const close=()=>{clearInterval(typing);por.stop();if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
+ const close=()=>{clearTimeout(typing);por.stop();if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});dlg.addEventListener('close',()=>{if(look)turn(0)});
  addEventListener('hashchange',()=>{if(dlg.open)close()});addEventListener('resize',()=>{if(dlg.open){const t=line.textContent;reserve();line.textContent=t}})})();
