@@ -493,7 +493,11 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 (()=>{const vk=document.querySelector('.gl-vk'),fl=document.querySelector('.gl-flame'),hit=document.querySelector('.gl-hit'),dlg=document.getElementById('vk-view');if(!vk||!hit||!dlg)return;
  const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',shot=dlg.querySelector('.vk-shot'),line=dlg.querySelector('.vk-line span'),box=dlg.querySelector('.vk-choices');
  const T=[[0,900],[2,500],[4,1100],[2,400],[0,500],[3,700],[0,500],[1,1100],[0,300],[5,110],[0,700],[6,1400],[7,1100],[8,110],[6,600],[0,800],[2,500],[4,1000],[2,400],[0,600],[3,700]];
- let k=0;const step=()=>{const[f,ms]=T[k];vk.dataset.f=f;if(dlg.open)shot.dataset.f=f;k=(k+1)%T.length;setTimeout(step,ms)};step();
+ let k=0,look=0,lt=0;const setF=f=>{vk.dataset.f=f;shot.dataset.f=f};
+ // пока с ним говорят — чуть поворачивает голову и смотрит на зрителя, изредка моргает
+ const step=()=>{if(look){setTimeout(step,200);return}const[f,ms]=T[k];setF(f);k=(k+1)%T.length;setTimeout(step,ms)};step();
+ const gaze=()=>{if(!look)return;setF(10);lt=setTimeout(()=>{if(look)setF(9);lt=setTimeout(gaze,2500+Math.random()*2500)},110)};
+ const turn=on=>{clearTimeout(lt);look=on?1:0;setF(11);lt=setTimeout(()=>{if(on){setF(9);lt=setTimeout(gaze,2500)}else{k=0;setF(0)}},140)};
  if(fl){const fs=[0,1,0,2,0,3,1,0];let n=0;const flick=()=>{fl.dataset.f=fs[n=(n+1)%fs.length];setTimeout(flick,90+Math.random()*160)};flick()}
  const L=EN?{
   hi:"Be well, youth. Sit, since thou camest: standing in a hut brings a draught into the head. Ask while the candle burns.",
@@ -513,8 +517,8 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a])=>btn(q,()=>say(a))),btn(L.more,()=>say(L.W[w=(w+1)%L.W.length]),true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,1600)}))};
  const reserve=()=>{const p=line.parentElement;p.style.minHeight='';let m=0;for(const t of [L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W]){line.textContent=t;m=Math.max(m,p.offsetHeight)}line.textContent='';p.style.minHeight=m+'px'};
- const open=()=>{if(dlg.open)return;shot.dataset.f=vk.dataset.f||0;dlg.showModal();menu();reserve();say(L.hi);box.querySelector('button')?.focus()};
- const close=()=>{clearInterval(typing);if(dlg.open)dlg.close();hit.focus({preventScroll:true})};
+ const open=()=>{if(dlg.open)return;turn(1);dlg.showModal();menu();reserve();say(L.hi);box.querySelector('button')?.focus()};
+ const close=()=>{clearInterval(typing);if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
- dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});dlg.addEventListener('close',()=>{if(look)turn(0)});
  addEventListener('hashchange',()=>{if(dlg.open)close()});addEventListener('resize',()=>{if(dlg.open){const t=line.textContent;reserve();line.textContent=t}})})();
