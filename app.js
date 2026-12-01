@@ -440,7 +440,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const reserve=()=>{const keep=[vis.data,rest.textContent];txt.style.minHeight='';vis.data='';let h=0;for(const w of W){rest.textContent=w;h=Math.max(h,txt.offsetHeight)}vis.data=keep[0];rest.textContent=keep[1];txt.style.minHeight=h+'px'};
  const say=line=>{full=line;talking=true;busy=false;show(0);let k=0,mouth=0;
   const mt=()=>{if(!talking){setF(0);return}const r=Math.random();mouth=mouth?(r<.45?0:r<.75?3:4):(r<.5?4:3);setF(mouth);later(mt,80+Math.random()*70)};mt();
-  const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];show(k);later(step,/[.,!?…—]/.test(ch)?(ch===','?190:340):34)};step();
+  const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];show(k);later(step,/[.,!?…—]/.test(ch)?(ch===','?110:200):20)};step();
   puff(.55);spr.animate([{translate:'0 0',rotate:'0deg'},{translate:'0 1.1%',rotate:'-.35deg',offset:.4},{translate:'0 0',rotate:'0deg'}],{duration:950,easing:'ease-in-out'})};
  const next=()=>{if(talking){stopAll();talking=false;show(full.length);setF(0);later(blink,1500);later(idle,5000);return}i=(i+1)%W.length;stopAll();say(W[i]);later(blink,2600);later(idle,7000)};
  // снег: дальний слой за дубом, ближний перед ним; при реплике с кроны осыпается снег
@@ -545,11 +545,11 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
    hold(ms){clearTimeout(mt);m=0;draw();mt=setTimeout(mouth,ms)}}})();
  let w=Math.floor(Math.random()*L.W.length),typing=0,after='';
  const say=t=>{clearTimeout(typing);line.textContent='';let c=0;por.talk(true);
-  // речь деда: по букве раз в 55 мс, на запятых и точках — пауза, рот в паузе закрыт
+  // речь деда: по букве раз в 26 мс (рот ходит в своём спокойном ритме), на запятых и точках — пауза, рот в паузе закрыт
   const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);if(c>=t.length){por.talk(false);if(after){const a=after;after='';setTimeout(()=>por.act(a),250)}return}
-   const pause=/[.!?…]/.test(ch)?520:/[,—:;]/.test(ch)?260:0;if(pause){por.hold(pause)}typing=setTimeout(tick,55+pause)};tick()};
+   const pause=/[.!?…]/.test(ch)?300:/[,—:;]/.test(ch)?150:0;if(pause){por.hold(pause)}typing=setTimeout(tick,26+pause)};tick()};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
- const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===2?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after='squint'},true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,L.byeT.length*60+1800)}))};
+ const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===2?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after='squint'},true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,L.byeT.length*30+1600)}))};
  const reserve=()=>{const p=line.parentElement;p.style.minHeight='';let m=0;for(const t of [L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W]){line.textContent=t;m=Math.max(m,p.offsetHeight)}line.textContent='';p.style.minHeight=m+'px'};
  const open=()=>{if(dlg.open)return;turn(1);dlg.showModal();por.start();menu();reserve();say(L.hi);box.querySelector('button')?.focus()};
  const close=()=>{clearTimeout(typing);por.stop();if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
