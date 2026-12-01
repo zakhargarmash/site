@@ -396,9 +396,16 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const fmt=n=>Number(n).toLocaleString(loc,{maximumFractionDigits:2});
  function build(f){const c=f.card,box=mk('div','fcard '+f.state);box.id='fcard';box.setAttribute('role','dialog');box.setAttribute('aria-label',f.name);
   const top=mk('div','fcard-top'),img=mk('img');img.src=f.avatar||'';img.alt='';const who=mk('div','fcard-who'),nm=mk('div','fcard-name');nm.append(mk('b','',f.name),mk('span','fcard-lvl',String(c.lvl)));who.append(nm,mk('div','fcard-status',f.status));top.append(img,who);
-  const body=mk('div','fcard-body');body.append(mk('p','fcard-bio',c.bio));
-  if(c.games?.length){body.append(mk('div','fcard-h',L('Последняя забава','Recently played')));for(const g of c.games){const r=mk('div','fcard-game'),ic=mk('span','fcard-gi',g.t.slice(0,1)),tx=mk('div');tx.append(mk('div','fcard-gt',g.t));if(g.h!=null)tx.append(mk('div','fcard-gh',EN?fmt(g.h)+' hrs on record':fmt(g.h)+' ч в игре'));if(g.n)tx.append(mk('div','fcard-gn',g.n));r.append(ic,tx);body.append(r)}}
-  if(c.ach?.length){body.append(mk('div','fcard-h',L('Грамота','Achievement')));for(const x of c.ach){const r=mk('div','fcard-ach');r.append(mk('b','',x.t));body.append(r)}}
+  const body=mk('div','fcard-body');
+  // у каждого свой набор блоков, как витрины в Стиме
+  const HEAD={last:L('Последняя забава','Recently played'),fav:L('Любимая игра','Favorite game'),review:L('Рецензия','Review'),badge:L('Значок','Badge'),rare:L('Редкий значок','Rare badge'),items:L('Витрина предметов','Item showcase')};
+  for(const b of c.blocks||[]){
+   if(b.k==='bio')body.append(mk('p','fcard-bio',b.t));
+   else if(b.k==='quote')body.append(mk('p','fcard-quote','«'+b.t+'»'));
+   else if(b.k==='meta')body.append(mk('div','fcard-meta',b.t));
+   else if(b.k==='game'){body.append(mk('div','fcard-h',HEAD[b.h]||HEAD.last));const r=mk('div','fcard-game'),ic=mk('span','fcard-gi',b.t.slice(0,1)),tx=mk('div');tx.append(mk('div','fcard-gt',b.t));if(b.hrs)tx.append(mk('div','fcard-gh',(b.h==='review'?'👎 '+L('Не рекомендую · ','Not recommended · '):'')+b.hrs));if(b.n)tx.append(mk('div',b.h==='review'?'fcard-rv':'fcard-gn',b.n));r.append(ic,tx);body.append(r)}
+   else if(b.k==='badge'){body.append(mk('div','fcard-h',HEAD[b.h]||HEAD.badge));const r=mk('div','fcard-ach'),ic=mk('span','fcard-bi','★'),tx=mk('div');tx.append(mk('b','',b.t));if(b.sub)tx.append(mk('div','fcard-gn',b.sub));r.append(ic,tx);body.append(r)}
+   else if(b.k==='items'){body.append(mk('div','fcard-h',HEAD.items));const g=mk('div','fcard-items');for(const x of b.list)g.append(mk('div','',x));body.append(g)}}
   const foot=mk('div','fcard-from',c.door?L('Стучится в дверь в «Заперто»','Knocks on the door in Zaperto'):L('Гость избы','Guest of the hut'));body.append(foot);
   {const a=mk('a','fcard-btn',L('Следить за «Заперто»','Follow Zaperto'));a.href='https://t.me/makimaidinaxyu';a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
   box.append(top,body);box.addEventListener('mouseenter',()=>clearTimeout(tHide));box.addEventListener('mouseleave',()=>{if(!pinned)hideSoon()});return box}
