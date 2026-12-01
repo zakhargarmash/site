@@ -93,5 +93,5 @@ test('юродивые: у каждого мини-профиль, Монетч�
   assert.ok(c.friends.length>0);for(const fr of c.friends){assert.ok(fr.card,'нет карточки у '+fr.name);assert.ok(fr.card.bio&&fr.card.games.length&&fr.card.ach.length)}}
  const {friendCard,FRIEND_CARD_NAMES}=await import('./friend-cards.mjs');
  assert.ok(!FRIEND_CARD_NAMES.includes('Монетчик'));
- for(const n of FRIEND_CARD_NAMES)for(const l of ['ru','en']){const c=friendCard(n,l);assert.ok(c.bio&&c.games.every(g=>g.t)&&c.ach.every(a=>a.t&&typeof a.p==='number'),n+' '+l)}
+ for(const n of FRIEND_CARD_NAMES)for(const l of ['ru','en']){const c=friendCard(n,l);assert.ok(c.bio&&c.games.every(g=>g.t)&&c.games.length===1&&c.ach.length===1&&c.ach.every(a=>a.t),n+' '+l)}
 });
