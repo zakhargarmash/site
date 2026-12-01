@@ -564,6 +564,5 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 
 // главная: нажатие на шкаф, ружьё и лампу — лёгкий толчок и обратно
 (()=>{const scene=document.querySelector('.scene');if(!scene)return;
- scene.querySelectorAll('.sc-hit').forEach(b=>b.addEventListener('click',()=>{b.classList.remove('is-push');void b.offsetWidth;b.classList.add('is-push');
-  if(b.classList.contains('sc-lamp')){scene.classList.remove('lamp-swing');void scene.offsetWidth;scene.classList.add('lamp-swing')}}));
- scene.addEventListener('animationend',e=>{if(e.animationName.startsWith('sc-')){e.target.classList.remove('is-push');if(e.animationName==='sc-lamp')scene.classList.remove('lamp-swing')}})})();
+ scene.querySelectorAll('.sc-hit').forEach(b=>b.addEventListener('click',()=>{b.classList.remove('is-push');void b.offsetWidth;b.classList.add('is-push');}));
+ scene.addEventListener('animationend',e=>{if(e.animationName.startsWith('sc-'))e.target.classList.remove('is-push')})})();

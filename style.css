@@ -1238,7 +1238,6 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 .sc-door.is-push{animation:sc-door .7s ease-out}
 .sc-gun.is-push{animation:sc-gun .8s}
 .sc-lamp.is-push{animation:sc-lamp 2.4s ease-in-out}
-.scene.lamp-swing .light-lamp{transform-origin:57.88% 0;animation:sc-lamp 2.4s ease-in-out,lamp-flicker 7s linear infinite}
 @keyframes sc-door{0%{transform:scaleX(1)}25%{transform:scaleX(.955)}50%{transform:scaleX(1)}70%{transform:scaleX(.982)}100%{transform:scaleX(1)}}
 @keyframes sc-gun{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}30%{transform:translateY(-2.6%) rotate(-1.1deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}55%{transform:none;animation-timing-function:ease-out}68%{transform:translateY(-.6%) rotate(.3deg);animation-timing-function:ease-in}80%{transform:none}88%{transform:translateY(-.15%)}100%{transform:none}}
 @keyframes sc-lamp{0%{transform:rotate(0)}15%{transform:rotate(3deg)}35%{transform:rotate(-2.2deg)}55%{transform:rotate(1.4deg)}75%{transform:rotate(-.7deg)}90%{transform:rotate(.25deg)}100%{transform:rotate(0)}}
