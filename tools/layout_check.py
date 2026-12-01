@@ -21,6 +21,7 @@
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
+  R17 Главная: шкаф, ружьё и лампа, если видны на экране ниже шапки, нажимаются (их не перекрывает пустой блок), нажатие запускает толчок.
   R16 Виктор Корнеплод в «Записках»: на ширине больше 760 px виден целиком в окне, пустые блоки страницы его не перекрывают (под настоящими записками прячется), нажатие открывает разговор с вариантами; ответ не сдвигает кнопки.
   R14 страницы приложений с роликами (Pier, Дальше, Plait): старые и неизвестные ссылки не ломаются, карусель на месте, в центре один телефон целиком в блоке, подпись есть, без горизонтальной прокрутки.
   R13 окно «Проектов» с Мудрым дубом: открывается, сцена и плашка целиком в окне, высота плашки не меняется при смене реплик, Esc закрывает, без ошибок.
@@ -157,6 +158,15 @@ def apps_check(pg, lang):
     pg.goto(base + '#projects', wait_until='load'); pg.wait_for_timeout(1000)
     pg.click('[data-filter="app"]'); pg.wait_for_timeout(300)
     if not pg.url.endswith('#projects/apps'): bad.append('R15 вкладка «Приложения» не пишется в адрес')
+    # R17 предметы главной
+    pg.goto(base, wait_until='load'); pg.wait_for_timeout(900)
+    rs = pg.evaluate("""[...document.querySelectorAll('.sc-hit')].map(b=>{const r=b.getBoundingClientRect();const hb=document.querySelector('.topbar')?.getBoundingClientRect().bottom||0;const t=Math.max(r.top,hb),bt=Math.min(r.bottom,innerHeight);const x=r.left+r.width*.5,y=(t+bt)/2;const vis=bt-t>8&&x>0&&x<innerWidth&&getComputedStyle(b).display!=='none';const e=vis?document.elementFromPoint(x,y):null;return{n:b.className.split(' ')[1],vis,top:e===b,by:e?(e.tagName+'.'+String(e.className).slice(0,30)+'#'+e.id):'',card:!!e?.closest('.panel,.card,a,button,section>*:not(div)')}})""")
+    for r in rs:
+        if r['vis'] and not r['top'] and not r['card']: bad.append(f"R17 {r['n']} перекрыт пустым блоком {r['by']}")
+    vis = [r['n'] for r in rs if r['vis'] and r['top']]
+    if vis:
+        pg.click('.' + vis[0]); pg.wait_for_timeout(120)
+        if not pg.evaluate(f"document.querySelector('.{vis[0]}').classList.contains('is-push')"): bad.append(f"R17 {vis[0]} не толкается")
     # R16 Виктор Корнеплод
     pg.goto(base + '#blog', wait_until='load'); pg.wait_for_timeout(1000)
     v = pg.evaluate("(()=>{const h=document.querySelector('.gl-hit');if(!h)return{none:1};const r=h.getBoundingClientRect();const vis=getComputedStyle(h).display!=='none'&&r.width>0;const m=document.querySelector('[data-screen=blog] .blog-main, [data-screen=blog] .card, [data-screen=blog] section, [data-screen=blog]');const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{vis,inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0,vw:innerWidth,top:e===h,card:!!e?.closest('.panel,article,.page-layout')}})()")
