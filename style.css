@@ -1175,7 +1175,7 @@ footer{position:relative;z-index:2}
 @media(max-width:480px){.topbar-brand{display:flex}.topbar-logo{width:28px;height:28px;font-size:11px}.topbar-in{flex-wrap:wrap;row-gap:0;padding:6px 0 0;min-height:0}.topbar-brand{order:0}.lang-switch{margin-left:auto}.topbar-nav{order:3;flex:none;width:100%;justify-content:space-between;overflow:visible;gap:8px;-webkit-mask-image:none;mask-image:none;padding-right:0}.topbar-nav a{font-size:12.5px;letter-spacing:.02em}}
 @media(max-width:340px){.topbar-nav a{font-size:11.5px;letter-spacing:0}}
 
-/* Горница на «Записках»: Виктор Корнеплод у окна (пиксель 2, как фон), свеча на столе; нажатие — разговор */
+/* Горница в «Вестях»: Виктор Корнеплод у окна (пиксель 2, как фон), свеча на столе; нажатие — разговор */
 .gor-bg{display:none}
 body.screen-blog .gor-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 940))}
 @media(min-width:1101px){body.screen-blog .gor-bg{--W:calc(100vw * 1672 / 1680)}}
@@ -1206,7 +1206,7 @@ body.screen-blog .gor-bg{display:block;position:fixed;inset:0;pointer-events:non
 .vk-choices .peep-choice{min-height:44px;font-size:14px}
 .vk-choices .peep-choice:not(.primary){background:#2b1d12;border:1px solid #452c18;color:#efe3cf}
 @media(max-width:560px){.vk-choices{grid-template-columns:1fr}.vk-frame{height:min(40dvh,360px)}}
-/* пустые края «Записок» пропускают нажатие к Виктору; сами записки нажимаются как обычно */
+/* пустые края «Вестей» пропускают нажатие к Виктору; сами записки нажимаются как обычно */
 body.screen-blog main,body.screen-blog [data-screen=blog]{pointer-events:none}
 body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 
