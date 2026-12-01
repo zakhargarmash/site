@@ -448,7 +448,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const fit=()=>{const r=scene.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cw=Math.round(r.width*d);ch=Math.round(r.height*d);px=Math.max(1,Math.round(cw/420));for(const c of[cb,cf]){c.width=cw;c.height=ch}};
  const flake=(far,y)=>({x:Math.random(),y:y??Math.random(),s:far?1:1+Math.round(Math.random()*1.4),v:(far?.018:.05)+Math.random()*(far?.02:.05),w:Math.random()*6.28,a:far?.55+Math.random()*.3:.75+Math.random()*.25});
  for(let k=0;k<90;k++)back.push(flake(true));for(let k=0;k<26;k++)front.push(flake(false));
- function puff(n){for(let k=0;k<70*n;k++)bits.push({x:.3+Math.random()*.42,y:.04+Math.random()*.3,vx:(Math.random()-.5)*.03,vy:-.01+Math.random()*.02,s:1+Math.round(Math.random()),a:1,life:1.6+Math.random()*1.4})}
+ // снежные шапки на кроне (доли сцены): снег сыплется с них по всей ширине дуба, а не из одной точки
+ const CAPS=[0.631,0.171,0.488,0.086,0.679,0.08,0.58,0.038,0.494,0.101,0.7,0.086,0.308,0.473,0.577,0.16,0.685,0.346,0.775,0.282,0.772,0.271,0.332,0.388,0.688,0.048,0.395,0.224,0.479,-0.026,0.407,0.197,0.727,0.075,0.557,0.011,0.228,0.335,0.769,0.442,0.228,0.181,0.793,0.298,0.557,0.16,0.425,-0.021,0.344,0.399,0.745,0.075,0.359,0.117,0.365,0.123,0.775,0.181,0.455,0.091,0.778,0.266,0.24,0.431,0.566,0.155,0.64,0.176,0.251,0.309,0.467,0.08,0.243,0.436,0.766,0.186,0.784,0.426,0.718,0.293,0.652,0.431,0.467,0.261,0.793,0.309,0.299,0.197,0.61,0.006,0.35,0.404,0.772,0.16,0.646,0.043,0.551,0.027,0.383,0.101,0.311,0.064,0.482,0.086,0.47,0.075,0.476,0.054,0.395,-0.015,0.646,0.176,0.237,0.176,0.425,0.006,0.515,0.096,0.551,-0.042,0.362,0.112,0.616,0.016,0.625,0.006,0.664,0.431,0.625,0.186,0.41,-0.005,0.697,0.096,0.305,0.08,0.228,0.192,0.796,0.442,0.557,-0.026,0.548,0.032,0.527,0.001,0.607,0.192,0.311,0.208,0.769,0.277,0.607,0.001,0.763,0.256,0.395,0.208,0.757,0.271,0.473,0.064,0.398,0.197,0.512,-0.058,0.643,0.032,0.769,0.202,0.53,0.043,0.527,-0.037,0.545,-0.037,0.464,-0.01,0.751,0.42,0.751,0.112,0.682,0.054,0.814,0.325,0.476,-0.037,0.658,0.08,0.383,0.436,0.392,0.192,0.368,0.043,0.243,0.431,0.234,0.234,0.745,0.287,0.601,0.197,0.32,0.043,0.634,0.197,0.533,-0.042,0.64,0.027,0.646,0.367,0.64,0.001,0.763,0.224,0.311,0.08,0.652,0.054,0.407,-0.021,0.545,-0.021,0.625,-0.015,0.715,0.096,0.64,0.022,0.604,0.059,0.392,0.101,0.533,-0.005,0.398,0.213,0.631,-0.01,0.595,0.054,0.386,0.197,0.377,0.426,0.335,0.086,0.32,0.054,0.733,0.059,0.805,0.319,0.461,0.059,0.808,0.463,0.727,0.155,0.254,0.442,0.41,0.213,0.658,0.054,0.751,0.298,0.811,0.314,0.566,0.043,0.577,0.022,0.446,-0.053,0.79,0.415],cap=()=>{const k=Math.floor(Math.random()*CAPS.length/2)*2;return[CAPS[k],CAPS[k+1]]};
+ function puff(n){for(let k=0;k<70*n;k++){const[x,y]=cap();bits.push({x:x+(Math.random()-.5)*.012,y:y+(Math.random()-.5)*.01,vx:(Math.random()-.5)*.02,vy:Math.random()*.012,s:1+Math.round(Math.random()),a:1,life:1.6+Math.random()*1.4})}}
  let last=0;const tick=t=>{const dt=Math.min(.05,(t-(last||t))/1000);last=t;const gb=cb.getContext('2d'),gf=cf.getContext('2d');gb.clearRect(0,0,cw,ch);gf.clearRect(0,0,cw,ch);
   gust*=Math.pow(.6,dt);const wind=Math.sin(t/4200)*.012+gust;
   const draw=(g,arr,far)=>{g.fillStyle='#dbe7ff';for(const f of arr){f.y+=f.v*dt;f.w+=dt*(far?.8:1.3);f.x+=(wind+Math.sin(f.w)*(far?.004:.009))*dt*6;if(f.y>1.02){Object.assign(f,flake(far,-.02))}if(f.x<-.02)f.x+=1.04;if(f.x>1.02)f.x-=1.04;g.globalAlpha=f.a;f.y+=Math.abs(gust)*dt*(far?.3:.6);const s=f.s*px;g.fillRect(Math.round(f.x*cw/px)*px,Math.round(f.y*ch/px)*px,s,s)}};
@@ -460,7 +462,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const star=$('.oak-star'),cloud=$('.oak-cloud'),replay=(el,cls='is-on')=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
  const hold=(seq,done)=>{busy=true;let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}later(()=>{busy=false;if(!talking)setF(0);done&&done()},t)};
  const sway=(deg,ms,n=3)=>{const k=[];for(let j=0;j<=n*2;j++)k.push({rotate:(j%2?deg:-deg)*(1-j/(n*2))+'deg'});k[0].rotate=k[k.length-1].rotate='0deg';spr.animate(k,{duration:ms,easing:'ease-in-out'})};
- const clump=()=>{const x=.28+Math.random()*.46,y=.08+Math.random()*.25;for(let k=0;k<26;k++)bits.push({x:x+(Math.random()-.5)*.03,y:y+(Math.random()-.5)*.02,vx:(Math.random()-.5)*.01,vy:Math.random()*.01,s:1+Math.round(Math.random()*1.5),a:1,life:2.2+Math.random()})};
+ const clump=()=>{const[x,y]=cap();for(let k=0;k<26;k++)bits.push({x:x+(Math.random()-.5)*.03,y:y+(Math.random()-.5)*.02,vx:(Math.random()-.5)*.01,vy:Math.random()*.01,s:1+Math.round(Math.random()*1.5),a:1,life:2.2+Math.random()})};
  const ACTS=[
   [4,()=>{const a=Math.random()<.5?5:6;hold([[a,900+Math.random()*700],[0,250],[a===5?6:5,700],[0,0]])}],
   [2,()=>hold([[1,1300+Math.random()*900]])],
@@ -544,9 +546,10 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
    talk(v){talking=v;clearTimeout(mt);if(v){wake();mouth()}else{m=0;draw()}},
    hold(ms){clearTimeout(mt);m=0;draw();mt=setTimeout(mouth,ms)}}})();
  let w=Math.floor(Math.random()*L.W.length),typing=0,after='';
- const say=t=>{clearTimeout(typing);line.textContent='';let c=0;por.talk(true);
+ let cur='',busyT=false;
+ const say=t=>{clearTimeout(typing);cur=t;busyT=true;line.textContent='';let c=0;por.talk(true);
   // речь деда: по букве раз в 26 мс (рот ходит в своём спокойном ритме), на запятых и точках — пауза, рот в паузе закрыт
-  const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);if(c>=t.length){por.talk(false);if(after){const a=after;after='';setTimeout(()=>por.act(a),250)}return}
+  const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);if(c>=t.length){busyT=false;por.talk(false);if(after){const a=after;after='';setTimeout(()=>por.act(a),250)}return}
    const pause=/[.!?…]/.test(ch)?300:/[,—:;]/.test(ch)?150:0;if(pause){por.hold(pause)}typing=setTimeout(tick,26+pause)};tick()};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===2?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after='squint'},true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,L.byeT.length*30+1600)}))};
@@ -554,7 +557,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const open=()=>{if(dlg.open)return;turn(1);dlg.showModal();por.start();menu();reserve();say(L.hi);box.querySelector('button')?.focus()};
  const close=()=>{clearTimeout(typing);por.stop();if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
- dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});dlg.addEventListener('close',()=>{if(look)turn(0)});
+ dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});
+ const vkStep=e=>{e.stopPropagation();if(!dlg.open)return;if(busyT){clearTimeout(typing);busyT=false;line.textContent=cur;por.talk(false);if(after){const a=after;after='';setTimeout(()=>por.act(a),250)}}else{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after='squint'}};
+ dlg.querySelector('.vk-frame').addEventListener('click',vkStep);dlg.querySelector('.vk-line').addEventListener('click',vkStep);dlg.addEventListener('close',()=>{if(look)turn(0)});
  addEventListener('hashchange',()=>{if(dlg.open)close()});addEventListener('resize',()=>{if(dlg.open){const t=line.textContent;reserve();line.textContent=t}})})();
 
 // главная: нажатие на шкаф, ружьё и лампу — лёгкий толчок и обратно

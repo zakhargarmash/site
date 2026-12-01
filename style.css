@@ -1246,3 +1246,5 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 /* пустые края главной пропускают нажатие к шкафу, ружью и лампе; сами блоки нажимаются как обычно */
 body:not(.inner-page) #site-main,body:not(.inner-page) #site-main>div{pointer-events:none}
 body:not(.inner-page) #site-main>div>*{pointer-events:auto}
+
+.vk-frame,.vk-line{cursor:pointer}
