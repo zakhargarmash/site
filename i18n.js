@@ -6,9 +6,9 @@ const SITE_LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');l
 document.documentElement.lang=SITE_LANG;
 const EN={
 'Паръ':'Steamed',
-'Галерея':'Gallery','Рисунки появятся здесь.':'Drawings will appear here.','Пока ничего не нарисовано. Загляни позже.':'Nothing drawn yet. Check back later.',
+
 'Отзывы':'Reviews','Ранний доступ':'Early access','Языки':'Languages','Интерфейс':'Interface','Озвучка':'Audio','Особое предложение мастера. Действует всегда.':'A special offer from the master. Always on.','Заглянуть в глазок':'Look through the peephole','Глазок':'Peephole','Кликни или нажми Esc, чтобы отойти':'Click or press Esc to step away','тук… тук-тук':'knock… knock-knock','Скриншоты появятся позже':'Screenshots coming later','Google Play — скоро':'Google Play — soon','Очень положительные':'Very positive','В основном положительные':'Mostly positive','Смешанные':'Mixed','Крайне тревожные':'Overwhelmingly unsettling','Особенности':'Features','Документы':'Documents','Политика конфиденциальности':'Privacy policy','Условия использования':'Terms of use','← Все проекты':'← All projects','Дата выхода':'Release date','Разработчик':'Developer','Издатель':'Publisher','Он же':'Same guy','Метки':'Tags','Бесплатно':'Free','Скоро':'Soon','Об этом приложении':'About this app','Системные требования':'System requirements','Рекомендую':'Recommended','Не рекомендую':'Not recommended','Ещё от автора':'More from the developer','Скачать в':'Get it on','Путь':'Breadcrumbs','Открыть':'Open','Закрыть':'Close','Гость':'Guest',
-'К содержимому':'Skip to content','Разделы сайта':'Site sections','Профиль':'Profile','Витрина':'Apps','Блог':'Blog','Соцсети':'Social links','Почта':'Email',
+'К содержимому':'Skip to content','Разделы сайта':'Site sections','Профиль':'Profile','Витрина':'Apps','Блог':'News','Соцсети':'Social links','Почта':'Email',
 'Фото автора':'Author photo','Другие имена пользователя':'Other names','Другие имена пользователя:':'Other names:','Уровень':'Level',
 'Витрина приложений':'App Showcase','Друзья':'Friends','Узнать о релизе первым':'Be first to hear about releases','Новости в Telegram':'News on Telegram',
 'Комментарии':'Comments','Имя (можно не писать)':'Name (optional)','Аноним':'Anonymous','Задуть свечу':'Blow out the candle','Зажечь свечу':'Light the candle','Постучать в окно':'Knock on the window','Поговорить с Виктором Корнеплодом':'Talk to Viktor Korneplod','Виктор Корнеплод':'Viktor Korneplod','Кликни мимо или нажми Esc, чтобы отойти':'Click outside or press Esc to step away','Ещё мудрость':'More wisdom','Окно':'Window','Кликни мимо или нажми Esc, чтобы отойти от окна':'Click outside or press Esc to step away from the window','Отправишь — в окошко выглянет затворник':'Send it and the hermit peeks out of the hatch','Комментарий':'Comment','Напишите что-нибудь на стене…':'Write something on the wall…','Без имени вы будете':'Without a name you will be','Отправить':'Post',
@@ -17,7 +17,7 @@ const EN={
 '← На главную':'← Back to profile','Мои проекты':'My projects','Приложения, игры и то, что пока не помещается ни в одну категорию.':'Apps, games and things that don’t fit any category yet.',
 'Категории проектов':'Project categories','Все проекты':'All projects','Приложения':'Apps','Игры':'Games','Витрина проектов':'Project showcase','Делаю приложения, которые напоминают, пугают, учат и копят.':'I make apps that remind, scare, teach and save.',
 'СТАТУСЫ ПРОЕКТОВ':'PROJECT STATUSES','Концепт':'Concept','В разработке':'In development','Доступно':'Available','Скоро в Google Play':'Coming to Google Play','Дневник разработки':'Dev diary','Основная навигация':'Main navigation',
-'Разработка, обновления и мысли между делом.':'Development, updates and thoughts in between.','Последние записи':'Latest posts','Загрузка публикаций…':'Loading posts…','Пока нет публикаций.':'No posts yet.','О блоге':'About the blog',
+'Разработка, обновления и мысли между делом.':'Development, updates and thoughts in between.','Последние записи':'Latest posts','Загрузка публикаций…':'Loading posts…','Пока нет публикаций.':'No posts yet.','О блоге':'About the news',
 'Дневник разработки Zakhar Garmash.':'Zakhar Garmash’s dev diary.','Здесь появляются опубликованные автором записи.':'Published posts appear here.','Посмотреть проекты':'See projects','Все записи':'All posts','Такой избы нет':'No such hut','Ссылка ведёт в никуда: может, её переименовали, а может, леший унёс. Адрес:':'This link leads nowhere: maybe it was renamed, maybe the wood goblin took it. Address:','В профиль':'To profile','Запись':'Post','Загрузка записи…':'Loading post…',
 'Читать запись':'Read post','Запись недоступна':'Post unavailable','Запись':'Post','Запись не найдена или снята с публикации.':'Post not found or unpublished.','Запись не найдена.':'Post not found.',
 'Напишите что-нибудь…':'Write something…','После отправки комментарий проходит модерацию.':'Comments are moderated before they appear.','Автор':'Author','Приложения, игры и щитпостинг.':'Apps, games and shitposting.',
@@ -47,8 +47,8 @@ const EN={
 // Русская версия говорит по-старорусски: подменяем подписи интерфейса. Тексты, которые пишет автор, не трогаем.
 const SLAV={
 // навигация — простыми словами (её читают без подсказок вокруг); характер живёт в блоках и подписях
-'Витрина':'Проекты','Блог':'Записки','Галерея':'Рисунки',
-'Рисунки появятся здесь.':'Тут будут вырвиглазные художества.','Пока ничего не нарисовано. Загляни позже.':'Пока ничего не намалёвано. Загляни позже.',
+'Витрина':'Проекты','Блог':'Вести',
+
 'Витрина приложений':'Проекты','Витрина проектов':'Проекты','Мои проекты':'Проекты','МОИ ПРОЕКТЫ':'ПРОЕКТЫ','Посмотреть проекты':'Все проекты',
 'СТАТУСЫ ПРОЕКТОВ':'СОСТОЯНИЯ ПРОЕКТОВ',
 'Приложения, игры и то, что пока не помещается ни в одну категорию.':'Рукоблудие разной степени готовности: приложения, игры и то, чему пока и названия нет.',
@@ -66,7 +66,7 @@ const SLAV={
 
 
 
-'Последние записи':'Свежие записки','Все записи':'Все записки','Разработка, обновления и мысли между делом.':'Труды, обновы и думы промеж дел.','О блоге':'О записках','Дневник разработки':'Записки мастера','Читать запись':'Читать записку',
+'Последние записи':'Свежие вести','Все записи':'Все вести','Разработка, обновления и мысли между делом.':'Труды, обновы и думы промеж дел.','О блоге':'О вестях','Дневник разработки':'Вести мастера','Читать запись':'Читать весть',
 'Пока нет публикаций.':'Записок пока нет.','Публикаций пока нет.':'Записок пока нет.','Загрузка публикаций…':'Разворачиваем свитки…','Загрузка записи…':'Разворачиваем свиток…',
 
 'Отзывы':'Что люди бают','Дата выхода':'Явится на свет','Разработчик':'Мастер','Издатель':'Издатель','Он же':'Он же','Метки':'Приметы','Бесплатно':'Даром','Скоро':'Вскорости',

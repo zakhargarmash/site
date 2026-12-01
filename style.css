@@ -1175,7 +1175,7 @@ footer{position:relative;z-index:2}
 @media(max-width:480px){.topbar-brand{display:flex}.topbar-logo{width:28px;height:28px;font-size:11px}.topbar-in{flex-wrap:wrap;row-gap:0;padding:6px 0 0;min-height:0}.topbar-brand{order:0}.lang-switch{margin-left:auto}.topbar-nav{order:3;flex:none;width:100%;justify-content:space-between;overflow:visible;gap:8px;-webkit-mask-image:none;mask-image:none;padding-right:0}.topbar-nav a{font-size:12.5px;letter-spacing:.02em}}
 @media(max-width:340px){.topbar-nav a{font-size:11.5px;letter-spacing:0}}
 
-/* Горница на «Записках»: Виктор Корнеплод у окна (пиксель 2, как фон), свеча на столе; нажатие — разговор */
+/* Горница в «Вестях»: Виктор Корнеплод у окна (пиксель 2, как фон), свеча на столе; нажатие — разговор */
 .gor-bg{display:none}
 body.screen-blog .gor-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 940))}
 @media(min-width:1101px){body.screen-blog .gor-bg{--W:calc(100vw * 1672 / 1680)}}
@@ -1206,7 +1206,7 @@ body.screen-blog .gor-bg{display:block;position:fixed;inset:0;pointer-events:non
 .vk-choices .peep-choice{min-height:44px;font-size:14px}
 .vk-choices .peep-choice:not(.primary){background:#2b1d12;border:1px solid #452c18;color:#efe3cf}
 @media(max-width:560px){.vk-choices{grid-template-columns:1fr}.vk-frame{height:min(40dvh,360px)}}
-/* пустые края «Записок» пропускают нажатие к Виктору; сами записки нажимаются как обычно */
+/* пустые края «Вестей» пропускают нажатие к Виктору; сами записки нажимаются как обычно */
 body.screen-blog main,body.screen-blog [data-screen=blog]{pointer-events:none}
 body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 
@@ -1233,8 +1233,8 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 .sc-gun-u{background-image:url(assets/sc-gun-u-1dd5262d31.png)}
 .sc-gun{background-image:url(assets/sc-gun-fc46683489.png);transform-origin:74.24% 98.06%}
 .sc-lamp,.sc-lamp-u{left:87.294cqw;top:0;width:9.176cqw;height:13.389cqh}
-.sc-lamp-u{background-image:url(assets/sc-lamp-u-0fb78e6d64.png)}
-.sc-lamp{background-image:url(assets/sc-lamp-acb08e1ec3.png);transform-origin:49.36% 0}
+.sc-lamp-u{background-image:url(assets/sc-lamp-u-81c70768c4.png)}
+.sc-lamp{background-image:url(assets/sc-lamp-6a56f81351.png);transform-origin:49.36% 0}
 .sc-door.is-push{animation:sc-door .7s ease-out}
 .sc-gun.is-push{animation:sc-gun .8s}
 .sc-lamp.is-push{animation:sc-lamp 2.4s ease-in-out}
@@ -1246,3 +1246,11 @@ body:not(.inner-page) #site-main,body:not(.inner-page) #site-main>div{pointer-ev
 body:not(.inner-page) #site-main>div>*{pointer-events:auto}
 
 .vk-frame,.vk-line{cursor:pointer}
+
+/* лампа: вместе с ней качается её собственное пятно света, а неподвижный свет на стене на это время приглушается */
+.sc-lamp::after{content:"";position:absolute;left:-90%;top:55%;width:280%;height:420%;pointer-events:none;background:radial-gradient(44% 38% at 50% 34%,rgba(255,176,90,.34),rgba(255,150,60,.12) 45%,rgba(255,140,50,0) 72%);mix-blend-mode:plus-lighter;opacity:0;transition:opacity .35s}
+.sc-lamp.is-push::after{opacity:1}
+.scene:has(.sc-lamp.is-push) .light-lamp{animation:none;opacity:.45}
+/* дымок из ствола подпрыгивает вместе с ружьём */
+.scene:has(.sc-gun.is-push) .smoke{transform-origin:153% 321%;animation:smoke-px 2.8s steps(32) infinite,sc-smoke .8s}
+@keyframes sc-smoke{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}30%{transform:translateY(-6.07%) rotate(-1.1deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}55%{transform:none;animation-timing-function:ease-out}68%{transform:translateY(-1.4%) rotate(.3deg);animation-timing-function:ease-in}80%{transform:none}88%{transform:translateY(-.35%)}100%{transform:none}}
