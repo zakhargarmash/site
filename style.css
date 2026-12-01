@@ -1226,7 +1226,6 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 /* Главная: шкаф, ружьё и лампа откликаются на нажатие — дверца чуть отходит, ружьё качается, лампа покачивается */
 .sc-u,.sc-hit{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat;background-size:100% 100%}
 .sc-hit{border:0;padding:0;margin:0;background-color:transparent;cursor:pointer;pointer-events:auto}
-@media(hover:hover){.sc-hit:hover{filter:brightness(1.3)}}
 .sc-door,.sc-door-u{left:12cqw;top:27.824cqh;width:5.647cqw;height:62.552cqh}
 .sc-door-u{background:#0b0706}
 .sc-door{background-image:url(assets/sc-door-d514280f50.png);transform-origin:100% 50%}
@@ -1237,11 +1236,11 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 .sc-lamp-u{background-image:url(assets/sc-lamp-u-0fb78e6d64.png)}
 .sc-lamp{background-image:url(assets/sc-lamp-acb08e1ec3.png);transform-origin:49.36% 0}
 .sc-door.is-push{animation:sc-door .7s ease-out}
-.sc-gun.is-push{animation:sc-gun .75s ease-out}
+.sc-gun.is-push{animation:sc-gun .8s}
 .sc-lamp.is-push{animation:sc-lamp 2.4s ease-in-out}
 .scene.lamp-swing .light-lamp{transform-origin:57.88% 0;animation:sc-lamp 2.4s ease-in-out,lamp-flicker 7s linear infinite}
 @keyframes sc-door{0%{transform:scaleX(1)}25%{transform:scaleX(.955)}50%{transform:scaleX(1)}70%{transform:scaleX(.982)}100%{transform:scaleX(1)}}
-@keyframes sc-gun{0%{transform:rotate(0)}25%{transform:rotate(-1.6deg)}55%{transform:rotate(.7deg)}80%{transform:rotate(-.25deg)}100%{transform:rotate(0)}}
+@keyframes sc-gun{0%{transform:none;animation-timing-function:cubic-bezier(.2,.7,.4,1)}30%{transform:translateY(-2.6%) rotate(-1.1deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}55%{transform:none;animation-timing-function:ease-out}68%{transform:translateY(-.6%) rotate(.3deg);animation-timing-function:ease-in}80%{transform:none}88%{transform:translateY(-.15%)}100%{transform:none}}
 @keyframes sc-lamp{0%{transform:rotate(0)}15%{transform:rotate(3deg)}35%{transform:rotate(-2.2deg)}55%{transform:rotate(1.4deg)}75%{transform:rotate(-.7deg)}90%{transform:rotate(.25deg)}100%{transform:rotate(0)}}
 /* пустые края главной пропускают нажатие к шкафу, ружью и лампе; сами блоки нажимаются как обычно */
 body:not(.inner-page) #site-main,body:not(.inner-page) #site-main>div{pointer-events:none}
