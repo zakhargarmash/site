@@ -10,6 +10,6 @@ for(const file of ['index.html','style.css','i18n.js','app.js','cms.js','cms-adm
 // неизвестный адрес: Cloudflare отдаёт 404.html с кодом 404, а сама страница показывает «Такой избы нет»
 await cp(path.join(root,'index.html'),path.join(root,'dist','404.html'));
 await cp(path.join(root,'assets'),path.join(root,'dist/assets'),{recursive:true});
-const config={name:'zakhar',main:'cloudflare/worker.mjs',compatibility_date:'2026-11-21',workers_dev:true,assets:{directory:'./dist',binding:'ASSETS',not_found_handling:'404-page',run_worker_first:['/api/*',...PAGE_PATHS]},d1_databases:[{binding:'DB',database_name:'shitpostmachine',database_id:databaseId,migrations_dir:'migrations'}]};
+const config={name:'zakhar',main:'cloudflare/worker.mjs',compatibility_date:'2026-11-21',workers_dev:true,routes:[{pattern:'zakhargarmash.com',custom_domain:true},{pattern:'www.zakhargarmash.com',custom_domain:true}],assets:{directory:'./dist',binding:'ASSETS',not_found_handling:'404-page',run_worker_first:['/api/*',...PAGE_PATHS]},d1_databases:[{binding:'DB',database_name:'shitpostmachine',database_id:databaseId,migrations_dir:'migrations'}]};
 await writeFile(path.join(root,'wrangler.jsonc'),JSON.stringify(config,null,2)+'\n');
 console.log('Подготовлены dist/ и wrangler.jsonc. Секреты и локальная база в dist не копируются.');

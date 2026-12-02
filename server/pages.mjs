@@ -2,7 +2,10 @@
 // Сервер отдаёт на них одну и ту же index.html, а в заголовок и превью для соцсетей подставляет данные этой страницы.
 import {readContent,projectSlug} from './content.mjs';
 
-const SITE='Zakhar Garmash',ORIGIN='https://zakhar.garmash.workers.dev';
+const SITE='Zakhar Garmash';
+// Адрес сайта — свой домен. Старый адрес на workers.dev и www ведут сюда же, на ту же страницу
+export const ORIGIN='https://zakhargarmash.com';
+const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
 const SECTION={
  projects:{ru:['Проекты','Делаю приложения, которые напоминают, пугают, учат и копят.'],en:['Apps','I make apps that remind, scare, teach and save.']},
  news:{ru:['Вести','Труды, обновы и думы промеж дел.'],en:['News','Development, updates and thoughts in between.']}
@@ -60,6 +63,7 @@ export function renderPage(html,meta,pathname){
 export async function pageResponse(url,db,loadHtml){
  const route=pageRoute(url.pathname);
  if(!route)return null;
+ if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname+url.search}});
  if(route.redirect)return new Response(null,{status:301,headers:{Location:route.redirect+url.search+url.hash}});
  const lang=url.searchParams.get('lang')==='en'?'en':'ru';
  const meta=await pageMeta(route,db,lang);
