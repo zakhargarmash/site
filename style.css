@@ -1329,3 +1329,4 @@ footer .personal-description{font-style:normal}
 .page-screen:has(>.notfound){display:block;background:none!important}
 /* любая картинка в своём месте обрезается по центру, а не сплющивается и не ложится с полями */
 .catalog-icon img,.symbol,.project .symbol,.sw-rev-ava,.pcard-icon,.hero-icon,.sw-icon,.sw-other img{object-fit:cover}
+.page-screen:has(>.notfound)>.notfound{width:auto;max-width:none}
