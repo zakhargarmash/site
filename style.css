@@ -1332,3 +1332,6 @@ footer .personal-description{font-style:normal}
 .page-screen:has(>.notfound)>.notfound{width:auto;max-width:none}
 /* описание на главной на компьютере — крупнее (18 px); на телефоне остаётся как было */
 @media(min-width:761px){html body:not(.inner-page) .bio p.cms-lines{font-size:18px!important;line-height:27px!important}}
+/* ролики приложений: телефон проявляется, когда готова его обложка, вместо белой пустой рамки */
+.pd-ph video{background:#141414;opacity:0;transition:opacity .3s ease-out}.pd-ph.is-ready video{opacity:1}
+@media(prefers-reduced-motion:reduce){.pd-ph video{transition:none}}
