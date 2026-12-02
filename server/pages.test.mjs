@@ -24,7 +24,7 @@ test('адреса страниц узнаются, лишнее — нет',()=
 test('страница проекта: свой заголовок, описание, картинка превью и канонический адрес',async()=>{
   const r=await get('/projects/pier',db([{name:'Pier',description:'Лимиты на приложения',capsule:'assets/pier-capsule-4198fbad74.png',page:'prichal'}]));
   assert.equal(r.status,200);const t=await r.text();
-  assert.match(t,/<title>Pier · Zakhar Garmash<\/title>/);
+  assert.match(t,/<title>Pier · Захар Гармаш<\/title>/);
   assert.match(t,/og:description" content="Лимиты на приложения/);
   assert.match(t,/og:image" content="https:\/\/zakhargarmash\.com\/assets\/pier-capsule-4198fbad74\.png"/);
   assert.match(t,/rel="canonical" href="https:\/\/zakhargarmash\.com\/projects\/pier"/);

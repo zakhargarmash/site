@@ -2,7 +2,7 @@
 // Сервер отдаёт на них одну и ту же index.html, а в заголовок и превью для соцсетей подставляет данные этой страницы.
 import {readContent,projectSlug,publicContent} from './content.mjs';
 
-const SITE='Zakhar Garmash';
+const SITE_NAMES={ru:'Захар Гармаш',en:'Zakhar Garmash'};
 // Адрес сайта — свой домен. Старый адрес на workers.dev и www ведут сюда же, на ту же страницу
 export const ORIGIN='https://zakhargarmash.com';
 const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
@@ -30,8 +30,8 @@ const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?
 
 // Данные страницы для заголовка и превью; status 404 — такой страницы нет; redirect — страница переехала
 export async function pageMeta(route,db,lang='ru'){
- const en=lang==='en',L=en?'en':'ru';
- if(route.page==='profile')return {status:200};
+ const en=lang==='en',L=en?'en':'ru',SITE=SITE_NAMES[L];
+ if(route.page==='profile')return {status:200,title:SITE};
  if(route.page==='projects'||route.page==='news'){const [t,d]=SECTION[route.page][L];return {status:200,title:t+' · '+SITE,description:d}}
  if(route.page==='app'){
   let projects=[];try{projects=(await readContent(db)).content.projects||[]}catch{}
