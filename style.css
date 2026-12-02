@@ -1026,7 +1026,7 @@ footer{position:relative;z-index:2}
 .fcard-game{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #2a1f17}
 .fcard-gi{width:40px;height:40px;flex:none;display:grid;place-items:center;background:#2a1f17;border:1px solid #3a2e24;font:400 16px 'Russo',Arial,sans-serif;color:#c9a55a}
 .fcard-gt{font-size:14px;line-height:18px}.fcard-gh{font-size:12px;line-height:16px;color:#b3a28a}.fcard-gn{font-size:12px;line-height:16px;color:#a3927b}
-.fcard-ach{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid #2a1f17}.fcard-ach b{font-weight:500;font-size:13px}.fcard-ach small{font-size:12px;color:#a3927b;white-space:nowrap}
+.fcard-ach{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #2a1f17}.fcard-ach b{font-weight:500;font-size:13px}.fcard-ach small{font-size:12px;color:#a3927b;white-space:nowrap}
 .fcard-from{border-top:1px solid #2a1f17;padding-top:10px;margin-top:4px;font-size:13px;color:#b3a28a}
 .fcard-btn{display:block;margin-top:10px;text-align:center;padding:11px 12px;background:linear-gradient(#8a5a2b,#6a3f1c);color:#efe3cf;font-size:14px;text-decoration:none}.fcard-btn:hover{filter:brightness(1.1)}
 /* аудит главной: панели третьего экрана одной высоты; стрелка имён — зона нажатия больше (первый экран уменьшается зумом) */
@@ -1257,3 +1257,12 @@ body:not(.inner-page) #site-main>div>*{pointer-events:auto}
 /* шапка после ухода «Рисунков»: три раздела стоят группой рядом со знаком, а не растянуты по всей ширине */
 @media(min-width:761px){.topbar-nav{justify-content:flex-start;gap:40px}}
 @media(max-width:760px){header nav.topbar-nav,.topbar-nav{justify-content:flex-start;gap:24px}}
+
+/* карточка юродивого: значок, реплика, строка, рецензия, витрина предметов */
+.fcard-bi{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#e8c46a,#8a5a2b);color:#1a120c;font:400 15px 'Russo',Arial,sans-serif}
+.fcard-ach b{font-size:14px}
+.fcard-quote{margin:14px 0 6px;font-size:16px;line-height:24px;font-style:italic;color:#efe3cf;border-left:3px solid #8a5a2b;padding-left:12px}
+.fcard-meta{font-size:13px;line-height:18px;color:#b3a28a;padding:8px 0 2px;border-top:1px solid #2a1f17;margin-top:8px}
+.fcard-rv{font-size:13px;line-height:18px;color:#d8ccb8;margin-top:4px}
+.fcard-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 0;border-top:1px solid #2a1f17}
+.fcard-items div{background:#2a1f17;border:1px solid #3a2e24;padding:8px 6px;font-size:12px;line-height:16px;text-align:center;min-height:56px;display:grid;place-items:center}
