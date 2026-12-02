@@ -1308,3 +1308,10 @@ html.app-snap .app-page.is-compact .sw-more{grid-template-columns:1fr 1fr}
 .gl-snow-c{--r:155;--b:350;--w:62;--h:144;animation-delay:-5s}.gl-snow-d{--r:72;--b:350;--w:70;--h:144;animation-delay:-7s}
 @keyframes gor-snow{from{background-position:0 0,0 0}to{background-position:calc(var(--W) * 8 / 1672) calc(var(--tile) * 2),calc(var(--W) * -6 / 1672) calc(var(--W) * 40 / 1672)}}
 @media(prefers-reduced-motion:reduce){.gl-cat,.gl-lampglow,.gl-snow{animation:none}}
+/* пучок трав чуть качается на гвозде (под ним — та же стена без трав), луна за окном медленно светится */
+.gl-herbs-bg{--r:310;--b:496;--w:68;--h:182;background:url(assets/gor-herbs-bg-7d58a19c73.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+.gl-herbs{--r:310;--b:496;--w:68;--h:182;background:url(assets/gor-herbs-e794115624.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;transform-origin:46% 1%;animation:gor-herbs 7s ease-in-out infinite}
+@keyframes gor-herbs{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+.gl-moon{--r:72;--b:512;--w:70;--h:85;background:radial-gradient(circle at 51% 35%,rgba(200,222,255,.42),rgba(150,185,255,.14) 28%,rgba(150,185,255,0) 52%);mix-blend-mode:plus-lighter;animation:gor-moon 8s ease-in-out infinite}
+@keyframes gor-moon{0%,100%{opacity:.55}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gl-herbs,.gl-moon{animation:none}}
