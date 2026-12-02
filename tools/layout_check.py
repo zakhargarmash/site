@@ -77,7 +77,7 @@ def check(m, errs):
     return bad, warn
 
 def nav_stable(page):
-    page.goto(URL + '#news', wait_until='load'); page.wait_for_timeout(1500)
+    page.goto(URL + 'news', wait_until='load'); page.wait_for_timeout(1500)
     page.evaluate("""()=>{window.__f=[];const t0=performance.now();const f=()=>{const ps=[...document.querySelectorAll('.sidebar .friends .person')];
       if(ps.length&&ps[0].getBoundingClientRect().height>0)window.__f.push(ps.map(x=>Math.round(x.getBoundingClientRect().top)).join());
       if(performance.now()-t0<2500)requestAnimationFrame(f)};requestAnimationFrame(f)}""")
@@ -102,7 +102,7 @@ def new_page(b, w, h):
             else: r.continue_()
         pg.route('**/assets/**', asset)
         html = open(os.path.join(ROOT, 'index.html'), 'rb').read()
-        pg.route(lambda u: u.split('#')[0].split('?')[0].rstrip('/') == URL.rstrip('/'),  # и ?lang=en тоже берёт локальную разметку
+        pg.route(lambda u: u.split('#')[0].split('?')[0].startswith(URL.rstrip('/')) and not _re.search(r'/api/|\.[a-z0-9]+$', u.split('#')[0].split('?')[0]),  # все адреса страниц (/, /projects/…, /news) и ?lang=en берут локальную разметку
               lambda r, q: r.fulfill(body=html, content_type='text/html', headers={'Content-Security-Policy': CSP}))
     return pg
 
@@ -117,7 +117,7 @@ OAK = r"""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),d=document.getE
 
 def oak_check(pg):
     bad = []
-    pg.goto(URL.split('#')[0] + '#projects', wait_until='load'); pg.wait_for_timeout(1200)
+    pg.goto(URL + 'projects', wait_until='load'); pg.wait_for_timeout(1200)
     o = pg.evaluate(OAK)
     if not o['open']: bad.append('R13 окно с дубом не открылось')
     l, t, r, b = o['frame']
@@ -133,10 +133,10 @@ APPS = r"""()=>{const st=document.querySelector('.sw-stage.is-demo');if(!st)retu
 
 def apps_check(pg, lang):
     bad = []
-    pg.goto(URL.split('#')[0] + '#projects/nosuch', wait_until='load'); pg.wait_for_timeout(1200)
-    if not pg.url.endswith('#projects'): bad.append('R14 неизвестная ссылка на приложение не ведёт в «Проекты»')
+    pg.goto(URL + 'projects/nosuch', wait_until='load'); pg.wait_for_timeout(1200)
+    if not pg.url.split('?')[0].endswith('/projects'): bad.append('R14 неизвестная ссылка на приложение не ведёт в «Проекты»')
     for slug in ('prichal', 'dalshe', 'plait'):  # prichal — старая ссылка на Pier, проверяет и переадресацию
-        pg.goto(URL.split('#')[0] + ('?lang=en' if lang else '') + '#projects/' + slug, wait_until='load'); pg.wait_for_timeout(1500)
+        pg.goto(URL + 'projects/' + slug + ('?lang=en' if lang else ''), wait_until='load'); pg.wait_for_timeout(1500)
         o = pg.evaluate(APPS)
         if not o['ok']: bad.append(f'R14 {slug}: нет карусели роликов'); continue
         if o['n'] != 4 or o['c'] != 1: bad.append(f"R14 {slug}: телефонов {o['n']}, в центре {o['c']}")
@@ -145,21 +145,24 @@ def apps_check(pg, lang):
         if o['h'] < 300: bad.append(f"R14 {slug}: блок слишком низкий ({o['h']} px)")
         if o['sw'] > o['vw'] + 1: bad.append(f"R14 {slug}: горизонтальная прокрутка ({o['sw']} > {o['vw']})")
     # R15 навигация по Кругу
-    base = URL.split('#')[0] + ('?lang=en' if lang else '')
-    pg.goto(base + '#nosuch-page', wait_until='load'); pg.wait_for_timeout(1000)
+    q = '?lang=en' if lang else ''
+    pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(1000)
     n = pg.evaluate("(()=>{const b=document.querySelector('.topbar-brand');const nf=document.querySelector('[data-screen=notfound]');return{brand:!!b&&b.getBoundingClientRect().width>0,nf:!!nf&&!nf.hidden,act:[...document.querySelectorAll('.topbar-nav a.active')].length}})()")
     if not n['brand']: bad.append('R15 нет знака сайта ZG в шапке')
     if not n['nf']: bad.append('R15 неизвестный адрес не показывает «Такой избы нет»')
     if n['act']: bad.append('R15 на «Такой избы нет» подсвечен пункт меню')
-    pg.goto(base + '#projects/pier', wait_until='load'); pg.wait_for_timeout(1200)
-    c = pg.evaluate("(()=>{const c=document.querySelector('.sw-crumbs');const first=c?.querySelector('a')?.textContent.trim();const nav=document.querySelector('.topbar-nav a[href=\"#projects\"]')?.textContent.trim();const last=c?.lastElementChild;return{same:first&&nav&&first.toLowerCase()===nav.toLowerCase(),lastLink:last?.tagName==='A'}})()")
+    pg.goto(URL + 'projects/pier' + q, wait_until='load'); pg.wait_for_timeout(1200)
+    c = pg.evaluate("(()=>{const c=document.querySelector('.sw-crumbs');const first=c?.querySelector('a')?.textContent.trim();const nav=document.querySelector('.topbar-nav a[href=\"/projects\"]')?.textContent.trim();const last=c?.lastElementChild;return{same:first&&nav&&first.toLowerCase()===nav.toLowerCase(),lastLink:last?.tagName==='A'}})()")
     if not c['same']: bad.append('R15 первая крошка не совпадает с разделом в шапке')
     if c['lastLink']: bad.append('R15 последняя крошка — ссылка')
-    pg.goto(base + '#projects', wait_until='load'); pg.wait_for_timeout(1000)
-    pg.click('[data-filter="app"]'); pg.wait_for_timeout(300)
-    if not pg.url.endswith('#projects/apps'): bad.append('R15 вкладка «Приложения» не пишется в адрес')
+    pg.goto(URL + 'projects' + q, wait_until='load'); pg.wait_for_timeout(1000)
+    if pg.is_visible('[data-filter="app"]'):  # вкладки видны, только когда есть и приложения, и игры
+        pg.click('[data-filter="app"]'); pg.wait_for_timeout(300)
+        if not pg.url.split('?')[0].endswith('/projects/apps'): bad.append('R15 вкладка «Приложения» не пишется в адрес')
+    pg.goto(URL + 'projects/apps' + q, wait_until='load'); pg.wait_for_timeout(800)
+    if pg.evaluate("document.querySelector('[data-screen=projects]').hidden"): bad.append('R15 адрес /projects/apps не открывает «Проекты»')
     # R17 предметы главной
-    pg.goto(base, wait_until='load'); pg.wait_for_timeout(900)
+    pg.goto(URL + q, wait_until='load'); pg.wait_for_timeout(900)
     rs = pg.evaluate("""[...document.querySelectorAll('.sc-hit')].map(b=>{const r=b.getBoundingClientRect();const hb=document.querySelector('.topbar')?.getBoundingClientRect().bottom||0;const t=Math.max(r.top,hb),bt=Math.min(r.bottom,innerHeight);const x=r.left+r.width*.5,y=(t+bt)/2;const vis=bt-t>8&&x>0&&x<innerWidth&&getComputedStyle(b).display!=='none';const e=vis?document.elementFromPoint(x,y):null;return{n:b.className.split(' ')[1],vis,top:e===b,by:e?(e.tagName+'.'+String(e.className).slice(0,30)+'#'+e.id):'',card:!!e?.closest('.panel,.card,a,button,section>*:not(div)')}})""")
     for r in rs:
         if r['vis'] and not r['top'] and not r['card']: bad.append(f"R17 {r['n']} перекрыт пустым блоком {r['by']}")
@@ -168,7 +171,7 @@ def apps_check(pg, lang):
         pg.click('.' + vis[0]); pg.wait_for_timeout(120)
         if not pg.evaluate(f"document.querySelector('.{vis[0]}').classList.contains('is-push')"): bad.append(f"R17 {vis[0]} не толкается")
     # R16 Виктор Корнеплод
-    pg.goto(base + '#news', wait_until='load'); pg.wait_for_timeout(1000)
+    pg.goto(URL + 'news' + q, wait_until='load'); pg.wait_for_timeout(1000)
     v = pg.evaluate("(()=>{const h=document.querySelector('.gl-hit');if(!h)return{none:1};const r=h.getBoundingClientRect();const vis=getComputedStyle(h).display!=='none'&&r.width>0;const m=document.querySelector('[data-screen=blog] .blog-main, [data-screen=blog] .card, [data-screen=blog] section, [data-screen=blog]');const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{vis,inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0,vw:innerWidth,top:e===h,card:!!e?.closest('.panel,article,.page-layout')}})()")
     if v.get('none'): bad.append('R16 нет Виктора в «Записках»')
     elif v['vw'] > 760:
@@ -195,7 +198,7 @@ def main():
             for name, play in [*VARIANTS.items(), ('англ', VARIANTS['короткий'])]:
                 pg = new_page(b, w, h)
                 errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and ('Content Security Policy' in m.text or 'Failed to load resource' in m.text) else None); pg.on('requestfailed', lambda r: None if (r.resource_type == 'media' and 'ABORTED' in (r.failure or '')) else errs.append('не загрузилось: ' + r.url))  # ролик, брошенный при уходе со страницы, — не поломка; pg.on('response', lambda r: errs.append(f'{r.status}: {r.url}') if r.status >= 400 and '/assets/' in r.url else None)
-                pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '#profile', wait_until='load'); pg.wait_for_timeout(2000)
+                pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
                 if m['snap'] and w > 760 and m['z'] <= 0.601: bad.append(f"R12 первый экран сжат до минимума (z={m['z']:.2f}) — замер сломан")
@@ -213,15 +216,15 @@ def main():
                     if z['over']: bad.append('R11 фраза затворника вылезает из облачка')
                     if w > 760 and m['snap'] and (z['top'] < -1 or z['fb'] > z['vh'] + 1): bad.append(f"R11 с затворником третий экран не в окне: верх {z['top']}, низ подвала {z['fb']} при окне {z['vh']}")
                     pg.screenshot(path=f'{OUT}/{w}x{h}-затворник.png')
-                    pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
+                    pg.goto(URL + '', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 if name in ('короткий', 'англ'):
                     pg.goto(URL + ('?lang=en' if name == 'англ' else ''), wait_until='load'); pg.wait_for_timeout(300)
                     n0 = len(errs); bad += apps_check(pg, name == 'англ'); bad += oak_check(pg); bad += [f'R13 ошибка: {e}' for e in errs[n0:]]; pg.screenshot(path=f'{OUT}/{w}x{h}-{name}-дуб.png')
-                    pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
+                    pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 if name == 'короткий' and w > 760:
                     ok, fr = nav_stable(pg)
                     if not ok: bad.append(f'R8 прыжок при переходе на «Лик»: {fr}')
-                    pg.goto(URL + '#profile', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
+                    pg.goto(URL + '', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 pg.screenshot(path=f'{OUT}/{w}x{h}-{name}.png')
                 tag = 'ОК ' if not bad else 'СБОЙ'
                 print(f"{tag} {w}x{h} {name:8} z={m['z']:.2f} " + ' | '.join(bad + warn))

@@ -1,12 +1,15 @@
 import {cp,mkdir,readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
+import {PAGE_PATHS} from '../server/pages.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const databaseId=process.argv[2];
 if(!databaseId||! /^[a-f0-9-]{36}$/i.test(databaseId))throw new Error('Передайте настоящий database_id, полученный после создания D1.');
 await mkdir(path.join(root,'dist'),{recursive:true});
 for(const file of ['index.html','style.css','i18n.js','app.js','cms.js','cms-admin.js','_headers'])await cp(path.join(root,file),path.join(root,'dist',file));
+// неизвестный адрес: Cloudflare отдаёт 404.html с кодом 404, а сама страница показывает «Такой избы нет»
+await cp(path.join(root,'index.html'),path.join(root,'dist','404.html'));
 await cp(path.join(root,'assets'),path.join(root,'dist/assets'),{recursive:true});
-const config={name:'zakhar',main:'cloudflare/worker.mjs',compatibility_date:'2026-11-21',workers_dev:true,assets:{directory:'./dist',binding:'ASSETS',run_worker_first:['/api/*','/','/index.html']},d1_databases:[{binding:'DB',database_name:'shitpostmachine',database_id:databaseId,migrations_dir:'migrations'}]};
+const config={name:'zakhar',main:'cloudflare/worker.mjs',compatibility_date:'2026-11-21',workers_dev:true,assets:{directory:'./dist',binding:'ASSETS',not_found_handling:'404-page',run_worker_first:['/api/*',...PAGE_PATHS]},d1_databases:[{binding:'DB',database_name:'shitpostmachine',database_id:databaseId,migrations_dir:'migrations'}]};
 await writeFile(path.join(root,'wrangler.jsonc'),JSON.stringify(config,null,2)+'\n');
 console.log('Подготовлены dist/ и wrangler.jsonc. Секреты и локальная база в dist не копируются.');

@@ -6,6 +6,7 @@ import {handleApi} from './api.mjs';
 import {openDatabase} from './database.mjs';
 import {secure} from './headers.mjs';
 import {staticResponse} from './static.mjs';
+import {pageResponse} from './pages.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const runtime=path.join(root,'.runtime');await mkdir(runtime,{recursive:true});
 const env={DB:openDatabase(process.env.SPM_DB_PATH||path.join(runtime,'site.sqlite')),ALLOW_LOCAL_SETUP:true,LOGOVO_TOKEN:process.env.LOGOVO_TOKEN,LOGOVO_ORIGIN:process.env.LOGOVO_ORIGIN};
@@ -21,13 +22,15 @@ const server=http.createServer(async(req,res)=>{
   const headers=new Headers();for(const [k,v] of Object.entries(req.headers)){if(v)headers.set(k,Array.isArray(v)?v.join(','):v)}headers.delete('cf-connecting-ip');
   const request=new Request(url,{method:req.method,headers,body:['GET','HEAD'].includes(req.method)?undefined:Buffer.concat(chunks)});
   response=await handleApi(request,{...env,clientIP:req.socket.remoteAddress});
+ }else if(['GET','HEAD'].includes(req.method)&&(response=await pageResponse(url,env.DB,()=>readFile(path.join(root,'index.html'),'utf8')))){
+  /* страница сайта: /, /projects/…, /news/… */
  }else{
   const pathname=decodeURIComponent(url.pathname);
   const allowed=pathname==='/'||['/index.html','/style.css','/i18n.js','/app.js','/cms.js','/cms-admin.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|ico|woff2|mp4)$/.test(pathname);
-  if(!allowed||!['GET','HEAD'].includes(req.method))response=new Response('Не найдено',{status:404});
+  if(!allowed||!['GET','HEAD'].includes(req.method))response=['GET','HEAD'].includes(req.method)&&!/\.[a-z0-9]+$/i.test(pathname)?new Response(await readFile(path.join(root,'index.html')),{status:404,headers:{'Content-Type':'text/html; charset=utf-8'}}):new Response('Не найдено',{status:404});
   else{const target=path.join(root,pathname==='/'?'index.html':pathname);response=await staticResponse(target,new Request(url,{method:req.method,headers:req.headers}))}
  }
- response=secure(response,['/','/index.html'].includes(url.pathname)?env.LOGOVO_ORIGIN:undefined);res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
+ response=secure(response,response.headers.get('Content-Type')?.startsWith('text/html')?env.LOGOVO_ORIGIN:undefined);res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
  }catch(error){res.writeHead(error.code==='ENOENT'?404:500,{'Content-Type':'text/plain; charset=utf-8'});res.end(error.code==='ENOENT'?'Не найдено':'Ошибка сервера')}
 });
 server.listen(port,'127.0.0.1',()=>console.log(`Zakhar Garmash: http://127.0.0.1:${port}\nDatabase: .runtime/site.sqlite\nНастройте администратора через кнопку «Управление» на сайте.`));
