@@ -145,6 +145,11 @@ if((content.demoStore||0)<58){content.demoStore=58;const it=content.friends?.ite
 if((content.demoStore||0)<59){content.demoStore=59;for(const f of content.friends?.items||[])if(f.name==='Джонни Белочка'){f.statuses=(f.statuses||[]).map(v=>v==='Трезвый с 2023 года'?'Видит белочек. Говорит, это коты':v);f.statuses_en=(f.statuses_en||[]).map(v=>v==='Sober since 2023'?"Sees pink elephants. Says they're cats":v)}}
 // 60: Аномалокарась убран совсем — из динозавров остался один Велоцирэппер
 if((content.demoStore||0)<60){content.demoStore=60;const it=content.friends?.items;if(Array.isArray(it))content.friends.items=it.filter(f=>f.name!=='Аномалокарась')}
+// 61: «Дальше» — новые отзывы Формовщика и Судьи (старые не смешили)
+if((content.demoStore||0)<61){content.demoStore=61;const swap=(txt,start,line)=>(txt||'').split('\n').map(l=>l.replace(/^-/,'').startsWith(start)?line:l).join('\n');
+ for(const p of content.projects||[])if(p.page==='dalshe'){
+  p.reviews=swap(swap(p.reviews,'Формовщик','-Формовщик · 12 ч в приложении: Выучил английский, чтобы сойти за носителя. Раскусили по акценту.'),'Судья','-Судья · B2: Двадцать пять карточек в день. Без выходных. Даже для меня это жестоко.');
+  if(p.reviews_en)p.reviews_en=swap(swap(p.reviews_en,'Shaper','-Shaper · 12 h in the app: Learned English to pass as a native. Got caught by the accent.'),'The Judge','-The Judge · B2: Twenty-five cards a day. No days off. Cruel, even by my standards.')}}
 // аватары всех юродивых по имени (рус. и англ.) — для отзывов на страницах проектов
 content.avatars=Object.fromEntries([...GUEST_FRIENDS.flatMap(f=>[[f.name,f.avatar],[f.name_en,f.avatar]]),['Лич','assets/ava-lich-d64390c2be.png'],['Монетчик','assets/ava-coin-4c33b29d91.png'],['Coin Man','assets/ava-coin-4c33b29d91.png'],['Lich','assets/ava-lich-d64390c2be.png']].filter(([k,v])=>k&&v))
 return {revision:row.revision,content}}
