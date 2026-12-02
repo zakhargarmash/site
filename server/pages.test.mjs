@@ -70,3 +70,16 @@ test('старый адрес на workers.dev и www навсегда веду�
   }
   assert.equal((await get('/news')).status,200);
 });
+
+test('robots.txt и карта сайта: все проекты и только опубликованные вести, на своём домене',async()=>{
+  const d={prepare:sql=>({bind:()=>({first:async()=>({revision:1,body:JSON.stringify({projects:[{name:'Pier',page:'prichal'},{name:'Plait'}]})})}),
+    all:async()=>({results:sql.includes("status='published'")?[{id:'11111111-1111-1111-1111-111111111111',updated_at:'2026-11-30T10:00:00.000Z'}]:[]})})};
+  const r=await get('/robots.txt',d);assert.equal(r.status,200);
+  const robots=await r.text();assert.match(robots,/Sitemap: https:\/\/zakhargarmash\.com\/sitemap\.xml/);assert.match(robots,/Disallow: \/api\//);
+  const m=await get('/sitemap.xml',d);assert.equal(m.status,200);assert.match(m.headers.get('Content-Type'),/xml/);
+  const xml=await m.text();
+  for(const p of ['/','/projects','/news','/projects/pier','/projects/plait','/news/11111111-1111-1111-1111-111111111111'])assert.ok(xml.includes('<loc>https://zakhargarmash.com'+p+'</loc>'),p);
+  assert.match(xml,/<lastmod>2026-11-30<\/lastmod>/);assert.match(xml,/hreflang="en" href="https:\/\/zakhargarmash\.com\/projects\/pier\?lang=en"/);
+  assert.equal((await get('/sitemap.xml',d,'https://zakhar.garmash.workers.dev')).status,301);
+  assert.ok(PAGE_PATHS.includes('/sitemap.xml')&&PAGE_PATHS.includes('/robots.txt'));
+});

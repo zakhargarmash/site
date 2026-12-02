@@ -23,7 +23,7 @@ export function pageRoute(pathname){
  return null;
 }
 // пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
-export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*'];
+export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/robots.txt','/sitemap.xml'];
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
@@ -59,8 +59,30 @@ export function renderPage(html,meta,pathname){
  return html;
 }
 
+// robots.txt и sitemap.xml — чтобы поисковики нашли все страницы на своём домене.
+// Карта собирается из базы: проекты и опубликованные вести появляются в ней сами, без правки файлов.
+export function robotsTxt(){return 'User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: '+ORIGIN+'/sitemap.xml\n'}
+export async function sitemapXml(db){
+ let projects=[],posts=[];
+ try{projects=(await readContent(db)).content.projects||[]}catch{}
+ try{posts=(await db.prepare("SELECT id,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC").all()).results||[]}catch{}
+ const day=v=>/^\d{4}-\d{2}-\d{2}/.test(v||'')?String(v).slice(0,10):'';
+ const urls=[['/'],['/projects'],['/news'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
+ const seen=new Set(),out=[];
+ for(const [path,mod] of urls){if(seen.has(path))continue;seen.add(path);
+  const loc=ORIGIN+path,en=loc+'?lang=en';
+  out.push(' <url><loc>'+esc(loc)+'</loc>'+(mod?'<lastmod>'+mod+'</lastmod>':'')+
+   '<xhtml:link rel="alternate" hreflang="ru" href="'+esc(loc)+'"/><xhtml:link rel="alternate" hreflang="en" href="'+esc(en)+'"/><xhtml:link rel="alternate" hreflang="x-default" href="'+esc(loc)+'"/></url>')}
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+out.join('\n')+'\n</urlset>\n';
+}
+
 // Общий ответ на адрес страницы: и для воркера Cloudflare, и для локального сервера
 export async function pageResponse(url,db,loadHtml){
+ if(url.pathname==='/robots.txt'||url.pathname==='/sitemap.xml'){
+  if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname}});
+  const robots=url.pathname==='/robots.txt';
+  return new Response(robots?robotsTxt():await sitemapXml(db),{status:200,headers:{'Content-Type':robots?'text/plain; charset=utf-8':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}});
+ }
  const route=pageRoute(url.pathname);
  if(!route)return null;
  if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname+url.search}});
