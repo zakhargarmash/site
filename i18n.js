@@ -5,6 +5,7 @@ const SITE_LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');l
  if(q===pick){try{localStorage.setItem('spm-lang',pick)}catch{}}return pick})();
 document.documentElement.lang=SITE_LANG;
 const EN={
+'Пока пишу в своей группе в Telegram. Там не только о разработке — и там меня всегда можно найти.':'For now I post in my Telegram group. It’s not only about development — and you can always find me there.','Моя группа в Telegram':'My Telegram group',
 'Паръ':'Steamed',
 
 'Отзывы':'Reviews','Ранний доступ':'Early access','Языки':'Languages','Интерфейс':'Interface','Озвучка':'Audio','Особое предложение мастера. Действует всегда.':'A special offer from the master. Always on.','Заглянуть в глазок':'Look through the peephole','Глазок':'Peephole','Кликни или нажми Esc, чтобы отойти':'Click or press Esc to step away','тук… тук-тук':'knock… knock-knock','Скриншоты появятся позже':'Screenshots coming later','Google Play — скоро':'Google Play — soon','Очень положительные':'Very positive','В основном положительные':'Mostly positive','Смешанные':'Mixed','Крайне тревожные':'Overwhelmingly unsettling','Особенности':'Features','Документы':'Documents','Политика конфиденциальности':'Privacy policy','Условия использования':'Terms of use','← Все проекты':'← All projects','Дата выхода':'Release date','Разработчик':'Developer','Издатель':'Publisher','Он же':'Same guy','Метки':'Tags','Бесплатно':'Free','Скоро':'Soon','Об этом приложении':'About this app','Системные требования':'System requirements','Рекомендую':'Recommended','Не рекомендую':'Not recommended','Ещё от автора':'More from the developer','Скачать в':'Get it on','Путь':'Breadcrumbs','Открыть':'Open','Закрыть':'Close','Гость':'Guest',
@@ -46,6 +47,7 @@ const EN={
 };
 // Русская версия говорит по-старорусски: подменяем подписи интерфейса. Тексты, которые пишет автор, не трогаем.
 const SLAV={
+'Пока пишу в своей группе в Telegram. Там не только о разработке — и там меня всегда можно найти.':'Покуда пишу в своей ватаге в Телеграме. Там не токмо о ремесле — и там меня завсегда сыщешь.',
 // навигация — простыми словами (её читают без подсказок вокруг); характер живёт в блоках и подписях
 'Витрина':'Проекты','Блог':'Вести',
 

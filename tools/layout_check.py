@@ -21,6 +21,7 @@
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
+  R20 имя сайта в шапке видно и на телефоне; на «Такой избы нет» нет пустой колонки; пустые «Вести» дают кнопку в Telegram.
   R19 страница приложения на окнах шире 1100 px — ровно два экрана, колесо листает на экран;
   R18 кнопка магазина на странице приложения видна на первом экране ноутбука (окно от 720 px в высоту);
   R17 Главная: шкаф, ружьё и лампа, если видны на экране ниже шапки, нажимаются (их не перекрывает пустой блок), нажатие запускает толчок.
@@ -172,6 +173,14 @@ def apps_check(pg, lang):
     c = pg.evaluate("(()=>{const c=document.querySelector('.sw-crumbs');const first=c?.querySelector('a')?.textContent.trim();const nav=document.querySelector('.topbar-nav a[href=\"/projects\"]')?.textContent.trim();const last=c?.lastElementChild;return{same:first&&nav&&first.toLowerCase()===nav.toLowerCase(),lastLink:last?.tagName==='A'}})()")
     if not c['same']: bad.append('R15 первая крошка не совпадает с разделом в шапке')
     if c['lastLink']: bad.append('R15 последняя крошка — ссылка')
+    # R20 аудит по скиллу (декабрь): имя сайта в шапке видно и на телефоне; 404 без пустой колонки; пустые «Вести» ведут в Telegram
+    pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(800)
+    r20 = pg.evaluate("(()=>{const n=document.querySelector('.topbar-name'),s=document.querySelector('[data-screen=notfound]'),p=s&&s.querySelector('.notfound');return{vw:innerWidth,name:!!n&&n.getBoundingClientRect().width>0,gap:s&&p?Math.round(s.getBoundingClientRect().right-p.getBoundingClientRect().right):0}})()")
+    if (r20['vw'] <= 760 or r20['vw'] > 1000) and not r20['name']: bad.append(f"R20 в шапке не видно имени Zakhar Garmash на {r20['vw']} px")
+    if r20['gap'] > 2: bad.append(f"R20 на «Такой избы нет» справа пустая колонка {r20['gap']} px")
+    pg.goto(URL + 'news' + q, wait_until='load'); pg.wait_for_timeout(1000)
+    r20n = pg.evaluate("(()=>{const e=document.querySelector('#blog-posts .posts-empty');return{empty:!!e,tg:!!e&&/t\\.me\\//.test(e.querySelector('a')?.href||'')}})()")
+    if r20n['empty'] and not r20n['tg']: bad.append('R20 пустые «Вести» без кнопки в Telegram')
     pg.goto(URL + 'projects' + q, wait_until='load'); pg.wait_for_timeout(1000)
     if pg.is_visible('[data-filter="app"]'):  # вкладки видны, только когда есть и приложения, и игры
         pg.click('[data-filter="app"]'); pg.wait_for_timeout(300)

@@ -83,3 +83,10 @@ test('robots.txt и карта сайта: все проекты и только
   assert.equal((await get('/sitemap.xml',d,'https://zakhar.garmash.workers.dev')).status,301);
   assert.ok(PAGE_PATHS.includes('/sitemap.xml')&&PAGE_PATHS.includes('/robots.txt'));
 });
+
+test('нужный экран открыт уже в самой странице — без прыжка с профиля',async()=>{
+  const t=await (await get('/news')).text();
+  assert.match(t,/<div data-screen="profile" hidden>/);assert.match(t,/<section data-screen="blog" class="page-screen">/);assert.match(t,/<body class="inner-page screen-blog">/);
+  const pr=await (await get('/projects')).text();assert.match(pr,/<section data-screen="projects" class="page-screen">/);assert.match(pr,/screen-catalog/);
+  const home=await (await get('/')).text();assert.match(home,/<div data-screen="profile">/);assert.match(home,/<body>/);
+});

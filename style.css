@@ -1000,7 +1000,8 @@ footer{position:relative;z-index:2}
 .topbar-logo{width:32px;height:32px;display:grid;place-items:center;border:2px dashed var(--iz-acc);color:var(--iz-acc);font:400 12px/1 'Russo',Arial,sans-serif;letter-spacing:.04em}
 .topbar-brand .topbar-name{font-size:16px;letter-spacing:.02em;text-transform:none}
 .topbar-brand:hover .topbar-name{color:var(--iz-acc)}
-@media(max-width:1000px){.topbar-brand .topbar-name{display:none}}
+/* на телефоне имя видно (меню переносится на вторую строку), прячем только на средних экранах, где меню в одной строке с ним */
+@media(max-width:1000px) and (min-width:761px){.topbar-brand .topbar-name{display:none}}
 /* метки на странице игры — простой текст: в Стиме метки нажимаются, у нас вести некуда */
 .st-tags span{background:none!important;padding:0!important;font-size:13px;color:var(--iz-txt)}
 .st-tags span:not(:last-child)::after{content:' ·';color:var(--iz-txt2,#8b7c68)}
@@ -1321,3 +1322,10 @@ html.app-snap .app-page.is-compact .sw-more{grid-template-columns:1fr 1fr}
 .vk-line,.oak-line{font-size:16px;line-height:1.5}
 .vk-line b,.oak-line b{font-size:16px}
 footer .personal-description{font-style:normal}
+/* Грамота при первом заходе на телефоне — тонкая полоска внизу экрана, чтобы не закрывать карточки */
+@media(max-width:600px){.visit-ach{left:0;right:0;bottom:0;width:auto;padding:8px 14px;gap:10px;border-width:1px 0 0}.visit-ach-icon{width:28px;height:28px}.visit-ach small{display:none}}
+.posts-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px}.posts-empty p{margin:0}.posts-empty-note{color:var(--iz-txt);font-size:14px;line-height:1.5;max-width:56ch}.posts-empty .posts-empty-btn{width:auto;margin-top:4px;padding:0 18px;color:#fff;text-decoration:none}
+/* 404: плашка на всю ширину, без пустой колонки справа */
+.page-screen:has(>.notfound){display:block;background:none!important}
+/* любая картинка в своём месте обрезается по центру, а не сплющивается и не ложится с полями */
+.catalog-icon img,.symbol,.project .symbol,.sw-rev-ava,.pcard-icon,.hero-icon,.sw-icon,.sw-other img{object-fit:cover}
