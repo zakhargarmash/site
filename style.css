@@ -1266,3 +1266,7 @@ body:not(.inner-page) #site-main>div>*{pointer-events:auto}
 .fcard-rv{font-size:13px;line-height:18px;color:#d8ccb8;margin-top:4px}
 .fcard-items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 0;border-top:1px solid #2a1f17}
 .fcard-items div{background:#2a1f17;border:1px solid #3a2e24;padding:8px 6px;font-size:12px;line-height:16px;text-align:center;min-height:56px;display:grid;place-items:center}
+/* Шапка и подвал ниже: меньше коричневого фона */
+@media(min-width:761px){header.topbar{height:auto}.topbar-in{min-height:56px}.topbar-nav a{padding:20px 0 17px}}
+footer{padding:16px 0 12px}footer .foot-bottom{margin-top:10px;padding-top:10px}
+@media(min-width:761px){body.inner-page main{min-height:calc(100svh - 255px)}}
