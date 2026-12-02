@@ -1330,3 +1330,5 @@ footer .personal-description{font-style:normal}
 /* любая картинка в своём месте обрезается по центру, а не сплющивается и не ложится с полями */
 .catalog-icon img,.symbol,.project .symbol,.sw-rev-ava,.pcard-icon,.hero-icon,.sw-icon,.sw-other img{object-fit:cover}
 .page-screen:has(>.notfound)>.notfound{width:auto;max-width:none}
+/* описание на главной на компьютере — крупнее (19 px); на телефоне остаётся как было */
+@media(min-width:761px){html body:not(.inner-page) .bio p.cms-lines{font-size:19px!important;line-height:29px!important}}
