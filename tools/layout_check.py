@@ -77,7 +77,7 @@ def check(m, errs):
     return bad, warn
 
 def nav_stable(page):
-    page.goto(URL + '#blog', wait_until='load'); page.wait_for_timeout(1500)
+    page.goto(URL + '#news', wait_until='load'); page.wait_for_timeout(1500)
     page.evaluate("""()=>{window.__f=[];const t0=performance.now();const f=()=>{const ps=[...document.querySelectorAll('.sidebar .friends .person')];
       if(ps.length&&ps[0].getBoundingClientRect().height>0)window.__f.push(ps.map(x=>Math.round(x.getBoundingClientRect().top)).join());
       if(performance.now()-t0<2500)requestAnimationFrame(f)};requestAnimationFrame(f)}""")
@@ -133,10 +133,10 @@ APPS = r"""()=>{const st=document.querySelector('.sw-stage.is-demo');if(!st)retu
 
 def apps_check(pg, lang):
     bad = []
-    pg.goto(URL.split('#')[0] + '#app/nosuch', wait_until='load'); pg.wait_for_timeout(1200)
+    pg.goto(URL.split('#')[0] + '#projects/nosuch', wait_until='load'); pg.wait_for_timeout(1200)
     if not pg.url.endswith('#projects'): bad.append('R14 неизвестная ссылка на приложение не ведёт в «Проекты»')
     for slug in ('prichal', 'dalshe', 'plait'):  # prichal — старая ссылка на Pier, проверяет и переадресацию
-        pg.goto(URL.split('#')[0] + ('?lang=en' if lang else '') + '#app/' + slug, wait_until='load'); pg.wait_for_timeout(1500)
+        pg.goto(URL.split('#')[0] + ('?lang=en' if lang else '') + '#projects/' + slug, wait_until='load'); pg.wait_for_timeout(1500)
         o = pg.evaluate(APPS)
         if not o['ok']: bad.append(f'R14 {slug}: нет карусели роликов'); continue
         if o['n'] != 4 or o['c'] != 1: bad.append(f"R14 {slug}: телефонов {o['n']}, в центре {o['c']}")
@@ -151,7 +151,7 @@ def apps_check(pg, lang):
     if not n['brand']: bad.append('R15 нет знака сайта ZG в шапке')
     if not n['nf']: bad.append('R15 неизвестный адрес не показывает «Такой избы нет»')
     if n['act']: bad.append('R15 на «Такой избы нет» подсвечен пункт меню')
-    pg.goto(base + '#app/pier', wait_until='load'); pg.wait_for_timeout(1200)
+    pg.goto(base + '#projects/pier', wait_until='load'); pg.wait_for_timeout(1200)
     c = pg.evaluate("(()=>{const c=document.querySelector('.sw-crumbs');const first=c?.querySelector('a')?.textContent.trim();const nav=document.querySelector('.topbar-nav a[href=\"#projects\"]')?.textContent.trim();const last=c?.lastElementChild;return{same:first&&nav&&first.toLowerCase()===nav.toLowerCase(),lastLink:last?.tagName==='A'}})()")
     if not c['same']: bad.append('R15 первая крошка не совпадает с разделом в шапке')
     if c['lastLink']: bad.append('R15 последняя крошка — ссылка')
@@ -168,7 +168,7 @@ def apps_check(pg, lang):
         pg.click('.' + vis[0]); pg.wait_for_timeout(120)
         if not pg.evaluate(f"document.querySelector('.{vis[0]}').classList.contains('is-push')"): bad.append(f"R17 {vis[0]} не толкается")
     # R16 Виктор Корнеплод
-    pg.goto(base + '#blog', wait_until='load'); pg.wait_for_timeout(1000)
+    pg.goto(base + '#news', wait_until='load'); pg.wait_for_timeout(1000)
     v = pg.evaluate("(()=>{const h=document.querySelector('.gl-hit');if(!h)return{none:1};const r=h.getBoundingClientRect();const vis=getComputedStyle(h).display!=='none'&&r.width>0;const m=document.querySelector('[data-screen=blog] .blog-main, [data-screen=blog] .card, [data-screen=blog] section, [data-screen=blog]');const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return{vis,inside:r.left>=0&&r.right<=innerWidth+1&&r.top>=0,vw:innerWidth,top:e===h,card:!!e?.closest('.panel,article,.page-layout')}})()")
     if v.get('none'): bad.append('R16 нет Виктора в «Записках»')
     elif v['vw'] > 760:
