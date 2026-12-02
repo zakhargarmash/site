@@ -295,7 +295,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // и расстановка не меняются от экрана к экрану. Высоту меряем по следующему блоку — так одинаково в Chrome, Firefox и Safari.
  const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
   const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);root.classList.remove('scene-locked');
-  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--sgap','0px');
+  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--sgap','0px');root.style.setProperty('--fk','0');root.classList.remove('friends-big');
   const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0;
   // следующий ВИДИМЫЙ блок: на английской версии демо «Заперто» скрыто, и замер по нему давал отрицательную высоту — первый экран сжимался до 0,6
   let next=one.nextElementSibling;while(next&&!next.getClientRects().length)next=next.nextElementSibling;
@@ -314,7 +314,16 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   W=bw;z=solve(W);
   // строки юродивых всегда на одном шаге (это один список); лишняя высота уходит в зазор между «Ныне забавляется» и списком (не больше 40 px), остальное забирают карточки
   const free=Math.max(0,avail-H());root.style.setProperty('--sgap',Math.min(40,free/z/2)+'px');
-  root.classList.add('scene-locked');root.classList.remove('measuring');sizeThree()};
+  root.classList.add('scene-locked');root.classList.remove('measuring');fitFriends();sizeThree()};
+ // на больших экранах в колонке юродивых остаётся пустота (её высоту задают карточки проектов слева):
+ // её забирают сами строки — аватарки и имена крупнее, статус может встать в две строки (--fk: 0 или 1), шаг между строками прежний.
+ // Пересчёт и после того, как список юродивых пришёл с сервера (ResizeObserver на списке)
+ function fitFriends(){const root=document.documentElement,sb=document.querySelector('.sidebar'),fr=sb&&sb.querySelector('.friends');if(!fr)return;
+  if(!root.classList.contains('snap')||innerWidth<=760||!fr.children.length){root.style.setProperty('--fk','0');root.classList.remove('friends-big');return}
+  const z=parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;root.style.setProperty('--fk','0');root.classList.remove('friends-big');
+  /* крупные строки — только если хватает места целиком: аватарка 56 px, статус в две строки (не обрезается многоточием) */
+  const room=(sb.getBoundingClientRect().bottom-fr.getBoundingClientRect().bottom)/z-16;const big=room>=100;root.style.setProperty('--fk',big?'1':'0');root.classList.toggle('friends-big',big)}
+ {const fr=document.querySelector('.sidebar .friends');if(fr&&window.ResizeObserver)new ResizeObserver(()=>fitFriends()).observe(fr)}
  // третий экран (кривотолки и грамоты) вместе с подвалом ровно в одно окно
  function sizeThree(){const s=document.querySelector('#screen-three'),root=document.documentElement;if(!s)return;s.style.minHeight='';s.style.zoom='';if(!root.classList.contains('snap')||innerWidth<=760)return;
   // тот же масштаб, что у первого экрана; если пять кривотолков с полем не влезают над подвалом — чуть мельче (не меньше 0.6)

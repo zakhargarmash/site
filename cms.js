@@ -107,7 +107,7 @@ function renderAppPage(slug){const P=siteContent?.projects||[],p=P.find(x=>proje
  w.querySelector('.sw-traits').replaceChildren(...traits.map(t=>{const li=el('li');li.append(el('i',(ICON.find(([r])=>r.test(t))||[0,'✦'])[1]),el('span',t));return li}));
  // языки таблицей: «Русский|1|0» — интерфейс, озвучка
  const langs=lines(SITE_LANG==='en'&&p.languages_en?p.languages_en:p.languages).map(l=>l.split('|').map(x=>x.trim()));w.querySelector('.sw-langs-box').hidden=!langs.length;
- w.querySelector('.sw-langs tbody').replaceChildren(...langs.map(([n,ui,au])=>{const tr=el('tr');tr.append(el('td',n),el('td',ui==='1'?'✔':'—'),el('td',au==='1'?'✔':'—'));return tr}));
+ w.querySelector('.sw-langs tbody').replaceChildren(...langs.map(([n,ui,au])=>{const tr=el('tr');tr.append(el('td',n),el('td',ui==='1'?'✔':'—'),el('td',au==='1'?'✔':'—'));return tr}));{const box=w.querySelector('.sw-langs-box'),line=langs.every(l=>l[2]!=='1');box.classList.toggle('is-line',line);let ln=box.querySelector('.sw-langs-line');if(line){if(!ln){ln=el('p','','sw-langs-line');box.append(ln)}ln.textContent=langs.filter(l=>l[1]==='1').map(l=>l[0]).join(' · ')}else ln?.remove()}
  const docs=[[p.privacy,'Политика конфиденциальности'],[p.terms,'Условия использования']].filter(d=>d[0]);w.querySelector('.sw-docs-box').hidden=!docs.length;
  w.querySelector('.sw-docs').replaceChildren(...docs.map(([href,label])=>{const a=el('a',label,'sw-doc');a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a}));
  w.querySelector('.sw-side').hidden=!traits.length&&!docs.length&&!more.length&&!specs.length}

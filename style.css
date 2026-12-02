@@ -1271,3 +1271,17 @@ body:not(.inner-page) #site-main>div>*{pointer-events:auto}
 footer{padding:16px 0 12px}footer .foot-bottom{margin-top:10px;padding-top:10px}
 @media(min-width:761px){body.inner-page main{min-height:calc(100svh - 255px)}}
 [data-screen="projects"] .page-layout{grid-template-columns:minmax(0,1fr)}
+/* Страница приложения: на первом экране целиком помещается кнопка магазина («Скоро в Google Play»).
+   Высота карусели считается от высоты окна, а не только от ширины; если правая колонка выше — карусель тянется до неё */
+@media(min-width:761px){.app-page.is-compact .sw-stage.is-demo{flex:1 0 auto;height:auto;min-height:clamp(400px,min(44vw,calc(100svh - 290px)),600px)}}
+/* Языки без озвучки — одной строкой: колонка «Озвучка» из одних прочерков ничего не говорит, а занимает треть колонки */
+.sw-langs-line{margin:0;font-size:14px;line-height:1.5;color:var(--iz-txt)}
+.sw-langs-box.is-line .sw-langs{display:none}
+/* низкие окна ноутбуков (768 и ниже): плотнее отступы над и внутри первого экрана приложения, чтобы кнопка магазина оставалась видна */
+@media(min-width:761px) and (max-height:820px){body.screen-projects main{margin-top:12px}.app-page.is-compact{gap:10px}.app-page.is-compact .sw-head{padding:8px 16px 10px}.app-page.is-compact .sw-hero{padding:12px;gap:12px}.app-page.is-compact .sw-info{gap:8px}.app-page.is-compact .sw-foot{gap:14px}.app-page.is-compact .sw-buy{padding-top:12px}}
+/* строки юродивых растут на больших экранах: --fk (0 или 1) ставит app.js, когда в колонке хватает пустого места; шаг между строками прежний — 12 px.
+   Крупная строка: аватарка 56 px, имя 16 px, статус в две строки — длинные статусы не обрезаются многоточием */
+@media(min-width:761px){html.snap body:not(.inner-page) .sidebar .person i{width:calc(32px + 24px*var(--fk,0));height:calc(32px + 24px*var(--fk,0))}
+html.snap body:not(.inner-page) .sidebar .person{gap:calc(10px + 4px*var(--fk,0));min-height:calc(36px + 22px*var(--fk,0))}
+html.snap body:not(.inner-page) .sidebar .person b{font-size:calc(14px + 2px*var(--fk,0))!important;line-height:calc(18px + 2px*var(--fk,0))}
+html.snap.friends-big body:not(.inner-page) .sidebar .person small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:18px!important}}
