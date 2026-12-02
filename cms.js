@@ -4,7 +4,7 @@ const APP_DEMOS={"plait": {"v": [["assets/plait-demo1-551847da56.mp4", "assets/p
 function appDemo(key,en){const D=APP_DEMOS[key],caps=en?D.en:D.ru,n=D.v.length;
  // карусель: в центре один телефон с видео, соседи по краям приглушены и стоят; ролик доиграл (12 с) — следующий, по клику на соседа или точку — сразу он
  const wall=document.createElement('div');wall.className='pd-wall';const figs=[],vids=[];let idx=0,timer=0;
- D.v.forEach(([src,poster],i)=>{const f=document.createElement('figure');f.className='pd-ph';const v=document.createElement('video');v.src=src;v.poster=poster;v.muted=true;v.defaultMuted=true;v.loop=false;v.playsInline=true;v.preload='auto';v.onended=()=>{if(i===idx&&root.isConnected)go(idx+1)};v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-label',caps[i]);
+ D.v.forEach(([src,poster],i)=>{const f=document.createElement('figure');f.className='pd-ph';/* телефон появляется, только когда готова его картинка, — без пустых белых рамок */{const im=new Image();im.onload=im.onerror=()=>f.classList.add('is-ready');im.src=poster;setTimeout(()=>f.classList.add('is-ready'),2500)}const v=document.createElement('video');v.src=src;v.poster=poster;v.muted=true;v.defaultMuted=true;v.loop=false;v.playsInline=true;v.preload='auto';v.onended=()=>{if(i===idx&&root.isConnected)go(idx+1)};v.setAttribute('muted','');v.setAttribute('playsinline','');v.setAttribute('aria-label',caps[i]);
   const b=document.createElement('button');b.type='button';b.className='pd-hit';b.setAttribute('aria-label',caps[i]);b.onclick=()=>go(i);f.append(v,b);wall.append(f);figs.push(f);vids.push(v)});
  const cap=document.createElement('p');cap.className='pd-cap';const dots=document.createElement('div');dots.className='pd-dots';
  const dotEls=caps.map((c,i)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',c);d.onclick=()=>go(i);dots.append(d);return d});
@@ -141,3 +141,10 @@ if(!previewMode&&preloaded){try{applySiteContent(preloaded)}catch(error){console
 else if(!previewMode)refreshSiteContent().catch(error=>{$('#cms-projects').textContent='Не удалось загрузить настройки сайта. Обновите страницу.';console.error(error.message)});
 if(!previewMode)adminFromHash();
 matchMedia('(max-width:760px)').addEventListener('change',()=>window.__arrangeShowcase&&window.__arrangeShowcase());
+
+/* Заранее подгружаем то, что понадобится при переходе: обложки роликов приложений (лёгкие, ~180 КБ) — когда страница уже загрузилась и простаивает,
+   фон «Проектов» — когда человек навёл или нажал на ссылку туда. Тогда при переходе не видно пустых телефонов и чёрного фона */
+(()=>{const warm=src=>{const i=new Image();i.src=src};
+ addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(()=>{for(const d of Object.values(typeof APP_DEMOS==='object'?APP_DEMOS:{}))for(const [,poster] of d.v||[])warm(poster)},{timeout:4000}));
+ let bg=false;const intent=e=>{if(bg)return;const a=e.target.closest?.('a[href^="/projects"],.catalog-item,.pcard');if(!a)return;bg=true;warm('assets/izba-rukoblud-f28adf651b.webp')};
+ document.addEventListener('pointerover',intent,{passive:true});document.addEventListener('touchstart',intent,{passive:true});document.addEventListener('focusin',intent)})();
