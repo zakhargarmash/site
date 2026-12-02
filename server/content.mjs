@@ -127,6 +127,8 @@ if((content.demoStore||0)<52){content.demoStore=52;const gone=new Set(["Кост
 if((content.demoStore||0)<53){content.demoStore=53;const it=content.friends?.items;if(Array.isArray(it))content.friends.items=it.filter(f=>f.name!=='Высокий');}
 if((content.demoStore||0)<54){content.demoStore=54;const it=content.friends?.items;if(Array.isArray(it))for(const f of it)if(f.name==='Ку'){f.name='Формовщик';f.name_en='Shaper'}}
 if((content.demoStore||0)<55){content.demoStore=55;const it=content.friends?.items;if(Array.isArray(it))content.friends.items=it.filter(f=>f.name!=='Потёмкин');}
+// 56: игры «Хоррор по мотивам «Помнишь?»» и «Игра про мимиков» убраны с витрины
+if((content.demoStore||0)<56){content.demoStore=56;content.projects=(content.projects||[]).filter(p=>p.name!=='Хоррор по мотивам «Помнишь?»'&&p.name!=='Игра про мимиков')}
 // аватары всех юродивых по имени (рус. и англ.) — для отзывов на страницах диковин
 content.avatars=Object.fromEntries([...GUEST_FRIENDS.flatMap(f=>[[f.name,f.avatar],[f.name_en,f.avatar]]),['Лич','assets/ava-lich-d64390c2be.png'],['Монетчик','assets/ava-coin-4c33b29d91.png'],['Coin Man','assets/ava-coin-4c33b29d91.png'],['Lich','assets/ava-lich-d64390c2be.png']].filter(([k,v])=>k&&v))
 return {revision:row.revision,content}}

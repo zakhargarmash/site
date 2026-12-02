@@ -113,6 +113,7 @@ function renderAppPage(slug){const P=siteContent?.projects||[],p=P.find(x=>proje
  w.querySelector('.sw-side').hidden=!traits.length&&!docs.length&&!more.length&&!specs.length}
 window.__renderApp=renderAppPage;
 function renderCmsCatalog(filter='all'){
+ {const kinds=new Set(catalogData.map(p=>p.kind));document.querySelectorAll('[data-filter]').forEach(b=>b.hidden=b.dataset.filter!=='all'&&!kinds.has(b.dataset.filter));const bar=document.querySelector('.catalog-tabs');if(bar)bar.hidden=kinds.size<2;if(filter!=='all'&&!kinds.has(filter))filter='all'}
  const catalog=$('#catalog');catalog.replaceChildren();for(const p of catalogData.filter(p=>filter==='all'||p.kind===filter)){const row=el('article','','catalog-item'),icon=el('span','','catalog-icon');if(p.icon){const img=el('img');img.src=p.icon;img.alt='';img.loading='lazy';icon.append(img)}const body=el('div');body.append(el('h3',p.name),el('p',p.description),el('span',p.kind==='game'?'Игра':'Приложение','tag'),el('span',p.status,'tag'));row.append(icon,body);row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label','Открыть «'+p.name+'»');row.onclick=()=>openProjectWindow(p);row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openProjectWindow(p)}};catalog.append(row)}
 }
 /* вкладка «Проектов» живёт в адресе: #projects, #projects/apps, #projects/games — её можно прислать ссылкой, а крошка «Приложения» ведёт сюда */
