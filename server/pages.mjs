@@ -1,0 +1,69 @@
+// Страницы сайта живут по обычным адресам: /, /projects, /projects/<проект>, /news, /news/<запись>.
+// Сервер отдаёт на них одну и ту же index.html, а в заголовок и превью для соцсетей подставляет данные этой страницы.
+import {readContent,projectSlug} from './content.mjs';
+
+const SITE='Zakhar Garmash',ORIGIN='https://zakhar.garmash.workers.dev';
+const SECTION={
+ projects:{ru:['Проекты','Делаю приложения, которые напоминают, пугают, учат и копят.'],en:['Apps','I make apps that remind, scare, teach and save.']},
+ news:{ru:['Вести','Труды, обновы и думы промеж дел.'],en:['News','Development, updates and thoughts in between.']}
+};
+
+// Что это за адрес: страница сайта, переадресация или ничего (тогда 404)
+export function pageRoute(pathname){
+ if(pathname.length>1&&pathname.endsWith('/'))return {redirect:pathname.replace(/\/+$/,'')||'/'};
+ if(pathname==='/index.html'||pathname==='/profile')return {redirect:'/'};
+ if(pathname==='/')return {page:'profile'};
+ if(['/projects','/projects/apps','/projects/games'].includes(pathname))return {page:'projects'};
+ let m=pathname.match(/^\/projects\/([a-z0-9-]+)$/);if(m)return {page:'app',slug:m[1]};
+ if(pathname==='/news')return {page:'news'};
+ m=pathname.match(/^\/news\/([a-f0-9-]{36})$/);if(m)return {page:'post',id:m[1]};
+ return null;
+}
+// пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
+export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*'];
+
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
+
+// Данные страницы для заголовка и превью; status 404 — такой страницы нет; redirect — страница переехала
+export async function pageMeta(route,db,lang='ru'){
+ const en=lang==='en',L=en?'en':'ru';
+ if(route.page==='profile')return {status:200};
+ if(route.page==='projects'||route.page==='news'){const [t,d]=SECTION[route.page][L];return {status:200,title:t+' · '+SITE,description:d}}
+ if(route.page==='app'){
+  let projects=[];try{projects=(await readContent(db)).content.projects||[]}catch{}
+  const p=projects.find(x=>projectSlug(x.name)===route.slug);
+  if(!p){const old=projects.find(x=>x.page===route.slug);/* старое имя (prichal) — навсегда на новое; неизвестный проект — в «Проекты», как и на самой странице */if(old)return {redirect:'/projects/'+projectSlug(old.name),code:301};return {redirect:'/projects',code:302}}
+  const name=(en&&p.name_en)||p.name,desc=(en&&p.description_en)||p.description;
+  return {status:200,title:name+' · '+SITE,description:clip(desc,160),image:p.capsule||p.shot||p.icon||''};
+ }
+ if(route.page==='post'){
+  let post=null;try{post=await db.prepare("SELECT title,body FROM posts WHERE id=? AND status='published'").bind(route.id).first()}catch{}
+  if(!post)return {status:404};
+  return {status:200,title:clip(post.title,70)+' · '+SITE,description:clip(post.body,160)};
+ }
+ return {status:404};
+}
+
+// Подставляет заголовок, описание, адрес и картинку страницы в index.html
+export function renderPage(html,meta,pathname){
+ const url=ORIGIN+(pathname==='/'?'/':pathname);
+ const set=(re,val)=>{html=html.replace(re,(m,a,b)=>a+esc(val)+b)};
+ if(meta.title){set(/(<title>)[^<]*(<\/title>)/,meta.title);set(/(<meta property="og:title" content=")[^"]*(")/,meta.title)}
+ if(meta.description){set(/(<meta name="description" content=")[^"]*(")/,meta.description);set(/(<meta property="og:description" content=")[^"]*(")/,meta.description)}
+ if(meta.image&&/^assets\/[a-z0-9-]+\.(png|webp)$/.test(meta.image))set(/(<meta property="og:image" content=")[^"]*(")/,ORIGIN+'/'+meta.image);
+ if(meta.status===200)html=html.replace('</head>','<link rel="canonical" href="'+esc(url)+'"><meta property="og:url" content="'+esc(url)+'"></head>');
+ return html;
+}
+
+// Общий ответ на адрес страницы: и для воркера Cloudflare, и для локального сервера
+export async function pageResponse(url,db,loadHtml){
+ const route=pageRoute(url.pathname);
+ if(!route)return null;
+ if(route.redirect)return new Response(null,{status:301,headers:{Location:route.redirect+url.search+url.hash}});
+ const lang=url.searchParams.get('lang')==='en'?'en':'ru';
+ const meta=await pageMeta(route,db,lang);
+ if(meta.redirect)return new Response(null,{status:meta.code||301,headers:{Location:meta.redirect+url.search}});
+ const html=renderPage(await loadHtml(),meta,url.pathname);
+ return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
+}

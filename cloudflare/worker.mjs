@@ -1,8 +1,11 @@
 import {handleApi} from '../server/api.mjs';
 import {secure} from '../server/headers.mjs';
+import {pageResponse} from '../server/pages.mjs';
 export default {async fetch(request,env){
- const path=new URL(request.url).pathname;
+ const url=new URL(request.url),path=url.pathname;
  if(path.startsWith('/api/'))return secure(await handleApi(request,env));
- // Главная страница идёт через воркер, чтобы Логово могло показать её в предпросмотре
- return secure(await env.ASSETS.fetch(request),path==='/'||path==='/index.html'?env.LOGOVO_ORIGIN:undefined);
+ // Страницы (/, /projects/…, /news/…) идут через воркер: свой заголовок и превью у каждой, и Логово может показать их в предпросмотре
+ const page=await pageResponse(url,env.DB,async()=>(await env.ASSETS.fetch(new Request(new URL('/',url)))).text());
+ if(page)return secure(page,env.LOGOVO_ORIGIN);
+ return secure(await env.ASSETS.fetch(request));
 }};
