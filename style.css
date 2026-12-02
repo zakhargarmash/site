@@ -717,7 +717,7 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 .demo-lead{margin:0;color:var(--iz-mute);font-size:15px;line-height:22px}
 .demo-choices{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 @media(max-width:760px){.demo-body{grid-template-columns:1fr;gap:16px;padding:16px}.demo-stage{max-width:300px;justify-self:center;width:100%}.demo-stage canvas{width:280px;height:280px}.demo-talk{min-height:0}}
-/* Главная — два экрана: «я и рукоблудие» и «демо». Колесо и свайп листают ровно на экран */
+/* Главная — два экрана: «я и проекты» и «демо». Колесо и свайп листают ровно на экран */
 @media(min-width:761px){
  html.snap .screen-one{min-height:calc(100svh - var(--hdr,79px) - 16px);padding-bottom:16px;display:flex;flex-direction:column}
  html.snap .screen-one>.layout{flex:1}
@@ -804,7 +804,7 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 /* затемнение при перелистывании, если в системе выключены анимации */
 .page-veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .18s ease}.page-veil.on{opacity:.85}
 
-/* Фон «Рукоблудия»: та же изба, другая стена — окно с луной слева, шкаф со свечой справа.
+/* Фон «Проектов»: та же изба, другая стена — окно с луной слева, шкаф со свечой справа.
    Две половины одной картинки: левая прижата так, чтобы окно целиком влезало в полосу слева от карточек (лишняя штора уходит за край экрана),
    правая — к правому краю. Шов посередине прячется за карточками. Картинка грузится только когда страница открыта. */
 .room-bg{display:none}
@@ -827,7 +827,7 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 .sw-strip-nav.is-prev{left:0}.sw-strip-nav.is-next{right:0}
 @media(max-width:760px){.sw-stage.is-strip{aspect-ratio:auto;height:min(480px,110vw)}}
 
-/* Страница диковины плотнее: «Скачать» — одна строка с фактами, требования в правой колонке, отзывы в две колонки, три экрана — на всю ширину окна */
+/* Страница проекта плотнее: «Скачать» — одна строка с фактами, требования в правой колонке, отзывы в две колонки, три экрана — на всю ширину окна */
 .sw-buy{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;padding:18px 24px}
 .sw-buy-row{margin:0}
 .sw-side .sw-specs{font-size:14px;gap:4px 12px}
@@ -849,7 +849,7 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 .sw-capsule.has-art .sw-icon,.sw-capsule.has-art .sw-icon-empty{display:none}
 .sw-capsule.has-art .sw-capsule-name{color:#111;text-shadow:none}
 .sw-capsule.has-art .sw-capsule-name{font-size:26px}
-/* «Рукоблудие»: середина уже — окно со шторами и шкаф видны целиком по бокам */
+/* «Проекты»: середина уже — окно со шторами и шкаф видны целиком по бокам */
 @media(min-width:1101px){body.screen-catalog main{width:840px;max-width:840px}}
 
 /* Ранний доступ и цена, как в Стиме: синяя плашка, кнопка наезжает на нижний край блока, зелёная скидка */
@@ -887,12 +887,12 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
  html.snap .screen-one{zoom:var(--z,1);margin-inline:var(--mx,0px);min-height:calc(var(--avail,100svh) / var(--z,1))}
  html.snap.measuring .screen-one{min-height:0}
 }
-/* «Рукоблудие»: заголовок — верх того же блока, что вкладки и список (а не отдельная плашка); второй заголовок «Рукоблудие» внутри не повторяем */
+/* «Проекты»: заголовок — верх того же блока, что вкладки и список (а не отдельная плашка); второй заголовок «Проекты» внутри не повторяем */
 body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{display:block;margin:0;padding:0 16px;background:#0f0906}
 body.screen-projects [data-screen="projects"]>.back-profile{padding-top:16px;padding-bottom:8px}
 body.screen-projects [data-screen="projects"]>.page-subtitle{padding-bottom:8px;margin-bottom:0}
-@media(min-width:761px){body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{width:calc(100% - 304px)}}
-@media(min-width:761px) and (max-width:1100px){body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{width:calc(100% - 284px)}}
+@media(min-width:761px){body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{width:100%}}
+@media(min-width:761px) and (max-width:1100px){body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{width:100%}}
 body.screen-catalog [data-screen="projects"] .page-layout{margin-top:0}
 body.screen-catalog [data-screen="projects"] .page-layout>div:first-child>.panel>h2{display:none}
 body.screen-projects .sw-head{background:var(--iz-panel);padding:12px 16px 16px}
@@ -1270,3 +1270,4 @@ body:not(.inner-page) #site-main>div>*{pointer-events:auto}
 @media(min-width:761px){header.topbar{height:auto}.topbar-in{min-height:56px}.topbar-nav a{padding:20px 0 17px}}
 footer{padding:16px 0 12px}footer .foot-bottom{margin-top:10px;padding-top:10px}
 @media(min-width:761px){body.inner-page main{min-height:calc(100svh - 255px)}}
+[data-screen="projects"] .page-layout{grid-template-columns:minmax(0,1fr)}
