@@ -1315,3 +1315,9 @@ html.app-snap .app-page.is-compact .sw-more{grid-template-columns:1fr 1fr}
 .gl-moon{--r:72;--b:512;--w:70;--h:85;background:radial-gradient(circle at 51% 35%,rgba(200,222,255,.42),rgba(150,185,255,.14) 28%,rgba(150,185,255,0) 52%);mix-blend-mode:plus-lighter;animation:gor-moon 8s ease-in-out infinite}
 @keyframes gor-moon{0%,100%{opacity:.55}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.gl-herbs,.gl-moon{animation:none}}
+/* Пиксельный шрифт Izba (латиница из Pixel Lab + дорисованная кириллица, исходники в tools/fonts/izba): разговоры с Виктором и дубом, шутка в подвале */
+@font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(assets/izba-a256a233b8.woff2) format('woff2')}
+.vk-line,.vk-line b,.vk-choices button,.oak-line,.oak-line b,.oak-more,footer .personal-description{font-family:'Izba','Russo',Arial,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:0}
+.vk-line,.oak-line{font-size:16px;line-height:1.5}
+.vk-line b,.oak-line b{font-size:16px}
+footer .personal-description{font-style:normal}
