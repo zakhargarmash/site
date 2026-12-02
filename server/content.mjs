@@ -129,6 +129,12 @@ if((content.demoStore||0)<54){content.demoStore=54;const it=content.friends?.ite
 if((content.demoStore||0)<55){content.demoStore=55;const it=content.friends?.items;if(Array.isArray(it))content.friends.items=it.filter(f=>f.name!=='Потёмкин');}
 // 56: игры «Хоррор по мотивам «Помнишь?»» и «Игра про мимиков» убраны с витрины
 if((content.demoStore||0)<56){content.demoStore=56;content.projects=(content.projects||[]).filter(p=>p.name!=='Хоррор по мотивам «Помнишь?»'&&p.name!=='Игра про мимиков')}
+// 57: отзывы убранных юродивых заменены: Высокий → Тихоня (Pier) и Гусёнок (Plait); Ку теперь Формовщик
+if((content.demoStore||0)<57){content.demoStore=57;const swap=(txt,start,line)=>(txt||'').split('\n').map(l=>l.replace(/^-/,'').startsWith(start)?line:l).join('\n');
+ const R={prichal:[['Высокий · ','Тихоня · ходит на пальцах: Лимит закрыл соцсети в десять вечера. Пальцам теперь нечем заняться. Это пугает.'],['Tall One · ','The Quiet One · walks on his fingers: The limit closed social media at 10 pm. My fingers have nothing to do now. It’s unsettling.']],
+  dalshe:[['Ку · ','-Формовщик · 12 ч в приложении: Выучил слово «handy». Пригодилось обеим. Вступайте в клуб.'],['Ku · ','-Shaper · 12 h in the app: Learned the word “handy”. Both found it useful. Join the club.']],
+  plait:[['Высокий · ','Гусёнок · ночные смены: Завёл одну задачу — «молчать». Серия триста дней. Сказать нечего.'],['Tall One · ','Gosling · night shifts: Made one task — “stay quiet”. 300-day streak. Nothing to say.']]};
+ for(const p of content.projects||[]){const r=R[p.page];if(!r)continue;p.reviews=swap(p.reviews,r[0][0],r[0][1]);p.reviews_en=swap(p.reviews_en,r[1][0],r[1][1])}}
 // аватары всех юродивых по имени (рус. и англ.) — для отзывов на страницах проектов
 content.avatars=Object.fromEntries([...GUEST_FRIENDS.flatMap(f=>[[f.name,f.avatar],[f.name_en,f.avatar]]),['Лич','assets/ava-lich-d64390c2be.png'],['Монетчик','assets/ava-coin-4c33b29d91.png'],['Coin Man','assets/ava-coin-4c33b29d91.png'],['Lich','assets/ava-lich-d64390c2be.png']].filter(([k,v])=>k&&v))
 return {revision:row.revision,content}}
