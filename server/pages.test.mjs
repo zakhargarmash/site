@@ -6,7 +6,7 @@ import {pageRoute,pageResponse,renderPage,PAGE_PATHS} from './pages.mjs';
 
 const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const db=(projects=[],post=null)=>({prepare:sql=>({bind:()=>({first:async()=>sql.includes('site_content')?{revision:1,body:JSON.stringify({projects})}:post})})});
-const get=(path,d=db())=>pageResponse(new URL('https://zakhar.garmash.workers.dev'+path),d,async()=>html);
+const get=(path,d=db(),host='https://zakhargarmash.com')=>pageResponse(new URL(host+path),d,async()=>html);
 
 test('адреса страниц узнаются, лишнее — нет',()=>{
   assert.deepEqual(pageRoute('/'),{page:'profile'});
@@ -26,8 +26,8 @@ test('страница проекта: свой заголовок, описан
   assert.equal(r.status,200);const t=await r.text();
   assert.match(t,/<title>Pier · Zakhar Garmash<\/title>/);
   assert.match(t,/og:description" content="Лимиты на приложения/);
-  assert.match(t,/og:image" content="https:\/\/zakhar\.garmash\.workers\.dev\/assets\/pier-capsule-4198fbad74\.png"/);
-  assert.match(t,/rel="canonical" href="https:\/\/zakhar\.garmash\.workers\.dev\/projects\/pier"/);
+  assert.match(t,/og:image" content="https:\/\/zakhargarmash\.com\/assets\/pier-capsule-4198fbad74\.png"/);
+  assert.match(t,/rel="canonical" href="https:\/\/zakhargarmash\.com\/projects\/pier"/);
 });
 
 test('старое имя проекта ведёт на новое, неизвестный проект — в «Проекты»',async()=>{
@@ -61,4 +61,12 @@ test('воркер Cloudflare сам обрабатывает адреса ст�
   const prep=await readFile(new URL('../cloudflare/prepare.mjs',import.meta.url),'utf8');
   assert.match(prep,/run_worker_first:\['\/api\/\*',\.\.\.PAGE_PATHS\]/);
   for(const p of ['/','/projects','/projects/*','/news','/news/*'])assert.ok(PAGE_PATHS.includes(p),p);
+});
+
+test('старый адрес на workers.dev и www навсегда ведут на zakhargarmash.com, на ту же страницу',async()=>{
+  for(const host of ['https://zakhar.garmash.workers.dev','https://www.zakhargarmash.com']){
+    const r=await get('/projects/pier?lang=en',db(),host);
+    assert.equal(r.status,301);assert.equal(r.headers.get('Location'),'https://zakhargarmash.com/projects/pier?lang=en');
+  }
+  assert.equal((await get('/news')).status,200);
 });
