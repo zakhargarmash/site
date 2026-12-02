@@ -1,8 +1,8 @@
 // Страницы сайта живут по обычным адресам: /, /projects, /projects/<проект>, /news, /news/<запись>.
 // Сервер отдаёт на них одну и ту же index.html, а в заголовок и превью для соцсетей подставляет данные этой страницы.
-import {readContent,projectSlug} from './content.mjs';
+import {readContent,projectSlug,publicContent} from './content.mjs';
 
-const SITE='Zakhar Garmash';
+const SITE_NAMES={ru:'Захар Гармаш',en:'Zakhar Garmash'};
 // Адрес сайта — свой домен. Старый адрес на workers.dev и www ведут сюда же, на ту же страницу
 export const ORIGIN='https://zakhargarmash.com';
 const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
@@ -30,8 +30,8 @@ const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?
 
 // Данные страницы для заголовка и превью; status 404 — такой страницы нет; redirect — страница переехала
 export async function pageMeta(route,db,lang='ru'){
- const en=lang==='en',L=en?'en':'ru';
- if(route.page==='profile')return {status:200};
+ const en=lang==='en',L=en?'en':'ru',SITE=SITE_NAMES[L];
+ if(route.page==='profile')return {status:200,title:SITE};
  if(route.page==='projects'||route.page==='news'){const [t,d]=SECTION[route.page][L];return {status:200,title:t+' · '+SITE,description:d}}
  if(route.page==='app'){
   let projects=[];try{projects=(await readContent(db)).content.projects||[]}catch{}
@@ -48,8 +48,28 @@ export async function pageMeta(route,db,lang='ru'){
  return {status:404};
 }
 
+// Нужный экран открыт уже в самой странице: без этого браузер сначала рисует профиль, а потом скрипт переключает
+// на «Проекты» или «Вести» — и всё под шапкой прыгает. Логика та же, что у роутера в app.js
+export function screenFor(pathname,status=200){
+ const p=pathname.replace(/\/+$/,'')||'/';
+ if(status===404)return 'notfound';
+ if(/^\/news\/[a-f0-9-]{36}$/.test(p))return 'article';
+ if(/^\/projects\/(apps|games)$/.test(p)||p==='/projects')return 'projects';
+ if(/^\/projects\/[a-z0-9-]+$/.test(p))return 'app';
+ if(p==='/news')return 'blog';
+ return p==='/'||p==='/profile'||p==='/index.html'?'profile':'notfound';
+}
+function presetScreen(html,meta,pathname){
+ const screen=screenFor(pathname,meta.status);if(screen==='profile')return html;
+ html=html.replace('<div data-screen="profile">','<div data-screen="profile" hidden>');
+ html=html.replace(new RegExp('(<section data-screen="'+screen+'"[^>]*?) hidden>'),'$1>');
+ const cls=['inner-page',screen==='projects'||screen==='app'?'screen-projects':'',screen==='blog'?'screen-blog':'',screen==='projects'?'screen-catalog':''].filter(Boolean).join(' ');
+ return html.replace('<body>','<body class="'+cls+'">');
+}
+
 // Подставляет заголовок, описание, адрес и картинку страницы в index.html
 export function renderPage(html,meta,pathname){
+ html=presetScreen(html,meta,pathname);
  const url=ORIGIN+(pathname==='/'?'/':pathname);
  const set=(re,val)=>{html=html.replace(re,(m,a,b)=>a+esc(val)+b)};
  if(meta.title){set(/(<title>)[^<]*(<\/title>)/,meta.title);set(/(<meta property="og:title" content=")[^"]*(")/,meta.title)}
@@ -90,6 +110,8 @@ export async function pageResponse(url,db,loadHtml){
  const lang=url.searchParams.get('lang')==='en'?'en':'ru';
  const meta=await pageMeta(route,db,lang);
  if(meta.redirect)return new Response(null,{status:meta.code||301,headers:{Location:meta.redirect+url.search}});
- const html=renderPage(await loadHtml(),meta,url.pathname);
+ let html=renderPage(await loadHtml(),meta,url.pathname);
+ /* содержимое сайта сразу в странице: скрипт рисует его без лишнего запроса, и ничего не прыгает, пока оно грузится */
+ try{const data=JSON.stringify({lang,content:publicContent((await readContent(db)).content,new Date(),lang)}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }

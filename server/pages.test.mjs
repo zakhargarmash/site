@@ -24,7 +24,7 @@ test('адреса страниц узнаются, лишнее — нет',()=
 test('страница проекта: свой заголовок, описание, картинка превью и канонический адрес',async()=>{
   const r=await get('/projects/pier',db([{name:'Pier',description:'Лимиты на приложения',capsule:'assets/pier-capsule-4198fbad74.png',page:'prichal'}]));
   assert.equal(r.status,200);const t=await r.text();
-  assert.match(t,/<title>Pier · Zakhar Garmash<\/title>/);
+  assert.match(t,/<title>Pier · Захар Гармаш<\/title>/);
   assert.match(t,/og:description" content="Лимиты на приложения/);
   assert.match(t,/og:image" content="https:\/\/zakhargarmash\.com\/assets\/pier-capsule-4198fbad74\.png"/);
   assert.match(t,/rel="canonical" href="https:\/\/zakhargarmash\.com\/projects\/pier"/);
@@ -82,4 +82,11 @@ test('robots.txt и карта сайта: все проекты и только
   assert.match(xml,/<lastmod>2026-11-30<\/lastmod>/);assert.match(xml,/hreflang="en" href="https:\/\/zakhargarmash\.com\/projects\/pier\?lang=en"/);
   assert.equal((await get('/sitemap.xml',d,'https://zakhar.garmash.workers.dev')).status,301);
   assert.ok(PAGE_PATHS.includes('/sitemap.xml')&&PAGE_PATHS.includes('/robots.txt'));
+});
+
+test('нужный экран открыт уже в самой странице — без прыжка с профиля',async()=>{
+  const t=await (await get('/news')).text();
+  assert.match(t,/<div data-screen="profile" hidden>/);assert.match(t,/<section data-screen="blog" class="page-screen">/);assert.match(t,/<body class="inner-page screen-blog">/);
+  const pr=await (await get('/projects')).text();assert.match(pr,/<section data-screen="projects" class="page-screen">/);assert.match(pr,/screen-catalog/);
+  const home=await (await get('/')).text();assert.match(home,/<div data-screen="profile">/);assert.match(home,/<body>/);
 });
