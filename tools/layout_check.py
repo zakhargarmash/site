@@ -21,6 +21,7 @@
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
+  R19 страница приложения на окнах шире 1100 px — ровно два экрана, колесо листает на экран;
   R18 кнопка магазина на странице приложения видна на первом экране ноутбука (окно от 720 px в высоту);
   R17 Главная: шкаф, ружьё и лампа, если видны на экране ниже шапки, нажимаются (их не перекрывает пустой блок), нажатие запускает толчок.
   R16 Виктор Корнеплод в «Вестях»: на ширине больше 760 px виден целиком в окне, пустые блоки страницы его не перекрывают (под настоящими записками прячется), нажатие открывает разговор с вариантами; ответ не сдвигает кнопки.
@@ -148,6 +149,18 @@ def apps_check(pg, lang):
         # R18 кнопка магазина («Скоро в Google Play») видна на первом экране ноутбука, без прокрутки
         s18 = pg.evaluate("(()=>{const b=document.querySelector('.sw-stores > *');if(!b)return null;const r=b.getBoundingClientRect();return {b:Math.round(r.bottom),vh:innerHeight,vw:innerWidth}})()")
         if s18 and s18['vw'] > 760 and s18['vh'] >= 720 and s18['b'] > s18['vh']: bad.append(f"R18 {slug}: кнопка магазина ниже первого экрана ({s18['b']} при окне {s18['vh']})")
+        # R19 на окнах шире 1100 px страница приложения — ровно два экрана: второй начинается за краем первого, подвал на дне, колесо листает на экран
+        s19 = pg.evaluate("(()=>{const c=document.querySelector('[data-screen=app] .sw-cols'),f=document.querySelector('footer');return {snap:document.documentElement.classList.contains('app-snap'),doc:document.documentElement.scrollHeight,vh:innerHeight,vw:innerWidth,top:Math.round(c.getBoundingClientRect().top+scrollY),foot:Math.round(f.getBoundingClientRect().bottom+scrollY),z:parseFloat(c.style.zoom||1)}})()")
+        if s19['vw'] > 1100 and s19['vh'] >= 720:
+            if not s19['snap']: bad.append(f'R19 {slug}: страница не делится на два экрана')
+            else:
+                if abs(s19['doc'] - 2 * s19['vh']) > 2: bad.append(f"R19 {slug}: высота страницы {s19['doc']}, а не два окна ({2*s19['vh']})")
+                if s19['top'] < s19['vh']: bad.append(f"R19 {slug}: второй экран заходит на первый ({s19['top']} < {s19['vh']})")
+                if abs(s19['foot'] - s19['doc']) > 2: bad.append(f'R19 {slug}: подвал не на дне второго экрана')
+                pg.mouse.move(s19['vw'] // 2, s19['vh'] // 2); pg.mouse.wheel(0, 200); pg.wait_for_timeout(1000)
+                y = pg.evaluate('scrollY')
+                if abs(y - s19['vh']) > 2: bad.append(f"R19 {slug}: колесо не листает ровно на экран ({y})")
+                pg.evaluate('scrollTo(0,0)')
     # R15 навигация по Кругу
     q = '?lang=en' if lang else ''
     pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(1000)

@@ -1274,6 +1274,7 @@ footer{padding:16px 0 12px}footer .foot-bottom{margin-top:10px;padding-top:10px}
 /* Страница приложения: на первом экране целиком помещается кнопка магазина («Скоро в Google Play»).
    Высота карусели считается от высоты окна, а не только от ширины; если правая колонка выше — карусель тянется до неё */
 @media(min-width:761px){.app-page.is-compact .sw-stage.is-demo{flex:1 0 auto;height:auto;min-height:clamp(400px,min(44vw,calc(100svh - 290px)),600px)}}
+html.app-snap .app-page.is-compact .sw-stage.is-demo{min-height:clamp(400px,min(48vw,calc(100svh - 290px)),720px)}
 /* Языки без озвучки — одной строкой: колонка «Озвучка» из одних прочерков ничего не говорит, а занимает треть колонки */
 .sw-langs-line{margin:0;font-size:14px;line-height:1.5;color:var(--iz-txt)}
 .sw-langs-box.is-line .sw-langs{display:none}
@@ -1285,3 +1286,15 @@ footer{padding:16px 0 12px}footer .foot-bottom{margin-top:10px;padding-top:10px}
 html.snap body:not(.inner-page) .sidebar .person{gap:calc(10px + 4px*var(--fk,0));min-height:calc(36px + 22px*var(--fk,0))}
 html.snap body:not(.inner-page) .sidebar .person b{font-size:calc(14px + 2px*var(--fk,0))!important;line-height:calc(18px + 2px*var(--fk,0))}
 html.snap.friends-big body:not(.inner-page) .sidebar .person small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:18px!important}}
+/* Страница приложения в два экрана (html.app-snap ставит app.js на окнах шире 1100 px):
+   второй экран — две колонки: слева «Сказ» и «Иные проекты» в ряд, справа отзывы одной колонкой */
+html.app-snap body.inner-page main{min-height:0}
+html.app-snap .app-page.is-compact .sw-cols{grid-template-columns:1fr 1fr;grid-template-areas:'a r' 's r';align-items:start;align-content:start}
+html.app-snap .app-page.is-compact .sw-main{display:contents}
+html.app-snap .app-page.is-compact .sw-about{grid-area:a}
+html.app-snap .app-page.is-compact .sw-reviews-box{grid-area:r}
+html.app-snap .app-page.is-compact .sw-side{grid-area:s}
+html.app-snap .app-page.is-compact .sw-reviews{grid-template-columns:1fr!important}
+html.app-snap .app-page.is-compact .sw-features{line-height:1.5}
+html.app-snap .app-page.is-compact .sw-features li+li{margin-top:6px}
+html.app-snap .app-page.is-compact .sw-more{grid-template-columns:1fr 1fr}

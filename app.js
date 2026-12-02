@@ -341,6 +341,27 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  {let was=document.documentElement.classList.contains('snap');new MutationObserver(()=>{const now=document.documentElement.classList.contains('snap');if(now!==was){was=now;fit()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
  {const o=document.querySelector('.screen-one');if(o)new MutationObserver(refit).observe(o,{childList:true,subtree:true,characterData:true});
   const img=o&&o.querySelectorAll('img');img&&img.forEach(i=>i.complete||i.addEventListener('load',refit,{once:true}))}
+ // Страница приложения на широком экране — тоже два экрана, как «Профиль»:
+ // 1) телефоны, описание и кнопка магазина; 2) «Сказ», «Иные проекты», отзывы и подвал.
+ // Второй экран начинается ровно за краем первого; если он выше окна — уменьшается целиком (не меньше 0.7), подвал внизу.
+ // Если первый экран не влез (очень низкое окно) — обычная прокрутка без листания.
+ const APP_MQ=matchMedia('(min-width:1101px)');
+ function appLayout(){const root=document.documentElement,a=document.querySelector('.app-page.is-compact[data-screen=app]:not([hidden])'),cols=a&&a.querySelector('.sw-cols');
+  document.querySelectorAll('.app-page .sw-cols').forEach(c=>{c.style.marginTop='';c.style.zoom='';c.style.minHeight=''});
+  if(!cols||!APP_MQ.matches){root.classList.remove('app-snap');return}
+  root.classList.add('app-snap');
+  const vh=innerHeight,st=a.querySelector('.sw-stores')||a.querySelector('.sw-buy'),firstEnd=st?st.getBoundingClientRect().bottom+scrollY:0;
+  if(!st||firstEnd>vh-4){root.classList.remove('app-snap');return}
+  const gap=16,tail=root.scrollHeight-(cols.getBoundingClientRect().bottom+scrollY);
+  const avail=vh-gap-tail;let z=1;const h=cols.getBoundingClientRect().height;if(h>avail){z=Math.max(.7,avail/h);cols.style.zoom=z;
+   for(let i=0;i<3;i++){const h2=cols.getBoundingClientRect().height;if(h2<=avail+.5||z<=.7)break;z=Math.max(.7,z*avail/h2-.003);cols.style.zoom=z}}
+  cols.style.minHeight=(avail/z)+'px';
+  const top0=cols.getBoundingClientRect().top+scrollY,mt=parseFloat(getComputedStyle(cols).marginTop)||0;
+  cols.style.marginTop=((mt*z+(vh+gap-top0))/z)+'px'}
+ window.__appLayout=appLayout;
+ {let appT=0;const re=()=>{cancelAnimationFrame(appT);appT=requestAnimationFrame(appLayout)};addEventListener('resize',re);addEventListener('load',re);document.fonts?.ready.then(re);
+  addEventListener('sitenav',()=>{for(const d of [0,120,500,1500])setTimeout(re,d)});
+  const app=document.querySelector('[data-screen=app]');if(app){new MutationObserver(re).observe(app,{childList:true,subtree:true});app.addEventListener('load',re,true)}}
  const smooth=true;let lock=0;
  // перелистывание: сами ведём прокрутку плавной кривой — не зависит от настроек плавной прокрутки браузера.
  // Если в системе просят меньше движения — вместо проезда короткое затемнение
@@ -348,7 +369,10 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  const glide=to=>{if(!smooth){veil.classList.add('on');setTimeout(()=>{scrollTo({top:to,behavior:'instant'});veil.classList.remove('on')},180);return}
   const from=scrollY,d=to-from,t0=performance.now(),T=560,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
   const step=now=>{const t=Math.min(1,(now-t0)/T);scrollTo({top:from+d*ease(t),behavior:'instant'});if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
- const page=dir=>{const html=document.documentElement,d=demo();if(!html.classList.contains('snap')||innerWidth<=760||!d||document.querySelector('dialog[open]'))return false;
+ const page=dir=>{const html=document.documentElement,d=demo();
+  if(html.classList.contains('app-snap')&&!document.querySelector('dialog[open]')){if(performance.now()<lock)return true;const y=scrollY,vh=innerHeight,max=html.scrollHeight-vh;let to=null;
+   if(dir>0&&y<vh-2)to=Math.min(vh,max);else if(dir<0&&y>2&&y<=max+2)to=0;if(to===null)return false;lock=performance.now()+800;glide(to);return true}
+  if(!html.classList.contains('snap')||innerWidth<=760||!d||document.querySelector('dialog[open]'))return false;
   if(performance.now()<lock)return true;const y=scrollY,top=d.getBoundingClientRect().top+y,vh=innerHeight;
   const end=Math.max(0,top-vh);
   // первый экран не влез в окно (низкое окно, зум, панель закладок) — листаем обычной прокруткой, без лишней остановки посередине
