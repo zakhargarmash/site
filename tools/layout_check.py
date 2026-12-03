@@ -19,9 +19,10 @@
   R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
-  R12 английская версия проходит те же правила; масштаб --Z совпадает с формулой из CSS (min(50% ширины / 976, (высота − 80) / 820), 0.6…1.8).
+  R12 английская версия проходит те же правила; масштаб --Z совпадает с формулой из CSS (min(50% ширины / 976, (высота − 80) / 1050), 0.6…1.8).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
   R21 все экраны главной и её подвал одной ширины (масштаб первого экрана действует на все).
+  R24 телефоны на карточках проектов не обрезаны; над первым экраном нет пустоты.
   R22 то же после перехода на главную из другого раздела; «Заперто» ровно в высоту окна, без полосы фона снизу.
   R20 имя сайта в шапке видно и на телефоне; на «Такой избы нет» нет пустой колонки; пустые «Вести» дают кнопку в Telegram.
   R19 страница приложения на окнах шире 1100 px — ровно два экрана, колесо листает на экран;
@@ -58,12 +59,17 @@ MEASURE = r"""(play)=>new Promise(res=>{
   res({snap:de.classList.contains('snap'),locked:de.classList.contains('scene-locked'),z:parseFloat(cs.getPropertyValue('--Z'))||1,
     vw,vh,sw:de.scrollWidth,one:r(one),art:r(art),gaps,
     play:p?{sh:p.scrollHeight,ch:p.clientHeight}:null,
-    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--Z'))||1):null})
+    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--Z'))||1):null,
+    clipped:[...document.querySelectorAll('.screen-one .pcard')].filter(c=>[...c.querySelectorAll('.pcard-shots img,.pcard-phone img')].some(i=>{const a=i.getBoundingClientRect(),b=c.getBoundingClientRect();return a.width>0&&getComputedStyle(i).display!=='none'&&(a.bottom>b.bottom+1||a.right>b.right+1)})).map(c=>c.getAttribute('aria-label')),
+    topGap:one&&one.querySelector('.profile-header')?Math.round(one.querySelector('.profile-header').getBoundingClientRect().top-one.getBoundingClientRect().top):0})
   })),400)})"""
 
 def check(m, errs):
     bad, warn = [], []
     if errs: bad.append('R1 ошибки JS: ' + '; '.join(errs[:2]))
+    # R24 (дек.): телефоны на карточках проектов видны целиком; первый экран начинается сразу под шапкой, без пустоты сверху
+    if m.get('clipped'): bad.append('R24 телефоны на карточке обрезаны: ' + ', '.join(m['clipped']))
+    if m['snap'] and m['vw'] > 760 and m.get('topGap', 0) > 40 * m['z'] + 2: bad.append(f"R24 пустота над первым экраном {m['topGap']} px")
     if m['snap'] and m['vw'] > 760:
         a = m['art']; k = a['w'] / 1700
         if a['x'] + 20 * k < -1 or a['x'] + 1690 * k > m['vw'] + 1:
@@ -243,7 +249,7 @@ def main():
                 pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
-                if m['snap'] and w > 760 and abs(m['z'] - max(0.6, min(1.8, 0.5*m['vw']/976, (m['vh']-80)/820))) > 0.01: bad.append(f"R12 масштаб {m['z']:.2f} не совпадает с формулой --Z")
+                if m['snap'] and w > 760 and abs(m['z'] - max(0.6, min(1.8, 0.5*m['vw']/976, (m['vh']-80)/1050))) > 0.01: bad.append(f"R12 масштаб {m['z']:.2f} не совпадает с формулой --Z")
                 if m['snap'] and w > 760:
                     pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
                     t3 = pg.evaluate("(()=>{const s=document.querySelector('#screen-three'),f=document.querySelector('footer');if(!s||!f)return null;return [s.getBoundingClientRect().top,f.getBoundingClientRect().bottom,innerHeight]})()")
