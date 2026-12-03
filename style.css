@@ -884,8 +884,6 @@ body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [
 
 /* Первый экран целиком масштабируется под высоту окна — ничего не обрезается и не прячется (масштаб считает app.js) */
 @media(min-width:761px){
- html.snap .screen-one{zoom:var(--z,1);margin-inline:var(--mx,0px);min-height:calc(var(--avail,100svh) / var(--z,1))}
- html.snap.measuring .screen-one{min-height:0}
 }
 /* «Проекты»: заголовок — верх того же блока, что вкладки и список (а не отдельная плашка); второй заголовок «Проекты» внутри не повторяем */
 body.screen-projects [data-screen="projects"]>.back-profile,body.screen-projects [data-screen="projects"]>h1,body.screen-projects [data-screen="projects"]>.page-subtitle{display:block;margin:0;padding:0 16px;background:#0f0906}
@@ -919,10 +917,9 @@ body:not(.inner-page) .person b,body:not(.inner-page) .person small{display:bloc
 .adm-row input.is-long{border-color:#e5384d!important;box-shadow:0 0 0 1px #e5384d}
 
 /* правая колонка первого экрана: промежуток между юродивыми задаёт fit (10–28 px) */
-@media(min-width:761px){html.snap body:not(.inner-page) .sidebar{display:flex;flex-direction:column}html.snap body:not(.inner-page) .sidebar>.friends{display:flex;flex-direction:column;gap:12px}html.snap body:not(.inner-page) .sidebar>h3{margin-top:calc(24px + var(--sgap,0px))}}
+@media(min-width:761px){html.snap body:not(.inner-page) .sidebar{display:flex;flex-direction:column}html.snap body:not(.inner-page) .sidebar>.friends{display:flex;flex-direction:column;gap:12px}html.snap body:not(.inner-page) .sidebar>h3{margin-top:24px}}
 
 /* компьютер: комната привязана к блоку (размер и место задаёт fit в app.js) — шкаф слева и дверь справа всегда на своих местах */
-@media(min-width:761px){html.scene-locked body:not(.inner-page) .scene-art{width:var(--scene-w);left:var(--scene-l);transform:none}}
 
 /* меню без «Паръ»: разделы занимают всю ширину до соцсетей */
 @media(min-width:761px){.topbar-nav{flex:1;justify-content:space-between}}
@@ -1367,3 +1364,26 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 .rl-beam{display:block!important;--l:0;--b:0;--w:640;--h:260;background:radial-gradient(closest-side,rgba(150,185,255,.16),rgba(150,185,255,.06) 60%,rgba(150,185,255,0));
  -webkit-mask:none;mask:none;transform:none;translate:none;filter:blur(calc(var(--W) * 10 / 1672));mix-blend-mode:plus-lighter;animation:rl-cloud 14s ease-in-out infinite .8s}
 @media(prefers-reduced-motion:reduce){.rl-beam{animation:none}}
+/* ===== Масштаб без скриптов =====
+   Одна формула на весь сайт (окна шире 1100 px). Макет рассчитан на колонку 976 px и первый экран 1050 px в высоту.
+   --Z = меньшее из: 60% ширины окна / 976 и (высота окна − шапка 80 px) / 1050; не меньше 0.6 и не больше 1.8.
+   60% — потому что на картинке комнаты шкаф кончается на 18% ширины, а дверь начинается с 82%: колонка по центру всегда между ними.
+   tan(atan2(a, b)) — способ получить из двух длин обычное число a/b, чтобы им масштабировать (zoom). */
+@property --Z{syntax:'<number>';inherits:true;initial-value:1}
+@media(min-width:1101px){
+ :root{--Z:clamp(.6,tan(atan2(min(calc(60vw * 1050),calc((100svh - 80px) * 976)),1024800px)),1.8);--zi:var(--Z);--tw:calc(976px * var(--Z));--zm:calc(488px * (1 - var(--Z)) / var(--Z))}
+ /* комната во всю ширину окна, прижата к низу: шкаф и дверь никогда не обрезаются по бокам */
+ html.snap body:not(.inner-page) .scene-art{width:100%;left:0;transform:none}
+ /* три экрана главной: тот же масштаб и та же ширина; первый — от шапки до низа окна, «Заперто» — ровно окно, третий вместе с подвалом — ровно окно */
+ html.snap .screen-one{zoom:var(--Z);margin-inline:var(--zm);min-height:calc((100svh - 80px) / var(--Z));padding-bottom:0}
+ html.snap #kilka-demo{zoom:var(--Z);margin-inline:var(--zm);min-height:0;height:calc(100svh / var(--Z))}
+ html.snap #screen-three{--h3:calc((100svh - 30px) / var(--Z) - 77.3px);/* 30 px — поля подвала, 77.3 px — его строки до масштаба */zoom:var(--Z);margin-inline:var(--zm);margin-top:0;height:var(--h3);align-content:center;align-items:start;overflow:hidden}
+ /* если кривотолков много, панель не выше экрана, а список листается внутри */
+ html.snap #screen-three>.panel{display:flex;flex-direction:column;min-height:0;max-height:calc(var(--h3) - 32px)}
+ html.snap #screen-three>.panel>.panel-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+ html.snap body:not(.inner-page) main>div{row-gap:0;gap:0;padding-bottom:0}
+ /* строки подвала — в том же масштабе (zoom), тогда высота подвала = постоянные поля + строки × масштаб, и её можно вычесть из третьего экрана */
+ html.snap footer .foot-top,html.snap footer .foot-bottom{zoom:var(--Z);width:976px;max-width:none;margin-inline:auto}
+}
+/* поле пароля затворника не уже 160 px на экране при любом масштабе */
+@media(min-width:1101px){html.snap .zat-form input{min-width:calc(164px / var(--Z))}}

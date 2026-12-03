@@ -288,74 +288,10 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 
 // Два экрана на главной: первый занимает ровно окно, колесо и свайп перелистывают к демо и обратно. Если первый экран выше окна — обычная прокрутка
 {const one=()=>document.querySelector('.screen-one'),demo=()=>document.querySelector('#kilka-demo');
- const hdr=()=>{const o=one();if(o)document.documentElement.style.setProperty('--hdr',(o.getBoundingClientRect().top+scrollY)+'px')};addEventListener('resize',hdr);addEventListener('load',hdr);hdr();
- // первый экран всегда влезает в окно: если он выше окна, весь экран уменьшается целиком (zoom), ничего не прячем
- // Первый экран — одна композиция, рассчитанная на ширину колонки (976 px). Её целиком масштабируем под высоту окна:
- // в низком окне уменьшаем, в высоком увеличиваем (не шире окна). Внутренняя ширина всегда одна, поэтому переносы строк
- // и расстановка не меняются от экрана к экрану. Высоту меряем по следующему блоку — так одинаково в Chrome, Firefox и Safari.
- const fit=()=>{const root=document.documentElement,one=document.querySelector('.screen-one');if(!one)return;
-  const set=(z,mx)=>{root.style.setProperty('--z',String(z));root.style.setProperty('--mx',mx+'px')};set(1,0);root.classList.remove('scene-locked');
-  if(!root.classList.contains('snap')||innerWidth<=760)return;root.classList.add('measuring');root.style.setProperty('--sgap','0px');root.style.setProperty('--fk','0');root.classList.remove('friends-big');
-  const par=one.parentElement,pw=par.clientWidth,gap=parseFloat(getComputedStyle(par).rowGap)||0;
-  // следующий ВИДИМЫЙ блок: на английской версии демо «Заперто» скрыто, и замер по нему давал отрицательную высоту — первый экран сжимался до 0,6
-  let next=one.nextElementSibling;while(next&&!next.getClientRects().length)next=next.nextElementSibling;
-  const top=one.getBoundingClientRect().top+scrollY,avail=innerHeight-top-gap;root.style.setProperty('--avail',avail+'px');
-  const H=()=>next?next.getBoundingClientRect().top-one.getBoundingClientRect().top-gap:one.getBoundingClientRect().height;
-  // комната на фоне масштабируется вместе с блоком: блок всегда стоит между шкафом и дверью (на картинке 1700 px: x 340–1370),
-  // поэтому шкаф и дверь видны одинаково на любом экране. Блок не шире, чем позволяет шкаф целиком в окне.
-  // на низких широких экранах текст упирается в ширину (шкаф и дверь должны быть целиком), а по высоте остаётся запас:
-  // тогда блок делается уже (до 82% ширины) и крупнее — пустая высота превращается в размер текста
-  const vw=root.clientWidth;let W=pw,z=1;
-  const apply=(zz,w)=>{set(zz,(pw-w*zz)/(2*zz));const k=w*zz/1030;root.style.setProperty('--scene-w',1700*k+'px');root.style.setProperty('--scene-l',(vw/2-855*k)+'px')};
-  const solve=w=>{const zMax=Math.min(1.8,(vw-48)/w,(vw*1030/1680)/w);apply(1,w);let zz=Math.min(zMax,Math.max(.6,avail/H()));apply(zz,w);
-   for(let i=0;i<4;i++){const h=H();if(h<=avail+.5||zz<=.6)break;zz=Math.max(.6,zz*avail/h-.002);apply(zz,w)}return zz};
-  let best=solve(pw),bw=pw;
-  if(best<.85)for(const f of [.94,.88,.82]){if(H()<avail-24){const zz=solve(pw*f);if(zz>best+.005){best=zz;bw=pw*f}else break}else break}
-  W=bw;z=solve(W);
-  /* масштаб главной запоминаем: остальные страницы берут тот же, чтобы при переходах всё было одного размера */
-  try{localStorage.setItem('zg-fit',JSON.stringify({w:innerWidth,h:innerHeight,z,tw:document.querySelector('.screen-one>.layout').getBoundingClientRect().width}))}catch{}
-  // строки юродивых всегда на одном шаге (это один список); лишняя высота уходит в зазор между «Ныне забавляется» и списком (не больше 40 px), остальное забирают карточки
-  const free=Math.max(0,avail-H());root.style.setProperty('--sgap',Math.min(40,free/z/2)+'px');
-  root.classList.add('scene-locked');root.classList.remove('measuring');fitFriends();sizeThree()};
- // на больших экранах в колонке юродивых остаётся пустота (её высоту задают карточки проектов слева):
- // её забирают сами строки — аватарки и имена крупнее, статус может встать в две строки (--fk: 0 или 1), шаг между строками прежний.
- // Пересчёт и после того, как список юродивых пришёл с сервера (ResizeObserver на списке)
- function fitFriends(){const root=document.documentElement,sb=document.querySelector('.sidebar'),fr=sb&&sb.querySelector('.friends');if(!fr)return;
-  if(!root.classList.contains('snap')||innerWidth<=760||!fr.children.length){root.style.setProperty('--fk','0');root.classList.remove('friends-big');return}
-  const z=parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;root.style.setProperty('--fk','0');root.classList.remove('friends-big');
-  /* крупные строки — только если хватает места целиком: аватарка 56 px, статус в две строки (не обрезается многоточием) */
-  const room=(sb.getBoundingClientRect().bottom-fr.getBoundingClientRect().bottom)/z-16;const big=room>=100;root.style.setProperty('--fk',big?'1':'0');root.classList.toggle('friends-big',big)}
- {const fr=document.querySelector('.sidebar .friends');if(fr&&window.ResizeObserver)new ResizeObserver(()=>fitFriends()).observe(fr)}
- // третий экран (кривотолки и грамоты) вместе с подвалом ровно в одно окно
- function sizeThree(){const s=document.querySelector('#screen-three'),root=document.documentElement,demo=document.querySelector('#kilka-demo');if(!s)return;s.style.minHeight='';s.style.zoom='';s.style.marginInline='';if(demo){demo.style.zoom='';demo.style.marginInline='';demo.style.minHeight=''}const feet=[...document.querySelectorAll('footer .foot-top,footer .foot-bottom')];feet.forEach(f=>{f.style.maxWidth='';f.style.width='';f.style.marginInline='';f.style.marginLeft=''});if(!root.classList.contains('snap')||innerWidth<=760)return;
-  /* все экраны главной одной ширины и одного масштаба с первым: иначе первый уменьшен под окно, а следующие — нет, и они разного размера */
-  const lay=document.querySelector('.screen-one>.layout'),tw=lay?lay.getBoundingClientRect().width:0,side=(el,zz)=>{const pw=el.parentElement.clientWidth;if(tw)el.style.marginInline=((pw-tw)/(2*zz))+'px'},z1v=()=>parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;
-  // ширина подвала и «Заперто» — до замеров: от ширины зависят переносы строк, а значит и высота
-  /* «Заперто» — всегда в масштабе первого экрана, даже если сейчас скрыт (после перехода из другого раздела он появляется позже); ровно в высоту окна, без полосы фона снизу */if(demo){const zd=z1v();demo.style.zoom=zd;side(demo,zd);demo.style.minHeight=(innerHeight/zd)+'px'}
-  /* подвал главной — той же ширины, что экраны над ним */if(tw){const L=lay.getBoundingClientRect().left;feet.forEach(f=>{f.style.maxWidth='none';f.style.width=tw+'px';f.style.marginInline='0';f.style.marginLeft=(L-f.getBoundingClientRect().left)+'px'})}
-  // тот же масштаб, что у первого экрана; если пять кривотолков с полем не влезают над подвалом — чуть мельче (не меньше 0.6)
-  const z1=z1v(),zoom=zz=>{s.style.zoom=zz;side(s,zz)};zoom(z1);
-  const tail=root.scrollHeight-(s.getBoundingClientRect().bottom+scrollY),avail=Math.max(200,innerHeight-tail),h=s.getBoundingClientRect().height;
-  let z=h>avail?Math.max(.6,z1*avail/h):z1;zoom(z);
-  for(let i=0;i<4;i++){const h2=s.getBoundingClientRect().height;if(h2<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h2-.003);zoom(z)}
-  s.style.minHeight=(avail/z)+'px'}
- addEventListener('resize',()=>requestAnimationFrame(sizeThree));
- /* пересчёт, как только меняется первый экран или «Заперто» появляется/меняет размер: иначе после перехода из другого раздела «Заперто» и кривотолки остаются без масштаба */
- {let rt=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(sizeThree)});['.screen-one>.layout','#kilka-demo .st'].forEach(q=>{const e=document.querySelector(q);if(e)ro.observe(e)})}
- /* остальные страницы — в том же масштабе и той же ширины, что главная на этом экране: масштаб главной запомнен; если на главную ещё не заходили — тот же расчёт по размеру окна */
- function innerScale(){const root=document.documentElement,on=!root.classList.contains('snap')&&document.body.classList.contains('inner-page')&&SNAP_MQ.matches;/* масштаб только там, где он есть и у главной */root.classList.toggle('inner-zoom',on);if(!on)return;
-  let c=null;try{c=JSON.parse(localStorage.getItem('zg-fit')||'null')}catch{}
-  let z,tw;if(c&&Math.abs(c.w-innerWidth)<3&&Math.abs(c.h-innerHeight)<3&&c.z>0&&c.tw>0){z=c.z;tw=c.tw}else{z=Math.min(1.8,Math.max(.6,Math.min(innerHeight/900,(innerWidth*1030/1680)/976,(innerWidth-48)/976)));tw=976*z}
-  root.style.setProperty('--zi',z);root.style.setProperty('--tw',tw+'px')}
- innerScale();addEventListener('resize',innerScale);addEventListener('sitenav',innerScale);addEventListener('sitenav',()=>requestAnimationFrame(()=>requestAnimationFrame(sizeThree)));new MutationObserver(()=>requestAnimationFrame(sizeThree)).observe(document.querySelector('#comment-list')||document.body,{childList:true});
- // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
- let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(()=>{fit();sizeThree()})};
- addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);
- addEventListener('sitenav',()=>{for(const d of [0,120,500,1500])setTimeout(refit,d)});
- // возврат на «Лик»: пересчитать сразу, в том же кадре, когда страница становится главной, — иначе первый кадр рисуется без масштаба и юродивые прыгают
- {let was=document.documentElement.classList.contains('snap');new MutationObserver(()=>{const now=document.documentElement.classList.contains('snap');if(now!==was){was=now;fit();sizeThree()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
- {const o=document.querySelector('.screen-one');if(o)new MutationObserver(refit).observe(o,{childList:true,subtree:true,characterData:true});
-  const img=o&&o.querySelectorAll('img');img&&img.forEach(i=>i.complete||i.addEventListener('load',refit,{once:true}))}
+ /* Размеры экранов главной и внутренних страниц задаёт CSS (одна формула масштаба --Z, см. style.css «Масштаб без скриптов»).
+    Скрипт только отмечает, на какой странице мы: класс inner-zoom для внутренних страниц на широком окне. */
+ const innerScale=()=>{const root=document.documentElement;root.classList.toggle('inner-zoom',!root.classList.contains('snap')&&document.body.classList.contains('inner-page')&&SNAP_MQ.matches)};
+ innerScale();addEventListener('resize',innerScale);addEventListener('sitenav',innerScale);
  // Страница приложения на широком экране — тоже два экрана, как «Профиль»:
  // 1) телефоны, описание и кнопка магазина; 2) «Сказ», «Иные проекты», отзывы и подвал.
  // Второй экран начинается ровно за краем первого; если он выше окна — уменьшается целиком (не меньше 0.7), подвал внизу.

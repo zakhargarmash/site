@@ -19,7 +19,7 @@
   R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
-  R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
+  R12 английская версия проходит те же правила; масштаб --Z совпадает с формулой из CSS (min(60% ширины / 976, (высота − 80) / 1050), 0.6…1.8).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
   R21 все экраны главной и её подвал одной ширины (масштаб первого экрана действует на все).
   R22 то же после перехода на главную из другого раздела; «Заперто» ровно в высоту окна, без полосы фона снизу.
@@ -55,10 +55,10 @@ MEASURE = r"""(play)=>new Promise(res=>{
   const rows=[...document.querySelectorAll('.sidebar .friends .person')].map(e=>r(e));
   const gaps=rows.slice(1).map((q,i)=>Math.round((q.y-rows[i].b)*10)/10);
   const bio=document.querySelector('.bio p');
-  res({snap:de.classList.contains('snap'),locked:de.classList.contains('scene-locked'),z:parseFloat(cs.getPropertyValue('--z'))||1,
+  res({snap:de.classList.contains('snap'),locked:de.classList.contains('scene-locked'),z:parseFloat(cs.getPropertyValue('--Z'))||1,
     vw,vh,sw:de.scrollWidth,one:r(one),art:r(art),gaps,
     play:p?{sh:p.scrollHeight,ch:p.clientHeight}:null,
-    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--z'))||1):null})
+    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--Z'))||1):null})
   })),400)})"""
 
 def check(m, errs):
@@ -243,7 +243,7 @@ def main():
                 pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
-                if m['snap'] and w > 760 and m['z'] <= 0.601: bad.append(f"R12 первый экран сжат до минимума (z={m['z']:.2f}) — замер сломан")
+                if m['snap'] and w > 760 and abs(m['z'] - max(0.6, min(1.8, 0.6*m['vw']/976, (m['vh']-80)/1050))) > 0.01: bad.append(f"R12 масштаб {m['z']:.2f} не совпадает с формулой --Z")
                 if m['snap'] and w > 760:
                     pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
                     t3 = pg.evaluate("(()=>{const s=document.querySelector('#screen-three'),f=document.querySelector('footer');if(!s||!f)return null;return [s.getBoundingClientRect().top,f.getBoundingClientRect().bottom,innerHeight]})()")
