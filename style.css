@@ -1365,19 +1365,20 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
  -webkit-mask:none;mask:none;transform:none;translate:none;filter:blur(calc(var(--W) * 10 / 1672));mix-blend-mode:plus-lighter;animation:rl-cloud 14s ease-in-out infinite .8s}
 @media(prefers-reduced-motion:reduce){.rl-beam{animation:none}}
 /* ===== Масштаб без скриптов =====
-   Одна формула на весь сайт (окна шире 1100 px). Макет рассчитан на колонку 976 px; содержимое первого экрана — до 820 px в высоту.
-   --Z = меньшее из: 50% ширины окна / 976 и (высота окна − шапка 80 px) / 820; не меньше 0.6 и не больше 1.8.
+   Одна формула на весь сайт (окна шире 1100 px). Макет рассчитан на колонку 976 px и первый экран 1050 px в высоту (с карточками, где телефоны видны целиком).
+   --Z = меньшее из: 50% ширины окна / 976 и (высота окна − шапка 80 px) / 1050; не меньше 0.6 и не больше 1.8.
    50% — на картинке комнаты шкаф кончается на 18% ширины, дверь начинается с 82%: колонка по центру с запасом ~7% до каждого.
-   Если по высоте остаётся место, первый экран стоит по центру окна, карточки не растягиваются.
+   Если по высоте остаётся место, его забирают карточки проектов (первый экран начинается сразу под шапкой).
    tan(atan2(a, b)) — способ получить из двух длин обычное число a/b, чтобы им масштабировать (zoom). */
 @property --Z{syntax:'<number>';inherits:true;initial-value:1}
 @media(min-width:1101px){
- :root{--Z:clamp(.6,tan(atan2(min(calc(50vw * 820),calc((100svh - 80px) * 976)),800320px)),1.8);--zi:var(--Z);--tw:calc(976px * var(--Z));--zm:calc(488px * (1 - var(--Z)) / var(--Z))}
+ :root{--Z:clamp(.6,tan(atan2(min(calc(50vw * 1050),calc((100svh - 80px) * 976)),1024800px)),1.8);--zi:var(--Z);--tw:calc(976px * var(--Z));--zm:calc(488px * (1 - var(--Z)) / var(--Z))}
  /* комната во всю ширину окна, прижата к низу: шкаф и дверь никогда не обрезаются по бокам */
  html.snap body:not(.inner-page) .scene-art{width:100%;left:0;transform:none}
  /* три экрана главной: тот же масштаб и та же ширина; первый — от шапки до низа окна, «Заперто» — ровно окно, третий вместе с подвалом — ровно окно */
  html.snap .screen-one{zoom:var(--Z);margin-inline:var(--zm);min-height:calc((100svh - 80px) / var(--Z));padding-bottom:0}
- html.snap .screen-one{justify-content:center}html.snap .screen-one>.layout{flex:0 0 auto}
+ /* телефоны на карточках проектов стоят абсолютно (до 48 + 226 px): карточка не ниже 290 px, иначе их обрезает */
+ html.snap .screen-one .pcard{min-height:290px}
  html.snap #kilka-demo{zoom:var(--Z);margin-inline:var(--zm);min-height:0;height:calc(100svh / var(--Z))}
  html.snap #screen-three{--h3:calc((100svh - 30px) / var(--Z) - 77.3px);/* 30 px — поля подвала, 77.3 px — его строки до масштаба */zoom:var(--Z);margin-inline:var(--zm);margin-top:0;height:var(--h3);align-content:center;align-items:start;overflow:hidden}
  /* если кривотолков много, панель не выше экрана, а список листается внутри */
@@ -1409,3 +1410,6 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
  html.inner-zoom footer .foot-top,html.inner-zoom footer .foot-bottom{zoom:var(--Z);width:976px;max-width:none;margin-inline:auto}
  html.inner-zoom body.screen-catalog footer .foot-top,html.inner-zoom body.screen-catalog footer .foot-bottom{width:840px}
 }
+
+/* на любой ширине: карточка с телефонами не ниже телефонов (48 + 226 px), иначе их обрезает (было на планшете и телефоне) */
+.pcard.span-2,.pcard.span-3{min-height:290px}
