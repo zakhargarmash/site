@@ -19,9 +19,10 @@
   R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
   R9  основной текст не мельче 12 px (предупреждение, не ошибка);
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
-  R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
+  R12 английская версия проходит те же правила; масштаб --Z совпадает с формулой из CSS (min(60% ширины / 976, (высота − 80) / 1050), 0.6…1.8).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
   R21 все экраны главной и её подвал одной ширины (масштаб первого экрана действует на все).
+  R22 то же после перехода на главную из другого раздела; «Заперто» ровно в высоту окна, без полосы фона снизу.
   R20 имя сайта в шапке видно и на телефоне; на «Такой избы нет» нет пустой колонки; пустые «Вести» дают кнопку в Telegram.
   R19 страница приложения на окнах шире 1100 px — ровно два экрана, колесо листает на экран;
   R18 кнопка магазина на странице приложения видна на первом экране ноутбука (окно от 720 px в высоту);
@@ -54,10 +55,10 @@ MEASURE = r"""(play)=>new Promise(res=>{
   const rows=[...document.querySelectorAll('.sidebar .friends .person')].map(e=>r(e));
   const gaps=rows.slice(1).map((q,i)=>Math.round((q.y-rows[i].b)*10)/10);
   const bio=document.querySelector('.bio p');
-  res({snap:de.classList.contains('snap'),locked:de.classList.contains('scene-locked'),z:parseFloat(cs.getPropertyValue('--z'))||1,
+  res({snap:de.classList.contains('snap'),locked:de.classList.contains('scene-locked'),z:parseFloat(cs.getPropertyValue('--Z'))||1,
     vw,vh,sw:de.scrollWidth,one:r(one),art:r(art),gaps,
     play:p?{sh:p.scrollHeight,ch:p.clientHeight}:null,
-    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--z'))||1):null})
+    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--Z'))||1):null})
   })),400)})"""
 
 def check(m, errs):
@@ -180,6 +181,14 @@ def apps_check(pg, lang):
     if r21 and pg.evaluate('innerWidth') > 760:
         lefts={x[1] for x in r21};rights={x[2] for x in r21}
         if max(lefts)-min(lefts)>2 or max(rights)-min(rights)>2: bad.append('R21 экраны главной разной ширины: '+', '.join(f'{n} {l}–{r}' for n,l,r in r21))
+    # R22 переход на главную из «Проектов» (не прямой вход): «Заперто» и кривотолки той же ширины, «Заперто» ровно в высоту окна
+    if pg.evaluate('innerWidth') > 1100:
+        pg.goto(URL + 'projects' + q, wait_until='load'); pg.wait_for_timeout(1000)
+        pg.evaluate("document.querySelector('a[href=\"/\"]').click()"); pg.wait_for_timeout(2500)
+        r22 = pg.evaluate("(()=>{const g=s=>{const e=document.querySelector(s);return e&&e.getClientRects().length?e.getBoundingClientRect():null};const o=g('.screen-one>.layout'),d=g('#kilka-demo'),t=g('#screen-three');return{ih:innerHeight,o:o&&[o.left,o.right],d:d&&[d.left,d.right,d.height],t:t&&[t.left,t.right]}})()")
+        for nm in ('d','t'):
+            if r22[nm] and r22['o'] and (abs(r22[nm][0]-r22['o'][0])>2 or abs(r22[nm][1]-r22['o'][1])>2): bad.append(f"R22 после перехода {nm} другой ширины, чем первый экран")
+        if r22['d'] and abs(r22['d'][2]-r22['ih'])>2: bad.append(f"R22 «Заперто» {round(r22['d'][2])} px в высоту при окне {r22['ih']}")
     # R20 аудит по скиллу (декабрь): имя сайта в шапке видно и на телефоне; 404 без пустой колонки; пустые «Вести» ведут в Telegram
     pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(800)
     r20 = pg.evaluate("(()=>{const n=document.querySelector('.topbar-name'),s=document.querySelector('[data-screen=notfound]'),p=s&&s.querySelector('.notfound');return{vw:innerWidth,name:!!n&&n.getBoundingClientRect().width>0,gap:s&&p?Math.round(s.getBoundingClientRect().right-p.getBoundingClientRect().right):0}})()")
@@ -234,7 +243,7 @@ def main():
                 pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
-                if m['snap'] and w > 760 and m['z'] <= 0.601: bad.append(f"R12 первый экран сжат до минимума (z={m['z']:.2f}) — замер сломан")
+                if m['snap'] and w > 760 and abs(m['z'] - max(0.6, min(1.8, 0.6*m['vw']/976, (m['vh']-80)/1050))) > 0.01: bad.append(f"R12 масштаб {m['z']:.2f} не совпадает с формулой --Z")
                 if m['snap'] and w > 760:
                     pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
                     t3 = pg.evaluate("(()=>{const s=document.querySelector('#screen-three'),f=document.querySelector('footer');if(!s||!f)return null;return [s.getBoundingClientRect().top,f.getBoundingClientRect().bottom,innerHeight]})()")
