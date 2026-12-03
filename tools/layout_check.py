@@ -22,6 +22,7 @@
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
   R21 все экраны главной и её подвал одной ширины (масштаб первого экрана действует на все).
+  R22 то же после перехода на главную из другого раздела; «Заперто» ровно в высоту окна, без полосы фона снизу.
   R20 имя сайта в шапке видно и на телефоне; на «Такой избы нет» нет пустой колонки; пустые «Вести» дают кнопку в Telegram.
   R19 страница приложения на окнах шире 1100 px — ровно два экрана, колесо листает на экран;
   R18 кнопка магазина на странице приложения видна на первом экране ноутбука (окно от 720 px в высоту);
@@ -180,6 +181,14 @@ def apps_check(pg, lang):
     if r21 and pg.evaluate('innerWidth') > 760:
         lefts={x[1] for x in r21};rights={x[2] for x in r21}
         if max(lefts)-min(lefts)>2 or max(rights)-min(rights)>2: bad.append('R21 экраны главной разной ширины: '+', '.join(f'{n} {l}–{r}' for n,l,r in r21))
+    # R22 переход на главную из «Проектов» (не прямой вход): «Заперто» и кривотолки той же ширины, «Заперто» ровно в высоту окна
+    if pg.evaluate('innerWidth') > 1100:
+        pg.goto(URL + 'projects' + q, wait_until='load'); pg.wait_for_timeout(1000)
+        pg.evaluate("document.querySelector('a[href=\"/\"]').click()"); pg.wait_for_timeout(2500)
+        r22 = pg.evaluate("(()=>{const g=s=>{const e=document.querySelector(s);return e&&e.getClientRects().length?e.getBoundingClientRect():null};const o=g('.screen-one>.layout'),d=g('#kilka-demo'),t=g('#screen-three');return{ih:innerHeight,o:o&&[o.left,o.right],d:d&&[d.left,d.right,d.height],t:t&&[t.left,t.right]}})()")
+        for nm in ('d','t'):
+            if r22[nm] and r22['o'] and (abs(r22[nm][0]-r22['o'][0])>2 or abs(r22[nm][1]-r22['o'][1])>2): bad.append(f"R22 после перехода {nm} другой ширины, чем первый экран")
+        if r22['d'] and abs(r22['d'][2]-r22['ih'])>2: bad.append(f"R22 «Заперто» {round(r22['d'][2])} px в высоту при окне {r22['ih']}")
     # R20 аудит по скиллу (декабрь): имя сайта в шапке видно и на телефоне; 404 без пустой колонки; пустые «Вести» ведут в Telegram
     pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(800)
     r20 = pg.evaluate("(()=>{const n=document.querySelector('.topbar-name'),s=document.querySelector('[data-screen=notfound]'),p=s&&s.querySelector('.notfound');return{vw:innerWidth,name:!!n&&n.getBoundingClientRect().width>0,gap:s&&p?Math.round(s.getBoundingClientRect().right-p.getBoundingClientRect().right):0}})()")
