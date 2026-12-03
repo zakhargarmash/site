@@ -327,11 +327,11 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   const room=(sb.getBoundingClientRect().bottom-fr.getBoundingClientRect().bottom)/z-16;const big=room>=100;root.style.setProperty('--fk',big?'1':'0');root.classList.toggle('friends-big',big)}
  {const fr=document.querySelector('.sidebar .friends');if(fr&&window.ResizeObserver)new ResizeObserver(()=>fitFriends()).observe(fr)}
  // третий экран (кривотолки и грамоты) вместе с подвалом ровно в одно окно
- function sizeThree(){const s=document.querySelector('#screen-three'),root=document.documentElement,demo=document.querySelector('#kilka-demo');if(!s)return;s.style.minHeight='';s.style.zoom='';s.style.marginInline='';if(demo){demo.style.zoom='';demo.style.marginInline=''}const feet=[...document.querySelectorAll('footer .foot-top,footer .foot-bottom')];feet.forEach(f=>{f.style.maxWidth='';f.style.width='';f.style.marginInline='';f.style.marginLeft=''});if(!root.classList.contains('snap')||innerWidth<=760)return;
+ function sizeThree(){const s=document.querySelector('#screen-three'),root=document.documentElement,demo=document.querySelector('#kilka-demo');if(!s)return;s.style.minHeight='';s.style.zoom='';s.style.marginInline='';if(demo){demo.style.zoom='';demo.style.marginInline='';demo.style.minHeight=''}const feet=[...document.querySelectorAll('footer .foot-top,footer .foot-bottom')];feet.forEach(f=>{f.style.maxWidth='';f.style.width='';f.style.marginInline='';f.style.marginLeft=''});if(!root.classList.contains('snap')||innerWidth<=760)return;
   /* все экраны главной одной ширины и одного масштаба с первым: иначе первый уменьшен под окно, а следующие — нет, и они разного размера */
   const lay=document.querySelector('.screen-one>.layout'),tw=lay?lay.getBoundingClientRect().width:0,side=(el,zz)=>{const pw=el.parentElement.clientWidth;if(tw)el.style.marginInline=((pw-tw)/(2*zz))+'px'},z1v=()=>parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;
   // ширина подвала и «Заперто» — до замеров: от ширины зависят переносы строк, а значит и высота
-  if(demo&&demo.getClientRects().length){demo.style.zoom=z1v();side(demo,z1v())}
+  /* «Заперто» — всегда в масштабе первого экрана, даже если сейчас скрыт (после перехода из другого раздела он появляется позже); ровно в высоту окна, без полосы фона снизу */if(demo){const zd=z1v();demo.style.zoom=zd;side(demo,zd);demo.style.minHeight=(innerHeight/zd)+'px'}
   /* подвал главной — той же ширины, что экраны над ним */if(tw){const L=lay.getBoundingClientRect().left;feet.forEach(f=>{f.style.maxWidth='none';f.style.width=tw+'px';f.style.marginInline='0';f.style.marginLeft=(L-f.getBoundingClientRect().left)+'px'})}
   // тот же масштаб, что у первого экрана; если пять кривотолков с полем не влезают над подвалом — чуть мельче (не меньше 0.6)
   const z1=z1v(),zoom=zz=>{s.style.zoom=zz;side(s,zz)};zoom(z1);
@@ -340,6 +340,8 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   for(let i=0;i<4;i++){const h2=s.getBoundingClientRect().height;if(h2<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h2-.003);zoom(z)}
   s.style.minHeight=(avail/z)+'px'}
  addEventListener('resize',()=>requestAnimationFrame(sizeThree));
+ /* пересчёт, как только меняется первый экран или «Заперто» появляется/меняет размер: иначе после перехода из другого раздела «Заперто» и кривотолки остаются без масштаба */
+ {let rt=0;const ro=new ResizeObserver(()=>{cancelAnimationFrame(rt);rt=requestAnimationFrame(sizeThree)});['.screen-one>.layout','#kilka-demo .st'].forEach(q=>{const e=document.querySelector(q);if(e)ro.observe(e)})}
  /* остальные страницы — в том же масштабе и той же ширины, что главная на этом экране: масштаб главной запомнен; если на главную ещё не заходили — тот же расчёт по размеру окна */
  function innerScale(){const root=document.documentElement,on=!root.classList.contains('snap')&&document.body.classList.contains('inner-page')&&SNAP_MQ.matches;/* масштаб только там, где он есть и у главной */root.classList.toggle('inner-zoom',on);if(!on)return;
   let c=null;try{c=JSON.parse(localStorage.getItem('zg-fit')||'null')}catch{}
@@ -347,11 +349,11 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   root.style.setProperty('--zi',z);root.style.setProperty('--tw',tw+'px')}
  innerScale();addEventListener('resize',innerScale);addEventListener('sitenav',innerScale);addEventListener('sitenav',()=>requestAnimationFrame(()=>requestAnimationFrame(sizeThree)));new MutationObserver(()=>requestAnimationFrame(sizeThree)).observe(document.querySelector('#comment-list')||document.body,{childList:true});
  // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
- let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
+ let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(()=>{fit();sizeThree()})};
  addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);
  addEventListener('sitenav',()=>{for(const d of [0,120,500,1500])setTimeout(refit,d)});
  // возврат на «Лик»: пересчитать сразу, в том же кадре, когда страница становится главной, — иначе первый кадр рисуется без масштаба и юродивые прыгают
- {let was=document.documentElement.classList.contains('snap');new MutationObserver(()=>{const now=document.documentElement.classList.contains('snap');if(now!==was){was=now;fit()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
+ {let was=document.documentElement.classList.contains('snap');new MutationObserver(()=>{const now=document.documentElement.classList.contains('snap');if(now!==was){was=now;fit();sizeThree()}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}
  {const o=document.querySelector('.screen-one');if(o)new MutationObserver(refit).observe(o,{childList:true,subtree:true,characterData:true});
   const img=o&&o.querySelectorAll('img');img&&img.forEach(i=>i.complete||i.addEventListener('load',refit,{once:true}))}
  // Страница приложения на широком экране — тоже два экрана, как «Профиль»:
