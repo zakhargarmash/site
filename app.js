@@ -312,6 +312,8 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   let best=solve(pw),bw=pw;
   if(best<.85)for(const f of [.94,.88,.82]){if(H()<avail-24){const zz=solve(pw*f);if(zz>best+.005){best=zz;bw=pw*f}else break}else break}
   W=bw;z=solve(W);
+  /* масштаб главной запоминаем: остальные страницы берут тот же, чтобы при переходах всё было одного размера */
+  try{localStorage.setItem('zg-fit',JSON.stringify({w:innerWidth,h:innerHeight,z,tw:document.querySelector('.screen-one>.layout').getBoundingClientRect().width}))}catch{}
   // строки юродивых всегда на одном шаге (это один список); лишняя высота уходит в зазор между «Ныне забавляется» и списком (не больше 40 px), остальное забирают карточки
   const free=Math.max(0,avail-H());root.style.setProperty('--sgap',Math.min(40,free/z/2)+'px');
   root.classList.add('scene-locked');root.classList.remove('measuring');fitFriends();sizeThree()};
@@ -337,7 +339,13 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   let z=h>avail?Math.max(.6,z1*avail/h):z1;zoom(z);
   for(let i=0;i<4;i++){const h2=s.getBoundingClientRect().height;if(h2<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h2-.003);zoom(z)}
   s.style.minHeight=(avail/z)+'px'}
- addEventListener('resize',()=>requestAnimationFrame(sizeThree));addEventListener('sitenav',()=>requestAnimationFrame(()=>requestAnimationFrame(sizeThree)));new MutationObserver(()=>requestAnimationFrame(sizeThree)).observe(document.querySelector('#comment-list')||document.body,{childList:true});
+ addEventListener('resize',()=>requestAnimationFrame(sizeThree));
+ /* остальные страницы — в том же масштабе и той же ширины, что главная на этом экране: масштаб главной запомнен; если на главную ещё не заходили — тот же расчёт по размеру окна */
+ function innerScale(){const root=document.documentElement,on=!root.classList.contains('snap')&&document.body.classList.contains('inner-page')&&SNAP_MQ.matches;/* масштаб только там, где он есть и у главной */root.classList.toggle('inner-zoom',on);if(!on)return;
+  let c=null;try{c=JSON.parse(localStorage.getItem('zg-fit')||'null')}catch{}
+  let z,tw;if(c&&Math.abs(c.w-innerWidth)<3&&Math.abs(c.h-innerHeight)<3&&c.z>0&&c.tw>0){z=c.z;tw=c.tw}else{z=Math.min(1.8,Math.max(.6,Math.min(innerHeight/900,(innerWidth*1030/1680)/976,(innerWidth-48)/976)));tw=976*z}
+  root.style.setProperty('--zi',z);root.style.setProperty('--tw',tw+'px')}
+ innerScale();addEventListener('resize',innerScale);addEventListener('sitenav',innerScale);addEventListener('sitenav',()=>requestAnimationFrame(()=>requestAnimationFrame(sizeThree)));new MutationObserver(()=>requestAnimationFrame(sizeThree)).observe(document.querySelector('#comment-list')||document.body,{childList:true});
  // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
  let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
  addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);
@@ -360,9 +368,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   const gap=16,tail=root.scrollHeight-(cols.getBoundingClientRect().bottom+scrollY);
   const avail=vh-gap-tail;let z=1;const h=cols.getBoundingClientRect().height;if(h>avail){z=Math.max(.7,avail/h);cols.style.zoom=z;
    for(let i=0;i<3;i++){const h2=cols.getBoundingClientRect().height;if(h2<=avail+.5||z<=.7)break;z=Math.max(.7,z*avail/h2-.003);cols.style.zoom=z}}
-  cols.style.minHeight=(avail/z)+'px';
+  const zi=root.classList.contains('inner-zoom')?parseFloat(getComputedStyle(root).getPropertyValue('--zi'))||1:1;cols.style.minHeight=(avail/z/zi)+'px';
   const top0=cols.getBoundingClientRect().top+scrollY,mt=parseFloat(getComputedStyle(cols).marginTop)||0;
-  cols.style.marginTop=((mt*z+(vh+gap-top0))/z)+'px'}
+  cols.style.marginTop=((mt*z*zi+(vh+gap-top0))/(z*zi))+'px'}
  window.__appLayout=appLayout;
  {let appT=0;const re=()=>{cancelAnimationFrame(appT);appT=requestAnimationFrame(appLayout)};addEventListener('resize',re);addEventListener('load',re);document.fonts?.ready.then(re);
   addEventListener('sitenav',()=>{for(const d of [0,120,500,1500])setTimeout(re,d)});

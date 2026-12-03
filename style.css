@@ -1335,3 +1335,17 @@ footer .personal-description{font-style:normal}
 /* ролики приложений: телефон проявляется, когда готова его обложка, вместо белой пустой рамки */
 .pd-ph video{background:#141414;opacity:0;transition:opacity .3s ease-out}.pd-ph.is-ready video{opacity:1}
 @media(prefers-reduced-motion:reduce){.pd-ph video{transition:none}}
+/* остальные страницы — в масштабе и ширине главной (масштаб считает app.js: --zi, ширина --tw) */
+@media(min-width:761px){
+ html.inner-zoom body.inner-page main{zoom:var(--zi,1);width:calc(var(--tw,976px) / var(--zi,1));max-width:none;min-height:calc((100svh - 255px) / var(--zi,1));margin-top:calc(36px / var(--zi,1))}
+ html.app-snap.inner-zoom body.inner-page main{min-height:0}
+ html.inner-zoom footer .foot-top,html.inner-zoom footer .foot-bottom{width:min(var(--tw,976px),calc(100% - 32px));max-width:none}
+ html.app-snap.inner-zoom .app-page.is-compact .sw-stage.is-demo{min-height:clamp(400px,min(48vw,calc(100svh - 290px)),720px);min-height:calc(clamp(400px,min(48vw,calc(100svh - 290px)),720px) / var(--zi,1))}
+}
+@media(min-width:1101px){
+ html.inner-zoom body.screen-catalog main{width:calc(var(--tw,976px) / var(--zi,1) * 840 / 976)}
+ html.inner-zoom body.screen-catalog footer .foot-top,html.inner-zoom body.screen-catalog footer .foot-bottom{width:calc(var(--tw,976px) * 840 / 976)}
+}
+/* «Вести»: заголовок и подпись с отступами внутри своей плашки, как на «Проектах» */
+body.screen-blog [data-screen="blog"]>h1{margin:0;padding:16px 16px 4px;background:#0f0906}
+body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 16px 16px;background:#0f0906}
