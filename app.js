@@ -325,14 +325,19 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   const room=(sb.getBoundingClientRect().bottom-fr.getBoundingClientRect().bottom)/z-16;const big=room>=100;root.style.setProperty('--fk',big?'1':'0');root.classList.toggle('friends-big',big)}
  {const fr=document.querySelector('.sidebar .friends');if(fr&&window.ResizeObserver)new ResizeObserver(()=>fitFriends()).observe(fr)}
  // третий экран (кривотолки и грамоты) вместе с подвалом ровно в одно окно
- function sizeThree(){const s=document.querySelector('#screen-three'),root=document.documentElement;if(!s)return;s.style.minHeight='';s.style.zoom='';if(!root.classList.contains('snap')||innerWidth<=760)return;
+ function sizeThree(){const s=document.querySelector('#screen-three'),root=document.documentElement,demo=document.querySelector('#kilka-demo');if(!s)return;s.style.minHeight='';s.style.zoom='';s.style.marginInline='';if(demo){demo.style.zoom='';demo.style.marginInline=''}const feet=[...document.querySelectorAll('footer .foot-top,footer .foot-bottom')];feet.forEach(f=>{f.style.maxWidth='';f.style.width='';f.style.marginInline='';f.style.marginLeft=''});if(!root.classList.contains('snap')||innerWidth<=760)return;
+  /* все экраны главной одной ширины и одного масштаба с первым: иначе первый уменьшен под окно, а следующие — нет, и они разного размера */
+  const lay=document.querySelector('.screen-one>.layout'),tw=lay?lay.getBoundingClientRect().width:0,side=(el,zz)=>{const pw=el.parentElement.clientWidth;if(tw)el.style.marginInline=((pw-tw)/(2*zz))+'px'},z1v=()=>parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;
+  // ширина подвала и «Заперто» — до замеров: от ширины зависят переносы строк, а значит и высота
+  if(demo&&demo.getClientRects().length){demo.style.zoom=z1v();side(demo,z1v())}
+  /* подвал главной — той же ширины, что экраны над ним */if(tw){const L=lay.getBoundingClientRect().left;feet.forEach(f=>{f.style.maxWidth='none';f.style.width=tw+'px';f.style.marginInline='0';f.style.marginLeft=(L-f.getBoundingClientRect().left)+'px'})}
   // тот же масштаб, что у первого экрана; если пять кривотолков с полем не влезают над подвалом — чуть мельче (не меньше 0.6)
-  const z1=parseFloat(getComputedStyle(root).getPropertyValue('--z'))||1;s.style.zoom=z1;
+  const z1=z1v(),zoom=zz=>{s.style.zoom=zz;side(s,zz)};zoom(z1);
   const tail=root.scrollHeight-(s.getBoundingClientRect().bottom+scrollY),avail=Math.max(200,innerHeight-tail),h=s.getBoundingClientRect().height;
-  let z=h>avail?Math.max(.6,z1*avail/h):z1;s.style.zoom=z;
-  for(let i=0;i<3;i++){const h2=s.getBoundingClientRect().height;if(h2<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h2-.003);s.style.zoom=z}
+  let z=h>avail?Math.max(.6,z1*avail/h):z1;zoom(z);
+  for(let i=0;i<4;i++){const h2=s.getBoundingClientRect().height;if(h2<=avail+.5||z<=.6)break;z=Math.max(.6,z*avail/h2-.003);zoom(z)}
   s.style.minHeight=(avail/z)+'px'}
- addEventListener('resize',()=>requestAnimationFrame(sizeThree));new MutationObserver(()=>requestAnimationFrame(sizeThree)).observe(document.querySelector('#comment-list')||document.body,{childList:true});
+ addEventListener('resize',()=>requestAnimationFrame(sizeThree));addEventListener('sitenav',()=>requestAnimationFrame(()=>requestAnimationFrame(sizeThree)));new MutationObserver(()=>requestAnimationFrame(sizeThree)).observe(document.querySelector('#comment-list')||document.body,{childList:true});
  // пересчёт после любого изменения первого экрана: статусы, «Ныне забавляется», карточки, шрифты приходят в разное время
  let fitT=0;const refit=()=>{cancelAnimationFrame(fitT);fitT=requestAnimationFrame(fit)};
  addEventListener('resize',refit);addEventListener('load',refit);document.fonts?.ready.then(refit);
