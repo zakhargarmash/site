@@ -21,6 +21,7 @@
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
   R12 английская версия проходит те же правила, первый экран не сжимается до минимального зума (так было, когда демо скрыто на английском).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
+  R21 все экраны главной и её подвал одной ширины (масштаб первого экрана действует на все).
   R20 имя сайта в шапке видно и на телефоне; на «Такой избы нет» нет пустой колонки; пустые «Вести» дают кнопку в Telegram.
   R19 страница приложения на окнах шире 1100 px — ровно два экрана, колесо листает на экран;
   R18 кнопка магазина на странице приложения видна на первом экране ноутбука (окно от 720 px в высоту);
@@ -173,6 +174,12 @@ def apps_check(pg, lang):
     c = pg.evaluate("(()=>{const c=document.querySelector('.sw-crumbs');const first=c?.querySelector('a')?.textContent.trim();const nav=document.querySelector('.topbar-nav a[href=\"/projects\"]')?.textContent.trim();const last=c?.lastElementChild;return{same:first&&nav&&first.toLowerCase()===nav.toLowerCase(),lastLink:last?.tagName==='A'}})()")
     if not c['same']: bad.append('R15 первая крошка не совпадает с разделом в шапке')
     if c['lastLink']: bad.append('R15 последняя крошка — ссылка')
+    # R21 все экраны главной (первый, «Заперто», кривотолки) и её подвал — одной ширины: первый масштабируется под окно, остальные вместе с ним
+    pg.goto(URL + q, wait_until='load'); pg.wait_for_timeout(1500)
+    r21 = pg.evaluate("(()=>[...document.querySelectorAll('.screen-one>.layout,#kilka-demo,#screen-three,footer .foot-top')].filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return [e.id||e.className.split(' ')[0],Math.round(r.left),Math.round(r.right)]}))()")
+    if r21 and pg.evaluate('innerWidth') > 760:
+        lefts={x[1] for x in r21};rights={x[2] for x in r21}
+        if max(lefts)-min(lefts)>2 or max(rights)-min(rights)>2: bad.append('R21 экраны главной разной ширины: '+', '.join(f'{n} {l}–{r}' for n,l,r in r21))
     # R20 аудит по скиллу (декабрь): имя сайта в шапке видно и на телефоне; 404 без пустой колонки; пустые «Вести» ведут в Telegram
     pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(800)
     r20 = pg.evaluate("(()=>{const n=document.querySelector('.topbar-name'),s=document.querySelector('[data-screen=notfound]'),p=s&&s.querySelector('.notfound');return{vw:innerWidth,name:!!n&&n.getBoundingClientRect().width>0,gap:s&&p?Math.round(s.getBoundingClientRect().right-p.getBoundingClientRect().right):0}})()")
