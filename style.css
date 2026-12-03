@@ -1365,17 +1365,19 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
  -webkit-mask:none;mask:none;transform:none;translate:none;filter:blur(calc(var(--W) * 10 / 1672));mix-blend-mode:plus-lighter;animation:rl-cloud 14s ease-in-out infinite .8s}
 @media(prefers-reduced-motion:reduce){.rl-beam{animation:none}}
 /* ===== Масштаб без скриптов =====
-   Одна формула на весь сайт (окна шире 1100 px). Макет рассчитан на колонку 976 px и первый экран 1050 px в высоту.
-   --Z = меньшее из: 60% ширины окна / 976 и (высота окна − шапка 80 px) / 1050; не меньше 0.6 и не больше 1.8.
-   60% — потому что на картинке комнаты шкаф кончается на 18% ширины, а дверь начинается с 82%: колонка по центру всегда между ними.
+   Одна формула на весь сайт (окна шире 1100 px). Макет рассчитан на колонку 976 px; содержимое первого экрана — до 820 px в высоту.
+   --Z = меньшее из: 50% ширины окна / 976 и (высота окна − шапка 80 px) / 820; не меньше 0.6 и не больше 1.8.
+   50% — на картинке комнаты шкаф кончается на 18% ширины, дверь начинается с 82%: колонка по центру с запасом ~7% до каждого.
+   Если по высоте остаётся место, первый экран стоит по центру окна, карточки не растягиваются.
    tan(atan2(a, b)) — способ получить из двух длин обычное число a/b, чтобы им масштабировать (zoom). */
 @property --Z{syntax:'<number>';inherits:true;initial-value:1}
 @media(min-width:1101px){
- :root{--Z:clamp(.6,tan(atan2(min(calc(60vw * 1050),calc((100svh - 80px) * 976)),1024800px)),1.8);--zi:var(--Z);--tw:calc(976px * var(--Z));--zm:calc(488px * (1 - var(--Z)) / var(--Z))}
+ :root{--Z:clamp(.6,tan(atan2(min(calc(50vw * 820),calc((100svh - 80px) * 976)),800320px)),1.8);--zi:var(--Z);--tw:calc(976px * var(--Z));--zm:calc(488px * (1 - var(--Z)) / var(--Z))}
  /* комната во всю ширину окна, прижата к низу: шкаф и дверь никогда не обрезаются по бокам */
  html.snap body:not(.inner-page) .scene-art{width:100%;left:0;transform:none}
  /* три экрана главной: тот же масштаб и та же ширина; первый — от шапки до низа окна, «Заперто» — ровно окно, третий вместе с подвалом — ровно окно */
  html.snap .screen-one{zoom:var(--Z);margin-inline:var(--zm);min-height:calc((100svh - 80px) / var(--Z));padding-bottom:0}
+ html.snap .screen-one{justify-content:center}html.snap .screen-one>.layout{flex:0 0 auto}
  html.snap #kilka-demo{zoom:var(--Z);margin-inline:var(--zm);min-height:0;height:calc(100svh / var(--Z))}
  html.snap #screen-three{--h3:calc((100svh - 30px) / var(--Z) - 77.3px);/* 30 px — поля подвала, 77.3 px — его строки до масштаба */zoom:var(--Z);margin-inline:var(--zm);margin-top:0;height:var(--h3);align-content:center;align-items:start;overflow:hidden}
  /* если кривотолков много, панель не выше экрана, а список листается внутри */
@@ -1387,3 +1389,23 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 }
 /* поле пароля затворника не уже 160 px на экране при любом масштабе */
 @media(min-width:1101px){html.snap .zat-form input{min-width:calc(164px / var(--Z))}}
+/* ===== Страница приложения без скриптов (окна шире 1100 px) =====
+   Два экрана в том же масштабе --Z. Первый: от верха страницы (92 px) до низа окна — шапка, витрина с телефонами (растягивается), кнопка магазина.
+   Второй: «Сказ», отзывы и подвал — ровно окно. Строки подвала в масштабе, как на главной: подвал = 30 px + 77.3 px × --Z. */
+@media(min-width:1101px){
+ html.app-snap body.inner-page main{margin-bottom:0}
+ html.app-snap .app-page.is-compact{--F:calc((100svh - 92px) / var(--Z));--H2:calc((100svh - 30px) / var(--Z) - 77.3px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto var(--H2);row-gap:16px;height:calc(var(--F) + var(--H2));align-content:stretch}
+ html.app-snap .app-page.is-compact>*{margin:0}
+ html.app-snap .app-page.is-compact .sw-hero{min-height:0;align-items:stretch;flex-wrap:nowrap}
+ html.app-snap .app-page.is-compact .sw-media{display:flex;flex-direction:column;min-height:0}
+ html.app-snap .app-page.is-compact .sw-stage.is-demo,html.app-snap.inner-zoom .app-page.is-compact .sw-stage.is-demo{flex:1 1 auto;min-height:0;height:auto}
+ html.app-snap .app-page.is-compact .sw-info{min-height:0;overflow:hidden}
+ html.app-snap .app-page.is-compact .sw-cols{min-height:0;height:auto;overflow:hidden;align-self:center;max-height:100%}
+ html.app-snap .app-page.is-compact .sw-reviews-box{min-height:0;max-height:calc(var(--H2) - 32px);overflow:auto;overscroll-behavior:contain}
+ html.app-snap footer .foot-top,html.app-snap footer .foot-bottom{zoom:var(--Z);width:976px;max-width:none;margin-inline:auto}
+}
+/* подвал на всех страницах — в том же масштабе и той же ширины, что содержимое над ним */
+@media(min-width:1101px){
+ html.inner-zoom footer .foot-top,html.inner-zoom footer .foot-bottom{zoom:var(--Z);width:976px;max-width:none;margin-inline:auto}
+ html.inner-zoom body.screen-catalog footer .foot-top,html.inner-zoom body.screen-catalog footer .foot-bottom{width:840px}
+}
