@@ -146,5 +146,5 @@ matchMedia('(max-width:760px)').addEventListener('change',()=>window.__arrangeSh
    фон «Проектов» — когда человек навёл или нажал на ссылку туда. Тогда при переходе не видно пустых телефонов и чёрного фона */
 (()=>{const warm=src=>{const i=new Image();i.src=src};
  addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(()=>{for(const d of Object.values(typeof APP_DEMOS==='object'?APP_DEMOS:{}))for(const [,poster] of d.v||[])warm(poster)},{timeout:4000}));
- let bg=false;const intent=e=>{if(bg)return;const a=e.target.closest?.('a[href^="/projects"],.catalog-item,.pcard');if(!a)return;bg=true;warm('assets/izba-rukoblud-f28adf651b.webp')};
+ let bg=false;const intent=e=>{if(bg)return;const a=e.target.closest?.('a[href^="/projects"],.catalog-item,.pcard');if(!a)return;bg=true;warm('assets/izba-rukoblud-365533f5e7.webp')};
  document.addEventListener('pointerover',intent,{passive:true});document.addEventListener('touchstart',intent,{passive:true});document.addEventListener('focusin',intent)})();

@@ -809,7 +809,7 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
    правая — к правому краю. Шов посередине прячется за карточками. Картинка грузится только когда страница открыта. */
 .room-bg{display:none}
 body.screen-projects .room-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 941))}
-.room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-f28adf651b.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
+.room-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-rukoblud-365533f5e7.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
 .room-bg i:first-child{left:0;background-position:left bottom}
 .room-bg i:last-of-type{right:0;background-position:right bottom}
 body.screen-projects [data-screen="projects"].page-screen,body.screen-projects [data-screen="app"].page-screen{background:transparent}
@@ -1349,3 +1349,15 @@ footer .personal-description{font-style:normal}
 /* «Вести»: заголовок и подпись с отступами внутри своей плашки, как на «Проектах» */
 body.screen-blog [data-screen="blog"]>h1{margin:0;padding:16px 16px 4px;background:#0f0906}
 body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 16px 16px;background:#0f0906}
+/* Лунный свет на «Проектах» — по физике: стена рядом с окном лежит в одной плоскости с ним и света не получает,
+   поэтому пятна на стене нет. Свет падает на пол перед окном — отпечаток окна с переплётом, растянутый перспективой,
+   с мягкими краями; в воздухе от окна к полу — едва заметный косой луч (пыль) */
+.rl-beam{display:none!important}
+.rl-floor{--l:70;--b:40;--w:360;--h:220;background:linear-gradient(180deg,rgba(175,205,255,.22),rgba(175,205,255,.42));mix-blend-mode:plus-lighter;
+ -webkit-mask:linear-gradient(90deg,transparent 0,#000 6%,#000 47%,transparent 48.5% 51.5%,#000 53%,#000 94%,transparent),linear-gradient(transparent 0,#000 8%,#000 41%,transparent 43% 47%,#000 49%,#000 92%,transparent);-webkit-mask-composite:source-in;
+ mask:linear-gradient(90deg,transparent 0,#000 6%,#000 47%,transparent 48.5% 51.5%,#000 53%,#000 94%,transparent),linear-gradient(transparent 0,#000 8%,#000 41%,transparent 43% 47%,#000 49%,#000 92%,transparent);mask-composite:intersect;
+ transform:perspective(calc(var(--W) * 700 / 1672)) rotateX(62deg) skewX(-24deg);transform-origin:50% 100%;filter:blur(calc(var(--W) * 3 / 1672));opacity:.85;
+ animation:rl-cloud 14s ease-in-out infinite .8s}
+.rl-shaft{--l:150;--b:60;--w:520;--h:600;background:radial-gradient(60% 45% at 30% 30%,rgba(160,195,255,.10),rgba(160,195,255,.04) 60%,rgba(160,195,255,0));
+ -webkit-mask:linear-gradient(115deg,transparent 18%,#000 34%,#000 58%,transparent 76%);mask:linear-gradient(115deg,transparent 18%,#000 34%,#000 58%,transparent 76%);filter:blur(calc(var(--W) * 24 / 1672));mix-blend-mode:plus-lighter;animation:rl-cloud 14s ease-in-out infinite .8s}
+@media(prefers-reduced-motion:reduce){.rl-floor,.rl-shaft{animation:none}}
