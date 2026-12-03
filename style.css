@@ -1352,7 +1352,6 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 /* Лунный свет на «Проектах» — по физике: стена рядом с окном лежит в одной плоскости с ним и света не получает,
    поэтому пятна на стене нет. Свет падает на пол перед окном — отпечаток окна с переплётом, растянутый перспективой,
    с мягкими краями; в воздухе от окна к полу — едва заметный косой луч (пыль) */
-.rl-beam{display:none!important}
 .rl-floor{--l:70;--b:40;--w:360;--h:220;background:linear-gradient(180deg,rgba(175,205,255,.22),rgba(175,205,255,.42));mix-blend-mode:plus-lighter;
  -webkit-mask:linear-gradient(90deg,transparent 0,#000 6%,#000 47%,transparent 48.5% 51.5%,#000 53%,#000 94%,transparent),linear-gradient(transparent 0,#000 8%,#000 41%,transparent 43% 47%,#000 49%,#000 92%,transparent);-webkit-mask-composite:source-in;
  mask:linear-gradient(90deg,transparent 0,#000 6%,#000 47%,transparent 48.5% 51.5%,#000 53%,#000 94%,transparent),linear-gradient(transparent 0,#000 8%,#000 41%,transparent 43% 47%,#000 49%,#000 92%,transparent);mask-composite:intersect;
@@ -1361,3 +1360,10 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 .rl-shaft{--l:150;--b:60;--w:520;--h:600;background:radial-gradient(60% 45% at 30% 30%,rgba(160,195,255,.10),rgba(160,195,255,.04) 60%,rgba(160,195,255,0));
  -webkit-mask:linear-gradient(115deg,transparent 18%,#000 34%,#000 58%,transparent 76%);mask:linear-gradient(115deg,transparent 18%,#000 34%,#000 58%,transparent 76%);filter:blur(calc(var(--W) * 24 / 1672));mix-blend-mode:plus-lighter;animation:rl-cloud 14s ease-in-out infinite .8s}
 @media(prefers-reduced-motion:reduce){.rl-floor,.rl-shaft{animation:none}}
+/* Пол: свет рассеивается — тень переплёта размыта, пятно ярче у стены и гаснет к зрителю, вокруг мягкий ореол от отражения */
+.rl-floor{filter:blur(calc(var(--W) * 6 / 1672));opacity:.95;
+ -webkit-mask:linear-gradient(90deg,transparent 0,#000 14%,#000 44%,rgba(0,0,0,.35) 50%,#000 56%,#000 86%,transparent),linear-gradient(transparent 0,#000 14%,#000 38%,rgba(0,0,0,.4) 45%,#000 52%,#000 80%,transparent),linear-gradient(#000 20%,rgba(0,0,0,.3));-webkit-mask-composite:source-in,source-in;
+ mask:linear-gradient(90deg,transparent 0,#000 14%,#000 44%,rgba(0,0,0,.35) 50%,#000 56%,#000 86%,transparent),linear-gradient(transparent 0,#000 14%,#000 38%,rgba(0,0,0,.4) 45%,#000 52%,#000 80%,transparent),linear-gradient(#000 20%,rgba(0,0,0,.3));mask-composite:intersect}
+.rl-beam{display:block!important;--l:0;--b:0;--w:640;--h:260;background:radial-gradient(closest-side,rgba(150,185,255,.16),rgba(150,185,255,.06) 60%,rgba(150,185,255,0));
+ -webkit-mask:none;mask:none;transform:none;translate:none;filter:blur(calc(var(--W) * 10 / 1672));mix-blend-mode:plus-lighter;animation:rl-cloud 14s ease-in-out infinite .8s}
+@media(prefers-reduced-motion:reduce){.rl-beam{animation:none}}
