@@ -297,18 +297,8 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // Второй экран начинается ровно за краем первого; если он выше окна — уменьшается целиком (не меньше 0.7), подвал внизу.
  // Если первый экран не влез (очень низкое окно) — обычная прокрутка без листания.
  const APP_MQ=matchMedia('(min-width:1101px)');
- function appLayout(){const root=document.documentElement,a=document.querySelector('.app-page.is-compact[data-screen=app]:not([hidden])'),cols=a&&a.querySelector('.sw-cols');
-  document.querySelectorAll('.app-page .sw-cols').forEach(c=>{c.style.marginTop='';c.style.zoom='';c.style.minHeight=''});
-  if(!cols||!APP_MQ.matches){root.classList.remove('app-snap');return}
-  root.classList.add('app-snap');
-  const vh=innerHeight,st=a.querySelector('.sw-stores')||a.querySelector('.sw-buy'),firstEnd=st?st.getBoundingClientRect().bottom+scrollY:0;
-  if(!st||firstEnd>vh-4){root.classList.remove('app-snap');return}
-  const gap=16,tail=root.scrollHeight-(cols.getBoundingClientRect().bottom+scrollY);
-  const avail=vh-gap-tail;let z=1;const h=cols.getBoundingClientRect().height;if(h>avail){z=Math.max(.7,avail/h);cols.style.zoom=z;
-   for(let i=0;i<3;i++){const h2=cols.getBoundingClientRect().height;if(h2<=avail+.5||z<=.7)break;z=Math.max(.7,z*avail/h2-.003);cols.style.zoom=z}}
-  const zi=root.classList.contains('inner-zoom')?parseFloat(getComputedStyle(root).getPropertyValue('--zi'))||1:1;cols.style.minHeight=(avail/z/zi)+'px';
-  const top0=cols.getBoundingClientRect().top+scrollY,mt=parseFloat(getComputedStyle(cols).marginTop)||0;
-  cols.style.marginTop=((mt*z*zi+(vh+gap-top0))/(z*zi))+'px'}
+ /* страница приложения в два экрана: размеры задаёт CSS (см. style.css «Страница приложения без скриптов»); скрипт только ставит класс */
+ function appLayout(){const root=document.documentElement,a=document.querySelector('.app-page.is-compact[data-screen=app]:not([hidden])');root.classList.toggle('app-snap',!!(a&&a.querySelector('.sw-cols'))&&APP_MQ.matches)}
  window.__appLayout=appLayout;
  {let appT=0;const re=()=>{cancelAnimationFrame(appT);appT=requestAnimationFrame(appLayout)};addEventListener('resize',re);addEventListener('load',re);document.fonts?.ready.then(re);
   addEventListener('sitenav',()=>{for(const d of [0,120,500,1500])setTimeout(re,d)});
