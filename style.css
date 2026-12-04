@@ -1371,7 +1371,7 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
    tan(atan2(a, b)) — способ получить из двух длин обычное число a/b, чтобы им масштабировать (zoom). */
 @property --Z{syntax:'<number>';inherits:true;initial-value:1}
 @media(min-width:1150px){
- :root{--Z:1.142857;--cw:min(62vw,1440px);--zi:var(--Z);--tw:var(--cw);--zm:0px}
+ :root{--Z:1;--cw:min(62vw,1440px);--zi:var(--Z);--tw:var(--cw);--zm:0px}
  /* комната во всю ширину окна, прижата к низу: шкаф и дверь никогда не обрезаются по бокам */
  html.snap body:not(.inner-page) .scene-art{width:100%;left:0;transform:none}
  /* три экрана главной: тот же масштаб и та же ширина; первый — от шапки до низа окна, «Заперто» — ровно окно, третий вместе с подвалом — ровно окно */
@@ -1553,7 +1553,7 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 /* ===== Адаптивная вёрстка (4 декабря, ночь) — ЗАМЕНЯЕТ масштаб лупой =====
    Окна от 1150 px. Два жёстких правила автора:
    1) колонка всегда между шкафом (18% окна) и дверью (82%): ширина --cw = 62% окна (не больше 1440 px);
-   2) шрифт постоянный: макет с текстом 14 px всегда в zoom 8/7 = 16 px на экране, на любом окне.
+   2) шрифт постоянный, как в интерфейсах (Fluent, GitHub Primer, Carbon): основной текст 14 px, подписи 12–13 px, на любом окне (решение автора 4 дек.: 16 px — слишком крупно).
    Ширина колонки в единицах макета = --cw / --Z; всё внутри (сетка, карточки, панели) резиновое и перестраивается само. */
 @media(min-width:1150px){
  html.snap body:not(.inner-page) main{max-width:none;width:100%}
@@ -1578,6 +1578,8 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
   body:not(.inner-page) .profile-header{grid-template-columns:120px minmax(0,1fr) 230px;gap:24px}
   html.snap body:not(.inner-page) .screen-one .profile-header .avatar-slot{width:120px;height:120px}
   body:not(.inner-page) .layout{grid-template-columns:minmax(0,1fr) 230px}
+ }
+ @container one (max-width:760px){
   #profile-projects .project-grid.ssr-wide,#profile-projects .project-grid{grid-template-columns:minmax(0,1fr)}
   #profile-projects .pcard.span-2,#profile-projects .pcard.span-3{grid-column:auto}
  }
@@ -1586,6 +1588,8 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
  /* карточки проектов по высоте своего содержимого (значок, название, текст, «Отворить»), телефоны постоянного размера */
  html.snap .screen-one .pcard{container-type:normal;min-height:0}
  html.snap #profile-projects .project-grid{grid-auto-rows:minmax(auto,1fr);flex:1 0 auto}
- html.snap .screen-one .pcard .pcard-shots{--ph:188px;--pw:87px;height:auto;min-height:220px;align-self:stretch}
+ html.snap .screen-one .pcard .pcard-shots{--ph:170px;--pw:78px;height:auto;min-height:200px;align-self:stretch}
  html.snap .screen-one .pcard-icon{display:block}
 }
+@media(min-width:1150px){html.snap .screen-one .pcard .pcard-icon{width:44px;height:44px;border-radius:10px}html.snap .screen-one .pcard h3{margin-top:8px}}
+@media(min-width:1150px){html.snap body:not(.inner-page) .screen-one .profile-header{padding-top:16px;padding-bottom:16px}html.snap .screen-one .pcard .pcard-text{padding:14px 16px}}
