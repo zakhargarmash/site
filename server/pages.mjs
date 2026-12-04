@@ -125,14 +125,16 @@ export async function pageResponse(url,db,loadHtml,opts={}){
  const lang=url.searchParams.get('lang')==='en'?'en':'ru';
  const meta=await pageMeta(route,db,lang);
  if(meta.redirect)return new Response(null,{status:meta.code||301,headers:{Location:meta.redirect+url.search}});
+ /* несуществующих адресов на сайте нет: пропавшая запись ведёт в «Вести», остальное — на главную */
+ if(meta.status===404)return new Response(null,{status:302,headers:{Location:(route.page==='post'?'/news':'/')+url.search}});
  let html=renderPage(await loadHtml(lang),meta,url.pathname);
  /* содержимое сайта сразу в странице: скрипт рисует его без лишнего запроса, и ничего не прыгает, пока оно грузится */
  try{const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub,lang);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
 
-// Страница «Такой избы нет» для неизвестных адресов: сразу нужный экран и классы раскладки, без мигания профиля и прыжков
-export function notFoundHtml(html){return pickBackground(renderPage(html,{status:404,title:'Такой избы нет · '+SITE_NAMES.ru},'/404'),null,'/404',404)}
+// Неизвестный адрес (файла нет): сразу на главную. Код ответа остаётся 404 — поисковики не считают такие адреса страницами сайта
+export function notFoundHtml(){return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/"><title>Захар Гармаш</title></head><body><a href="/">На главную</a></body></html>'}
 
 // Главные тексты профиля — сразу в HTML (имя, о себе, другие имена, опыт, значок, чем занят, число юродивых).
 // Скрипт потом рисует то же самое; до него посетитель и поисковик видят настоящие слова, а не заготовку index.html

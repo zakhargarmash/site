@@ -36,9 +36,9 @@ test('старое имя проекта ведёт на новое, неизв�
   r=await get('/projects/nosuch',d);assert.equal(r.status,302);assert.equal(r.headers.get('Location'),'/projects');
 });
 
-test('несуществующая запись — 404, но со страницей сайта',async()=>{
+test('несуществующая запись ведёт в «Вести»',async()=>{
   const r=await get('/news/00000000-0000-0000-0000-000000000000');
-  assert.equal(r.status,404);assert.match(await r.text(),/data-screen="notfound"/);
+  assert.equal(r.status,302);assert.equal(r.headers.get('Location'),'/news');
 });
 
 test('заголовок записи экранируется',()=>{

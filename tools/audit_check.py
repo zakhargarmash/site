@@ -17,7 +17,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AXE = os.path.join(ROOT, 'node_modules', 'axe-core', 'axe.min.js')
-PAGES = ['/', '/projects', '/news', '/projects/pier', '/projects/dalshe', '/projects/plait', '/nope-404', '/?lang=en', '/projects?lang=en']
+PAGES = ['/', '/projects', '/news', '/projects/pier', '/projects/dalshe', '/projects/plait', '/?lang=en', '/projects?lang=en']
 STALE = ['Витрина', 'Блог', 'Уровень', 'Друзья', 'Zakhar Garmash']
 HOME_ONLY = ['izba-night1', 'izba-night2', 'izba-night3', 'peep-kilka-hood']
 CLS_JS = "window.__cls=0;new PerformanceObserver(l=>{for(const e of l.getEntries())if(!e.hadRecentInput)__cls+=e.value}).observe({type:'layout-shift',buffered:true});"
