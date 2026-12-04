@@ -26,7 +26,7 @@ input::placeholder,textarea::placeholder{color:#77828d;opacity:1}
 .activity small{overflow-wrap:anywhere;white-space:pre-line}
 
 .form-status{font-size:13px;color:#5bd0b3;line-height:1.6;min-height:20px}.form-status.error{color:#ff8787}.reference-activity summary{padding:12px 16px;color:#8f98a0;cursor:pointer;font-size:13px}.reference-activity summary:hover{color:#66c0f4}.published-post{padding:16px;border-bottom:1px solid #141c22}.published-post h3{color:white;font-size:18px;margin:0 0 8px}.published-post p{line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}dialog{max-height:90vh;overflow:auto}#admin-dialog{max-width:760px}.dialog-heading,.admin-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px}.dialog-heading h2{margin:0}.admin-toolbar{padding:12px 0;border-bottom:1px solid #2a475e}.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}select{display:block;background:#0f1924;border:1px solid #2a4057;color:#c6d4df;padding:10px;width:100%;font:inherit}.moderation-item small{display:block;margin:8px 0}.moderation-item p{white-space:pre-wrap}.moderation-item button{margin-right:8px}#admin-status{position:sticky;top:-24px;background:#111c27;padding:8px 0;z-index:2}#login-form{max-width:420px}input[type=password]{letter-spacing:1px}#post-body{height:150px}
-.door{border:0;background:url("assets/door-3082c44151.png") center/220px 620px no-repeat;box-shadow:none}.door .peephole,.door .handle{display:none}.door .number{top:-40px;left:86px}
+.door{border:0;background:url("assets/door-5479f1119f.webp") center/220px 620px no-repeat;box-shadow:none}.door .peephole,.door .handle{display:none}.door .number{top:-40px;left:86px}
 /* Approved section sketches: projects, blog, article. */
 [hidden]{display:none!important}body.inner-page{background:linear-gradient(#1b2838,#0e141b 800px)}body.inner-page .scene{display:none}body.inner-page main{margin-top:36px;min-height:65vh}.page-screen>h1{font-size:28px;font-weight:normal;color:#fff;margin:0 0 8px}.page-subtitle{color:#8f98a0;margin:0 0 24px;line-height:1.5}.page-layout{display:grid;grid-template-columns:minmax(0,668px) minmax(0,292px);gap:16px;align-items:start}.page-layout p{line-height:1.6}.page-layout h3{color:white}.catalog-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:6px;background:#0e1720;margin-bottom:16px}.catalog-tabs button{padding:9px 14px;background:none;color:#66c0f4}.catalog-tabs button[aria-pressed=true]{background:#2a475e;color:white}.catalog-item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;background:#141a1a;padding:16px;margin-top:10px}.catalog-item:first-child{margin-top:0}.catalog-item h3{font-size:17px;margin:0 0 8px}.catalog-item p{margin:0 0 6px}.catalog-icon{width:64px;height:64px;display:grid;place-items:center;background:#172322;color:#5bd0b3;font-size:34px}.catalog-icon img{width:56px;height:56px}.catalog-item details{grid-column:1/-1}summary{cursor:pointer;color:#66c0f4;padding:8px 0}.tag{display:inline-block;padding:4px 7px;background:#213542;color:#66c0f4;font-size:12px;margin:3px 4px 3px 0}.blog-preview h3{font-size:23px;font-weight:normal;margin:8px 0;color:white}.blog-preview a{display:inline-block;margin-top:4px}.blog-preview p{white-space:normal}.article-layout{margin-top:20px}#article-title{font-size:30px;color:white;font-weight:normal;line-height:1.2;overflow-wrap:anywhere;margin:12px 0}.article-body{white-space:pre-wrap;font-size:15px;line-height:1.7!important;overflow-wrap:anywhere}#support-message{min-height:130px}.page-layout label:not(:first-child){margin-top:14px}.support-item{border-top:1px solid #2a475e;padding:16px 0}.support-item small{display:block;margin:8px 0}.support-item p{white-space:pre-wrap;overflow-wrap:anywhere}footer a{font-size:12px}body:not(.inner-page) .page-screen{display:none}
 @media(max-width:1100px){.page-layout{grid-template-columns:minmax(0,1fr) 268px}}@media(max-width:760px){.page-layout{grid-template-columns:minmax(0,1fr)}body.inner-page main{margin-top:24px}.page-screen>h1{font-size:26px}.catalog-item{gap:12px}.article-layout{margin-top:18px}#article-title{font-size:26px}}
@@ -554,7 +554,7 @@ body:not(.inner-page) .scene-art>.profile-image-bg{display:block;width:100%;heig
 .smoke{display:none;position:absolute;left:.911cqw;top:35.938cqh;width:3.706cqw;height:18.452cqh;background:url(assets/smoke-px-72db38852e.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:smoke-px 2.8s steps(32) infinite}
 .scene.is-izba .smoke,.scene.is-izba .moon-sway{display:block}
 /* Тени веток за окном медленно качаются в лунном пятне: туда и обратно, покадрово. */
-.moon-sway{display:none;position:absolute;left:10.588cqw;top:2.092cqh;width:25.765cqw;height:50.209cqh;background:url(assets/branch-shadow-f503cb15be.png) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:moon-sway 4.5s steps(23) infinite alternate}
+.moon-sway{display:none;position:absolute;left:10.588cqw;top:2.092cqh;width:25.765cqw;height:50.209cqh;background:url(assets/branch-shadow-0d6780847f.webp) 0 0/auto 100% no-repeat;image-rendering:pixelated;animation:moon-sway 4.5s steps(23) infinite alternate}
 @keyframes moon-sway{to{background-position-x:calc(-23 * 25.765cqw)}}
 @keyframes smoke-px{to{background-position-x:calc(-32 * 3.706cqw)}}
 
@@ -562,7 +562,7 @@ body:not(.inner-page) .scene-art>.profile-image-bg{display:block;width:100%;heig
 /* Живой свет: слои вырезаны из самой картинки и подсвечивают только освещённые пиксели. */
 .light{display:none;position:absolute;background:0 0/100% 100% no-repeat;image-rendering:pixelated;mix-blend-mode:screen;pointer-events:none}
 .scene.is-izba .light{display:block}
-.light-lamp{left:80.588cqw;top:0.0cqh;width:19.412cqw;height:62.762cqh;background-image:url(assets/light-lamp-42828332e5.png)}
+.light-lamp{left:80.588cqw;top:0.0cqh;width:19.412cqw;height:62.762cqh;background-image:url(assets/light-lamp-3e6ee65227.webp)}
 .light-moon{left:82.941cqw;top:86.82cqh;width:17.059cqw;height:13.18cqh;background-image:url(assets/light-moon-38d80be84e.png)}
 .light-peep{left:90.353cqw;top:48.954cqh;width:2.353cqw;height:4.393cqh;background-image:url(assets/light-peep-53c70b9f3f.png)}
 .light-lamp{animation:lamp-flicker 7s linear infinite}
@@ -1094,7 +1094,7 @@ footer{position:relative;z-index:2}
 .oak-tree{left:12.44%;top:-6.59%;width:75.66%;height:131.77%;pointer-events:none}
 .oak-view.is-in .oak-tree{animation:oak-rise 1.9s .35s cubic-bezier(.16,.8,.3,1) both}
 @keyframes oak-rise{from{transform:translateY(22%)}to{transform:none}}
-.oak-tree i{position:absolute;inset:0;background:url(assets/oak-sheet-f67174336a.png) 0 0/800% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 100%;animation:oak-breathe 7s ease-in-out infinite}
+.oak-tree i{position:absolute;inset:0;background:url(assets/oak-sheet-10b157833d.webp) 0 0/800% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 100%;animation:oak-breathe 7s ease-in-out infinite}
 .oak-tree i[data-f="1"]{background-position-x:14.2857%}.oak-tree i[data-f="2"]{background-position-x:28.5714%}.oak-tree i[data-f="3"]{background-position-x:42.8571%}.oak-tree i[data-f="4"]{background-position-x:57.1429%}.oak-tree i[data-f="5"]{background-position-x:71.4286%}.oak-tree i[data-f="6"]{background-position-x:85.7143%}.oak-tree i[data-f="7"]{background-position-x:100.0000%}
 @keyframes oak-breathe{0%,100%{transform:none}30%{transform:scale(1.006,1.012) translateX(.15%)}65%{transform:scale(.998,1.004) translateX(-.2%)}}
 .oak-fog{width:22%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(closest-side,#dbe8ffaa,#c6d8ff44 55%,transparent);opacity:0;pointer-events:none;filter:blur(4px)}
@@ -1209,9 +1209,9 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 
 /* крупный план Виктора: фон горницы, тело и голова отдельными слоями — дыхание, моргание, речь, борода */
 .vk-shot i{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
-.vk-pbg{inset:0;background:url(assets/vk-por-bg-fadf438d00.png) 0 0/100% 100%}
-.vk-pbody{inset:0;background:url(assets/vk-por-body-f9185a3df3.png) 0 0/100% 100%}
-.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-175f291ff3.png) 0 0/900% 1500%}
+.vk-pbg{inset:0;background:url(assets/vk-por-bg-3c1493f903.webp) 0 0/100% 100%}
+.vk-pbody{inset:0;background:url(assets/vk-por-body-a33f2f4cf1.webp) 0 0/100% 100%}
+.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-1398d33965.webp) 0 0/900% 1500%}
 .vk-shot[data-up="1"] .vk-pbody,.vk-shot[data-up="2"] .vk-pbody{translate:0 -.3676%}
 .vk-shot[data-up="2"] .vk-phead{translate:0 -.5076%}
 .vk-shot[data-nod="1"] .vk-phead{translate:0 .5076%}.vk-shot[data-nod="2"] .vk-phead{translate:0 1.0152%}
@@ -1225,13 +1225,13 @@ body.screen-blog [data-screen=blog]>*{pointer-events:auto}
 .sc-hit{border:0;padding:0;margin:0;background-color:transparent;cursor:pointer;pointer-events:auto}
 .sc-door,.sc-door-u{left:12cqw;top:27.824cqh;width:5.647cqw;height:62.552cqh}
 .sc-door-u{background:#0b0706}
-.sc-door{background-image:url(assets/sc-door-d514280f50.png);transform-origin:100% 50%}
+.sc-door{background-image:url(assets/sc-door-ac83e9852e.webp);transform-origin:100% 50%}
 .sc-gun,.sc-gun-u{left:.824cqw;top:52.929cqh;width:7.765cqw;height:43.096cqh}
-.sc-gun-u{background-image:url(assets/sc-gun-u-1dd5262d31.png)}
-.sc-gun{background-image:url(assets/sc-gun-fc46683489.png);transform-origin:74.24% 98.06%}
+.sc-gun-u{background-image:url(assets/sc-gun-u-d775877a83.webp)}
+.sc-gun{background-image:url(assets/sc-gun-2fe4d0e4ad.webp);transform-origin:74.24% 98.06%}
 .sc-lamp,.sc-lamp-u{left:87.294cqw;top:0;width:9.176cqw;height:13.389cqh}
-.sc-lamp-u{background-image:url(assets/sc-lamp-u-6791982d54.png)}
-.sc-lamp{background-image:url(assets/sc-lamp-51d2222894.png);transform-origin:49.36% 0}
+.sc-lamp-u{background-image:url(assets/sc-lamp-u-5ecb2a3dae.webp)}
+.sc-lamp{background-image:url(assets/sc-lamp-6c247cbd44.webp);transform-origin:49.36% 0}
 .sc-door.is-push{animation:sc-door .7s ease-out}
 .sc-gun.is-push{animation:sc-gun .8s}
 .sc-lamp.is-push{animation:sc-lamp 2.4s ease-in-out}
@@ -1307,7 +1307,7 @@ footer{padding:16px 0 12px}footer .foot-bottom{margin-top:10px;padding-top:10px}
 @media(prefers-reduced-motion:reduce){.gl-cat,.gl-lampglow,.gl-snow{animation:none}}
 /* пучок трав чуть качается на гвозде (под ним — та же стена без трав), луна за окном медленно светится */
 .gl-herbs-bg{--r:310;--b:496;--w:68;--h:182;background:url(assets/gor-herbs-bg-7d58a19c73.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
-.gl-herbs{--r:310;--b:496;--w:68;--h:182;background:url(assets/gor-herbs-e794115624.png) 0 0/100% 100% no-repeat;image-rendering:pixelated;transform-origin:46% 1%;animation:gor-herbs 7s ease-in-out infinite}
+.gl-herbs{--r:310;--b:496;--w:68;--h:182;background:url(assets/gor-herbs-55fee1de58.webp) 0 0/100% 100% no-repeat;image-rendering:pixelated;transform-origin:46% 1%;animation:gor-herbs 7s ease-in-out infinite}
 @keyframes gor-herbs{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
 .gl-moon{--r:72;--b:512;--w:70;--h:85;background:radial-gradient(circle at 51% 35%,rgba(200,222,255,.42),rgba(150,185,255,.14) 28%,rgba(150,185,255,0) 52%);mix-blend-mode:plus-lighter;animation:gor-moon 8s ease-in-out infinite}
 @keyframes gor-moon{0%,100%{opacity:.55}50%{opacity:1}}
@@ -1441,3 +1441,7 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
  html.app-snap .app-page.is-compact>.sw-cols{scroll-snap-align:start}
 }
 @media(min-width:1101px) and (prefers-reduced-motion:no-preference){html.snap,html.app-snap{scroll-behavior:smooth}}
+
+/* портрет Виктора показывается целиком, когда загружены все три слоя */
+.vk-shot>i{transition:opacity .2s}
+.vk-shot.is-wait>i{opacity:0}
