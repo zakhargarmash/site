@@ -106,7 +106,7 @@ for(const win of document.querySelectorAll('dialog.pw')){const more=win.querySel
  // плашка живёт только на первом экране: ушёл ниже или в другой раздел — убираем, чтобы не закрывала призывы
  addEventListener('scroll',()=>{if(scrollY>innerHeight*.3)off()},{passive:true});addEventListener('sitenav',off)})();
 // Подсветка текущего раздела в верхней полосе.
-function syncTopNav(){const key=location.pathname.split('/')[1]||'profile';const map={news:'blog'};const cur=map[key]||key;document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('is-on',a.dataset.nav===cur||(cur!=='projects'&&cur!=='blog'&&a.dataset.nav==='profile')))}
+function syncTopNav(){const key=location.pathname.split('/')[1]||'profile';const map={news:'blog'};const cur=map[key]||key;document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('is-on',a.dataset.nav===cur))}
 addEventListener('sitenav',syncTopNav);syncTopNav();
 
 // Кривотолки начинаются на втором экране: открыл сайт — видишь профиль и витрину, без нагромождения.

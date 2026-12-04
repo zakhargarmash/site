@@ -3,11 +3,13 @@
 import {readContent,projectSlug,publicContent} from './content.mjs';
 
 const SITE_NAMES={ru:'Захар Гармаш',en:'Zakhar Garmash'};
+// описание сайта для поиска и превью — на языке страницы
+const SITE_DESC={ru:['Захар Гармаш делает приложения для телефона, игры и рисунки: Pier, Дальше, Plait.','Приложения, игры и рисунки Захара Гармаша.'],en:['Zakhar Garmash makes phone apps, games and drawings: Pier, Dalshe, Plait.','Apps, games and drawings by Zakhar Garmash.']};
 // Адрес сайта — свой домен. Старый адрес на workers.dev и www ведут сюда же, на ту же страницу
 export const ORIGIN='https://zakhargarmash.com';
 const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
 const SECTION={
- projects:{ru:['Проекты','Делаю приложения, которые напоминают, пугают, учат и копят.'],en:['Apps','I make apps that remind, scare, teach and save.']},
+ projects:{ru:['Проекты','Делаю приложения, которые напоминают, пугают, учат и копят.'],en:['Projects','I make apps that remind, scare, teach and save.']},
  news:{ru:['Вести','Труды, обновы и думы промеж дел.'],en:['News','Development, updates and thoughts in between.']}
 };
 
@@ -31,21 +33,21 @@ const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?
 // Данные страницы для заголовка и превью; status 404 — такой страницы нет; redirect — страница переехала
 export async function pageMeta(route,db,lang='ru'){
  const en=lang==='en',L=en?'en':'ru',SITE=SITE_NAMES[L];
- if(route.page==='profile')return {status:200,title:SITE};
- if(route.page==='projects'||route.page==='news'){const [t,d]=SECTION[route.page][L];return {status:200,title:t+' · '+SITE,description:d}}
+ if(route.page==='profile')return {status:200,title:SITE,description:SITE_DESC[L][0],ogDescription:SITE_DESC[L][1],lang:L};
+ if(route.page==='projects'||route.page==='news'){const [t,d]=SECTION[route.page][L];return {status:200,title:t+' · '+SITE,description:d,lang:L}}
  if(route.page==='app'){
   let projects=[];try{projects=(await readContent(db)).content.projects||[]}catch{}
   const p=projects.find(x=>projectSlug(x.name)===route.slug);
   if(!p){const old=projects.find(x=>x.page===route.slug);/* старое имя (prichal) — навсегда на новое; неизвестный проект — в «Проекты», как и на самой странице */if(old)return {redirect:'/projects/'+projectSlug(old.name),code:301};return {redirect:'/projects',code:302}}
   const name=(en&&p.name_en)||p.name,desc=(en&&p.description_en)||p.description;
-  return {status:200,title:name+' · '+SITE,description:clip(desc,160),image:p.capsule||p.shot||p.icon||'',demo:APP_DEMO_PAGES.includes(p.page)};
+  return {status:200,title:name+' · '+SITE,description:clip(desc,160),image:p.capsule||p.shot||p.icon||'',demo:APP_DEMO_PAGES.includes(p.page),lang:L};
  }
  if(route.page==='post'){
   let post=null;try{post=await db.prepare("SELECT title,body FROM posts WHERE id=? AND status='published'").bind(route.id).first()}catch{}
   if(!post)return {status:404};
   return {status:200,title:clip(post.title,70)+' · '+SITE,description:clip(post.body,160)};
  }
- return {status:404};
+ return {status:404,lang:L,title:(en?'No such hut':'Такой избы нет')+' · '+SITE,description:SITE_DESC[L][0]};
 }
 
 // Нужный экран открыт уже в самой странице: без этого браузер сначала рисует профиль, а потом скрипт переключает
@@ -83,9 +85,11 @@ export function renderPage(html,meta,pathname){
  const url=ORIGIN+(pathname==='/'?'/':pathname);
  const set=(re,val)=>{html=html.replace(re,(m,a,b)=>a+esc(val)+b)};
  if(meta.title){set(/(<title>)[^<]*(<\/title>)/,meta.title);set(/(<meta property="og:title" content=")[^"]*(")/,meta.title)}
- if(meta.description){set(/(<meta name="description" content=")[^"]*(")/,meta.description);set(/(<meta property="og:description" content=")[^"]*(")/,meta.description)}
+ if(meta.description){set(/(<meta name="description" content=")[^"]*(")/,meta.description);set(/(<meta property="og:description" content=")[^"]*(")/,meta.ogDescription||meta.description)}
+ if(meta.lang==='en'&&!meta.title)set(/(<meta property="og:title" content=")[^"]*(")/,SITE_NAMES.en);
  if(meta.image&&/^assets\/[a-z0-9-]+\.(png|webp)$/.test(meta.image))set(/(<meta property="og:image" content=")[^"]*(")/,ORIGIN+'/'+meta.image);
- if(meta.status===200)html=html.replace('</head>','<link rel="canonical" href="'+esc(url)+'"><meta property="og:url" content="'+esc(url)+'"></head>');
+ /* русская и английская версии одной страницы: canonical — на свою версию, hreflang — друг на друга */
+ if(meta.status===200){const own=meta.lang==='en'?url+(url.includes('?')?'&':'?')+'lang=en':url;html=html.replace('</head>','<link rel="canonical" href="'+esc(own)+'"><meta property="og:url" content="'+esc(own)+'"><link rel="alternate" hreflang="ru" href="'+esc(url)+'"><link rel="alternate" hreflang="en" href="'+esc(url+'?lang=en')+'"><link rel="alternate" hreflang="x-default" href="'+esc(url)+'">'+(meta.lang==='en'?'<meta property="og:locale" content="en_US">':'<meta property="og:locale" content="ru_RU">')+'</head>')}
  return html;
 }
 

@@ -42,7 +42,8 @@ export async function prerender(html,lang,root=new URL('../',import.meta.url)){
  }
  html=out.join('');
  // имя в шапке: по-русски в русской версии (в браузере его ставит i18n.js)
- if(lang!=='en')html=html.replace(/(<a class="topbar-brand"[^>]*aria-label=")Zakhar Garmash(")/,'$1Захар Гармаш$2').replace(/(<span class="topbar-name">)Zakhar Garmash(<)/,'$1Захар Гармаш$2');
+ if(lang!=='en')html=html.replace(/(<span class="topbar-name">)Zakhar Garmash(<)/,'$1Захар Гармаш$2');
+ if(lang==='en')html=html.replace('<button type="button" class="lang-switch" aria-label="EN — read in English">EN','<button type="button" class="lang-switch" aria-label="RU — читать на русском">RU');
  // язык, на котором собрана страница: i18n.js сверяет его с выбором посетителя
  html=html.replace('<html lang="ru"','<html lang="'+lang+'" data-built="'+lang+'"');
  return html;
