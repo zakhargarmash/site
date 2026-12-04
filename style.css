@@ -644,7 +644,7 @@ body:not(.inner-page) .scene-art>.profile-image-bg{display:block;width:100%;heig
 .sw-stage-note{position:absolute;left:12px;bottom:12px;font-size:12px;color:var(--iz-acc)}
 
 /* Глазок: в избе можно подойти к двери и посмотреть, кто там. */
-.peep-hit{display:none;position:fixed;z-index:1;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0}
+.peep-hit{position:absolute;left:91.53%;top:51.15%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:0;background:transparent;cursor:pointer;padding:0;pointer-events:auto}
 body:not(.inner-page) .peep-hit.is-on{display:block}
 .peep-hit:hover,.peep-hit:focus-visible{box-shadow:0 0 0 2px #c08a4e,0 0 18px #c08a4e99;outline:none}
 .peep-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle,#0b0705 0,#000 70%);display:none;place-items:center;cursor:pointer}
@@ -1447,3 +1447,9 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 .vk-shot.is-wait>i{opacity:0}
 .peep-lens>.peep-img,.peep-lens>.peep-canvas{transition:opacity .2s}
 .peep-lens.is-wait>.peep-img,.peep-lens.is-wait>.peep-canvas{opacity:0}
+
+/* Кнопка глазка — в прозрачной копии рамки сцены: та же геометрия, что у картинки избы, поэтому кнопка всегда на двери.
+   Копия стоит в конце страницы — Tab доходит до неё после содержимого, а не первой */
+.scene.scene-hits{background:none;pointer-events:none;z-index:1}
+.scene.scene-hits>.scene-art{pointer-events:none}
+.scene:not(.is-izba)~.scene-hits .peep-hit{display:none}
