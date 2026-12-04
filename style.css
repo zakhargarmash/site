@@ -719,10 +719,10 @@ body:not(.inner-page) .peep-hit.is-on{display:block}
 @media(max-width:760px){.demo-body{grid-template-columns:1fr;gap:16px;padding:16px}.demo-stage{max-width:300px;justify-self:center;width:100%}.demo-stage canvas{width:280px;height:280px}.demo-talk{min-height:0}}
 /* Главная — два экрана: «я и проекты» и «демо». Колесо и свайп листают ровно на экран */
 @media(min-width:761px){
- html.snap .screen-one{min-height:calc(100svh - var(--hdr,79px) - 16px);padding-bottom:16px;display:flex;flex-direction:column}
- html.snap .screen-one>.layout{flex:1}
- html.snap #kilka-demo{margin-top:0;min-height:100svh;display:flex;flex-direction:column}
- html.snap #kilka-demo>.st{flex:1}
+ }@media(min-width:1101px){html.snap .screen-one{min-height:calc(100svh - var(--hdr,79px) - 16px);padding-bottom:16px;display:flex;flex-direction:column}}@media(min-width:761px){
+ }@media(min-width:1101px){html.snap .screen-one>.layout{flex:1}}@media(min-width:761px){
+ }@media(min-width:1101px){html.snap #kilka-demo{margin-top:0;min-height:100svh;display:flex;flex-direction:column}}@media(min-width:761px){
+ }@media(min-width:1101px){html.snap #kilka-demo>.st{flex:1}}@media(min-width:761px){
 }
 body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!important}
 @media(min-width:761px){body:not(.inner-page) #profile-projects{margin-bottom:0}}
@@ -789,7 +789,7 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 .st-req{margin-top:2px;padding-top:10px;border-top:1px solid var(--iz-line)}
 @media(max-width:760px){#kilka-demo .st{padding:12px 12px 24px}.st-player{grid-template-columns:1fr;min-height:0}}
 /* на высоком экране лишняя высота уходит в плеер, а не в пустоту под плашкой */
-@media(min-width:761px){html.snap #kilka-demo>.st{display:flex;flex-direction:column}html.snap .st-main{flex:1}html.snap .st-media{height:100%}html.snap .st-player{flex:1}}
+@media(min-width:761px){}@media(min-width:1101px){html.snap #kilka-demo>.st{display:flex;flex-direction:column}}@media(min-width:761px){}@media(min-width:1101px){html.snap .st-main{flex:1}}@media(min-width:761px){}@media(min-width:1101px){html.snap .st-media{height:100%}}@media(min-width:761px){}@media(min-width:1101px){html.snap .st-player{flex:1}}@media(min-width:761px){}
 @media(min-width:1101px){html.snap .st-player{grid-template-columns:clamp(260px,40vh,380px) minmax(0,1fr)}}
 /* кружок крупнее: деревянный квадрат вокруг обрезан по кольцу, диалог справа уже */
 .st-player{padding:12px 16px 12px 12px;gap:16px}
@@ -802,7 +802,6 @@ body:not(.inner-page) .screen-one>*{margin-top:0!important;margin-bottom:0!impor
 .st-player .demo-stage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
 
 /* затемнение при перелистывании, если в системе выключены анимации */
-.page-veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:50;transition:opacity .18s ease}.page-veil.on{opacity:.85}
 
 /* Фон «Проектов»: та же изба, другая стена — окно с луной слева, шкаф со свечой справа.
    Две половины одной картинки: левая прижата так, чтобы окно целиком влезало в полосу слева от карточек (лишняя штора уходит за край экрана),
@@ -917,7 +916,7 @@ body:not(.inner-page) .person b,body:not(.inner-page) .person small{display:bloc
 .adm-row input.is-long{border-color:#e5384d!important;box-shadow:0 0 0 1px #e5384d}
 
 /* правая колонка первого экрана: промежуток между юродивыми задаёт fit (10–28 px) */
-@media(min-width:761px){html.snap body:not(.inner-page) .sidebar{display:flex;flex-direction:column}html.snap body:not(.inner-page) .sidebar>.friends{display:flex;flex-direction:column;gap:12px}html.snap body:not(.inner-page) .sidebar>h3{margin-top:24px}}
+@media(min-width:761px){}@media(min-width:1101px){html.snap body:not(.inner-page) .sidebar{display:flex;flex-direction:column}}@media(min-width:761px){}@media(min-width:1101px){html.snap body:not(.inner-page) .sidebar>.friends{display:flex;flex-direction:column;gap:12px}}@media(min-width:761px){}@media(min-width:1101px){html.snap body:not(.inner-page) .sidebar>h3{margin-top:24px}}@media(min-width:761px){}
 
 /* компьютер: комната привязана к блоку (размер и место задаёт fit в app.js) — шкаф слева и дверь справа всегда на своих местах */
 
@@ -975,8 +974,8 @@ body.screen-catalog [data-screen="projects"] .catalog-tabs{margin-bottom:0}
 .ach-item:not(.is-got) b{color:#a3927b}
 .ach-item:not(.is-got) small{color:#968670}
 @media(max-width:760px){.screen-three{grid-template-columns:1fr}.ach-panel{order:-1}}
-html.snap body:not(.inner-page) main{margin-bottom:0}
-html.snap body:not(.inner-page) main>div{padding-bottom:16px}
+@media(min-width:1101px){html.snap body:not(.inner-page) main{margin-bottom:0}}
+@media(min-width:1101px){html.snap body:not(.inner-page) main>div{padding-bottom:16px}}
 .comment{padding:10px 0;gap:10px}
 .comment .wall-ava{width:32px;height:32px}
 .wall-fields label{display:flex;gap:8px;align-items:center}
@@ -1272,7 +1271,7 @@ footer{padding:16px 0 12px}footer .foot-bottom{margin-top:10px;padding-top:10px}
 /* Страница приложения: на первом экране целиком помещается кнопка магазина («Скоро в Google Play»).
    Высота карусели считается от высоты окна, а не только от ширины; если правая колонка выше — карусель тянется до неё */
 @media(min-width:761px){.app-page.is-compact .sw-stage.is-demo{flex:1 0 auto;height:auto;min-height:clamp(400px,min(44vw,calc(100svh - 290px)),600px)}}
-html.app-snap .app-page.is-compact .sw-stage.is-demo{min-height:clamp(400px,min(48vw,calc(100svh - 290px)),720px)}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-stage.is-demo{min-height:clamp(400px,min(48vw,calc(100svh - 290px)),720px)}}
 /* Языки без озвучки — одной строкой: колонка «Озвучка» из одних прочерков ничего не говорит, а занимает треть колонки */
 .sw-langs-line{margin:0;font-size:14px;line-height:1.5;color:var(--iz-txt)}
 .sw-langs-box.is-line .sw-langs{display:none}
@@ -1280,22 +1279,22 @@ html.app-snap .app-page.is-compact .sw-stage.is-demo{min-height:clamp(400px,min(
 @media(min-width:761px) and (max-height:820px){body.screen-projects main{margin-top:12px}.app-page.is-compact{gap:10px}.app-page.is-compact .sw-head{padding:8px 16px 10px}.app-page.is-compact .sw-hero{padding:12px;gap:12px}.app-page.is-compact .sw-info{gap:8px}.app-page.is-compact .sw-foot{gap:14px}.app-page.is-compact .sw-buy{padding-top:12px}}
 /* строки юродивых растут на больших экранах: --fk (0 или 1) ставит app.js, когда в колонке хватает пустого места; шаг между строками прежний — 12 px.
    Крупная строка: аватарка 56 px, имя 16 px, статус в две строки — длинные статусы не обрезаются многоточием */
-@media(min-width:761px){html.snap body:not(.inner-page) .sidebar .person i{width:calc(32px + 24px*var(--fk,0));height:calc(32px + 24px*var(--fk,0))}
-html.snap body:not(.inner-page) .sidebar .person{gap:calc(10px + 4px*var(--fk,0));min-height:calc(36px + 22px*var(--fk,0))}
-html.snap body:not(.inner-page) .sidebar .person b{font-size:calc(14px + 2px*var(--fk,0))!important;line-height:calc(18px + 2px*var(--fk,0))}
-html.snap.friends-big body:not(.inner-page) .sidebar .person small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:18px!important}}
+@media(min-width:761px){}@media(min-width:1101px){html.snap body:not(.inner-page) .sidebar .person i{width:calc(32px + 24px*var(--fk,0));height:calc(32px + 24px*var(--fk,0))}}@media(min-width:761px){
+}@media(min-width:1101px){html.snap body:not(.inner-page) .sidebar .person{gap:calc(10px + 4px*var(--fk,0));min-height:calc(36px + 22px*var(--fk,0))}}@media(min-width:761px){
+}@media(min-width:1101px){html.snap body:not(.inner-page) .sidebar .person b{font-size:calc(14px + 2px*var(--fk,0))!important;line-height:calc(18px + 2px*var(--fk,0))}}@media(min-width:761px){
+}@media(min-width:1101px){html.snap.friends-big body:not(.inner-page) .sidebar .person small{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;line-height:18px!important}}@media(min-width:761px){}
 /* Страница приложения в два экрана (html.app-snap ставит app.js на окнах шире 1100 px):
    второй экран — две колонки: слева «Сказ» и «Иные проекты» в ряд, справа отзывы одной колонкой */
-html.app-snap body.inner-page main{min-height:0}
-html.app-snap .app-page.is-compact .sw-cols{grid-template-columns:1fr 1fr;grid-template-areas:'a r' 's r';align-items:start;align-content:start}
-html.app-snap .app-page.is-compact .sw-main{display:contents}
-html.app-snap .app-page.is-compact .sw-about{grid-area:a}
-html.app-snap .app-page.is-compact .sw-reviews-box{grid-area:r}
-html.app-snap .app-page.is-compact .sw-side{grid-area:s}
-html.app-snap .app-page.is-compact .sw-reviews{grid-template-columns:1fr!important}
-html.app-snap .app-page.is-compact .sw-features{line-height:1.5}
-html.app-snap .app-page.is-compact .sw-features li+li{margin-top:6px}
-html.app-snap .app-page.is-compact .sw-more{grid-template-columns:1fr 1fr}
+@media(min-width:1101px){html.app-snap body.inner-page main{min-height:0}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-cols{grid-template-columns:1fr 1fr;grid-template-areas:'a r' 's r';align-items:start;align-content:start}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-main{display:contents}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-about{grid-area:a}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-reviews-box{grid-area:r}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-side{grid-area:s}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-reviews{grid-template-columns:1fr!important}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-features{line-height:1.5}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-features li+li{margin-top:6px}}
+@media(min-width:1101px){html.app-snap .app-page.is-compact .sw-more{grid-template-columns:1fr 1fr}}
 /* «Вести»: изба живёт — кошка на печи дышит, лампа под потолком чуть мерцает, за окном идёт снег (свеча и Виктор — выше) */
 .gl-cat{--r:1556;--b:704;--w:90;--h:52;background:url(assets/gor-cat-fd8dc3aee8.png) 0 0/300% 100% no-repeat;image-rendering:pixelated;animation:gor-cat 4.2s steps(1,end) infinite}
 @keyframes gor-cat{0%{background-position:0 0}22%{background-position:50% 0}44%{background-position:100% 0}62%{background-position:50% 0}80%,100%{background-position:0 0}}
@@ -1334,10 +1333,10 @@ footer .personal-description{font-style:normal}
 @media(prefers-reduced-motion:reduce){.pd-ph video{transition:none}}
 /* остальные страницы — в масштабе и ширине главной (масштаб считает app.js: --zi, ширина --tw) */
 @media(min-width:761px){
- html.inner-zoom body.inner-page main{zoom:var(--zi,1);width:calc(var(--tw,976px) / var(--zi,1));max-width:none;min-height:calc((100svh - 255px) / var(--zi,1));margin-top:calc(36px / var(--zi,1))}
- html.app-snap.inner-zoom body.inner-page main{min-height:0}
- html.inner-zoom footer .foot-top,html.inner-zoom footer .foot-bottom{width:min(var(--tw,976px),calc(100% - 32px));max-width:none}
- html.app-snap.inner-zoom .app-page.is-compact .sw-stage.is-demo{min-height:clamp(400px,min(48vw,calc(100svh - 290px)),720px);min-height:calc(clamp(400px,min(48vw,calc(100svh - 290px)),720px) / var(--zi,1))}
+ }@media(min-width:1101px){html.inner-zoom body.inner-page main{zoom:var(--zi,1);width:calc(var(--tw,976px) / var(--zi,1));max-width:none;min-height:calc((100svh - 255px) / var(--zi,1));margin-top:calc(36px / var(--zi,1))}}@media(min-width:761px){
+ }@media(min-width:1101px){html.app-snap.inner-zoom body.inner-page main{min-height:0}}@media(min-width:761px){
+ }@media(min-width:1101px){html.inner-zoom footer .foot-top,html.inner-zoom footer .foot-bottom{width:min(var(--tw,976px),calc(100% - 32px));max-width:none}}@media(min-width:761px){
+ }@media(min-width:1101px){html.app-snap.inner-zoom .app-page.is-compact .sw-stage.is-demo{min-height:clamp(400px,min(48vw,calc(100svh - 290px)),720px);min-height:calc(clamp(400px,min(48vw,calc(100svh - 290px)),720px) / var(--zi,1))}}@media(min-width:761px){
 }
 @media(min-width:1101px){
  html.inner-zoom body.screen-catalog main{width:calc(var(--tw,976px) / var(--zi,1) * 840 / 976)}
@@ -1380,7 +1379,11 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
  /* телефоны на карточках проектов стоят абсолютно (до 48 + 226 px): карточка не ниже 290 px, иначе их обрезает */
  /* карточки проектов компактные: поля 16, «Отворить» сразу под описанием, телефоны меньше (80×174) и выше; карточка по высоте телефонов */
  html.snap .screen-one .pcard{min-height:0}
- html.snap .screen-one>.layout{flex:0 0 auto}
+ /* первый экран всегда ровно до низа окна: если проектов или юродивых больше, чем помещается, колонка листается внутри, экран не растёт */
+ html.snap .screen-one{height:calc((100svh - 80px) / var(--Z));overflow:hidden}
+ html.snap .screen-one>.layout{flex:0 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+ html.snap .screen-one>.layout>*{min-height:0}
+ html.snap .screen-one .main-column>.panel,html.snap .screen-one .sidebar{max-height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
  html.snap .screen-one .pcard-text{padding:16px}
  html.snap .screen-one .pcard h3{margin-top:10px}
  html.snap .screen-one .pcard-open{margin-top:12px;padding-top:0}
@@ -1414,7 +1417,7 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
  html.app-snap .app-page.is-compact .sw-media{display:flex;flex-direction:column;min-height:0}
  html.app-snap .app-page.is-compact .sw-stage.is-demo,html.app-snap.inner-zoom .app-page.is-compact .sw-stage.is-demo{flex:1 1 auto;min-height:0;height:auto}
  html.app-snap .app-page.is-compact .sw-info{min-height:0;overflow:hidden}
- html.app-snap .app-page.is-compact .sw-cols{min-height:0;height:auto;overflow:hidden;align-self:center;max-height:100%}
+ html.app-snap .app-page.is-compact .sw-cols{min-height:0;height:auto;overflow:hidden;align-self:stretch;align-content:center;max-height:100%}
  html.app-snap .app-page.is-compact .sw-reviews-box{min-height:0;max-height:calc(var(--H2) - 32px);overflow:auto;overscroll-behavior:contain}
  html.app-snap footer .foot-top,html.app-snap footer .foot-bottom{zoom:var(--Z);width:976px;max-width:none;margin-inline:auto}
 }
@@ -1426,3 +1429,15 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 
 /* на любой ширине: карточка с телефонами не ниже телефонов (48 + 226 px), иначе их обрезает (было на планшете и телефоне) */
 .pcard.span-2,.pcard.span-3{min-height:290px}
+
+/* ===== Листание экранов без скрипта (окна шире 1100 px) =====
+   Колесо, тачпад, клавиши и полоса прокрутки — обычная прокрутка браузера; scroll-snap доводит до ближайшего экрана.
+   Точки: верх страницы (шапка), «Заперто», третий экран; на странице приложения — верх и второй экран. */
+@media(min-width:1101px){
+ html.snap,html.app-snap{scroll-snap-type:y mandatory;scroll-padding-top:0}
+ html.snap #kilka-demo,html.snap #screen-three,html.app-snap .sw-cols{scroll-margin-top:0}
+ html.snap .topbar,html.app-snap .topbar{scroll-snap-align:start}
+ html.snap #kilka-demo,html.snap #screen-three{scroll-snap-align:start}
+ html.app-snap .app-page.is-compact>.sw-cols{scroll-snap-align:start}
+}
+@media(min-width:1101px) and (prefers-reduced-motion:no-preference){html.snap,html.app-snap{scroll-behavior:smooth}}

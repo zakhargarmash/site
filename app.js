@@ -54,7 +54,7 @@ $('#article-message').oninput=()=>$('#article-send').disabled=articleBusy||!$('#
 $('#article-comment-form').onsubmit=async event=>{event.preventDefault();if(articleBusy||!currentArticle)return;const postId=currentArticle,status=$('#article-comment-status');articleBusy=true;$('#article-send').disabled=true;status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/comments','POST',{name:$('#article-name').value.trim()||anonName,body:$('#article-message').value.trim(),postId});if(currentArticle===postId){event.target.reset();status.textContent=result.message}toast(result.message)}catch(error){if(currentArticle===postId)showError(status,error)}finally{articleBusy=false;$('#article-send').disabled=!$('#article-message').value.trim()}};
 const sectionTitles={profile:'Профиль',projects:'Мои проекты',blog:'Блог',notfound:'Такой избы нет'};
 // два экрана с масштабом — только на широких экранах; планшеты и узкие окна листают обычную страницу с читаемым текстом
-const SNAP_MQ=matchMedia('(min-width:1101px)');SNAP_MQ.addEventListener?.('change',()=>document.documentElement.classList.toggle('snap',!document.body.classList.contains('inner-page')&&SNAP_MQ.matches));
+const SNAP_MQ=matchMedia('(min-width:1101px)');
 /* Адреса страниц — обычные пути: /, /projects, /projects/apps|games, /projects/<проект>, /news, /news/<запись>.
    Сервер отдаёт на любой из них ту же страницу, а переходы внутри сайта идут без перезагрузки (history.pushState).
    Старые адреса с решёткой (#projects, #news/…, #blog, #post/…, #app/…, #gallery, #profile) переводятся на новые.
@@ -71,7 +71,7 @@ document.addEventListener('click',e=>{if(e.defaultPrevented||e.button||e.metaKey
 function route(){
  fromOldHash();
  const path=location.pathname.replace(/\/+$/,'')||'/',postMatch=path.match(/^\/news\/([a-f0-9-]{36})$/),projMatch=path.match(/^\/projects\/(apps|games)$/),appMatch=!projMatch&&path.match(/^\/projects\/([a-z0-9-]+)$/);/* неизвестный адрес не открывает молча профиль: показываем «Такой избы нет» */let screen=postMatch?'article':appMatch?'app':projMatch||path==='/projects'?'projects':path==='/news'?'blog':path==='/'||path==='/profile'?'profile':'notfound';window.__projectsFilter=projMatch?{apps:'app',games:'game'}[projMatch[1]]:'all';if(screen==='projects')window.__applyProjectsFilter?.();if(screen==='notfound'){const nf=document.querySelector('#notfound-addr');if(nf)nf.textContent=path}const previous=currentArticle;currentArticle=postMatch?postMatch[1]:null;
- document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.body.classList.toggle('screen-projects',screen==='projects'||screen==='app');document.body.classList.toggle('screen-blog',screen==='blog');document.body.classList.toggle('screen-catalog',screen==='projects');document.documentElement.classList.toggle('snap',screen==='profile'&&SNAP_MQ.matches);document.title=(typeof tr==='function'?tr(sectionTitles[screen]||'Запись'):(sectionTitles[screen]||'Запись'))+' · '+SITE_NAME;document.querySelectorAll('nav:not(.crumbs):not(.notfound-links) a').forEach(a=>{const selected=a.pathname===({article:'/news',blog:'/news',app:'/projects',projects:'/projects',profile:'/'}[screen]);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ document.querySelectorAll('[data-screen]').forEach(element=>element.hidden=element.dataset.screen!==screen);document.body.classList.toggle('inner-page',screen!=='profile');document.body.classList.toggle('screen-projects',screen==='projects'||screen==='app');document.body.classList.toggle('screen-blog',screen==='blog');document.body.classList.toggle('screen-catalog',screen==='projects');document.documentElement.classList.toggle('snap',screen==='profile');document.title=(typeof tr==='function'?tr(sectionTitles[screen]||'Запись'):(sectionTitles[screen]||'Запись'))+' · '+SITE_NAME;document.querySelectorAll('nav:not(.crumbs):not(.notfound-links) a').forEach(a=>{const selected=a.pathname===({article:'/news',blog:'/news',app:'/projects',projects:'/projects',profile:'/'}[screen]);a.classList.toggle('active',selected);if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  if(currentArticle){if(currentArticle!==previous){$('#article-comment-form').reset();$('#article-send').disabled=true;$('#article-comment-status').textContent='';$('#article-comment-list').replaceChildren()}loadArticle(currentArticle)}else routeVersion++;if(appMatch)window.__renderApp?.(appMatch[1]);{const t=screen==='profile'&&location.hash.length>1&&document.getElementById(decodeURIComponent(location.hash.slice(1)));if(t)t.scrollIntoView();else window.scrollTo(0,0)}
 }
 addEventListener('sitenav',route);route();
@@ -290,39 +290,20 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 {const one=()=>document.querySelector('.screen-one'),demo=()=>document.querySelector('#kilka-demo');
  /* Размеры экранов главной и внутренних страниц задаёт CSS (одна формула масштаба --Z, см. style.css «Масштаб без скриптов»).
     Скрипт только отмечает, на какой странице мы: класс inner-zoom для внутренних страниц на широком окне. */
- const innerScale=()=>{const root=document.documentElement;root.classList.toggle('inner-zoom',!root.classList.contains('snap')&&document.body.classList.contains('inner-page')&&SNAP_MQ.matches)};
- innerScale();addEventListener('resize',innerScale);addEventListener('sitenav',innerScale);
+ const innerScale=()=>{const root=document.documentElement;root.classList.toggle('inner-zoom',document.body.classList.contains('inner-page'))};
+ innerScale();addEventListener('sitenav',innerScale);
  // Страница приложения на широком экране — тоже два экрана, как «Профиль»:
  // 1) телефоны, описание и кнопка магазина; 2) «Сказ», «Иные проекты», отзывы и подвал.
  // Второй экран начинается ровно за краем первого; если он выше окна — уменьшается целиком (не меньше 0.7), подвал внизу.
  // Если первый экран не влез (очень низкое окно) — обычная прокрутка без листания.
  const APP_MQ=matchMedia('(min-width:1101px)');
  /* страница приложения в два экрана: размеры задаёт CSS (см. style.css «Страница приложения без скриптов»); скрипт только ставит класс */
- function appLayout(){const root=document.documentElement,a=document.querySelector('.app-page.is-compact[data-screen=app]:not([hidden])');root.classList.toggle('app-snap',!!(a&&a.querySelector('.sw-cols'))&&APP_MQ.matches)}
+ function appLayout(){const root=document.documentElement,a=document.querySelector('.app-page.is-compact[data-screen=app]:not([hidden])');root.classList.toggle('app-snap',!!(a&&a.querySelector('.sw-cols')))}
  window.__appLayout=appLayout;
- {let appT=0;const re=()=>{cancelAnimationFrame(appT);appT=requestAnimationFrame(appLayout)};addEventListener('resize',re);addEventListener('load',re);document.fonts?.ready.then(re);
-  addEventListener('sitenav',()=>{for(const d of [0,120,500,1500])setTimeout(re,d)});
+ {let appT=0;const re=()=>{cancelAnimationFrame(appT);appT=requestAnimationFrame(appLayout)};addEventListener('sitenav',re);
   const app=document.querySelector('[data-screen=app]');if(app){new MutationObserver(re).observe(app,{childList:true,subtree:true});app.addEventListener('load',re,true)}}
- const smooth=true;let lock=0;
- // перелистывание: сами ведём прокрутку плавной кривой — не зависит от настроек плавной прокрутки браузера.
- // Если в системе просят меньше движения — вместо проезда короткое затемнение
- const veil=document.createElement('div');veil.className='page-veil';document.body.append(veil);
- const glide=to=>{if(!smooth){veil.classList.add('on');setTimeout(()=>{scrollTo({top:to,behavior:'instant'});veil.classList.remove('on')},180);return}
-  const from=scrollY,d=to-from,t0=performance.now(),T=560,ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-  const step=now=>{const t=Math.min(1,(now-t0)/T);scrollTo({top:from+d*ease(t),behavior:'instant'});if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)};
- const page=dir=>{const html=document.documentElement,d=demo();
-  if(html.classList.contains('app-snap')&&!document.querySelector('dialog[open]')){if(performance.now()<lock)return true;const y=scrollY,vh=innerHeight,max=html.scrollHeight-vh;let to=null;
-   if(dir>0&&y<vh-2)to=Math.min(vh,max);else if(dir<0&&y>2&&y<=max+2)to=0;if(to===null)return false;lock=performance.now()+800;glide(to);return true}
-  if(!html.classList.contains('snap')||innerWidth<=760||!d||document.querySelector('dialog[open]'))return false;
-  if(performance.now()<lock)return true;const y=scrollY,top=d.getBoundingClientRect().top+y,vh=innerHeight;
-  const end=Math.max(0,top-vh);
-  // первый экран не влез в окно (низкое окно, зум, панель закладок) — листаем обычной прокруткой, без лишней остановки посередине
-  if(end>2)return false;const bot=Math.max(top,document.documentElement.scrollHeight-vh);let to=null;if(dir>0){if(y<end-2)to=end;else if(y<top-2)to=top;else if(y<bot-2)to=bot}else{if(y>top+2&&y<=bot+2)to=top;else if(y>end+2&&y<=top+2)to=end;else if(y>2&&y<=end+2)to=0}
-  if(to===null)return false;lock=performance.now()+800;glide(to);return true};
- addEventListener('wheel',e=>{if(Math.abs(e.deltaY)<4||e.ctrlKey)return;if(page(Math.sign(e.deltaY)))e.preventDefault()},{passive:false});
- let ty=null;addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
- addEventListener('touchmove',e=>{if(ty===null)return;const dy=ty-e.touches[0].clientY;if(Math.abs(dy)>30){if(page(Math.sign(dy)))e.preventDefault();ty=null}},{passive:false});
- addEventListener('keydown',e=>{if(e.target.closest?.('input,textarea,select,[contenteditable]'))return;const k={PageDown:1,ArrowDown:1,' ':1,PageUp:-1,ArrowUp:-1}[e.key];if(k&&page(e.shiftKey&&e.key===' '?-1:k))e.preventDefault()})}
+ /* Листание экранов — средствами браузера: scroll-snap в style.css («Листание экранов без скрипта») */
+}
 
 // Грамоты гостя на третьем экране: считаются по его браузеру; скрытые не выдаём, пока не получены
 (()=>{const list=$('#ach-list');if(!list)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru;

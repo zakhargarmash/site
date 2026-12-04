@@ -38,7 +38,7 @@ export async function pageMeta(route,db,lang='ru'){
   const p=projects.find(x=>projectSlug(x.name)===route.slug);
   if(!p){const old=projects.find(x=>x.page===route.slug);/* старое имя (prichal) — навсегда на новое; неизвестный проект — в «Проекты», как и на самой странице */if(old)return {redirect:'/projects/'+projectSlug(old.name),code:301};return {redirect:'/projects',code:302}}
   const name=(en&&p.name_en)||p.name,desc=(en&&p.description_en)||p.description;
-  return {status:200,title:name+' · '+SITE,description:clip(desc,160),image:p.capsule||p.shot||p.icon||''};
+  return {status:200,title:name+' · '+SITE,description:clip(desc,160),image:p.capsule||p.shot||p.icon||'',demo:APP_DEMO_PAGES.includes(p.page)};
  }
  if(route.page==='post'){
   let post=null;try{post=await db.prepare("SELECT title,body FROM posts WHERE id=? AND status='published'").bind(route.id).first()}catch{}
@@ -59,8 +59,18 @@ export function screenFor(pathname,status=200){
  if(p==='/news')return 'blog';
  return p==='/'||p==='/profile'||p==='/index.html'?'profile':'notfound';
 }
+// приложения с живой витриной в два экрана (ключи APP_DEMOS в cms.js)
+export const APP_DEMO_PAGES=['plait','dalshe','prichal'];
+// Классы раскладки ставятся сразу в HTML: страница с первого кадра в своём размере, без прыжков, когда загрузится скрипт.
+// Сами правила действуют только на окнах шире 1100 px (@media в style.css), поэтому класс можно ставить всегда
+function layoutClasses(html,meta,screen){
+ const cls=screen==='profile'?'snap':meta.demo&&screen==='app'?'inner-zoom app-snap':'inner-zoom';
+ html=html.replace('<html lang="ru">','<html lang="ru" class="'+cls+'">');
+ if(meta.demo&&screen==='app')html=html.replace('<section data-screen="app" class="page-screen app-page"','<section data-screen="app" class="page-screen app-page is-compact"');
+ return html;
+}
 function presetScreen(html,meta,pathname){
- const screen=screenFor(pathname,meta.status);if(screen==='profile')return html;
+ const screen=screenFor(pathname,meta.status);html=layoutClasses(html,meta,screen);if(screen==='profile')return html;
  html=html.replace('<div data-screen="profile">','<div data-screen="profile" hidden>');
  html=html.replace(new RegExp('(<section data-screen="'+screen+'"[^>]*?) hidden>'),'$1>');
  const cls=['inner-page',screen==='projects'||screen==='app'?'screen-projects':'',screen==='blog'?'screen-blog':'',screen==='projects'?'screen-catalog':''].filter(Boolean).join(' ');
@@ -115,3 +125,6 @@ export async function pageResponse(url,db,loadHtml){
  try{const data=JSON.stringify({lang,content:publicContent((await readContent(db)).content,new Date(),lang)}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
+
+// Страница «Такой избы нет» для неизвестных адресов: сразу нужный экран и классы раскладки, без мигания профиля и прыжков
+export function notFoundHtml(html){return renderPage(html,{status:404,title:'Такой избы нет · '+SITE_NAMES.ru},'/404')}
