@@ -111,7 +111,8 @@ export async function sitemapXml(db){
 }
 
 // Общий ответ на адрес страницы: и для воркера Cloudflare, и для локального сервера
-export async function pageResponse(url,db,loadHtml){
+// opts.publicContent(lang) — готовый публичный контент (предпросмотр «как на домене» в tools/live_preview.mjs)
+export async function pageResponse(url,db,loadHtml,opts={}){
  if(url.pathname==='/robots.txt'||url.pathname==='/sitemap.xml'){
   if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname}});
   const robots=url.pathname==='/robots.txt';
@@ -126,7 +127,7 @@ export async function pageResponse(url,db,loadHtml){
  if(meta.redirect)return new Response(null,{status:meta.code||301,headers:{Location:meta.redirect+url.search}});
  let html=renderPage(await loadHtml(lang),meta,url.pathname);
  /* содержимое сайта сразу в странице: скрипт рисует его без лишнего запроса, и ничего не прыгает, пока оно грузится */
- try{const pub=publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub,lang);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
+ try{const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub,lang);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
 
