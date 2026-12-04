@@ -64,7 +64,7 @@ export function screenFor(pathname,status=200){
 // приложения с живой витриной в два экрана (ключи APP_DEMOS в cms.js)
 export const APP_DEMO_PAGES=['plait','dalshe','prichal'];
 // Классы раскладки ставятся сразу в HTML: страница с первого кадра в своём размере, без прыжков, когда загрузится скрипт.
-// Сами правила действуют только на окнах шире 1100 px (@media в style.css), поэтому класс можно ставить всегда
+// Сами правила действуют только на окнах от 1150 px (@media в style.css), поэтому класс можно ставить всегда
 function layoutClasses(html,meta,screen){
  const cls=screen==='profile'?'snap':meta.demo&&screen==='app'?'inner-zoom app-snap':'inner-zoom';
  html=html.replace(/<html([^>]*)>/,(m,a)=>'<html'+a+' class="'+cls+'">');

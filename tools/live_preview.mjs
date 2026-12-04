@@ -23,7 +23,13 @@ http.createServer(async(req,res)=>{
   if(!response){
    const p=url.pathname;
    if(/^\/(style\.css|i18n\.js|app\.js|cms\.js|cms-admin\.js)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
-   else if(p.startsWith('/api/'))response=new Response(JSON.stringify({posts:[],comments:[],items:[]}),{status:200,headers:{'Content-Type':'application/json'}});
+   else if(p.startsWith('/api/')){
+    // GET /api/comments и /api/posts — настоящие ответы домена, если audit_check их скачал; иначе пусто
+    let body=JSON.stringify({posts:[],comments:[],items:[]});
+    const m=/^\/api\/(comments|posts)$/.exec(p);
+    if(m&&req.method==='GET'&&!url.search)try{body=await readFile(`/tmp/live-api-${m[1]}.json`,'utf8')}catch{}
+    response=new Response(body,{status:200,headers:{'Content-Type':'application/json'}});
+   }
    else response=new Response(notFoundHtml(),{status:404,headers:{'Content-Type':'text/html; charset=utf-8'}});
   }
   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
