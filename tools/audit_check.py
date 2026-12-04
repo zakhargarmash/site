@@ -49,6 +49,10 @@ def main():
                 socket.create_connection(('localhost', port), 0.2).close(); break
             except OSError:
                 time.sleep(0.2)
+        # npm run check:layout — та же раскладка R1…R24, но на предпросмотре «как на домене»
+        if '--layout' in sys.argv:
+            out = sys.argv[sys.argv.index('--layout') + 1] if len(sys.argv) > sys.argv.index('--layout') + 1 else '/tmp/lc'
+            sys.exit(subprocess.call([sys.executable, os.path.join(ROOT, 'tools', 'layout_check.py'), base + '/', out]))
         with sync_playwright() as p:
             b = p.chromium.launch()
             # R26 — без JS
