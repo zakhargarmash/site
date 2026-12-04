@@ -28,7 +28,7 @@ const server=http.createServer(async(req,res)=>{
  }else{
   const pathname=decodeURIComponent(url.pathname);
   const allowed=pathname==='/'||['/index.html','/style.css','/i18n.js','/app.js','/cms.js','/cms-admin.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|jpg|ico|woff2|mp4)$/.test(pathname);
-  if(!allowed||!['GET','HEAD'].includes(req.method))response=['GET','HEAD'].includes(req.method)&&!/\.[a-z0-9]+$/i.test(pathname)?new Response(notFoundHtml(await prerender(await readFile(path.join(root,'index.html'),'utf8'),'ru')),{status:404,headers:{'Content-Type':'text/html; charset=utf-8'}}):new Response('Не найдено',{status:404});
+  if(!allowed||!['GET','HEAD'].includes(req.method))response=['GET','HEAD'].includes(req.method)&&!/\.[a-z0-9]+$/i.test(pathname)?new Response(notFoundHtml(),{status:404,headers:{'Content-Type':'text/html; charset=utf-8'}}):new Response('Не найдено',{status:404});
   else{const target=path.join(root,pathname==='/'?'index.html':pathname);response=await staticResponse(target,new Request(url,{method:req.method,headers:req.headers}))}
  }
  response=secure(response,response.headers.get('Content-Type')?.startsWith('text/html')?env.LOGOVO_ORIGIN:undefined);res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));

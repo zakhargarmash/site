@@ -175,10 +175,10 @@ def apps_check(pg, lang):
     # R15 навигация по Кругу
     q = '?lang=en' if lang else ''
     pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(1000)
-    n = pg.evaluate("(()=>{const b=document.querySelector('.topbar-brand');const nf=document.querySelector('[data-screen=notfound]');return{brand:!!b&&b.getBoundingClientRect().width>0,nf:!!nf&&!nf.hidden,act:[...document.querySelectorAll('.topbar-nav a.active')].length}})()")
+    # несуществующих адресов нет: неизвестный адрес приводит на главную
+    n = pg.evaluate("(()=>{const b=document.querySelector('.topbar-brand');return{brand:!!b&&b.getBoundingClientRect().width>0,path:location.pathname}})()")
     if not n['brand']: bad.append('R15 нет знака сайта ZG в шапке')
-    if not n['nf']: bad.append('R15 неизвестный адрес не показывает «Такой избы нет»')
-    if n['act']: bad.append('R15 на «Такой избы нет» подсвечен пункт меню')
+    if n['path'] != '/': bad.append(f"R15 неизвестный адрес не ведёт на главную ({n['path']})")
     pg.goto(URL + 'projects/pier' + q, wait_until='load'); pg.wait_for_timeout(1200)
     c = pg.evaluate("(()=>{const c=document.querySelector('.sw-crumbs');const first=c?.querySelector('a')?.textContent.trim();const nav=document.querySelector('.topbar-nav a[href=\"/projects\"]')?.textContent.trim();const last=c?.lastElementChild;return{same:first&&nav&&first.toLowerCase()===nav.toLowerCase(),lastLink:last?.tagName==='A'}})()")
     if not c['same']: bad.append('R15 первая крошка не совпадает с разделом в шапке')
