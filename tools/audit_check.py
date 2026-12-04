@@ -1,6 +1,9 @@
-"""Проверка загрузки и доступности на локальном сервере (то, что не видит check:layout на живом сайте).
+"""Проверка «как будет на домене»: новый код сервера и файлы рабочей папки + настоящий контент живого сайта
+(tools/live_preview.mjs). Ловит то, чего не видит check:layout (он берёт HTML со старого сервера).
 
-Запуск: npm run check:audit   (сам поднимает node server/local.mjs на свободном порту)
+Запуск: npm run check:audit   (сам скачивает контент с zakhargarmash.com и поднимает предпросмотр на свободном порту)
+
+R30 содержимое не закрыто ничем сверху: в центре первого экрана / страницы — сам экран, а не чужой слой
 
 R25 страница не прыгает при загрузке: сдвиг вёрстки (CLS) ≤ 0.1 на медленном процессоре (×4)
 R26 без JS видна настоящая страница: нет старых слов заготовки («Витрина», «Блог», «Уровень», «Друзья»),
@@ -26,7 +29,18 @@ def free_port():
 
 def main():
     port = free_port()
-    srv = subprocess.Popen(['node', 'server/local.mjs'], cwd=ROOT, env={**os.environ, 'PORT': str(port)}, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # настоящий контент с домена — по языкам
+    files = {}
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        for lang in ('ru', 'en'):
+            pg = b.new_context(locale='ru-RU' if lang == 'ru' else 'en-US').new_page()
+            pg.goto('https://zakhargarmash.com/?lang=' + lang, wait_until='domcontentloaded')
+            path = f'/tmp/live-content-{lang}.json'
+            open(path, 'w', encoding='utf8').write(pg.evaluate("document.getElementById('site-data').textContent"))
+            files[lang] = path
+        b.close()
+    srv = subprocess.Popen(['node', 'tools/live_preview.mjs', str(port), files['ru'], files['en']], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     base = f'http://localhost:{port}'
     bad = []
     try:
@@ -55,6 +69,17 @@ def main():
                     got = []
                     pg.on('request', lambda r: got.append(r.url))
                     pg.goto(base + path, wait_until='networkidle'); pg.wait_for_timeout(1200)
+                    # R30: главное на странице не закрыто чужим слоем. Всем временно включаем pointer-events — тогда
+                    # elementFromPoint возвращает то, что на самом деле нарисовано сверху (и прозрачный для мыши слой тоже)
+                    covered = pg.evaluate("""()=>{const st=document.createElement('style');st.textContent='*{pointer-events:auto!important}';document.head.append(st);
+                      const keys=[...document.querySelectorAll('.screen-one:not([hidden]) .bio h1, .screen-one:not([hidden]) .pcard, main section:not([hidden]) h1')].filter(e=>e.getBoundingClientRect().width>4&&e.getBoundingClientRect().height>4&&!e.closest('[hidden]')).slice(0,3);
+                      const out=[];for(const k of keys){const r=k.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;const x=r.left+r.width/2,y=r.top+Math.min(r.height/2,20);
+                        /* первый сверху слой, который что-то рисует (фон, картинка, текст); прозрачные обёртки пропускаем */
+                        const painted=n=>{if(k.contains(n)||n.contains(k))return true;const cs=getComputedStyle(n);if(cs.visibility==='hidden'||+cs.opacity===0)return false;if(/^(IMG|CANVAS|VIDEO|SVG)$/i.test(n.tagName))return true;if(cs.backgroundImage!=='none')return true;const bg=cs.backgroundColor;if(bg&&!/rgba\\([^)]*,\\s*0\\)|transparent/.test(bg))return true;return [...n.childNodes].some(t=>t.nodeType===3&&t.data.trim())};
+                        const e=document.elementsFromPoint(x,y).find(painted);if(e&&!k.contains(e)&&!e.contains(k))out.push((k.className||k.tagName)+' ← '+(String(e.className)||e.tagName))}
+                      st.remove();return out}""")
+                    for c in covered:
+                        bad.append(f'R30 {vw} {path}: закрыто слоем: {c}')
                     cls = pg.evaluate('__cls')
                     if cls > 0.1:
                         bad.append(f'R25 {vw} {path}: сдвиг вёрстки {cls:.3f} > 0.1')
