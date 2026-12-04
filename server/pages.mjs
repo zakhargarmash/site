@@ -65,7 +65,7 @@ export const APP_DEMO_PAGES=['plait','dalshe','prichal'];
 // Сами правила действуют только на окнах шире 1100 px (@media в style.css), поэтому класс можно ставить всегда
 function layoutClasses(html,meta,screen){
  const cls=screen==='profile'?'snap':meta.demo&&screen==='app'?'inner-zoom app-snap':'inner-zoom';
- html=html.replace('<html lang="ru">','<html lang="ru" class="'+cls+'">');
+ html=html.replace(/<html([^>]*)>/,(m,a)=>'<html'+a+' class="'+cls+'">');
  if(meta.demo&&screen==='app')html=html.replace('<section data-screen="app" class="page-screen app-page"','<section data-screen="app" class="page-screen app-page is-compact"');
  return html;
 }
@@ -120,11 +120,39 @@ export async function pageResponse(url,db,loadHtml){
  const lang=url.searchParams.get('lang')==='en'?'en':'ru';
  const meta=await pageMeta(route,db,lang);
  if(meta.redirect)return new Response(null,{status:meta.code||301,headers:{Location:meta.redirect+url.search}});
- let html=renderPage(await loadHtml(),meta,url.pathname);
+ let html=renderPage(await loadHtml(lang),meta,url.pathname);
  /* содержимое сайта сразу в странице: скрипт рисует его без лишнего запроса, и ничего не прыгает, пока оно грузится */
- try{const data=JSON.stringify({lang,content:publicContent((await readContent(db)).content,new Date(),lang)}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
+ try{const pub=publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
 
 // Страница «Такой избы нет» для неизвестных адресов: сразу нужный экран и классы раскладки, без мигания профиля и прыжков
 export function notFoundHtml(html){return renderPage(html,{status:404,title:'Такой избы нет · '+SITE_NAMES.ru},'/404')}
+
+// Главные тексты профиля — сразу в HTML (имя, о себе, другие имена, опыт, значок, чем занят, число юродивых).
+// Скрипт потом рисует то же самое; до него посетитель и поисковик видят настоящие слова, а не заготовку index.html
+export function injectContent(html,c){
+ const p=c&&c.profile;if(!p)return html;
+ const rep=(re,fn)=>{html=html.replace(re,fn)};
+ rep(/(<div class="bio"><div class="name-line"><h1>)[^<]*(<\/h1>)/,(m,a,b)=>a+esc(p.name)+b);
+ if(Array.isArray(p.aliases))rep(/(<div id="name-history"[^>]*>[\s\S]*?<ul>)[\s\S]*?(<\/ul>)/,(m,a,b)=>a+p.aliases.map(n=>'<li>'+esc(n)+'</li>').join('')+b);
+ rep(/(<\/div><\/div>)<p>[\s\S]*?<\/p>(<\/div><div class="identity">)/,(m,a,b)=>a+'<p class="cms-lines">'+esc(p.description)+'</p>'+b);
+ if(p.level!=null)rep(/(<span class="level">)[^<]*(<\/span>)/,(m,a,b)=>a+esc(p.level)+b);
+ rep(/(<div class="badge">[\s\S]*?<b>)[^<]*(<\/b><small>)[^<]*(<\/small>)/,(m,a,b,d)=>a+esc(p.badgeTitle)+b+esc(p.badgeText)+d);
+ const pr=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};
+ rep(/(<div class="sidebar">\s*)<h2><\/h2><p class="playing"><\/p>/,(m,a)=>a+'<h2 class="presence-'+esc(pr.state)+'">'+esc(pr.title)+'</h2><p class="playing">'+esc(pr.line)+'</p>');
+ if(Array.isArray(c.friends))rep(/(<h3 aria-level="2">[^<]*<span>)\d+(<\/span>)/,(m,a,b)=>a+c.friends.length+b);
+ return html;
+}
+
+// Страница приложения: название, описание и «Сказ» сразу в HTML
+export function injectApp(html,c,slug,lang){
+ const p=(c&&c.projects||[]).find(x=>projectSlug(x.name)===slug);if(!p)return html;
+ const t=(cls,v,tag)=>{html=html.replace(new RegExp('(<'+tag+' class="'+cls+'">)(</'+tag+'>)'),(m,a,b)=>a+esc(v)+b)};
+ t('sw-crumb-name',p.name,'span');t('sw-title',p.name,'h1');t('sw-name-text',p.name,'b');t('sw-desc',p.description,'p');
+ t('sw-buy-title',lang==='en'?'Get “'+p.name+'”':'Добыть «'+p.name+'»','h2');
+ const lines=v=>Array.isArray(v)?v:String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);
+ html=html.replace('<div class="sw-about-text"></div>','<div class="sw-about-text">'+lines(p.about||p.description).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>');
+ html=html.replace('<ul class="sw-features"></ul>','<ul class="sw-features">'+lines(p.features).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>');
+ return html;
+}
