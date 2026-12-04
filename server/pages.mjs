@@ -126,7 +126,7 @@ export async function pageResponse(url,db,loadHtml){
  if(meta.redirect)return new Response(null,{status:meta.code||301,headers:{Location:meta.redirect+url.search}});
  let html=renderPage(await loadHtml(lang),meta,url.pathname);
  /* содержимое сайта сразу в странице: скрипт рисует его без лишнего запроса, и ничего не прыгает, пока оно грузится */
- try{const pub=publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
+ try{const pub=publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub,lang);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
 
@@ -135,17 +135,41 @@ export function notFoundHtml(html){return pickBackground(renderPage(html,{status
 
 // Главные тексты профиля — сразу в HTML (имя, о себе, другие имена, опыт, значок, чем занят, число юродивых).
 // Скрипт потом рисует то же самое; до него посетитель и поисковик видят настоящие слова, а не заготовку index.html
-export function injectContent(html,c){
+export function injectContent(html,c,lang='ru'){
  const p=c&&c.profile;if(!p)return html;
- const rep=(re,fn)=>{html=html.replace(re,fn)};
- rep(/(<div class="bio"><div class="name-line"><h1>)[^<]*(<\/h1>)/,(m,a,b)=>a+esc(p.name)+b);
+ /* в русской версии имя автора по-русски (как делает i18n.js), в английской — латиницей */
+ const nm=v=>lang==='en'?v:String(v??'').replace(/Zakhar Garmash/g,SITE_NAMES.ru);
+ const rep=(re,fn)=>{html=html.replace(re,(...a)=>{const out=fn(...a);return out})};
+ rep(/(<div class="bio"><div class="name-line"><h1>)[^<]*(<\/h1>)/,(m,a,b)=>a+esc(nm(p.name))+b);
  if(Array.isArray(p.aliases))rep(/(<div id="name-history"[^>]*>[\s\S]*?<ul>)[\s\S]*?(<\/ul>)/,(m,a,b)=>a+p.aliases.map(n=>'<li>'+esc(n)+'</li>').join('')+b);
- rep(/(<\/div><\/div>)<p>[\s\S]*?<\/p>(<\/div><div class="identity">)/,(m,a,b)=>a+'<p class="cms-lines">'+esc(p.description)+'</p>'+b);
+ rep(/(<\/div><\/div>)<p>[\s\S]*?<\/p>(<\/div><div class="identity">)/,(m,a,b)=>a+'<p class="cms-lines">'+esc(nm(p.description))+'</p>'+b);
  if(p.level!=null)rep(/(<span class="level">)[^<]*(<\/span>)/,(m,a,b)=>a+esc(p.level)+b);
- rep(/(<div class="badge">[\s\S]*?<b>)[^<]*(<\/b><small>)[^<]*(<\/small>)/,(m,a,b,d)=>a+esc(p.badgeTitle)+b+esc(p.badgeText)+d);
+ rep(/(<div class="badge">[\s\S]*?<b>)[^<]*(<\/b><small>)[^<]*(<\/small>)/,(m,a,b,d)=>a+esc(nm(p.badgeTitle))+b+esc(p.badgeText)+d);
  const pr=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};
  rep(/(<div class="sidebar">\s*)<h2><\/h2><p class="playing"><\/p>/,(m,a)=>a+'<h2 class="presence-'+esc(pr.state)+'">'+esc(pr.title)+'</h2><p class="playing">'+esc(pr.line)+'</p>');
  if(Array.isArray(c.friends))rep(/(<h3 aria-level="2">[^<]*<span>)\d+(<\/span>)/,(m,a,b)=>a+c.friends.length+b);
+ /* юродивые и список «Проектов» — та же разметка, что рисует cms.js: скрипт заменит её такой же, страница не сдвинется */
+ if(Array.isArray(c.friends))rep('<div class="friends"></div>',()=>'<div class="friends">'+c.friends.map(f=>'<div class="person '+esc(f.state)+'"><i>'+(f.avatar?'<img src="'+esc(f.avatar)+'" alt="" loading="lazy" width="48" height="48">':'')+'</i><div><b>'+esc(f.name)+'</b><small title="'+esc(f.status)+'">'+esc(f.status)+'</small></div></div>').join('')+'</div>');
+ if(Array.isArray(c.projects))rep(/(<div[^>]*id="catalog"[^>]*>)(<\/div>)/,(m,a,b)=>a+c.projects.map(p=>'<div class="catalog-item" tabindex="0" role="button"><span class="catalog-icon">'+(p.icon?'<img src="'+esc(p.icon)+'" alt="" loading="lazy" width="48" height="48">':'')+'</span><div><h2>'+esc(p.name)+'</h2><p>'+esc(p.description)+'</p><span class="tag">'+(lang==='en'?(p.kind==='game'?'Game':'App'):(p.kind==='game'?'Игра':'Приложение'))+'</span><span class="tag">'+esc(p.status)+'</span></div></div>').join('')+b);
+ /* витрина на главной: две готовые сетки (3 колонки — для широкого окна, 2 — для телефона, как раскладывает cms.js);
+    видна одна по ширине окна, скрипт потом заменяет обе своей */
+ if(Array.isArray(c.projects)){
+  const shown=c.projects.filter(p=>p.kind!=='game'),sizeOf=p=>[1,2,3].includes(Number(p.size))?Number(p.size):1;
+  let rows=0,pos=0,n=0;for(const size of shown.map(sizeOf)){const span=Math.min(size,3);if(pos+span>3){rows++;pos=0}if(rows>=3)break;n++;pos+=span;if(pos===3){rows++;pos=0}}
+  const list=shown.slice(0,n),open=lang==='en'?'Open →':'Отворить →';
+  const spansFor=cols=>{let pos=0;const sp=list.map(p=>Math.min(sizeOf(p),cols));sp.forEach((span,i)=>{if(pos&&pos+span>cols){sp[i-1]+=cols-pos;pos=0}pos=(pos+span)%cols});if(pos&&sp.length)sp[sp.length-1]+=cols-pos;return sp};
+  const card=(p,span,phone)=>{const st=String(p.status||'').toLowerCase(),tone=/google|скоро|вышл|доступ|релиз/.test(st)?'soon':/концепт|идея/.test(st)?'idea':'dev';
+   const mark=p.icon?'<img class="pcard-icon" src="'+esc(p.icon)+'" alt="" loading="lazy">':'<span class="pcard-icon symbol-empty">'+esc((String(p.name).trim()[0]||'?').toUpperCase())+'</span>';
+   const shots=[p.shot,p.shot2].filter(Boolean);
+   return '<button class="pcard span-'+span+(phone?' is-phone':'')+'" type="button" data-size="'+sizeOf(p)+'">'+(p.status&&tone!=='dev'?'<span class="pcard-status '+tone+'">'+esc(p.status)+'</span>':'')+'<div class="pcard-text">'+mark+'<h3>'+esc(p.name)+'</h3><p class="pcard-desc">'+esc(p.description)+'</p><span class="pcard-open">'+open+'</span></div>'+(shots.length?'<span class="pcard-shots" aria-hidden="true">'+shots.map(u=>'<img src="'+esc(u)+'" alt="" loading="lazy">').join('')+'</span>':'')+'</button>'};
+  const grid=(cols,cls)=>{const sp=spansFor(cols);return '<div class="project-grid '+cls+'">'+list.map((p,i)=>card(p,sp[i],cols===2)).join('')+'</div>'};
+  html=html.replace(/(<[a-z]+ [^>]*id="cms-projects"[^>]*>)(<\/[a-z]+>)/,(m,a,b)=>a+grid(3,'ssr-wide')+grid(2,'ssr-phone')+b);
+ }
+ // что автор скрыл в настройках — скрыто сразу, как это делает cms.js
+ const vis=c.visibility||{},hide=(tag,cond)=>{if(cond)html=html.replace(tag,tag.replace(/>$/,' hidden>'))};
+ hide('<section class="profile-header">',vis.profile===false);hide('<p class="personal-description">',vis.quote===false||!c.quote);
+ hide('<div class="badge">',vis.badge===false);hide('<section class="panel" id="profile-projects">',vis.projects===false);hide('<div class="friends">',vis.friends===false);
+ if(c.quote)html=html.replace('<p class="personal-description"></p>','<p class="personal-description">'+esc(c.quote)+'</p>');
  return html;
 }
 
@@ -153,6 +177,8 @@ export function injectContent(html,c){
 export function injectApp(html,c,slug,lang){
  const p=(c&&c.projects||[]).find(x=>projectSlug(x.name)===slug);if(!p)return html;
  const t=(cls,v,tag)=>{html=html.replace(new RegExp('(<'+tag+' class="'+cls+'">)(</'+tag+'>)'),(m,a,b)=>a+esc(v)+b)};
+ /* живая витрина с телефонами: место под неё занято сразу, текст под ней не прыгает, когда она загрузится */
+ if(APP_DEMO_PAGES.includes(p.page))html=html.replace('<div class="sw-stage"></div>','<div class="sw-stage is-demo"></div>');
  t('sw-crumb-name',p.name,'span');t('sw-title',p.name,'h1');t('sw-name-text',p.name,'b');t('sw-desc',p.description,'p');
  t('sw-buy-title',lang==='en'?'Get “'+p.name+'”':'Добыть «'+p.name+'»','h2');
  const lines=v=>Array.isArray(v)?v:String(v||'').split('\n').map(x=>x.trim()).filter(Boolean);

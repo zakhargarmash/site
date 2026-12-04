@@ -9,6 +9,10 @@
     "start": "node server/local.mjs",
     "check": "node --check server/api.mjs && node --check server/local.mjs && node --check app.js",
     "test": "node --test server/*.test.mjs",
-    "check:layout": "LOCAL_FILES=1 python3 tools/layout_check.py https://zakhargarmash.com/"
+    "check:layout": "LOCAL_FILES=1 python3 tools/layout_check.py https://zakhargarmash.com/",
+    "check:audit": "python3 tools/audit_check.py"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1"
   }
 }

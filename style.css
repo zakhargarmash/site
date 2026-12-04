@@ -1462,3 +1462,7 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 .name-history-toggle{min-width:max(30px,calc(24px / var(--Z,1)));min-height:max(30px,calc(24px / var(--Z,1)))}
 .st-hub{min-height:max(24px,calc(24px / var(--Z,1)));display:inline-flex;align-items:center}
 .pd-dots button{width:max(24px,calc(24px / var(--zi,1)));height:max(24px,calc(24px / var(--zi,1)))}
+
+/* витрина, нарисованная сервером: до скрипта видна сетка под ширину окна (скрипт заменит обе своей) */
+.project-grid.ssr-phone{display:none}
+@media(max-width:760px){.project-grid.ssr-wide{display:none}.project-grid.ssr-phone{display:grid}}
