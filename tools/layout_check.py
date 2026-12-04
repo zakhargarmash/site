@@ -247,7 +247,7 @@ def main():
         for (w, h) in SCREENS:
             for name, play in [*VARIANTS.items(), ('англ', VARIANTS['короткий'])]:
                 pg = new_page(b, w, h)
-                errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' and ('Content Security Policy' in m.text or 'Failed to load resource' in m.text) else None); pg.on('requestfailed', lambda r: None if (r.resource_type == 'media' and 'ABORTED' in (r.failure or '')) else errs.append('не загрузилось: ' + r.url))  # ролик, брошенный при уходе со страницы, — не поломка; pg.on('response', lambda r: errs.append(f'{r.status}: {r.url}') if r.status >= 400 and '/assets/' in r.url else None)
+                errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text + ' ← ' + (m.location or {}).get('url', '')) if m.type == 'error' and 'nosuch' not in (m.location or {}).get('url', '') and ('Content Security Policy' in m.text or 'Failed to load resource' in m.text) else None); pg.on('requestfailed', lambda r: None if (r.resource_type == 'media' and 'ABORTED' in (r.failure or '')) else errs.append('не загрузилось: ' + r.url))  # ролик, брошенный при уходе со страницы, — не поломка; pg.on('response', lambda r: errs.append(f'{r.status}: {r.url}') if r.status >= 400 and '/assets/' in r.url else None)
                 pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)

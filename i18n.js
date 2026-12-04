@@ -4,7 +4,8 @@ const SITE_LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');l
  const pick=q==='en'||q==='ru'?q:saved==='en'||saved==='ru'?saved:((navigator.languages||[navigator.language||'']).some(l=>/^(ru|uk|be|kk)/i.test(l))?'ru':'en');
  if(q===pick){try{localStorage.setItem('spm-lang',pick)}catch{}}return pick})();
 /* сервер собрал страницу на одном языке, а посетитель выбрал другой (сохранённый выбор, язык браузера) — открываем нужную версию */
-{const built=document.documentElement.dataset.built;if(built&&built!==SITE_LANG){const u=new URL(location.href);u.searchParams.set('lang',SITE_LANG);location.replace(u.toString())}}
+/* если язык уже стоит в адресе, а сервер собрал другую версию (так бывает у страницы 404) — не перезагружаем, иначе зациклится */
+{const built=document.documentElement.dataset.built;if(built&&built!==SITE_LANG&&new URLSearchParams(location.search).get('lang')!==SITE_LANG){const u=new URL(location.href);u.searchParams.set('lang',SITE_LANG);location.replace(u.toString())}}
 document.documentElement.lang=SITE_LANG;
 /* имя автора: в русской версии по-русски, в английской — латиницей */
 const SITE_NAME=SITE_LANG==='en'?'Zakhar Garmash':'Захар Гармаш';
