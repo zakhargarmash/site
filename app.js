@@ -56,7 +56,7 @@ $('#article-message').oninput=()=>$('#article-send').disabled=articleBusy||!$('#
 $('#article-comment-form').onsubmit=async event=>{event.preventDefault();if(articleBusy||!currentArticle)return;const postId=currentArticle,status=$('#article-comment-status');articleBusy=true;$('#article-send').disabled=true;status.classList.remove('error');status.textContent='Отправка…';try{const result=await api('/comments','POST',{name:$('#article-name').value.trim()||anonName,body:$('#article-message').value.trim(),postId});if(currentArticle===postId){event.target.reset();status.textContent=result.message}toast(result.message)}catch(error){if(currentArticle===postId)showError(status,error)}finally{articleBusy=false;$('#article-send').disabled=!$('#article-message').value.trim()}};
 const sectionTitles={profile:'Профиль',projects:'Мои проекты',blog:'Блог',notfound:'Такой избы нет'};
 // два экрана с масштабом — только на широких экранах; планшеты и узкие окна листают обычную страницу с читаемым текстом
-const SNAP_MQ=matchMedia('(min-width:1101px)');
+const SNAP_MQ=matchMedia('(min-width:1150px)');
 /* Адреса страниц — обычные пути: /, /projects, /projects/apps|games, /projects/<проект>, /news, /news/<запись>.
    Сервер отдаёт на любой из них ту же страницу, а переходы внутри сайта идут без перезагрузки (history.pushState).
    Старые адреса с решёткой (#projects, #news/…, #blog, #post/…, #app/…, #gallery, #profile) переводятся на новые.
@@ -302,7 +302,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // 1) телефоны, описание и кнопка магазина; 2) «Сказ», «Иные проекты», отзывы и подвал.
  // Второй экран начинается ровно за краем первого; если он выше окна — уменьшается целиком (не меньше 0.7), подвал внизу.
  // Если первый экран не влез (очень низкое окно) — обычная прокрутка без листания.
- const APP_MQ=matchMedia('(min-width:1101px)');
+ const APP_MQ=matchMedia('(min-width:1150px)');
  /* страница приложения в два экрана: размеры задаёт CSS (см. style.css «Страница приложения без скриптов»); скрипт только ставит класс */
  function appLayout(){const root=document.documentElement,a=document.querySelector('.app-page.is-compact[data-screen=app]:not([hidden])');root.classList.toggle('app-snap',!!(a&&a.querySelector('.sw-cols')))}
  window.__appLayout=appLayout;
@@ -383,7 +383,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   const foot=mk('div','fcard-from',c.door?L('Стучится в дверь в «Заперто»','Knocks on the door in Zaperto'):L('Гость избы','Guest of the hut'));body.append(foot);
   {const a=mk('a','fcard-btn',L('Следить за «Заперто»','Follow Zaperto'));a.href='https://t.me/makimaidinaxyu';a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
   box.append(top,body);box.addEventListener('mouseenter',()=>clearTimeout(tHide));box.addEventListener('mouseleave',()=>{if(!pinned)hideSoon()});return box}
- function place(row){if(WIDE.matches){card.classList.add('is-float');document.body.append(card);const r=row.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;let x=r.left-w-14;if(x<8)x=Math.min(r.right+14,innerWidth-w-8);const y=Math.max(8,Math.min(r.top-10,innerHeight-h-8));card.style.left=x+'px';card.style.top=y+'px'}else{card.classList.remove('is-float');card.style.left=card.style.top='';row.after(card)}}
+ function place(row){if(WIDE.matches){card.classList.add('is-float');document.body.append(card);const r=row.getBoundingClientRect(),cb=card.getBoundingClientRect(),w=cb.width,h=cb.height,z=card.currentCSSZoom||1;let x=r.left-w-14;if(x<8)x=Math.min(r.right+14,innerWidth-w-8);const y=Math.max(8,Math.min(r.top-10,innerHeight-h-8));card.style.left=x/z+'px';card.style.top=y/z+'px'}else{card.classList.remove('is-float');card.style.left=card.style.top='';row.after(card)}}
  function show(row,pin){clearTimeout(tHide);clearTimeout(tShow);if(cur===row&&card){pinned=pinned||pin;return}hide();cur=row;pinned=pin;card=build(row._f);place(row);row.classList.add('is-open');row.setAttribute('aria-expanded','true')}
  function hide(){clearTimeout(tHide);if(card)card.remove();if(cur){cur.classList.remove('is-open');cur.setAttribute('aria-expanded','false')}card=null;cur=null;pinned=false}
  const hideSoon=()=>{clearTimeout(tHide);tHide=setTimeout(hide,150)};

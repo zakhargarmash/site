@@ -39,6 +39,10 @@ def main():
             path = f'/tmp/live-content-{lang}.json'
             open(path, 'w', encoding='utf8').write(pg.evaluate("document.getElementById('site-data').textContent"))
             files[lang] = path
+        # настоящие кривотолки и записи: без них третий экран в проверке пустой, а у посетителя — нет
+        for api in ('comments', 'posts'):
+            r = b.new_context().request.get('https://zakhargarmash.com/api/' + api)
+            open(f'/tmp/live-api-{api}.json', 'w', encoding='utf8').write(r.text() if r.ok else '{}')
         b.close()
     srv = subprocess.Popen(['node', 'tools/live_preview.mjs', str(port), files['ru'], files['en']], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     base = f'http://localhost:{port}'
@@ -79,7 +83,7 @@ def main():
                       const keys=[...document.querySelectorAll('.screen-one:not([hidden]) .bio h1, .screen-one:not([hidden]) .pcard, main section:not([hidden]) h1')].filter(e=>e.getBoundingClientRect().width>4&&e.getBoundingClientRect().height>4&&!e.closest('[hidden]')).slice(0,3);
                       const out=[];for(const k of keys){const r=k.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;const x=r.left+r.width/2,y=r.top+Math.min(r.height/2,20);
                         /* первый сверху слой, который что-то рисует (фон, картинка, текст); прозрачные обёртки пропускаем */
-                        const painted=n=>{if(k.contains(n)||n.contains(k))return true;const cs=getComputedStyle(n);if(cs.visibility==='hidden'||+cs.opacity===0)return false;if(/^(IMG|CANVAS|VIDEO|SVG)$/i.test(n.tagName))return true;if(cs.backgroundImage!=='none')return true;const bg=cs.backgroundColor;if(bg&&!/rgba\\([^)]*,\\s*0\\)|transparent/.test(bg))return true;return [...n.childNodes].some(t=>t.nodeType===3&&t.data.trim())};
+                        const painted=n=>{if(k.contains(n)||n.contains(k))return true;if(n.closest('.visit-ach'))return false;/* грамота — всплывашка на 6 с, ей можно перекрывать */const cs=getComputedStyle(n);if(cs.visibility==='hidden'||+cs.opacity===0)return false;if(/^(IMG|CANVAS|VIDEO|SVG)$/i.test(n.tagName))return true;if(cs.backgroundImage!=='none')return true;const bg=cs.backgroundColor;if(bg&&!/rgba\\([^)]*,\\s*0\\)|transparent/.test(bg))return true;return [...n.childNodes].some(t=>t.nodeType===3&&t.data.trim())};
                         const e=document.elementsFromPoint(x,y).find(painted);if(e&&!k.contains(e)&&!e.contains(k))out.push((k.className||k.tagName)+' ← '+(String(e.className)||e.tagName))}
                       st.remove();return out}""")
                     for c in covered:

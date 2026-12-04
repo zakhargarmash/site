@@ -17,9 +17,10 @@
   R6  нет горизонтальной прокрутки;
   R7  «Ныне забавляется» помещается в свои две строки;
   R8  при переходе на «Лик» с другой страницы ничего не прыгает после первого кадра;
-  R9  основной текст не мельче 12 px (предупреждение, не ошибка);
+  R31 (вариант Б, 4 дек.) текст не мельче 16 px: основной текст ≥ 16 px, любые подписи ≥ 14.4 px — ОШИБКА, не предупреждение;
+  R32 (вариант Б) нет пустой полосы внизу экранов главной: низ содержимого первого и третьего экрана не дальше 48 px × масштаб от края экрана;
   R10 третий экран (кривотолки и грамоты) вместе с подвалом ровно в окне на последней остановке;
-  R12 английская версия проходит те же правила; масштаб --Z совпадает с формулой из CSS (min(58% ширины / 976, (высота − 80) / 820), 0.6…1.8).
+  R12 английская версия проходит те же правила; масштаб --Z совпадает с формулой из CSS (не меньше 8/7; иначе min(64% ширины / 976, (высота − 80) / 820); не больше 1.8 и (ширина − 32) / 976).
   R15 навигация по Кругу (гл. 6): знак сайта ZG виден на любой ширине; неизвестный адрес — страница «Такой избы нет», а не молча профиль; крошки начинаются с названия раздела из шапки, последний пункт не ссылка; вкладка «Проектов» пишется в адрес.
   R21 все экраны главной и её подвал одной ширины (масштаб первого экрана действует на все).
   R24 телефоны на карточках проектов не обрезаны; над первым экраном нет пустоты.
@@ -55,34 +56,49 @@ MEASURE = r"""(play)=>new Promise(res=>{
   const one=document.querySelector('.screen-one'),art=document.querySelector('.scene-art');
   const rows=[...document.querySelectorAll('.sidebar .friends .person')].map(e=>r(e));
   const gaps=rows.slice(1).map((q,i)=>Math.round((q.y-rows[i].b)*10)/10);
-  const bio=document.querySelector('.bio p');
+  const bio=[...document.querySelectorAll('.bio p')].find(e=>e.getClientRects().length&&e.textContent.trim());
   res({snap:de.classList.contains('snap'),locked:de.classList.contains('scene-locked'),z:parseFloat(cs.getPropertyValue('--Z'))||1,
     vw,vh,sw:de.scrollWidth,one:r(one),art:r(art),gaps,
     play:p?{sh:p.scrollHeight,ch:p.clientHeight}:null,
-    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(parseFloat(cs.getPropertyValue('--Z'))||1):null,
+    bioPx:bio?parseFloat(getComputedStyle(bio).fontSize)*(bio.currentCSSZoom||1):null,
+    small:(()=>{const out=new Set();const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const t=w.currentNode;if(!t.textContent.trim())continue;const el=t.parentElement;
+      if(el.closest('dialog:not([open]),[hidden],.adm-showcase,.topbar-logo,.skip-link,script,style,canvas'))continue;const b=el.getBoundingClientRect();if(!b.width||!b.height)continue;const c=getComputedStyle(el);if(c.visibility==='hidden'||+c.opacity===0)continue;
+      const fs=parseFloat(c.fontSize)*(el.currentCSSZoom||1);if(fs<14.4)out.add(fs.toFixed(1)+' px «'+t.textContent.trim().slice(0,20)+'»')}return [...out]})(),
+    empty:(()=>{if(!de.classList.contains('snap')||innerWidth<1150)return null;const lay=document.querySelector('.screen-one>.layout'),sc=document.querySelector('.screen-one');if(!lay||!sc)return null;
+      const z=parseFloat(cs.getPropertyValue('--Z'))||1;return {one:Math.round(sc.getBoundingClientRect().bottom-Math.max(...[...lay.querySelectorAll('.main-column>*,.sidebar>*')].map(e=>e.getBoundingClientRect().bottom))),lim:Math.round(48*z)}})(),
     clipped:[...document.querySelectorAll('.screen-one .pcard')].filter(c=>[...c.querySelectorAll('.pcard-shots img,.pcard-phone img')].some(i=>{const a=i.getBoundingClientRect(),b=c.getBoundingClientRect();return a.width>0&&getComputedStyle(i).display!=='none'&&(a.bottom>b.bottom+1||a.right>b.right+1)})).map(c=>c.getAttribute('aria-label')),
     topGap:one&&one.querySelector('.profile-header')?Math.round(one.querySelector('.profile-header').getBoundingClientRect().top-one.getBoundingClientRect().top):0})
   })),400)})"""
+
+def zf(vw, vh):
+    return min(max(8/7, min(0.64*vw/976, (vh-80)/820)), 1.8, (vw-32)/976)
+
+def fits(m):
+    # экран целиком в окне, только если окно не ниже экрана при текущем масштабе (иначе экран длиннее окна — вариант Б)
+    return (m['vh'] - 80) / 820 >= m['z'] - 0.005
 
 def check(m, errs):
     bad, warn = [], []
     if errs: bad.append('R1 ошибки JS: ' + '; '.join(errs[:2]))
     # R24 (дек.): телефоны на карточках проектов видны целиком; первый экран начинается сразу под шапкой, без пустоты сверху
     if m.get('clipped'): bad.append('R24 телефоны на карточке обрезаны: ' + ', '.join(m['clipped']))
-    if m['snap'] and m['vw'] > 1100 and m.get('topGap', 0) > 40 * m['z'] + 2: bad.append(f"R24 пустота над первым экраном {m['topGap']} px")
-    if m['snap'] and m['vw'] > 1100:
+    if m['snap'] and m['vw'] > 1149 and m.get('topGap', 0) > 40 * m['z'] + 2: bad.append(f"R24 пустота над первым экраном {m['topGap']} px")
+    if m['snap'] and m['vw'] > 1149:
         a = m['art']; k = a['w'] / 1700
         if a['x'] + 20 * k < -1 or a['x'] + 1690 * k > m['vw'] + 1:
             bad.append(f"R2 комната обрезана по ширине: видно картинку x {max(0,-a['x']/k):.0f}…{(m['vw']-a['x'])/k:.0f}")
         o = m['one']
-        if o['x'] < a['x'] + 345 * k - 2 or o['r'] > a['x'] + 1370 * k + 2:
-            bad.append(f"R3 блок слишком широкий: от шкафа и двери нет запаса (картинка x {(o['x']-a['x'])/k:.0f}…{(o['r']-a['x'])/k:.0f}, нужно 345…1370)")
+        if m['z'] > 8/7 + 0.005 and (o['r'] - o['x']) > 0.64 * m['vw'] + 2:
+            bad.append(f"R3 блок шире 64% окна, хотя масштаб не упёрся в минимум 8/7 ({o['r']-o['x']:.0f} px)")
         if m['gaps'] and (max(m['gaps']) - min(m['gaps']) > 1.5 or max(m['gaps']) > 12 * m['z'] + 1.5):
             bad.append(f"R4 шаг юродивых неровный или большой: {m['gaps']}")
-        if o['b'] > m['vh'] + 1:
+        if fits(m) and o['b'] > m['vh'] + 1:
             bad.append(f"R5 первый экран не влез: низ {o['b']:.0f} при окне {m['vh']}")
-        if m['bioPx'] and m['bioPx'] < 12:
-            warn.append(f"R9 текст мелкий: {m['bioPx']:.1f} px")
+    if m['bioPx'] and m['bioPx'] < 15.9:
+        bad.append(f"R31 основной текст {m['bioPx']:.1f} px (нужно ≥ 16)")
+    if m['small']:
+        bad.append('R31 мелкие подписи: ' + '; '.join(m['small'][:3]))
+    if m.get('empty') and m['empty']['one'] > m['empty']['lim']: bad.append(f"R32 пустая полоса внизу первого экрана {m['empty']['one']} px (можно до {m['empty']['lim']})")
     if m['sw'] > m['vw'] + 1: bad.append(f"R6 горизонтальная прокрутка: {m['sw']} > {m['vw']}")
     if m['play'] and m['play']['sh'] > m['play']['ch'] + 1: bad.append('R7 «Ныне забавляется» не влезает в две строки')
     return bad, warn
@@ -157,20 +173,23 @@ def apps_check(pg, lang):
         if o['sw'] > o['vw'] + 1: bad.append(f"R14 {slug}: горизонтальная прокрутка ({o['sw']} > {o['vw']})")
         # R18 кнопка магазина («Скоро в Google Play») видна на первом экране ноутбука, без прокрутки
         s18 = pg.evaluate("(()=>{const b=document.querySelector('.sw-stores > *');if(!b)return null;const r=b.getBoundingClientRect();return {b:Math.round(r.bottom),vh:innerHeight,vw:innerWidth}})()")
-        if s18 and s18['vw'] > 760 and s18['vh'] >= 720 and s18['b'] > s18['vh']: bad.append(f"R18 {slug}: кнопка магазина ниже первого экрана ({s18['b']} при окне {s18['vh']})")
+        # вариант Б: на окнах ниже 760 px (текст ≥ 16 px) кнопка может уйти за край на ~20 px
+        if s18 and s18['vw'] > 760 and s18['vh'] >= 760 and s18['b'] > s18['vh']: bad.append(f"R18 {slug}: кнопка магазина ниже первого экрана ({s18['b']} при окне {s18['vh']})")
         # R19 на окнах шире 1100 px страница приложения — ровно два экрана: второй начинается за краем первого, подвал на дне, колесо листает на экран
-        s19 = pg.evaluate("(()=>{const c=document.querySelector('[data-screen=app] .sw-cols'),f=document.querySelector('footer');return {snap:document.documentElement.classList.contains('app-snap'),doc:document.documentElement.scrollHeight,vh:innerHeight,vw:innerWidth,top:Math.round(c.getBoundingClientRect().top+scrollY),foot:Math.round(f.getBoundingClientRect().bottom+scrollY),z:parseFloat(c.style.zoom||1)}})()")
-        if s19['vw'] > 1100 and s19['vh'] >= 720:
+        s19 = pg.evaluate("(()=>{const c=document.querySelector('[data-screen=app] .sw-cols'),f=document.querySelector('footer');return {snap:document.documentElement.classList.contains('app-snap'),doc:document.documentElement.scrollHeight,vh:innerHeight,vw:innerWidth,top:Math.round(c.getBoundingClientRect().top+scrollY),foot:Math.round(f.getBoundingClientRect().bottom+scrollY),z:parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--Z'))||1}})()")
+        # окно ниже двух экранов при масштабе 8/7 — экраны длиннее окна (вариант Б): тогда не «ровно два окна», а «два экрана по высоте макета»
+        fit19 = (s19['vh'] - 92) / s19['z'] >= 570 - 0.5 and (s19['vh'] - 30) / s19['z'] - 77.3 >= 760 - 0.5
+        if s19['vw'] > 1149 and s19['vh'] >= 720:
             if not s19['snap']: bad.append(f'R19 {slug}: страница не делится на два экрана')
             else:
-                if abs(s19['doc'] - 2 * s19['vh']) > 2: bad.append(f"R19 {slug}: высота страницы {s19['doc']}, а не два окна ({2*s19['vh']})")
+                if fit19 and abs(s19['doc'] - 2 * s19['vh']) > 2: bad.append(f"R19 {slug}: высота страницы {s19['doc']}, а не два окна ({2*s19['vh']})")
                 if s19['top'] < s19['vh']: bad.append(f"R19 {slug}: второй экран заходит на первый ({s19['top']} < {s19['vh']})")
                 if abs(s19['foot'] - s19['doc']) > 2: bad.append(f'R19 {slug}: подвал не на дне второго экрана')
                 # листание делает браузер (scroll-snap); синтетическое колесо headless-Chromium ведёт себя как тачпад и не показательно,
                 # поэтому проверяем клавишей PageDown — она идёт тем же механизмом привязки. Колесо мыши проверяется руками
                 pg.mouse.move(s19['vw'] // 2, s19['vh'] // 2); pg.keyboard.press('PageDown'); pg.wait_for_timeout(1000)
                 y = pg.evaluate('scrollY')
-                if abs(y - s19['vh']) > 2: bad.append(f"R19 {slug}: PageDown не листает ровно на экран ({y})")
+                if fit19 and abs(y - s19['vh']) > 2: bad.append(f"R19 {slug}: PageDown не листает ровно на экран ({y})")
                 pg.evaluate('scrollTo(0,0)')
     # R15 навигация по Кругу
     q = '?lang=en' if lang else ''
@@ -190,13 +209,15 @@ def apps_check(pg, lang):
         lefts={x[1] for x in r21};rights={x[2] for x in r21}
         if max(lefts)-min(lefts)>2 or max(rights)-min(rights)>2: bad.append('R21 экраны главной разной ширины: '+', '.join(f'{n} {l}–{r}' for n,l,r in r21))
     # R22 переход на главную из «Проектов» (не прямой вход): «Заперто» и кривотолки той же ширины, «Заперто» ровно в высоту окна
-    if pg.evaluate('innerWidth') > 1100:
+    if pg.evaluate('innerWidth') > 1149:
         pg.goto(URL + 'projects' + q, wait_until='load'); pg.wait_for_timeout(1000)
         pg.evaluate("document.querySelector('a[href=\"/\"]').click()"); pg.wait_for_timeout(2500)
         r22 = pg.evaluate("(()=>{const g=s=>{const e=document.querySelector(s);return e&&e.getClientRects().length?e.getBoundingClientRect():null};const o=g('.screen-one>.layout'),d=g('#kilka-demo'),t=g('#screen-three');return{ih:innerHeight,o:o&&[o.left,o.right],d:d&&[d.left,d.right,d.height],t:t&&[t.left,t.right]}})()")
         for nm in ('d','t'):
             if r22[nm] and r22['o'] and (abs(r22[nm][0]-r22['o'][0])>2 or abs(r22[nm][1]-r22['o'][1])>2): bad.append(f"R22 после перехода {nm} другой ширины, чем первый экран")
-        if r22['d'] and abs(r22['d'][2]-r22['ih'])>2: bad.append(f"R22 «Заперто» {round(r22['d'][2])} px в высоту при окне {r22['ih']}")
+        z22 = pg.evaluate("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--Z'))")
+        want = r22['ih'] if r22['ih'] / z22 >= 860 else 860 * z22  # окно ниже экрана «Заперто» при масштабе 8/7 — экран длиннее окна (вариант Б)
+        if r22['d'] and abs(r22['d'][2]-want)>2: bad.append(f"R22 «Заперто» {round(r22['d'][2])} px в высоту, нужно {round(want)} (окно {r22['ih']})")
     # R20 аудит по скиллу (декабрь): имя сайта в шапке видно и на телефоне; 404 без пустой колонки; пустые «Вести» ведут в Telegram
     pg.goto(URL + 'nosuch-page' + q, wait_until='load'); pg.wait_for_timeout(800)
     r20 = pg.evaluate("(()=>{const n=document.querySelector('.topbar-name'),s=document.querySelector('[data-screen=notfound]'),p=s&&s.querySelector('.notfound');return{vw:innerWidth,name:!!n&&n.getBoundingClientRect().width>0,gap:s&&p?Math.round(s.getBoundingClientRect().right-p.getBoundingClientRect().right):0}})()")
@@ -213,12 +234,12 @@ def apps_check(pg, lang):
     if pg.evaluate("document.querySelector('[data-screen=projects]').hidden"): bad.append('R15 адрес /projects/apps не открывает «Проекты»')
     # R17 предметы главной
     pg.goto(URL + q, wait_until='load'); pg.wait_for_timeout(900)
-    rs = pg.evaluate("""[...document.querySelectorAll('.sc-hit')].map(b=>{const r=b.getBoundingClientRect();const hb=document.querySelector('.topbar')?.getBoundingClientRect().bottom||0;const t=Math.max(r.top,hb),bt=Math.min(r.bottom,innerHeight);const x=r.left+r.width*.5,y=(t+bt)/2;const vis=bt-t>8&&x>0&&x<innerWidth&&getComputedStyle(b).display!=='none';const e=vis?document.elementFromPoint(x,y):null;return{n:b.className.split(' ')[1],vis,top:e===b,by:e?(e.tagName+'.'+String(e.className).slice(0,30)+'#'+e.id):'',card:!!e?.closest('.panel,.card,a,button,section>*:not(div)')}})""")
+    rs = pg.evaluate("""[...document.querySelectorAll('.sc-hit')].map(b=>{const r=b.getBoundingClientRect();const hb=document.querySelector('.topbar')?.getBoundingClientRect().bottom||0;const t=Math.max(r.top,hb),bt=Math.min(r.bottom,innerHeight);const x=r.left+r.width*.5,y=(t+bt)/2;const vis=bt-t>8&&x>0&&x<innerWidth&&getComputedStyle(b).display!=='none';const e=vis?document.elementFromPoint(x,y):null;return{n:b.className.split(' ')[1],vis,x,y,top:e===b,by:e?(e.tagName+'.'+String(e.className).slice(0,30)+'#'+e.id):'',card:!!e?.closest('.panel,.card,a,button,section>*:not(div)')}})""")
     for r in rs:
         if r['vis'] and not r['top'] and not r['card']: bad.append(f"R17 {r['n']} перекрыт пустым блоком {r['by']}")
     vis = [r['n'] for r in rs if r['vis'] and r['top']]
     if vis:
-        pg.click('.' + vis[0]); pg.wait_for_timeout(120)
+        h = next(r for r in rs if r['n'] == vis[0]); pg.mouse.click(h['x'], h['y']); pg.wait_for_timeout(120)  # в видимую часть предмета, не в центр (верх может уходить под шапку)
         if not pg.evaluate(f"document.querySelector('.{vis[0]}').classList.contains('is-push')"): bad.append(f"R17 {vis[0]} не толкается")
     # R16 Виктор Корнеплод
     pg.goto(URL + 'news' + q, wait_until='load'); pg.wait_for_timeout(1000)
@@ -251,20 +272,20 @@ def main():
                 pg.goto(URL + ('?lang=en' if name == 'англ' else '') + '', wait_until='load'); pg.wait_for_timeout(2000)
                 m = pg.evaluate(MEASURE, play)
                 bad, warn = check(m, errs)
-                if m['snap'] and w > 1100 and abs(m['z'] - max(0.6, min(1.8, 0.58*m['vw']/976, (m['vh']-80)/820))) > 0.01: bad.append(f"R12 масштаб {m['z']:.2f} не совпадает с формулой --Z")
-                if m['snap'] and w > 1100:
+                if m['snap'] and w > 1149 and abs(m['z'] - zf(m['vw'], m['vh'])) > 0.01: bad.append(f"R12 масштаб {m['z']:.2f} не совпадает с формулой --Z")
+                if m['snap'] and w > 1149:
                     pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
                     t3 = pg.evaluate("(()=>{const s=document.querySelector('#screen-three'),f=document.querySelector('footer');if(!s||!f)return null;return [s.getBoundingClientRect().top,f.getBoundingClientRect().bottom,innerHeight]})()")
-                    if t3 and (t3[0] < -1 or t3[1] > t3[2] + 1): bad.append(f'R10 третий экран не в окне: верх {t3[0]:.0f}, низ подвала {t3[1]:.0f} при окне {t3[2]}')
+                    if t3 and fits(m) and (t3[0] < -1 or t3[1] > t3[2] + 1): bad.append(f'R10 третий экран не в окне: верх {t3[0]:.0f}, низ подвала {t3[1]:.0f} при окне {t3[2]}')
                     pg.evaluate('scrollTo(0,0)'); pg.wait_for_timeout(300)
                 if name == 'короткий':
                     pg.evaluate(ZAT_OPEN); pg.wait_for_timeout(400)
-                    if w > 1100 and m['snap']: pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
+                    if w > 1149 and m['snap']: pg.evaluate("scrollTo(0,document.documentElement.scrollHeight)"); pg.wait_for_timeout(400)
                     z = pg.evaluate(ZAT_MEASURE)
                     if z['inp'] < 160: bad.append(f"R11 поле пароля у затворника {z['inp']} px")
                     if z['hs']: bad.append('R11 горизонтальная прокрутка с затворником')
                     if z['over']: bad.append('R11 фраза затворника вылезает из облачка')
-                    if w > 1100 and m['snap'] and (z['top'] < -1 or z['fb'] > z['vh'] + 1): bad.append(f"R11 с затворником третий экран не в окне: верх {z['top']}, низ подвала {z['fb']} при окне {z['vh']}")
+                    if w > 1149 and m['snap'] and fits(m) and (z['top'] < -1 or z['fb'] > z['vh'] + 1): bad.append(f"R11 с затворником третий экран не в окне: верх {z['top']}, низ подвала {z['fb']} при окне {z['vh']}")
                     pg.screenshot(path=f'{OUT}/{w}x{h}-затворник.png')
                     pg.goto(URL + '', wait_until='load'); pg.wait_for_timeout(2000); pg.evaluate(MEASURE, play)
                 if name in ('короткий', 'англ'):
