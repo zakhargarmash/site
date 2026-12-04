@@ -222,7 +222,7 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  if(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'){box.hidden=true;return} // перевод появится, когда текст устоится
  const cv=box.querySelector('#demo-canvas'),ctx=cv.getContext('2d'),line=box.querySelector('#demo-line'),choices=box.querySelector('#demo-choices'),lead=box.querySelector('#demo-lead');
  
- const sheet=new Image();sheet.src='assets/peep-kilka-hood-1bdf0229a2.webp';ctx.imageSmoothingEnabled=false;
+ const sheet=new Image();/* картинка демо — только на главной, внутренние страницы её не тянут */{const load=()=>{if(!sheet.src&&!document.body.classList.contains('inner-page'))sheet.src='assets/peep-kilka-hood-1bdf0229a2.webp'};load();addEventListener('sitenav',load)}ctx.imageSmoothingEnabled=false;
  const R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k),E={neutral:104,right:105,left:106,down:107,half:108,closed:109,up:110,upleft:111,upright:112,angry:113,angryR:114,angryL:115,wide:116,jaw:117};
  const SEQ={intro:R(0,36),turn:R(52,56),idleS:R(56,80),talkS:R(80,90),leave:R(90,104),leaveF:R(0,36).reverse(),blink:[E.half,E.closed,E.half,E.neutral],sway:[36,42,45,48,36],talkF:[104,117,104,117,117,104,104]};
  // эмоции до поворота: кадры и сколько держать последний

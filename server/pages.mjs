@@ -122,12 +122,12 @@ export async function pageResponse(url,db,loadHtml){
  if(meta.redirect)return new Response(null,{status:meta.code||301,headers:{Location:meta.redirect+url.search}});
  let html=renderPage(await loadHtml(lang),meta,url.pathname);
  /* содержимое сайта сразу в странице: скрипт рисует его без лишнего запроса, и ничего не прыгает, пока оно грузится */
- try{const pub=publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
+ try{const pub=publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
 
 // Страница «Такой избы нет» для неизвестных адресов: сразу нужный экран и классы раскладки, без мигания профиля и прыжков
-export function notFoundHtml(html){return renderPage(html,{status:404,title:'Такой избы нет · '+SITE_NAMES.ru},'/404')}
+export function notFoundHtml(html){return pickBackground(renderPage(html,{status:404,title:'Такой избы нет · '+SITE_NAMES.ru},'/404'),null,'/404',404)}
 
 // Главные тексты профиля — сразу в HTML (имя, о себе, другие имена, опыт, значок, чем занят, число юродивых).
 // Скрипт потом рисует то же самое; до него посетитель и поисковик видят настоящие слова, а не заготовку index.html
@@ -155,4 +155,23 @@ export function injectApp(html,c,slug,lang){
  html=html.replace('<div class="sw-about-text"></div>','<div class="sw-about-text">'+lines(p.about||p.description).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>');
  html=html.replace('<ul class="sw-features"></ul>','<ul class="sw-features">'+lines(p.features).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>');
  return html;
+}
+
+// Фон страницы — сразу нужный и с предзагрузкой. Главная: ночная изба под число рядов витрины (как в cms.js),
+// «Проекты» и приложения — горница с окном, «Вести» — горница Виктора. Внутренние страницы фон главной не грузят
+const NIGHT=['assets/izba-night1-0616ab1619.webp','assets/izba-night2-0fb18003f1.webp','assets/izba-night3-08dc1c286c.webp'];
+const PAGE_BG={projects:'assets/izba-rukoblud-365533f5e7.webp',app:'assets/izba-rukoblud-365533f5e7.webp',blog:'assets/izba-gornica-0abbe43056.webp',article:'assets/izba-gornica-0abbe43056.webp'};
+function homeBackground(c){
+ const bgSet=c&&c.appearance&&c.appearance.background;if(bgSet&&!NIGHT.includes(bgSet))return bgSet;
+ if(c&&c.visibility&&c.visibility.projects===false)return NIGHT[0];
+ const sizes=(c&&c.projects||[]).filter(p=>p.kind!=='game').map(p=>[1,2,3].includes(Number(p.size))?Number(p.size):1);
+ let rows=0,pos=0;for(const size of sizes){const span=Math.min(size,3);if(pos+span>3){rows++;pos=0}if(rows>=3)break;pos+=span;if(pos===3){rows++;pos=0}}
+ rows=Math.min(3,Math.max(1,rows+(pos?1:0)));return NIGHT[rows-1];
+}
+export function pickBackground(html,c,pathname,status){
+ const screen=screenFor(pathname,status);
+ const preload=u=>u?'<link rel="preload" as="image" href="'+esc(u)+'" fetchpriority="high">':'';
+ if(screen==='profile'){const bg=homeBackground(c);return html.replace(/<link rel="preload" as="image" href="[^"]*" fetchpriority="high">/,preload(bg)).replace(/(<img class="profile-image-bg" src=")[^"]*(")/,'$1'+esc(bg)+'$2')}
+ html=html.replace(/<link rel="preload" as="image" href="[^"]*" fetchpriority="high">/,preload(PAGE_BG[screen]));
+ return html.replace('<img class="profile-image-bg" src=','<img class="profile-image-bg" loading="lazy" src=').replace(/(<img class="profile-image-bg"[^>]*) fetchpriority="high"/,'$1');
 }
