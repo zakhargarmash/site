@@ -1565,7 +1565,15 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 }
 @media(min-width:1150px){
  /* экраны не режут содержимое: высота не меньше окна, а если текст в узкой колонке длиннее — экран длиннее, листается обычной прокруткой */
- html.snap,html.app-snap{scroll-snap-type:y proximity}
+ /* решение автора (4 дек.): одно движение колеса/тачпада — ровно один экран. mandatory доводит до экрана, snap-stop:always не даёт сильному движению проскочить экран.
+    Экран длиннее окна (низкие ноутбуки) браузер всё равно даёт докрутить внутри — по спецификации scroll-snap для больших областей */
+ html.snap,html.app-snap{scroll-snap-type:y mandatory}
+ html.snap .topbar,html.snap #kilka-demo,html.snap #screen-three,html.app-snap .topbar,html.app-snap .app-page.is-compact>.sw-cols{scroll-snap-stop:always}
+ /* низ страницы — тоже точка привязки: иначе, если последний экран с подвалом выше окна, браузер утаскивает страницу обратно вверх и низ подвала не докрутить */
+ html.snap footer,html.app-snap footer{scroll-snap-align:end}
+ /* точка первого экрана — сам экран вместе с шапкой (scroll-margin = высота шапки и отступ): если экран выше окна, браузер даёт докрутить его до конца, а не держит наверху */
+ html.snap .topbar{scroll-snap-align:none}
+ html.snap .screen-one{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:80px}
  html.snap .screen-one{height:auto!important;min-height:calc((100svh - 80px) / var(--Z));overflow:visible}
  html.snap .screen-one .main-column>.panel,html.snap .screen-one .sidebar{max-height:none;overflow:visible}
  html.snap #profile-projects .project-grid{grid-auto-rows:minmax(190px,1fr)}
