@@ -202,13 +202,17 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
   for(const l of Array.isArray(ch.say)?ch.say:ch.say?[{t:ch.say}]:[]){if(l.act){dlg.line='';showTalk();if(l.fx)fx(l.fx);await play(l.act,false)}if(l.pose){dlg.pose=l.pose;play(idleClip(),true)}if(l.fx)fx(l.fx);if(l.t)await say(l.t);if(l.pause)await wait(l.pause)}
   if(ch.leave){await wait(1600);await play(typeof ch.leave==='string'?ch.leave:'leave',false);view.classList.remove('is-rage');dlg.over=true;dlg.busy=false;gone=true;talking=false;await wait(900);dlg.line='';showTalk();img.hidden=false;cv.hidden=true;clearInterval(timer);return}
   dlg.step=ch.go;dlg.busy=false;showTalk()}
+ /* гость и вид за дверью грузятся заранее (в простое и при наведении), а в глазке появляются только целиком — без кадра, нарисованного наполовину */
+ const lens=view.querySelector('.peep-lens'),bgUrl=()=>(getComputedStyle(img).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1];
+ const warmPeep=()=>{const jobs=[];const u=bgUrl();if(u){const im=new Image();im.src=u;jobs.push(im.decode().catch(()=>{}))}if(state!=='off'&&GUEST){if(!sheet.src)sheet.src=GUEST.sheet;jobs.push(sheet.decode().catch(()=>{}))}return Promise.all(jobs)};
+ (window.requestIdleCallback||setTimeout)(()=>{if(!document.body.classList.contains('inner-page'))warmPeep()},{timeout:4000});hit.addEventListener('pointerenter',()=>warmPeep(),{once:true});
  hit.onclick=()=>{clearInterval(timer);const guest=state!=='off'&&GUEST&&!dlg.over;img.hidden=guest;cv.hidden=!guest;talk.hidden=true;view.classList.remove('is-talk');
   if(guest){if(!sheet.src)sheet.src=GUEST.sheet;ctx.imageSmoothingEnabled=false;
    if(GUEST.clips){timer=setInterval(tick,125);if(TALKS[GUEST.talk]&&!dlg.over){talk.hidden=false;lineEl.hidden=true;choicesEl.replaceChildren();view.classList.add('is-talk')}
     if(!dlg.started){dlg.started=true;talking=true;dlg.pose=TALKS[GUEST.talk]?.pose||'F';play('intro',false,async()=>{play(idleClip(),true);const st=TALKS[GUEST.talk]?.start,first=st?.say;if(st?.pre){dlg.busy=true;showTalk();await play(st.pre,false);play(idleClip(),true)}if(first){dlg.busy=true;showTalk();await say(first)}dlg.busy=false;showTalk()})}
     else{if(!clip||!clip[2]&&!dlg.busy)play(idleClip(),true);showTalk()}}
    else{f=0;clip=null;let dir=1;const last=GUEST.frames-1,loop=GUEST.loop;draw();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}}
-  view.showModal()};
+  lens?.classList.add('is-wait');warmPeep().then(()=>lens?.classList.remove('is-wait'));view.showModal()};
  view.addEventListener('click',e=>{if(!e.composedPath().some(n=>n.classList?.contains('peep-talk')))view.close()});view.addEventListener('close',()=>{clearInterval(timer);if(!dlg.busy)talking=false});
  addEventListener('resize',place);addEventListener('scroll',place,{passive:true});addEventListener('sitenav',()=>requestAnimationFrame(place));setInterval(place,1000);place()})();
 // Демо: разговор с Килькой. Сначала она смотрит в пол; при первом взгляде на экран поднимает глаза и заговаривает.
