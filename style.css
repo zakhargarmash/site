@@ -1366,12 +1366,12 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 /* ===== Масштаб без скриптов =====
    Одна формула на весь сайт (окна от 1150 px). Макет рассчитан на колонку 976 px и первый экран 820 px в высоту, основной текст в макете 14 px.
    --Z = меньшее из: 64% ширины окна / 976 и (высота окна − шапка 80 px) / 820 — колонка от шкафа (18% ширины) до двери (82%), экран целиком в окне;
-   но НЕ МЕНЬШЕ 8/7: тогда текст макета 14 px на экране ≥ 16 px, подписи 13 px ≥ 14.9 px (скилл §7 — читать важнее, чем «ровно один экран»);
-   и не шире окна без полей 16 px, не больше 1.8. Если окно ниже экрана при 8/7, экран длиннее окна и докручивается (вариант Б, 4 декабря).
+   ЖЁСТКОЕ ПРАВИЛО АВТОРА: блоки никогда не заходят на шкаф (до 18% ширины) и дверь (от 82%) — колонка не шире 62% окна, по 1% запаса.
+   Нижней границы «ради 16 px» больше нет: она расширяла колонку на шкаф и дверь (4 декабря, вечер).
    tan(atan2(a, b)) — способ получить из двух длин обычное число a/b, чтобы им масштабировать (zoom). */
 @property --Z{syntax:'<number>';inherits:true;initial-value:1}
 @media(min-width:1150px){
- :root{--Z:min(max(1.142857,tan(atan2(min(calc(64vw * 820),calc((100svh - 80px) * 976)),800320px))),1.8,tan(atan2(calc(100vw - 32px),976px)));--zi:var(--Z);--tw:calc(976px * var(--Z));--zm:calc(488px * (1 - var(--Z)) / var(--Z))}
+ :root{--Z:1.142857;--cw:min(62vw,1440px);--zi:var(--Z);--tw:var(--cw);--zm:0px}
  /* комната во всю ширину окна, прижата к низу: шкаф и дверь никогда не обрезаются по бокам */
  html.snap body:not(.inner-page) .scene-art{width:100%;left:0;transform:none}
  /* три экрана главной: тот же масштаб и та же ширина; первый — от шапки до низа окна, «Заперто» — ровно окно, третий вместе с подвалом — ровно окно */
@@ -1549,3 +1549,43 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 }
 /* низкая карточка (окно невысокое): значок приложения убираем, остаются название, описание и «Отворить» — ничего не обрезается */
 @media(min-width:1150px){@container (max-height:230px){html.snap .screen-one .pcard-icon{display:none}html.snap .screen-one .pcard h3{margin-top:0}}}
+
+/* ===== Адаптивная вёрстка (4 декабря, ночь) — ЗАМЕНЯЕТ масштаб лупой =====
+   Окна от 1150 px. Два жёстких правила автора:
+   1) колонка всегда между шкафом (18% окна) и дверью (82%): ширина --cw = 62% окна (не больше 1440 px);
+   2) шрифт постоянный: макет с текстом 14 px всегда в zoom 8/7 = 16 px на экране, на любом окне.
+   Ширина колонки в единицах макета = --cw / --Z; всё внутри (сетка, карточки, панели) резиновое и перестраивается само. */
+@media(min-width:1150px){
+ html.snap body:not(.inner-page) main{max-width:none;width:100%}
+ html.snap .screen-one,html.snap #kilka-demo,html.snap #screen-three{width:calc(var(--cw) / var(--Z));margin-inline:auto;max-width:none;box-sizing:border-box}
+ html.snap footer .foot-top,html.snap footer .foot-bottom,html.app-snap footer .foot-top,html.app-snap footer .foot-bottom,html.inner-zoom footer .foot-top,html.inner-zoom footer .foot-bottom{width:calc(var(--cw) / var(--Z))}
+ html.inner-zoom body.screen-catalog main{width:calc(var(--cw) / var(--Z))}
+ html.inner-zoom body.screen-catalog footer .foot-top,html.inner-zoom body.screen-catalog footer .foot-bottom{width:calc(var(--cw) / var(--Z))}
+ .topbar-in{width:var(--cw)}
+}
+@media(min-width:1150px){
+ /* экраны не режут содержимое: высота не меньше окна, а если текст в узкой колонке длиннее — экран длиннее, листается обычной прокруткой */
+ html.snap,html.app-snap{scroll-snap-type:y proximity}
+ html.snap .screen-one{height:auto!important;min-height:calc((100svh - 80px) / var(--Z));overflow:visible}
+ html.snap .screen-one .main-column>.panel,html.snap .screen-one .sidebar{max-height:none;overflow:visible}
+ html.snap #profile-projects .project-grid{grid-auto-rows:minmax(190px,1fr)}
+ html.snap #kilka-demo{height:auto!important;min-height:calc(100svh / var(--Z))}
+ html.snap #screen-three{height:auto!important;min-height:var(--h3);overflow:visible}
+ html.snap #screen-three>.panel>.panel-body{overflow:visible}
+ /* колонка узкая (окно около 1300–1500 px): боковые блоки уже, карточки проектов по одной в ряд */
+ html.snap .screen-one{container-type:inline-size;container-name:one}
+ @container one (max-width:900px){
+  body:not(.inner-page) .profile-header{grid-template-columns:120px minmax(0,1fr) 230px;gap:24px}
+  html.snap body:not(.inner-page) .screen-one .profile-header .avatar-slot{width:120px;height:120px}
+  body:not(.inner-page) .layout{grid-template-columns:minmax(0,1fr) 230px}
+  #profile-projects .project-grid.ssr-wide,#profile-projects .project-grid{grid-template-columns:minmax(0,1fr)}
+  #profile-projects .pcard.span-2,#profile-projects .pcard.span-3{grid-column:auto}
+ }
+}
+@media(min-width:1150px){
+ /* карточки проектов по высоте своего содержимого (значок, название, текст, «Отворить»), телефоны постоянного размера */
+ html.snap .screen-one .pcard{container-type:normal;min-height:0}
+ html.snap #profile-projects .project-grid{grid-auto-rows:minmax(auto,1fr);flex:1 0 auto}
+ html.snap .screen-one .pcard .pcard-shots{--ph:188px;--pw:87px;height:auto;min-height:220px;align-self:stretch}
+ html.snap .screen-one .pcard-icon{display:block}
+}
