@@ -8,9 +8,7 @@
   "scripts": {
     "start": "node server/local.mjs",
     "check": "node --check server/api.mjs && node --check server/local.mjs && node --check app.js",
-    "test": "node --test server/*.test.mjs",
-    "check:layout": "python3 tools/audit_check.py --layout",
-    "check:audit": "python3 tools/audit_check.py"
+    "test": "node --test server/*.test.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1"
