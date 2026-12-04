@@ -94,6 +94,29 @@ export async function handleApi(request,env){
   await query("INSERT INTO comments(id,name,body,status,created_at,post_id) VALUES(?,?,?,'pending',?,?)",crypto.randomUUID(),name,text,now(),postId).run();
   return json({ok:true,message:'Комментарий отправлен на модерацию.'},201);
  }
+ // Корзина для фидбека: сначала записка в базу (не потеряется), потом письмо автору. Почта — через привязку Cloudflare Email (env.FEEDBACK_MAIL).
+ if(method==='POST'&&path==='/api/feedback'){
+  const data=await body(request),en=data.lang==='en',T=(ru,e)=>en?e:ru;
+  if(typeof data.website==='string'&&data.website.trim())return json({ok:true},201); // ловушка для ботов: поле скрыто от людей
+  const TOPICS={bug:'Баг',idea:'Идея',collab:'Сотрудничество',other:'Другое'},topic=TOPICS[data.topic]?data.topic:'other';
+  const message=typeof data.message==='string'?data.message.trim():'';
+  if(message.length<3||message.length>4000)throw new HttpError(400,T('Сообщение — от 3 до 4000 знаков.','The message must be 3–4000 characters.'));
+  const email=typeof data.email==='string'?data.email.trim():'';
+  if(email&&(email.length>200||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)))throw new HttpError(400,T('Проверьте почту: например, ivan@mail.ru','Check the email: e.g. ivan@mail.com'));
+  try{await limit(db,`feedback:${clientKey}`,5,3600)}catch(e){if(e instanceof HttpError)throw new HttpError(429,T('Слишком много записок. Попробуйте через час.','Too many notes. Try again in an hour.'));throw e}
+  const page=typeof data.page==='string'?data.page.slice(0,200):'';
+  await query('CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,topic TEXT NOT NULL,email TEXT,message TEXT NOT NULL,lang TEXT,page TEXT,created_at TEXT NOT NULL,mailed INTEGER NOT NULL DEFAULT 0)').run();
+  const id=crypto.randomUUID();
+  await query('INSERT INTO feedback(id,topic,email,message,lang,page,created_at) VALUES(?,?,?,?,?,?,?)',id,topic,email||null,message,en?'en':'ru',page,now()).run();
+  if(env.FEEDBACK_MAIL?.send){
+   try{
+    await env.FEEDBACK_MAIL.send({to:env.FEEDBACK_TO||'zakhargarmash@gmail.com',from:{email:env.FEEDBACK_FROM||'feedback@zakhargarmash.com',name:'Корзина на сайте'},subject:`Фидбек: ${TOPICS[topic]}${email?' от '+email:''}`,
+     text:`Тема: ${TOPICS[topic]}\nПочта для ответа: ${email||'не оставили'}\nЯзык: ${en?'английский':'русский'}\nСтраница: ${page||'—'}\n\n${message}\n`});
+    await query('UPDATE feedback SET mailed=1 WHERE id=?',id).run();
+   }catch(e){console.error('feedback mail',e?.code,e?.message)} // письмо не ушло — записка всё равно в базе
+  }
+  return json({ok:true},201);
+ }
  if(!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
  if(!session)throw new HttpError(401,'Войдите как администратор.');
  if(method==='POST'&&path==='/api/admin/preview'){const data=await body(request);return json({content:publicContent(validateContent(data.content))})}
