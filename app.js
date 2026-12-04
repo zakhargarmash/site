@@ -1,3 +1,5 @@
+// Невидимые копии всех реплик диалога: лежат в одной ячейке сетки с настоящей строкой и держат высоту плашки по самой длинной
+function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElement('span');g.className='ghost-line';g.setAttribute('aria-hidden','true');if(lead)g.append(lead.cloneNode(true),' ');g.append(t);return g})}
 const $=selector=>document.querySelector(selector);
 let currentArticle=null,routeVersion=0;
 let session={authenticated:false},adminData={posts:[],comments:[]},busy=false;
@@ -415,9 +417,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  // моргание: полузакрыто → закрыто → полузакрыто, иногда дважды
  const blink=()=>{if(!dlg.open)return;if(!talking&&!busy){const seq=[[1,55],[2,95],[1,55],[0,0]];if(Math.random()<.18)seq.splice(3,0,[0,120],[1,55],[2,85],[1,55]);let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}}later(blink,2200+Math.random()*3800)};
  // речь: текст печатается, рот ходит по трём кадрам, на знаках препинания пауза
- const vis=document.createTextNode(''),rest=document.createElement('i');txt.replaceChildren(vis,rest);const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
+ const vis=document.createTextNode(''),rest=document.createElement('i');{const flow=document.createElement('span');flow.append(vis,rest);txt.replaceChildren(flow,...ghostLines(W));txt.classList.add('ghost-stack')}const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
  // плашка сразу высотой с самую длинную мудрость: при смене реплик ничего не прыгает
- const reserve=()=>{const keep=[vis.data,rest.textContent];txt.style.minHeight='';vis.data='';let h=0;for(const w of W){rest.textContent=w;h=Math.max(h,txt.offsetHeight)}vis.data=keep[0];rest.textContent=keep[1];txt.style.minHeight=h+'px'};
+ const reserve=()=>{};/* высоту держат невидимые копии всех реплик (ghost-stack в style.css) — без замеров */
  const say=line=>{full=line;talking=true;busy=false;show(0);let k=0,mouth=0;
   const mt=()=>{if(!talking){setF(0);return}const r=Math.random();mouth=mouth?(r<.45?0:r<.75?3:4):(r<.5?4:3);setF(mouth);later(mt,80+Math.random()*70)};mt();
   const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];show(k);later(step,/[.,!?…—]/.test(ch)?(ch===','?110:200):20)};step();
@@ -533,7 +535,9 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
    const pause=/[.!?…]/.test(ch)?300:/[,—:;]/.test(ch)?150:0;if(pause){por.hold(pause)}typing=setTimeout(tick,26+pause)};tick()};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===2?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after='squint'},true),btn(L.bye,()=>{say(L.byeT);box.replaceChildren();setTimeout(close,L.byeT.length*30+1600)}))};
- const reserve=()=>{const p=line.parentElement;p.style.minHeight='';let m=0;for(const t of [L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W]){line.textContent=t;m=Math.max(m,p.offsetHeight)}line.textContent='';p.style.minHeight=m+'px'};
+ /* плашка высотой с самую длинную реплику: невидимые копии всех реплик в той же ячейке сетки (ghost-stack), без замеров */
+ {const p=line.parentElement,flow=document.createElement('span'),nm=p.querySelector('b');flow.append(...p.childNodes);p.replaceChildren(flow,...ghostLines([L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W],nm));p.classList.add('ghost-stack')}
+ const reserve=()=>{};
  /* портрет из трёх слоёв (фон, тело, голова): грузим их заранее, а показываем только все вместе — иначе тело появлялось без головы */
  const layers=[...shot.querySelectorAll('.vk-pbg,.vk-pbody,.vk-phead')].map(i=>(getComputedStyle(i).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1]).filter(Boolean);
  let ready=null;const warm=()=>ready||(ready=Promise.all(layers.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{})})));

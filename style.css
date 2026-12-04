@@ -1453,3 +1453,8 @@ body.screen-blog [data-screen="blog"]>.page-subtitle{margin:0 0 16px;padding:0 1
 .scene.scene-hits{background:none;pointer-events:none;z-index:1}
 .scene.scene-hits>.scene-art{pointer-events:none}
 .scene:not(.is-izba)~.scene-hits .peep-hit{display:none}
+
+/* реплики диалогов: настоящая строка и невидимые копии всех реплик в одной ячейке — плашка сразу нужной высоты */
+.ghost-stack{display:grid!important}
+.ghost-stack>*{grid-area:1/1!important}
+.ghost-line{visibility:hidden}
