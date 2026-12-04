@@ -1565,7 +1565,15 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 }
 @media(min-width:1150px){
  /* экраны не режут содержимое: высота не меньше окна, а если текст в узкой колонке длиннее — экран длиннее, листается обычной прокруткой */
- html.snap,html.app-snap{scroll-snap-type:y proximity}
+ /* решение автора (4 дек.): одно движение колеса/тачпада — ровно один экран. mandatory доводит до экрана, snap-stop:always не даёт сильному движению проскочить экран.
+    Экран длиннее окна (низкие ноутбуки) браузер всё равно даёт докрутить внутри — по спецификации scroll-snap для больших областей */
+ html.snap,html.app-snap{scroll-snap-type:y mandatory}
+ html.snap .topbar,html.snap #kilka-demo,html.snap #screen-three,html.app-snap .topbar,html.app-snap .app-page.is-compact>.sw-cols{scroll-snap-stop:always}
+ /* низ страницы — тоже точка привязки: иначе, если последний экран с подвалом выше окна, браузер утаскивает страницу обратно вверх и низ подвала не докрутить */
+ html.snap footer,html.app-snap footer{scroll-snap-align:end}
+ /* точка первого экрана — сам экран вместе с шапкой (scroll-margin = высота шапки и отступ): если экран выше окна, браузер даёт докрутить его до конца, а не держит наверху */
+ html.snap .topbar{scroll-snap-align:none}
+ html.snap .screen-one{scroll-snap-align:start;scroll-snap-stop:always;scroll-margin-top:80px}
  html.snap .screen-one{height:auto!important;min-height:calc((100svh - 80px) / var(--Z));overflow:visible}
  html.snap .screen-one .main-column>.panel,html.snap .screen-one .sidebar{max-height:none;overflow:visible}
  html.snap #profile-projects .project-grid{grid-auto-rows:minmax(190px,1fr)}
@@ -1593,3 +1601,42 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 }
 @media(min-width:1150px){html.snap .screen-one .pcard .pcard-icon{width:44px;height:44px;border-radius:10px}html.snap .screen-one .pcard h3{margin-top:8px}}
 @media(min-width:1150px){html.snap body:not(.inner-page) .screen-one .profile-header{padding-top:16px;padding-bottom:16px}html.snap .screen-one .pcard .pcard-text{padding:14px 16px}}
+/* ===== Корзина для фидбека (4 дек.) =====
+   Кнопка в правом нижнем углу на всех страницах; при наведении (только где есть мышь) раскрывается подпись; нажатие открывает окно с формой.
+   Окно — обычный <dialog>: Esc и клик мимо закрывают, фокус внутри. Письмо уходит автору на почту (server/api.mjs, /api/feedback). */
+.fb-bin{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;height:52px;max-width:52px;padding:0 6px;background:#0f0906;border:1px solid #452c18;border-radius:0;box-shadow:0 8px 24px #000a;color:#dfcfb6;font:600 14px/1 Russo,Arial,sans-serif;overflow:hidden;white-space:nowrap;transition:max-width .2s ease-out,border-color .15s,background-color .15s}
+.fb-ico{flex:none;width:38px;height:38px;image-rendering:pixelated}
+.fb-bin-label{padding:0 12px 0 8px;opacity:0;transition:opacity .15s}
+@media (hover:hover){.fb-bin:hover{max-width:240px;border-color:#c08a4e;background:#1e130b}.fb-bin:hover .fb-bin-label{opacity:1}}
+.fb-bin:focus-visible{max-width:240px;border-color:#c08a4e;outline:2px solid #c08a4e;outline-offset:3px}.fb-bin:focus-visible .fb-bin-label{opacity:1}
+@media (max-width:760px){.fb-bin{right:12px;bottom:12px;height:48px;max-width:48px;padding:0 4px}}
+/* всплывающая грамота встаёт над корзиной, чтобы они не накладывались */
+.visit-ach{bottom:84px!important}
+.fb-view{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:28px 32px;background:#0b0704;border:1px solid #452c18;color:#dfcfb6;box-shadow:0 24px 64px #000c;overflow:auto;font:14px/1.5 Roboto,Arial,sans-serif}
+.fb-view::backdrop{background:#000b}
+.fb-view h2{font:400 26px/1.2 Russo,Arial,sans-serif;color:#fff;margin:0 40px 8px 0}
+.fb-sub{margin:0 0 20px;color:#b3a28a}
+.fb-x{position:absolute;top:12px;right:12px;width:40px;height:40px;display:grid;place-items:center;background:none;color:#b3a28a;padding:0}.fb-x:hover{color:#fff}.fb-x svg{width:20px;height:20px}
+.fb-form{display:flex;flex-direction:column;gap:16px}
+.fb-topics{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.fb-topics legend,.fb-cap{display:block;font-size:13px;color:#b3a28a;margin:0 0 6px;padding:0}
+.fb-cap i{font-style:normal;color:#8c7a64;margin-left:6px}
+.fb-topics label{margin:0;display:block;cursor:pointer}
+.fb-topics input{position:absolute;opacity:0;width:1px;height:1px;margin:0;padding:0}
+.fb-topics span{display:block;padding:8px 14px;background:#150d08;border:1px solid #452c18;color:#dfcfb6;font-size:14px}
+.fb-topics label:hover span{border-color:#7a5230}
+.fb-topics input:checked+span{background:#341f10;border-color:#c08a4e;color:#fff}
+.fb-topics input:focus-visible+span{outline:2px solid #c08a4e;outline-offset:2px}
+.fb-field{margin:0}
+.fb-view input[type=email],.fb-view textarea{display:block;width:100%;margin:0;background:#150d08;border:1px solid #452c18;color:#dfcfb6;padding:11px 12px;font:14px Roboto,Arial,sans-serif;border-radius:0}
+.fb-view textarea{height:140px;resize:vertical}
+.fb-view input[type=email]:focus,.fb-view textarea:focus{outline:none;border-color:#c08a4e}
+.fb-view .is-bad{border-color:#e5384d!important}
+.fb-hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.fb-err{margin:0;color:#ff8a8a;font-size:13px}
+.fb-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.fb-foot small{color:#8c7a64;font-size:13px}
+.fb-view .primary{background:linear-gradient(110deg,#9a5e2c,#43220c);color:#fff;padding:12px 24px;font:600 14px Russo,Arial,sans-serif;border:0}
+.fb-view .primary:disabled{opacity:.6;cursor:default}
+.fb-done{text-align:center;padding:12px 0 4px}.fb-done h2{margin:12px 0 6px}.fb-done p{color:#b3a28a;margin:0 0 20px}
+.fb-ico-big{width:64px;height:64px}
+@media (max-width:760px){.fb-view{padding:22px 18px}.fb-view h2{font-size:22px}.fb-view input[type=email],.fb-view textarea{font-size:16px}}

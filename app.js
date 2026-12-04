@@ -554,3 +554,29 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
 (()=>{const scene=document.querySelector('.scene');if(!scene)return;
  scene.querySelectorAll('.sc-hit').forEach(b=>b.addEventListener('click',()=>{b.classList.remove('is-push');void b.offsetWidth;b.classList.add('is-push');}));
  scene.addEventListener('animationend',e=>{if(e.animationName.startsWith('sc-'))e.target.classList.remove('is-push')})})();
+
+/* Корзина для фидбека: окно с формой, письмо уходит автору на почту (/api/feedback). Скрипт только открывает окно и отправляет форму — размеры и вид в CSS. */
+(()=>{const bin=document.querySelector('.fb-bin'),dlg=document.getElementById('fb-view');if(!bin||!dlg)return;
+ const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',T=(ru,en)=>EN?en:ru;
+ const form=dlg.querySelector('.fb-form'),done=dlg.querySelector('.fb-done'),err=dlg.querySelector('.fb-err'),send=dlg.querySelector('.fb-send');
+ const msg=form.elements.message,mail=form.elements.email;
+ const say=t=>{err.textContent=t;err.hidden=!t};
+ const reset=()=>{form.hidden=false;done.hidden=true;say('');msg.classList.remove('is-bad');mail.classList.remove('is-bad');send.disabled=false};
+ bin.addEventListener('click',()=>{if(!done.hidden){form.reset();reset()}dlg.showModal();msg.focus()});
+ dlg.querySelector('.fb-x').addEventListener('click',()=>dlg.close());
+ dlg.querySelector('.fb-close').addEventListener('click',()=>dlg.close());
+ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+ dlg.addEventListener('close',()=>bin.focus());
+ const mailOk=v=>!v||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+ mail.addEventListener('blur',()=>{const bad=!mailOk(mail.value.trim());mail.classList.toggle('is-bad',bad);say(bad?T('Проверьте почту: например, ivan@mail.ru','Check the email: e.g. ivan@mail.com'):'')});
+ form.addEventListener('submit',async e=>{e.preventDefault();say('');
+  const text=msg.value.trim(),email=mail.value.trim();
+  if(text.length<3){msg.classList.add('is-bad');say(T('Напишите хоть пару слов.','Write at least a couple of words.'));msg.focus();return}
+  if(!mailOk(email)){mail.classList.add('is-bad');say(T('Проверьте почту: например, ivan@mail.ru','Check the email: e.g. ivan@mail.com'));mail.focus();return}
+  msg.classList.remove('is-bad');send.disabled=true;const label=send.textContent;send.textContent=T('Отправляю…','Sending…');
+  try{const r=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json','X-SPM-Request':'1'},body:JSON.stringify({topic:form.elements.topic.value,email,message:text,website:form.elements.website.value,lang:EN?'en':'ru',page:location.pathname})});
+   const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||'');
+   form.hidden=true;done.hidden=false;done.querySelector('.fb-close').focus()}
+  catch(x){say(x.message||T('Не отправилось. Проверьте интернет и попробуйте снова.','Didn’t send. Check your connection and try again.'))}
+  finally{send.disabled=false;send.textContent=label}});
+})();
