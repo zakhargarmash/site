@@ -55,6 +55,10 @@ let allPosts=[],lastPosts=null;
 addEventListener('sitenav',()=>{if(lastPosts&&location.pathname.replace(/\/+$/,'')==='/news')renderPosts(lastPosts)});
 const ARTL=(ru,en)=>typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?en:ru;
 async function postsList(){if(!allPosts.length){try{allPosts=(await api('/posts')).posts||[]}catch{}}return allPosts}
+async function renderHomeNews(){const box=$('#home-news');if(!box)return;const list=await postsList(),p=list[0];if(!p){box.hidden=true;return}
+ box.href='/news/'+p.id;box.querySelector('.hn-title').textContent=p.title;box.querySelector('.hn-date').textContent=' · '+new Date(p.created_at).toLocaleDateString(ARTL('ru-RU','en-GB'),{day:'numeric',month:'short'});
+ box.querySelector('.hn-text').textContent=String(p.body||'').split('\n').filter(l=>l.trim()&&!/^#{2,3}\s/.test(l))[0]||'';box.hidden=false}
+renderHomeNews();
 function renderArticle(post){
  const body=$('#article-body'),toc=$('#article-toc'),ol=toc.querySelector('ol');body.replaceChildren();ol.replaceChildren();let n=0;
  for(const block of String(post.body).replace(/\r/g,'').split(/\n{2,}/)){let para=[];const flush=()=>{if(para.length){body.append(el('p',para.join('\n')));para=[]}};
