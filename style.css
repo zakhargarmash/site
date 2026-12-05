@@ -1736,3 +1736,5 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 .pd-ph video{transition:none!important}
 /* фон ролика — его же картинка (задаётся в cms.js), без серой заливки */
 .pd-ph video{background-color:transparent}
+/* телефоны карусели ездят только при смене ролика; при открытии страницы стоят на месте сразу */
+.pd-car:not(.is-live) .pd-ph{transition:none!important}

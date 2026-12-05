@@ -9,7 +9,7 @@ function appDemo(key,en){const D=APP_DEMOS[key],caps=en?D.en:D.ru,n=D.v.length;
  const cap=document.createElement('p');cap.className='pd-cap';const dots=document.createElement('div');dots.className='pd-dots';
  const dotEls=caps.map((c,i)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',c);d.onclick=()=>go(i);dots.append(d);return d});
  const root=document.createElement('div');root.className='pd-car';root.append(wall,cap,dots);
- function go(k){idx=(k+n)%n;figs.forEach((f,i)=>{const d=(i-idx+n)%n,pos=d===0?'c':d===1?'r':d===n-1?'l':'h';f.dataset.pos=pos;f.querySelector('.pd-hit').tabIndex=pos==='l'||pos==='r'?0:-1;
+ let inited=false;function go(k){/* первая расстановка — без анимации: иначе пока страница раскладывается, боковые телефоны «доезжают» на место */if(inited)root.classList.add('is-live');inited=true;idx=(k+n)%n;figs.forEach((f,i)=>{const d=(i-idx+n)%n,pos=d===0?'c':d===1?'r':d===n-1?'l':'h';f.dataset.pos=pos;f.querySelector('.pd-hit').tabIndex=pos==='l'||pos==='r'?0:-1;
    const v=vids[i];if(pos==='c'||pos==='r')v.preload='auto';if(pos==='c'){if(v.currentTime)v.currentTime=0;v.play?.().catch(()=>{})}else if(!v.paused)setTimeout(()=>{if(figs[i].dataset.pos!=='c'){v.pause();v.currentTime=0}},750)});
   cap.textContent=caps[idx];dotEls.forEach((d,i)=>d.classList.toggle('is-on',i===idx));clearTimeout(timer);timer=setTimeout(()=>{if(root.isConnected)go(idx+1)},14000)}
  go(0);return root}
