@@ -3,6 +3,12 @@ const encoder=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 // Кривотолки юродивых на стене главной: лежат в коде, а не в базе; новые от гостей ложатся сверху и сдвигают их вниз.
 // «Свой» — самый старый, внизу: вечный «первый».
+// Комментарии юродивых под записями «Вестей» (вшиты в сайт, у каждой записи свои; персонажи не повторяют стену на главной)
+export const POST_SEED={
+ 'fd4be870-221e-43b1-ab3b-66dbd772c073':[
+  {id:'pseed-sudya',name:'Судья',name_en:'The Judge',avatar:'assets/ava-sudya-1679da22d1.png',body:'Агитаторы произносят речи. Я пишу комментарии.',body_en:'Agitators make speeches. I write comments.',created_at:'2026-12-05T10:12:00.000Z'}
+ ]
+};
 export const WALL_SEED=[
  {id:'seed-homie',name:'Свой',name_en:'The Friendly',avatar:'assets/ava-alien-896bfdf646.png',body:'Первый! Вылупился раньше всех.',body_en:'First! Hatched before everyone.',created_at:'2026-09-01T03:00:00.000Z'},
  {id:'seed-tyler',name:'Тайно Дергал',name_en:"Tyler Jerkin'",avatar:'assets/ava-tyler-344176dd8d.png',body:'Ставлю лайк одной рукой.',body_en:'Liking this one-handed.',created_at:'2026-11-20T23:40:00.000Z'},
@@ -53,7 +59,7 @@ export async function handleApi(request,env){
  if(method==='GET'&&publicPostMatch){await ensureMeta();const post=await query(`SELECT ${POST_COLS} FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.id=? AND p.status='published'`,publicPostMatch[1]).first();if(!post)throw new HttpError(404,'Запись не найдена или снята с публикации.');return json({post})}
  if(method==='GET'&&path==='/api/comments'){
   const postId=url.searchParams.get('post');
-  if(postId){if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first())throw new HttpError(404,'Запись не найдена.');return json({comments:(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id=? ORDER BY created_at DESC LIMIT 200",postId).all()).results})}
+  if(postId){if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first())throw new HttpError(404,'Запись не найдена.');const real=(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id=? ORDER BY created_at DESC LIMIT 200",postId).all()).results;return json({comments:[...real,...(POST_SEED[postId]||[])].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))})}
   const real=(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id IS NULL ORDER BY created_at DESC LIMIT 200").all()).results;
   return json({comments:[...real,...WALL_SEED].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))});
  }
