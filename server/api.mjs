@@ -40,9 +40,17 @@ export async function handleApi(request,env){
  if(method==='GET'&&path==='/api/site'){const settings=await readContent(db);const lang=new URL(request.url).searchParams.get('lang')==='en'?'en':'ru';return json({content:publicContent(settings.content,new Date(),lang)})}
  const mediaMatch=path.match(/^\/api\/media\/([a-f0-9-]{36})$/);
  if(method==='GET'&&mediaMatch){const file=await query('SELECT mime,data FROM media WHERE id=?',mediaMatch[1]).first();if(!file)throw new HttpError(404,'Файл не найден.');return new Response(Uint8Array.from(atob(file.data),c=>c.charCodeAt(0)),{headers:{'Content-Type':file.mime,'Cache-Control':'public, max-age=31536000, immutable'}})}
- if(method==='GET'&&path==='/api/posts')return json({posts:(await query("SELECT id,title,body,created_at,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 100").all()).results});
+ /* теги и просмотры записей — в отдельной таблице post_meta, создаётся при первом обращении */
+ const ensureMeta=()=>query("CREATE TABLE IF NOT EXISTS post_meta(post_id TEXT PRIMARY KEY,tags TEXT NOT NULL DEFAULT '',views INTEGER NOT NULL DEFAULT 0)").run();
+ const POST_COLS="p.id,p.title,p.body,p.created_at,p.updated_at,COALESCE(m.tags,'') AS tags,COALESCE(m.views,0) AS views";
+ if(method==='GET'&&path==='/api/posts'){await ensureMeta();return json({posts:(await query(`SELECT ${POST_COLS} FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 100`).all()).results})}
+ const viewMatch=path.match(/^\/api\/posts\/([a-f0-9-]{36})\/view$/);
+ if(method==='POST'&&viewMatch){await ensureMeta();const id=viewMatch[1];if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",id).first())throw new HttpError(404,'Запись не найдена.');
+  let fresh=true;try{await limit(db,`view:${id}:${clientKey}`,1,21600)}catch(e){if(e instanceof HttpError)fresh=false;else throw e}  // один человек — не чаще раза в 6 часов
+  if(fresh)await query('INSERT INTO post_meta(post_id,views) VALUES(?,1) ON CONFLICT(post_id) DO UPDATE SET views=views+1',id).run();
+  const row=await query('SELECT views FROM post_meta WHERE post_id=?',id).first();return json({views:row?.views||0})}
  const publicPostMatch=path.match(/^\/api\/posts\/([a-f0-9-]{36})$/);
- if(method==='GET'&&publicPostMatch){const post=await query("SELECT id,title,body,created_at,updated_at FROM posts WHERE id=? AND status='published'",publicPostMatch[1]).first();if(!post)throw new HttpError(404,'Запись не найдена или снята с публикации.');return json({post})}
+ if(method==='GET'&&publicPostMatch){await ensureMeta();const post=await query(`SELECT ${POST_COLS} FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.id=? AND p.status='published'`,publicPostMatch[1]).first();if(!post)throw new HttpError(404,'Запись не найдена или снята с публикации.');return json({post})}
  if(method==='GET'&&path==='/api/comments'){
   const postId=url.searchParams.get('post');
   if(postId){if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first())throw new HttpError(404,'Запись не найдена.');return json({comments:(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id=? ORDER BY created_at DESC LIMIT 200",postId).all()).results})}
@@ -123,16 +131,18 @@ export async function handleApi(request,env){
  if(method==='GET'&&path==='/api/admin/settings')return json({...await readContent(db),versions:(await query('SELECT revision,created_at FROM content_versions ORDER BY revision DESC LIMIT 20').all()).results,media:(await query('SELECT id,name,mime FROM media ORDER BY created_at DESC LIMIT 100').all()).results});
  if(method==='PATCH'&&path==='/api/admin/settings'){const data=await body(request);let content;if(data.restore){const version=await query('SELECT body FROM content_versions WHERE revision=?',data.restore).first();if(!version)throw new HttpError(404,'Версия не найдена.');content=JSON.parse(version.body)}else content=validateContent(data.content);return json({ok:true,revision:await saveContent(db,data.revision,content)})}
  if(method==='POST'&&path==='/api/admin/media'){const data=await body(request),name=field(data,'name',1,120);if(!['image/png','image/jpeg','image/webp'].includes(data.mime)||typeof data.data!=='string'||data.data.length>700000||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data.data))throw new HttpError(400,'Загрузите PNG, JPEG или WebP до 500 КБ.');const bytes=Uint8Array.from(atob(data.data),c=>c.charCodeAt(0));const png=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71,jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255,webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';if(bytes.length>512000||!(data.mime==='image/png'&&png||data.mime==='image/jpeg'&&jpeg||data.mime==='image/webp'&&webp))throw new HttpError(400,'Формат или размер файла не подходит.');const id=crypto.randomUUID();await query('INSERT INTO media VALUES(?,?,?,?,?)',id,name,data.mime,data.data,now()).run();return json({ok:true,id},201)}
- if(method==='GET'&&path==='/api/admin/content')return json({posts:(await query('SELECT * FROM posts ORDER BY created_at DESC LIMIT 200').all()).results,comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results});
+ if(method==='GET'&&path==='/api/admin/content'){await ensureMeta();return json({posts:(await query("SELECT p.*,COALESCE(m.tags,'') AS tags,COALESCE(m.views,0) AS views FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id ORDER BY p.created_at DESC LIMIT 200").all()).results,comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results})}
+ const cleanTags=v=>typeof v!=='string'?'':[...new Set(v.split(/[,#\n]+/).map(t=>t.trim().toLowerCase().replace(/\s+/g,' ')).filter(t=>t&&t.length<=30))].slice(0,8).join(', ');
+ const saveTags=async(id,v)=>{await ensureMeta();await query("INSERT INTO post_meta(post_id,tags) VALUES(?,?) ON CONFLICT(post_id) DO UPDATE SET tags=excluded.tags",id,cleanTags(v)).run()};
  if(method==='POST'&&path==='/api/admin/posts'){
-  const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,5000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
-  const id=crypto.randomUUID(),stamp=now();await query('INSERT INTO posts(id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',id,title,text,status,stamp,stamp).run();return json({ok:true,id},201);
+  const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,20000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
+  const id=crypto.randomUUID(),stamp=now();await query('INSERT INTO posts(id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',id,title,text,status,stamp,stamp).run();await saveTags(id,data.tags);return json({ok:true,id},201);
  }
  const postMatch=path.match(/^\/api\/admin\/posts\/([a-f0-9-]{36})$/);
  if(postMatch&&method==='PATCH'){
-  const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,5000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
+  const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,20000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
   if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
-  await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();return json({ok:true});
+  await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();await saveTags(postMatch[1],data.tags);return json({ok:true});
  }
  const commentMatch=path.match(/^\/api\/admin\/comments\/([a-f0-9-]{36})$/);
  if(commentMatch&&method==='PATCH'){
