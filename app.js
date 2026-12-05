@@ -49,7 +49,7 @@ refreshPublic();
 
 const catalogData=[];
 document.querySelectorAll('[data-admin-open]').forEach(link=>link.onclick=openAdmin);
-function renderArticleComments(comments){const list=$('#article-comment-list');list.replaceChildren();$('#article-comment-count').textContent=comments.length;if(!comments.length)list.append(el('p','Пока нет комментариев.','empty'));for(const comment of comments){const row=el('article','','comment'),body=el('div');body.append(el('b',comment.name),el('small',' '+date(comment.created_at)),el('p',comment.body));row.append(el('span',comment.name.slice(0,1).toUpperCase(),'comment-icon'),body);list.append(row)}}
+function renderArticleComments(comments){const list=$('#article-comment-list');list.replaceChildren();$('#article-comment-count').textContent=comments.length;if(!comments.length)list.append(el('p','Пока нет комментариев.','empty'));for(const comment of comments){const row=el('article','','comment'),body=el('div');const en=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',name=en&&comment.name_en||comment.name;body.append(el('b',name),el('small',' '+date(comment.created_at)),el('p',en&&comment.body_en||comment.body));if(comment.avatar){const av=el('span','','wall-ava');av.style.backgroundImage='url('+comment.avatar+')';row.append(av,body)}else row.append(el('span',name.slice(0,1).toUpperCase(),'comment-icon'),body);list.append(row)}}
 /* Запись в «Вестях»: подзаголовки «## » → оглавление слева, время чтения, просмотры, теги, «поделиться», соседние записи (5 дек.) */
 let allPosts=[],lastPosts=null;
 addEventListener('sitenav',()=>{if(lastPosts&&location.pathname.replace(/\/+$/,'')==='/news')renderPosts(lastPosts)});
