@@ -6,6 +6,10 @@ const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'
 // Комментарии юродивых под записями «Вестей» (вшиты в сайт, у каждой записи свои; персонажи не повторяют стену на главной)
 export const POST_SEED={
  'fd4be870-221e-43b1-ab3b-66dbd772c073':[
+  {id:'pseed-hr',name:'Эйчар',name_en:'HR',avatar:'assets/ava-hr-6e90a43262.webp',body:'Ищем в команду недоразвитого человека. Опыт работы с ИИ обязателен.',body_en:'Hiring an underdeveloped person for the team. AI experience required.',created_at:'2026-12-05T10:40:00.000Z'},
+  {id:'pseed-krikun',name:'Крикун',name_en:'Screamer',avatar:'assets/ava-krikun-dba33fe88f.png',body:'ОТСТУПЫ. ВЕСЬ ДЕНЬ. НЕПРИЕМЛЕМО.',body_en:'PADDINGS. ALL DAY. UNACCEPTABLE.',created_at:'2026-12-05T10:31:00.000Z'},
+  {id:'pseed-flamebrow',name:'Огнебров',name_en:'Flamebrow',avatar:'assets/ava-flamebrow-60dc097204.webp',body:'Отправил самурая в будущее. Там тоже все вайбкодят.',body_en:'Sent the samurai to the future. Everyone vibe-codes there too.',created_at:'2026-12-05T10:24:00.000Z'},
+  {id:'pseed-groom',name:'Женишок',name_en:'Forever Groom',avatar:'assets/ava-groom-bb790c1686.webp',body:'Тоже весь день правлю одно и то же. Только не отступы, а анкету.',body_en:'I also fix the same thing all day. Not paddings — my dating profile.',created_at:'2026-12-05T10:18:00.000Z'},
   {id:'pseed-sudya',name:'Судья',name_en:'The Judge',avatar:'assets/ava-sudya-1679da22d1.png',body:'Агитаторы произносят речи. Я пишу комментарии.',body_en:'Agitators make speeches. I write comments.',created_at:'2026-12-05T10:12:00.000Z'}
  ]
 };
