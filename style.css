@@ -1675,3 +1675,13 @@ html body:not(.inner-page) .sidebar .playing{height:auto;min-height:2lh;overflow
 /* точка статуса под именем — в размер текста 14 px (была 10 px, смотрелась кружком) */
 html body:not(.inner-page) .sidebar>.playing{gap:8px}
 html body:not(.inner-page) .sidebar>.playing::before{width:7px;height:7px;margin-top:calc((1lh - 7px) / 2)}
+/* первый экран главной на окне автора (≈1385×841) целиком в окне. Мешало описание «Дальше» в узкой карточке: 4 строки растягивали
+   обе строки карточек, экран выходил за окно на 7 px, и первое движение колеса только сдвигало страницу на эти пиксели.
+   Карточка сжата на 12 px (иконка 40, отступы 6/4/8), шапка профиля на 8 px — запас ~13 px. */
+@media(min-width:1150px){
+ html .pcard .pcard-desc{line-height:20px!important;margin-top:4px}
+ html.snap .screen-one .pcard .pcard-icon{width:40px;height:40px}
+ html.snap .screen-one .pcard h3{margin-top:6px}
+ html.snap .screen-one .pcard .pcard-open{margin-top:8px}
+ html.snap body:not(.inner-page) .screen-one .profile-header{padding-top:12px;padding-bottom:12px}
+}
