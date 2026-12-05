@@ -1640,3 +1640,34 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 .fb-done{text-align:center;padding:12px 0 4px}.fb-done h2{margin:12px 0 6px}.fb-done p{color:#b3a28a;margin:0 0 20px}
 .fb-ico-big{width:64px;height:64px}
 @media (max-width:760px){.fb-view{padding:22px 18px}.fb-view h2{font-size:22px}.fb-view input[type=email],.fb-view textarea{font-size:16px}}
+/* ===== Единая шкала текста на компьютере (5 дек., решение автора: как в интерфейсах) =====
+   Окна от 1150 px, все страницы. Одна шкала (≈×1,2), других размеров нет:
+     h1   28/34 — заголовок страницы, один на страницу: имя в профиле, «Мои проекты», «Блог», имя приложения, заголовок записи
+     h2   24/30 — крупный заголовок внутри страницы: «Добыть «Pier»», «Заперто» в тизере, главная запись в «Вестях», окно фидбека
+     h3   20/26 — заголовок карточки или блока: карточки проектов и каталога, записи в списке, «Опытъ», статус «Ныне …»
+     h4   16/22 — заголовки разделов заглавными (панели «Проекты», «Юродивые», «Об этом приложении», «Особенности»), имя в мини-профиле, подвал, имя в шапке
+     текст 14/22, подписи 13/18.
+   Не входят в шкалу: значки уровней, цифры-счётчики, буквы-заглушки иконок, пиксельные реплики Виктора, дуба и Кильки (шрифт рисован под 16 px),
+   старые окна-лендинги и текст статьи (длинное чтение).
+   Этот блок — последнее слово по размерам; новые размеры добавляются сюда, а не поверх. */
+@media(min-width:1150px){
+ /* h1 */
+ html body:not(.inner-page) .bio h1,html .page-screen>h1,html body.inner-page h1,html #article-title,html .sw-name-text,html .app-page.is-compact .sw-name-text,html.app-snap .app-page.is-compact .sw-name-text{font-size:28px!important;line-height:34px!important}
+ /* h2 */
+ html .sw-buy-title,html .st-buy h3,html .st-title,html .featured h3,html .fb-view h2{font-size:24px!important;line-height:30px!important}
+ /* h3 */
+ html .pcard h3,html .pcard.span-1 h3,html .pcard.span-3 h3,html .panel .catalog-item h2,html .blog-preview h3,html .published-post h3,html .level-title,html body:not(.inner-page) .sidebar>h2{font-size:20px!important;line-height:26px!important}
+ /* h4: разделы заглавными */
+ html .panel>h2,html .sw-panel>h2,html .sw-box>h3,html .sidebar h3{font-family:'Russo',Arial,sans-serif;font-size:16px!important;line-height:22px!important;text-transform:uppercase;letter-spacing:.05em}
+ /* h4: прочее */
+ html .fcard-name b,html .sw-ea b,html footer .foot-top>b,html header .topbar-brand .topbar-name{font-size:16px!important;line-height:22px!important}
+ /* текст */
+ html body:not(.inner-page) .bio p.cms-lines,html .app-page.is-compact .sw-desc,html .sw-desc,html .sw-about-text p,html .sw-features,html .sw-specs,html .sw-review p,html .sw-traits,html .sw-doc,html .sw-more-item,html .fcard-quote,html .fcard-bio,html .demo-lead,html .catalog-item p,html .page-subtitle{font-size:14px!important;line-height:22px!important}
+ html body:not(.inner-page) .sidebar>.playing{font-size:14px!important;line-height:20px!important}
+ html .sw-review-head b,html .ach-item b,html .name-history-toggle,html header .topbar-nav a,html header .lang-switch{font-size:14px!important}
+ /* подписи */
+ html .pd-cap{font-size:13px!important}
+}
+/* статус под именем никогда не обрезается: два ряда зарезервированы, длинная строка просто добавляет третий */
+html body:not(.inner-page) .sidebar .playing{height:auto;min-height:2lh;overflow:visible}
+@media(min-width:761px) and (max-width:1149px){html body:not(.inner-page) .sidebar .playing{min-height:3lh}}
