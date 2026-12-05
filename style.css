@@ -1602,17 +1602,9 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 }
 @media(min-width:1150px){html.snap .screen-one .pcard .pcard-icon{width:44px;height:44px;border-radius:10px}html.snap .screen-one .pcard h3{margin-top:8px}}
 @media(min-width:1150px){html.snap body:not(.inner-page) .screen-one .profile-header{padding-top:16px;padding-bottom:16px}html.snap .screen-one .pcard .pcard-text{padding:14px 16px}}
-/* ===== Корзина для фидбека (4 дек.) =====
-   Кнопка в правом нижнем углу на всех страницах; при наведении (только где есть мышь) раскрывается подпись; нажатие открывает окно с формой.
+/* ===== «Написать мне» (4–5 дек.) =====
+   Значок письма в шапке и подвале открывает окно с формой (тема, почта для ответа, сообщение); корзина в углу убрана 5 дек. по решению автора.
    Окно — обычный <dialog>: Esc и клик мимо закрывают, фокус внутри. Письмо уходит автору на почту (server/api.mjs, /api/feedback). */
-.fb-bin{position:fixed;right:20px;bottom:20px;z-index:60;display:flex;align-items:center;height:52px;max-width:52px;padding:0 6px;background:#0f0906;border:1px solid #452c18;border-radius:0;box-shadow:0 8px 24px #000a;color:#dfcfb6;font:600 14px/1 Russo,Arial,sans-serif;overflow:hidden;white-space:nowrap;transition:max-width .2s ease-out,border-color .15s,background-color .15s}
-.fb-ico{flex:none;width:38px;height:38px;image-rendering:pixelated}
-.fb-bin-label{padding:0 12px 0 8px;opacity:0;transition:opacity .15s}
-@media (hover:hover){.fb-bin:hover{max-width:240px;border-color:#c08a4e;background:#1e130b}.fb-bin:hover .fb-bin-label{opacity:1}}
-.fb-bin:focus-visible{max-width:240px;border-color:#c08a4e;outline:2px solid #c08a4e;outline-offset:3px}.fb-bin:focus-visible .fb-bin-label{opacity:1}
-@media (max-width:760px){.fb-bin{right:12px;bottom:12px;height:48px;max-width:48px;padding:0 4px}}
-/* всплывающая грамота встаёт над корзиной, чтобы они не накладывались */
-.visit-ach{bottom:84px!important}
 .fb-view{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:28px 32px;background:#0b0704;border:1px solid #452c18;color:#dfcfb6;box-shadow:0 24px 64px #000c;overflow:auto;font:14px/1.5 Roboto,Arial,sans-serif}
 .fb-view::backdrop{background:#000b}
 .fb-view h2{font:400 26px/1.2 Russo,Arial,sans-serif;color:#fff;margin:0 40px 8px 0}
@@ -1639,7 +1631,6 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 .fb-view .primary{background:linear-gradient(110deg,#9a5e2c,#43220c);color:#fff;padding:12px 24px;font:600 14px Russo,Arial,sans-serif;border:0}
 .fb-view .primary:disabled{opacity:.6;cursor:default}
 .fb-done{text-align:center;padding:12px 0 4px}.fb-done h2{margin:12px 0 6px}.fb-done p{color:#b3a28a;margin:0 0 20px}
-.fb-ico-big{width:64px;height:64px}
 @media (max-width:760px){.fb-view{padding:22px 18px}.fb-view h2{font-size:22px}.fb-view input[type=email],.fb-view textarea{font-size:16px}}
 /* ===== Единая шкала текста на компьютере (5 дек., решение автора: как в интерфейсах) =====
    Окна от 1150 px, все страницы. Одна шкала (≈×1,2), других размеров нет:

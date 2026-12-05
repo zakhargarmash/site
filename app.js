@@ -560,17 +560,18 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  scene.addEventListener('animationend',e=>{if(e.animationName.startsWith('sc-'))e.target.classList.remove('is-push')})})();
 
 /* Корзина для фидбека: окно с формой, письмо уходит автору на почту (/api/feedback). Скрипт только открывает окно и отправляет форму — размеры и вид в CSS. */
-(()=>{const bin=document.querySelector('.fb-bin'),dlg=document.getElementById('fb-view');if(!bin||!dlg)return;
+// «Написать мне»: значок письма в шапке и подвале открывает форму прямо на сайте (без скриптов остаётся обычная ссылка на почту)
+(()=>{const dlg=document.getElementById('fb-view');if(!dlg)return;let opener=null;
  const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',T=(ru,en)=>EN?en:ru;
  const form=dlg.querySelector('.fb-form'),done=dlg.querySelector('.fb-done'),err=dlg.querySelector('.fb-err'),send=dlg.querySelector('.fb-send');
  const msg=form.elements.message,mail=form.elements.email;
  const say=t=>{err.textContent=t;err.hidden=!t};
  const reset=()=>{form.hidden=false;done.hidden=true;say('');msg.classList.remove('is-bad');mail.classList.remove('is-bad');send.disabled=false};
- bin.addEventListener('click',()=>{if(!done.hidden){form.reset();reset()}dlg.showModal();msg.focus()});
+ document.addEventListener('click',e=>{const a=e.target.closest('a.fb-open');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;e.preventDefault();opener=a;if(!done.hidden){form.reset();reset()}dlg.showModal();msg.focus()});
  dlg.querySelector('.fb-x').addEventListener('click',()=>dlg.close());
  dlg.querySelector('.fb-close').addEventListener('click',()=>dlg.close());
  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
- dlg.addEventListener('close',()=>bin.focus());
+ dlg.addEventListener('close',()=>opener?.focus());
  const mailOk=v=>!v||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
  mail.addEventListener('blur',()=>{const bad=!mailOk(mail.value.trim());mail.classList.toggle('is-bad',bad);say(bad?T('Проверьте почту: например, ivan@mail.ru','Check the email: e.g. ivan@mail.com'):'')});
  form.addEventListener('submit',async e=>{e.preventDefault();say('');
