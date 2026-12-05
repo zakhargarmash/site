@@ -1689,7 +1689,21 @@ html body:not(.inner-page) .sidebar>.playing::before{width:7px;height:7px;margin
    или дробного масштаба Windows набегали лишние пиксели: последнее движение колеса только дёргало страницу на них, без плавного перелёта.
    Теперь подвал на листаемых страницах ровно 108 px, а последний экран — окно минус 108 px. */
 @media(min-width:1150px){
- html.snap footer,html.app-snap footer{box-sizing:border-box;height:108px;overflow:hidden}
- html.snap #screen-three{--h3:max(620px,calc(100svh - 108px));min-height:var(--h3)!important;height:var(--h3)!important}
- html.app-snap .app-page.is-compact{--H2:max(480px,calc(100svh - 108px))}
+ html.snap footer,html.app-snap footer{box-sizing:border-box;height:var(--fh);overflow:hidden}
+ html.snap #screen-three{--h3:max(620px,calc(100svh - var(--fh)));min-height:var(--h3)!important;height:var(--h3)!important}
+ html.app-snap .app-page.is-compact{--H2:max(480px,calc(100svh - var(--fh)))}
 }
+/* ===== Подвал одной строкой (5 дек., решение автора) =====
+   Слева «Где сыскать» и иконки, справа «© 2026 Захар Гармаш». Разделы («Проекты», «Вести») из подвала убраны: верхнее меню есть на каждой странице
+   (автор выбрал это вместо правила скилла «подвал — вторая навигация»). Шутки про домового и пиксельная строка убраны.
+   Высота подвала = высота шапки (56 px), иконки того же размера, что в шапке. */
+:root{--fh:56px}
+footer{padding:0}
+footer .foot-top{min-height:56px;gap:16px}
+footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowrap}
+@media(max-width:760px){footer .foot-top{flex-wrap:wrap;padding:12px 0;gap:12px}footer .foot-copy{margin-left:0;width:100%}}
+/* внутренние страницы: подвал стал на 52 px ниже (56 вместо 108), содержимое на столько же выше (было 255 px вычета, стало 212) — подвал по-прежнему у нижнего края окна */
+@media(min-width:761px){body.inner-page main{min-height:calc(100svh - 212px)}}
+@media(min-width:1150px){html.inner-zoom body.inner-page main{min-height:calc((100svh - 212px) / var(--zi,1))}html.app-snap body.inner-page main,html.app-snap.inner-zoom body.inner-page main{min-height:0}}
+/* телефон: подвал столбиком — «Где сыскать», иконки, © */
+@media(max-width:760px){footer .foot-top{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:10px;padding:16px 0}footer .foot-top>*{margin:0!important}footer .foot-copy{width:auto}}
