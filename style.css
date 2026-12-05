@@ -1701,17 +1701,17 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 /* ===== Главная: чеснок, подкова, пучок трав и ручка двери нажимаются (5 дек., решение автора) =====
    Как шкаф, ружьё и лампа: под предметом подложка со стеной без него (sc-…-u), сверху сам предмет; нажатие — короткое движение.
    Предметы вырезаны из всех трёх ночных фонов (night1–3), подложка и предмет берутся под тот фон, что сейчас на экране.
-   Подкова дорисована целой (решение автора). Чеснок и травы качаются от гвоздя, подкова дребезжит, рычаг ручки дважды дёргается вниз — заперто. */
+   Подкова — как на фоне, из двух половинок (автор вернул старую 5 дек.). Чеснок и травы качаются от гвоздя, подкова дребезжит, рычаг ручки дважды дёргается вниз — заперто. */
 .sc-garlic,.sc-garlic-u{left:83.529cqw;top:14.435cqh;width:4.118cqw;height:19.247cqh}
 .sc-garlic-u{background-image:url(assets/sc-garlic-u1-4094aabf51.webp)}
 .sc-garlic{background-image:url(assets/sc-garlic1-3d9060e89c.webp);transform-origin:45.71% 1.09%}
 .scene:has(.profile-image-bg[src*="night2"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u2-5b43ad2548.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-garlic{background-image:url(assets/sc-garlic2-4a84388e8f.webp)}
 .scene:has(.profile-image-bg[src*="night3"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u3-e0d267c69d.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-garlic{background-image:url(assets/sc-garlic3-67a8590819.webp)}
-.sc-shoe,.sc-shoe-u{left:88.118cqw;top:17.155cqh;width:5.882cqw;height:10.46cqh}
-.sc-shoe-u{background-image:url(assets/sc-shoe-u1-62d3ef076f.webp)}
-.sc-shoe{background-image:url(assets/sc-shoe1-71203c2982.webp);transform-origin:50.00% 8.00%}
-.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u2-246325a53b.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe{background-image:url(assets/sc-shoe2-61b9c834e2.webp)}
-.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u3-cf3a4b1c72.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe{background-image:url(assets/sc-shoe3-92962e7306.webp)}
+.sc-shoe,.sc-shoe-u{left:88.353cqw;top:17.573cqh;width:5.529cqw;height:10.042cqh}
+.sc-shoe-u{background-image:url(assets/sc-shoe-u1-1dc30ebd30.webp)}
+.sc-shoe{background-image:url(assets/sc-shoe1-5f97688e44.webp);transform-origin:50.00% 12.50%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u2-aa06b354ac.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe{background-image:url(assets/sc-shoe2-ae8cb9bc15.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u3-dbe866dc05.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe{background-image:url(assets/sc-shoe3-6a9619cf6c.webp)}
 .sc-herbs,.sc-herbs-u{left:94cqw;top:14.226cqh;width:5.059cqw;height:20.084cqh}
 .sc-herbs-u{background-image:url(assets/sc-herbs-u1-80c8073730.webp)}
 .sc-herbs{background-image:url(assets/sc-herbs1-433b5f65b0.webp);transform-origin:53.49% 1.04%}
