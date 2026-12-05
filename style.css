@@ -1170,7 +1170,7 @@ footer{position:relative;z-index:2}
 .notfound-links a.primary{background:var(--iz-acc);border-color:var(--iz-acc);color:#1b1008}
 .notfound-links a:hover{filter:brightness(1.12)}
 /* Знак сайта виден и на телефоне (тест багажника: чей сайт и как домой) — только значок ZG, разделы чуть плотнее */
-@media(max-width:480px){.topbar-brand{display:flex}.topbar-logo{width:28px;height:28px;font-size:11px}.topbar-in{flex-wrap:wrap;row-gap:0;padding:6px 0 0;min-height:0}.topbar-brand{order:0}.lang-switch{margin-left:auto}.topbar-nav{order:3;flex:none;width:100%;justify-content:space-between;overflow:visible;gap:8px;-webkit-mask-image:none;mask-image:none;padding-right:0}.topbar-nav a{font-size:13px;letter-spacing:.02em}}
+@media(max-width:720px){.topbar-brand{display:flex}.topbar-logo{width:28px;height:28px;font-size:11px}.topbar-in{flex-wrap:wrap;row-gap:0;padding:6px 0 0;min-height:0}.topbar-brand{order:0}.lang-switch{margin-left:auto}.topbar-nav{order:3;flex:none;width:100%;justify-content:space-between;overflow:visible;gap:8px;-webkit-mask-image:none;mask-image:none;padding-right:0}.topbar-nav a{font-size:13px;letter-spacing:.02em}}
 @media(max-width:340px){.topbar-nav a{font-size:13px;letter-spacing:0}}
 
 /* Горница в «Вестях»: Виктор Корнеплод у окна (пиксель 2, как фон), свеча на столе; нажатие — разговор */
@@ -1738,3 +1738,8 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 .pd-ph video{background-color:transparent}
 /* телефоны карусели ездят только при смене ролика; при открытии страницы стоят на месте сразу */
 .pd-car:not(.is-live) .pd-ph{transition:none!important}
+/* шапка в две строки (имя + язык сверху, разделы снизу) до 720 px: на 480–720 px разделы в одну строку с именем не помещались и наезжали на него */
+@media(min-width:481px) and (max-width:720px){.topbar-nav{justify-content:flex-start!important;gap:28px!important}}
+/* автор записи: фото и имя, ведут на профиль */
+.art-author{display:inline-flex;align-items:center;gap:8px;color:#c9b8a3;text-decoration:none;font-size:13px}.art-author:hover span{text-decoration:underline}
+.art-author img{width:32px;height:32px;border-radius:4px;object-fit:cover;border:1px solid var(--iz-acc,#c48a4a)}
