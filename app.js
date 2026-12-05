@@ -384,10 +384,14 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
   {const a=mk('a','fcard-btn',L('Следить за «Заперто»','Follow Zaperto'));a.href='https://t.me/makimaidinaxyu';a.target='_blank';a.rel='noopener noreferrer';body.append(a)}
   box.append(top,body);box.addEventListener('mouseenter',()=>clearTimeout(tHide));box.addEventListener('mouseleave',()=>{if(!pinned)hideSoon()});return box}
  function place(row){if(WIDE.matches){card.classList.add('is-float');document.body.append(card);const r=row.getBoundingClientRect(),cb=card.getBoundingClientRect(),w=cb.width,h=cb.height,z=card.currentCSSZoom||1;let x=r.left-w-14;if(x<8)x=Math.min(r.right+14,innerWidth-w-8);const y=Math.max(8,Math.min(r.top-10,innerHeight-h-8));card.style.left=x/z+'px';card.style.top=y/z+'px'}else{card.classList.remove('is-float');card.style.left=card.style.top='';row.after(card)}}
- function show(row,pin){clearTimeout(tHide);clearTimeout(tShow);if(cur===row&&card){pinned=pinned||pin;return}hide();cur=row;pinned=pin;card=build(row._f);place(row);row.classList.add('is-open');row.setAttribute('aria-expanded','true')}
+ function show(row,pin){clearTimeout(tHide);clearTimeout(tShow);if(cur===row&&card){pinned=pinned||pin;return}
+  // переход с одного юродивого на другого: карточка не гаснет и не мигает, а плавно переезжает к новой строке
+  const prev=card&&card.classList.contains('is-float')?card.getBoundingClientRect():null;
+  hide();cur=row;pinned=pin;card=build(row._f);if(prev)card.classList.add('is-swap');place(row);row.classList.add('is-open');row.setAttribute('aria-expanded','true');
+  if(prev&&card.classList.contains('is-float')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const z=card.currentCSSZoom||1,to=card.style.top;card.style.top=prev.top/z+'px';card.getBoundingClientRect();card.style.transition='top .14s cubic-bezier(.2,0,0,1)';card.style.top=to}}
  function hide(){clearTimeout(tHide);if(card)card.remove();if(cur){cur.classList.remove('is-open');cur.setAttribute('aria-expanded','false')}card=null;cur=null;pinned=false}
  const hideSoon=()=>{clearTimeout(tHide);tHide=setTimeout(hide,150)};
- list.addEventListener('mouseover',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av)return;const row=av.parentElement;clearTimeout(tHide);clearTimeout(tShow);if(cur!==row)tShow=setTimeout(()=>show(row,false),250)});
+ list.addEventListener('mouseover',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av)return;const row=av.parentElement;clearTimeout(tHide);clearTimeout(tShow);if(cur!==row)tShow=setTimeout(()=>show(row,false),card?60:150)});
  list.addEventListener('mouseout',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av||av.contains(e.relatedTarget))return;clearTimeout(tShow);if(!pinned&&!(card&&card.contains(e.relatedTarget)))hideSoon()});
  const toggle=row=>{if(cur===row&&pinned)hide();else show(row,true)};
  list.addEventListener('click',e=>{const row=e.target.closest('.person.has-card');if(row)toggle(row)});
