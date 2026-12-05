@@ -1008,10 +1008,11 @@ footer{position:relative;z-index:2}
 @media(max-width:480px){.st-act a.primary{white-space:nowrap;padding-left:12px;padding-right:12px;font-size:14px}.st-act span{padding:0 10px}}
 /* мини-профиль юродивого */
 .person.has-card{cursor:pointer}.person.has-card:focus-visible{outline:2px solid var(--iz-acc);outline-offset:2px}.person.is-open{background:#2a1f17}
-.fcard{width:312px;box-sizing:border-box;background:#120c08;border:1px solid #3a2e24;box-shadow:0 12px 32px #000c;color:#efe3cf;font:14px/1.35 Roboto,Arial,sans-serif;text-align:left;animation:fcardIn .15s ease-out;cursor:auto}
+.fcard{width:312px;box-sizing:border-box;background:#120c08;border:1px solid #3a2e24;box-shadow:0 12px 32px #000c;color:#efe3cf;font:14px/1.35 Roboto,Arial,sans-serif;text-align:left;animation:fcardIn .12s ease-out;cursor:auto}
 .fcard.is-float{position:fixed;z-index:70}
 .fcard:not(.is-float){width:100%;margin:6px 0 8px}
 @keyframes fcardIn{from{opacity:0}}
+.fcard.is-swap{animation:none}
 .fcard-top{display:flex;gap:12px;align-items:center;padding:14px;background:linear-gradient(120deg,#0d2a2c,#1a120c 70%)}
 .fcard-top img{width:64px;height:64px;flex:none;border:2px solid currentColor;image-rendering:pixelated;background:#152025}
 .fcard.online .fcard-top img,.fcard.online .fcard-status{color:#57cbde}.fcard.playing .fcard-top img,.fcard.playing .fcard-status{color:#90ba3c}.fcard.offline .fcard-top img,.fcard.offline .fcard-status{color:#8b949e}
@@ -1671,3 +1672,6 @@ header .topbar-nav a,header .lang-switch,.skip-link{font-size:14px}
 /* статус под именем никогда не обрезается: два ряда зарезервированы, длинная строка просто добавляет третий */
 html body:not(.inner-page) .sidebar .playing{height:auto;min-height:2lh;overflow:visible}
 @media(min-width:761px) and (max-width:1149px){html body:not(.inner-page) .sidebar .playing{min-height:3lh}}
+/* точка статуса под именем — в размер текста 14 px (была 10 px, смотрелась кружком) */
+html body:not(.inner-page) .sidebar>.playing{gap:8px}
+html body:not(.inner-page) .sidebar>.playing::before{width:7px;height:7px;margin-top:calc((1lh - 7px) / 2)}
