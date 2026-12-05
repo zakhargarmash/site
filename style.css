@@ -1774,7 +1774,7 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
  [data-screen="article"] .art-side{order:-1}
  [data-screen="article"] .art-toc{position:sticky;top:76px}
 }
-.art-toc{display:block!important}
+.art-toc:not([hidden]){display:block!important}
 .art-toc>h2{display:block}
 html .article-body h2{background:none!important;padding:0!important;border:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;font-size:20px!important;line-height:26px!important;margin:28px 0 10px!important}
 .art-meta span:empty{display:none}
@@ -1788,3 +1788,8 @@ body.screen-blog main,body.screen-blog [data-screen=article]{pointer-events:none
 body.screen-blog [data-screen=article]>*{pointer-events:auto}
 body.screen-blog [data-screen="article"].page-screen{background:transparent}
 body.screen-blog [data-screen="article"]>.crumbs{background:#0f0906;padding:12px 16px;margin:0 0 16px}
+/* «Поделиться» и Телеграм — в левой колонке под «Автором» */
+.art-side .art-share{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding-top:12px;border-top:0}
+.art-side .art-sub{display:block;margin:0;background:none;border:0;border-radius:0}
+.art-side .art-sub p{margin:0 0 12px}
+.art-side .art-sub .release-btn{display:inline-flex}
