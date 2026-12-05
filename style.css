@@ -1793,3 +1793,40 @@ body.screen-blog [data-screen="article"]>.crumbs{background:#0f0906;padding:12px
 .art-side .art-sub{display:block;margin:0;background:none;border:0;border-radius:0}
 .art-side .art-sub p{margin:0 0 12px}
 .art-side .art-sub .release-btn{display:inline-flex}
+
+/* Запись (5 дек., вариант А): без полосы «Вести ›»; одна карточка слева на высоту окна — автор, данные записи, «Поделиться» значками, «Ещё вести», Телеграм-канал внизу */
+.art-back{display:inline-block;margin:0 0 8px;font-size:13px;line-height:18px;color:#bfae94;text-decoration:none}
+.art-back:hover{color:#fff}
+.art-card{display:flex;flex-direction:column;background:#120c09;border:1px solid #3a2f2b;border-radius:6px;padding:16px}
+.art-au{display:flex;gap:12px;align-items:center;text-decoration:none;color:#fff}
+.art-au img{width:56px;height:56px;flex:0 0 56px;border-radius:4px;border:1px solid #4a3a2a;object-fit:cover}
+.art-au b{display:block;font-size:16px;line-height:22px}
+.art-au small{display:block;font-size:13px;line-height:18px;color:#b9aea0}
+.art-proj{align-self:flex-start;margin:8px 0 0;font-size:14px;line-height:22px;color:var(--iz-acc,#d9a35f)}
+.art-sec{border-top:1px solid #2e2420;margin-top:16px;padding-top:16px}
+.art-card .art-cap{all:unset;display:block;margin:0 0 8px;font-size:13px;line-height:18px;color:#9a8f84}
+.art-card .art-meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px;line-height:18px;color:#e9e1d6}
+.art-card .art-meta dt{color:#9a8f84}.art-card .art-meta dd{margin:0}
+.art-card .art-tags{gap:6px;margin:12px 0 0}
+.art-card .art-share{display:flex;gap:8px;margin:0;padding:0;border:0}
+.art-card .art-sh{width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid #3a2f2b;background:#1d1613;color:#e9e1d6}
+.art-card .art-sh:hover{border-color:var(--iz-acc,#c48a4a);color:#fff}
+.art-more>div{display:flex;flex-direction:column;gap:10px}
+.art-more a{display:block;text-decoration:none;color:#e9e1d6}
+.art-more a b{display:block;font-size:14px;line-height:20px;font-weight:600}
+.art-more a small{font-size:13px;line-height:18px;color:#9a8f84}
+.art-more a:hover b{text-decoration:underline}
+.art-card .art-sub{display:block;margin-top:16px;padding:14px;background:#1b1310;border:1px solid #3a2f2b;border-radius:6px}
+.art-tgh{display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;line-height:20px}
+.art-tgh svg{color:#5ab3e8;flex:0 0 auto}
+.art-card .art-sub p{margin:8px 0 12px;font-size:13px;line-height:18px;color:#c9beb0}
+.art-card .art-sub .release-btn{display:flex;white-space:nowrap;padding:0 10px;font-size:13px}
+@media(min-width:761px){
+ [data-screen="article"] .art-side{position:sticky;top:76px;align-self:start;height:calc(100vh - 108px);display:flex;flex-direction:column}
+ [data-screen="article"] .art-card{flex:1;min-height:0;overflow:auto}
+ [data-screen="article"] .art-card .art-sub{margin-top:auto}
+ [data-screen="article"] .art-card .art-more+.art-sub,[data-screen="article"] .art-card .art-sec+.art-sub{margin-top:auto}
+}
+[data-screen="article"] .art-more:not([hidden]){display:block!important}
+[data-screen="article"] .art-more a{padding:0;text-transform:none;letter-spacing:0}
+[data-screen="article"] .art-more a small{display:block;font-weight:400}

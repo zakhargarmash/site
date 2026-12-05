@@ -61,17 +61,17 @@ function renderArticle(post){
   for(const line of block.split('\n')){const m=line.match(/^#{2,3}\s+(.+)$/);if(m){flush();const id='part-'+(++n),t=m[1].trim(),h=el('h2',t);h.id=id;body.append(h);const li=el('li'),a=el('a',t);a.href='#'+id;li.append(a);ol.append(li)}else para.push(line)}
   flush()}
  toc.hidden=n<2;
- const words=String(post.body).split(/\s+/).filter(Boolean).length,min=Math.max(1,Math.round(words/180));$('#article-read').textContent=ARTL(`≈ ${min} мин чтения`,`≈ ${min} min read`);
+ const words=String(post.body).split(/\s+/).filter(Boolean).length,min=Math.max(1,Math.round(words/180));$('#article-read').textContent=ARTL(`≈ ${min} мин`,`≈ ${min} min`);{const n=$('.art-au-name');if(n)n.textContent=SITE_NAME;const pr=$('.art-proj');if(pr)pr.textContent=ARTL('Мои проекты','My projects')}
  const tg=$('#article-tags');tg.replaceChildren();const tags=String(post.tags||'').split(',').map(t=>t.trim()).filter(Boolean);for(const t of tags){const a=el('a','#'+t,'art-tag');a.href='/news?tag='+encodeURIComponent(t);tg.append(a)}tg.hidden=!tags.length;
- const views=$('#article-views'),showViews=k=>{views.textContent=ARTL(`${k} ${ruPlural(k,'просмотр','просмотра','просмотров')}`,`${k} ${k===1?'view':'views'}`);views.hidden=false};
+ const views=$('#article-views'),showViews=k=>{views.textContent=String(k)};
  if(typeof post.views==='number')showViews(post.views);
  if(!new URLSearchParams(location.search).has('preview'))api('/posts/'+post.id+'/view','POST',{}).then(r=>{if(currentArticle===post.id)showViews(r.views)}).catch(()=>{});
  const url=location.origin+'/news/'+post.id,enc=encodeURIComponent;
  const links={tg:`https://t.me/share/url?url=${enc(url)}&text=${enc(post.title)}`,vk:`https://vk.com/share.php?url=${enc(url)}&title=${enc(post.title)}`,x:`https://x.com/intent/post?url=${enc(url)}&text=${enc(post.title)}`};
- document.querySelectorAll('#article-share [data-net]').forEach(a=>a.href=links[a.dataset.net]);
- $('#article-copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast(ARTL('Ссылка скопирована','Link copied'))}catch{prompt(ARTL('Ссылка на запись','Link to the post'),url)}};
+ document.querySelectorAll('#article-share [data-net]').forEach(a=>{if(links[a.dataset.net])a.href=links[a.dataset.net]});
+ {const ig=$('#article-share [data-net=ig]');if(ig)ig.onclick=e=>{if(navigator.share&&matchMedia('(pointer:coarse)').matches){e.preventDefault();navigator.share({title:post.title,url}).catch(()=>{});return}navigator.clipboard?.writeText(url).then(()=>toast(ARTL('Ссылка скопирована — вставьте её в сообщение','Link copied — paste it into a message'))).catch(()=>{})}}
  const nav=$('#article-nav');nav.replaceChildren();
- postsList().then(list=>{if(currentArticle!==post.id)return;const i=list.findIndex(p=>p.id===post.id);if(i<0)return;const older=list[i+1],newer=list[i-1];
+ postsList().then(list=>{if(currentArticle!==post.id)return;{const more=$('#article-more');if(more){const box=more.querySelector('div');box.replaceChildren();for(const q of list.filter(q=>q.id!==post.id).slice(0,3)){const a=el('a','');a.href='/news/'+q.id;a.append(el('b',q.title),el('small',date(q.created_at)));box.append(a)}more.hidden=!box.children.length}}const i=list.findIndex(p=>p.id===post.id);if(i<0)return;const older=list[i+1],newer=list[i-1];
   if(older){const a=el('a','','art-prev');a.href='/news/'+older.id;a.append(el('small',ARTL('← Раньше','← Earlier')),el('b',older.title));nav.append(a)}
   if(newer){const a=el('a','','art-next');a.href='/news/'+newer.id;a.append(el('small',ARTL('Позже →','Later →')),el('b',newer.title));nav.append(a)}
   nav.hidden=!older&&!newer})}
