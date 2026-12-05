@@ -1685,3 +1685,11 @@ html body:not(.inner-page) .sidebar>.playing::before{width:7px;height:7px;margin
  html.snap .screen-one .pcard .pcard-open{margin-top:8px}
  html.snap body:not(.inner-page) .screen-one .profile-header{padding-top:12px;padding-bottom:12px}
 }
+/* последний экран + подвал = ровно окно. Высота подвала раньше бралась из его строк (30 px + 77,3 px), и после смены шрифтов
+   или дробного масштаба Windows набегали лишние пиксели: последнее движение колеса только дёргало страницу на них, без плавного перелёта.
+   Теперь подвал на листаемых страницах ровно 108 px, а последний экран — окно минус 108 px. */
+@media(min-width:1150px){
+ html.snap footer,html.app-snap footer{box-sizing:border-box;height:108px;overflow:hidden}
+ html.snap #screen-three{--h3:max(620px,calc(100svh - 108px));min-height:var(--h3)!important;height:var(--h3)!important}
+ html.app-snap .app-page.is-compact{--H2:max(480px,calc(100svh - 108px))}
+}
