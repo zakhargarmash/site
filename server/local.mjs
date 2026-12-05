@@ -19,7 +19,7 @@ const server=http.createServer(async(req,res)=>{
  if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(hostname)){res.writeHead(403);res.end('Invalid host');return}
  const url=new URL(req.url,`http://${hostname}`);let response;
  if(url.pathname.startsWith('/api/')){
-  const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>(url.pathname==='/api/admin/media'?750000:url.pathname==='/api/admin/settings'?128000:24000)){res.writeHead(413);res.end();return}chunks.push(chunk)}
+  const chunks=[];let size=0;for await(const chunk of req){size+=chunk.length;if(size>(url.pathname==='/api/admin/media'?750000:url.pathname==='/api/admin/settings'?128000:url.pathname.startsWith('/api/admin/posts')?64000:24000)){res.writeHead(413);res.end();return}chunks.push(chunk)}
   const headers=new Headers();for(const [k,v] of Object.entries(req.headers)){if(v)headers.set(k,Array.isArray(v)?v.join(','):v)}headers.delete('cf-connecting-ip');
   const request=new Request(url,{method:req.method,headers,body:['GET','HEAD'].includes(req.method)?undefined:Buffer.concat(chunks)});
   response=await handleApi(request,{...env,clientIP:req.socket.remoteAddress});

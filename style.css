@@ -1743,3 +1743,39 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 /* автор записи: фото и имя, ведут на профиль */
 .art-author{display:inline-flex;align-items:center;gap:8px;color:#c9b8a3;text-decoration:none;font-size:13px}.art-author:hover span{text-decoration:underline}
 .art-author img{width:32px;height:32px;border-radius:4px;object-fit:cover;border:1px solid var(--iz-acc,#c48a4a)}
+/* ===== Запись в «Вестях» (5 дек.): мета, теги, оглавление слева, «поделиться», подписка, соседние записи ===== */
+.art-meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 12px;font-size:13px;line-height:18px;color:#9a8f84}
+.art-meta span+span::before{content:"·";margin-right:14px;color:#5e554c}
+.art-tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.art-tag{font-size:13px;line-height:18px;padding:3px 10px;border:1px solid #4a3a2a;border-radius:999px;color:var(--iz-acc,#c48a4a);text-decoration:none}
+.art-tag:hover{background:#2a1e15}
+.article-body{white-space:normal}
+.article-body p{white-space:pre-line;margin:0 0 14px}
+.article-body h2{font-family:'Russo',Arial,sans-serif;font-size:20px;line-height:26px;color:#fff;margin:28px 0 10px;scroll-margin-top:90px;text-transform:none;letter-spacing:0}
+.art-share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:24px 0 0;padding-top:16px;border-top:1px solid #3a2f2b;font-size:13px}
+.art-share>span{color:#9a8f84;margin-right:4px}
+.art-sh{font:inherit;font-size:13px;line-height:18px;padding:6px 12px;border:1px solid #4a3a2a;border-radius:4px;background:#1d1613;color:#e9e1d6;text-decoration:none;cursor:pointer}
+.art-sh:hover{border-color:var(--iz-acc,#c48a4a);color:#fff}
+.art-sub{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 0;padding:14px 16px;background:#1f1612;border:1px solid #3a2f2b;border-radius:6px}
+.art-sub p{margin:0;font-size:14px;line-height:20px}
+.art-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
+.art-nav a{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid #3a2f2b;border-radius:6px;text-decoration:none;color:#e9e1d6}
+.art-nav a:hover{border-color:var(--iz-acc,#c48a4a)}
+.art-nav small{font-size:13px;color:#9a8f84}.art-nav b{font-size:14px;line-height:20px;font-weight:600}
+.art-nav .art-next{grid-column:2;text-align:right}
+.art-toc ol{list-style:none;margin:0;padding:8px 16px 12px;counter-reset:toc}
+.art-toc li{counter-increment:toc;margin:0}
+.art-toc a{display:block;padding:6px 0;font-size:14px;line-height:20px;color:#c9b8a3;text-decoration:none}
+.art-toc a::before{content:counter(toc)". ";color:#6f6358}
+.art-toc a:hover,.art-toc a.is-on{color:#fff}
+.news-tagbar{margin:0;padding:12px 16px;font-size:14px;border-bottom:1px solid #3a2f2b}
+@media(min-width:761px){
+ [data-screen="article"] .article-layout{grid-template-columns:240px minmax(0,1fr)}
+ [data-screen="article"] .art-side{order:-1}
+ [data-screen="article"] .art-toc{position:sticky;top:76px}
+}
+.art-toc{display:block!important}
+.art-toc>h2{display:block}
+html .article-body h2{background:none!important;padding:0!important;border:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;font-size:20px!important;line-height:26px!important;margin:28px 0 10px!important}
+.art-meta span:empty{display:none}
+@media(min-width:761px){[data-screen="article"] .art-side{position:sticky;top:76px;align-self:start}[data-screen="article"] .art-toc{position:static}}
