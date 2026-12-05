@@ -1698,3 +1698,38 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 @media(min-width:1150px){html.inner-zoom body.inner-page main{min-height:calc((100svh - 212px) / var(--zi,1))}html.app-snap body.inner-page main,html.app-snap.inner-zoom body.inner-page main{min-height:0}}
 /* телефон: подвал столбиком — «Где сыскать», иконки, © */
 @media(max-width:760px){footer .foot-top{flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:10px;padding:16px 0}footer .foot-top>*{margin:0!important}footer .foot-copy{width:auto}}
+/* ===== Главная: чеснок, подкова, пучок трав и ручка двери нажимаются (5 дек., решение автора) =====
+   Как шкаф, ружьё и лампа: под предметом подложка со стеной без него (sc-…-u), сверху сам предмет; нажатие — короткое движение.
+   Предметы вырезаны из всех трёх ночных фонов (night1–3), подложка и предмет берутся под тот фон, что сейчас на экране.
+   Подкова — как на фоне, из двух половинок (автор вернул старую 5 дек.). Чеснок и травы качаются от гвоздя, подкова дребезжит, рычаг ручки дважды дёргается вниз — заперто. */
+.sc-garlic,.sc-garlic-u{left:83.529cqw;top:14.435cqh;width:4.118cqw;height:19.247cqh}
+.sc-garlic-u{background-image:url(assets/sc-garlic-u1-4094aabf51.webp)}
+.sc-garlic{background-image:url(assets/sc-garlic1-3d9060e89c.webp);transform-origin:45.71% 1.09%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u2-5b43ad2548.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-garlic{background-image:url(assets/sc-garlic2-4a84388e8f.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u3-e0d267c69d.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-garlic{background-image:url(assets/sc-garlic3-67a8590819.webp)}
+.sc-shoe,.sc-shoe-u{left:88.353cqw;top:17.573cqh;width:5.529cqw;height:10.042cqh}
+.sc-shoe-u{background-image:url(assets/sc-shoe-u1-1dc30ebd30.webp)}
+.sc-shoe{background-image:url(assets/sc-shoe1-5f97688e44.webp);transform-origin:50.00% 12.50%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u2-aa06b354ac.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe{background-image:url(assets/sc-shoe2-ae8cb9bc15.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u3-dbe866dc05.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe{background-image:url(assets/sc-shoe3-6a9619cf6c.webp)}
+.sc-herbs,.sc-herbs-u{left:94cqw;top:14.226cqh;width:5.059cqw;height:20.084cqh}
+.sc-herbs-u{background-image:url(assets/sc-herbs-u1-80c8073730.webp)}
+.sc-herbs{background-image:url(assets/sc-herbs1-433b5f65b0.webp);transform-origin:53.49% 1.04%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-herbs-u{background-image:url(assets/sc-herbs-u2-92fc6c3cc2.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-herbs{background-image:url(assets/sc-herbs2-4857b75448.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-herbs-u{background-image:url(assets/sc-herbs-u3-55c8b2b0f2.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-herbs{background-image:url(assets/sc-herbs3-d546f3cfd5.webp)}
+.sc-handle,.sc-handle-u{left:85.412cqw;top:63.389cqh;width:2.588cqw;height:2.092cqh}
+.sc-handle-u{background-image:url(assets/sc-handle-u1-1a160e1c81.webp)}
+.sc-handle{background-image:url(assets/sc-handle1-9675b4fb0d.webp);transform-origin:15.91% 50.00%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-handle-u{background-image:url(assets/sc-handle-u2-6fc2eef1f6.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-handle{background-image:url(assets/sc-handle2-a7513feb4b.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-handle-u{background-image:url(assets/sc-handle-u3-4618b2159a.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-handle{background-image:url(assets/sc-handle3-d33d2b448f.webp)}
+.sc-garlic.is-push{animation:sc-swing 1.2s ease-in-out}
+.sc-herbs.is-push{animation:sc-swing-soft 1.5s ease-in-out}
+.sc-shoe.is-push{animation:sc-rattle .35s linear}
+.sc-handle.is-push{animation:sc-handle .55s}
+@keyframes sc-swing{0%{transform:rotate(0)}14%{transform:rotate(5deg)}34%{transform:rotate(-3.6deg)}54%{transform:rotate(2.2deg)}72%{transform:rotate(-1.1deg)}88%{transform:rotate(.4deg)}100%{transform:rotate(0)}}
+@keyframes sc-swing-soft{0%{transform:rotate(0)}16%{transform:rotate(-3.6deg)}38%{transform:rotate(2.6deg)}58%{transform:rotate(-1.6deg)}76%{transform:rotate(.8deg)}90%{transform:rotate(-.3deg)}100%{transform:rotate(0)}}
+@keyframes sc-rattle{0%{transform:rotate(0)}20%{transform:rotate(2deg)}40%{transform:rotate(-1.6deg)}60%{transform:rotate(1.1deg)}80%{transform:rotate(-.5deg)}100%{transform:rotate(0)}}
+@keyframes sc-handle{0%{transform:rotate(0);animation-timing-function:ease-in}16%{transform:rotate(18deg);animation-timing-function:ease-out}34%{transform:rotate(0);animation-timing-function:ease-in}54%{transform:rotate(14deg);animation-timing-function:ease-out}74%{transform:rotate(0)}100%{transform:rotate(0)}}
+/* все нажимаемые предметы сцены при наведении чуть светлеют; при «уменьшить движение» не двигаются */
+@media (hover:hover){.sc-hit:hover{filter:brightness(1.25)}}
+@media (prefers-reduced-motion:reduce){.sc-hit.is-push{animation:none}}

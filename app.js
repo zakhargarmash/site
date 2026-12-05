@@ -554,12 +554,12 @@ const KILKA_TREE={"start":["K","Давно здесь не было новых �
  dlg.querySelector('.vk-frame').addEventListener('click',vkStep);dlg.querySelector('.vk-line').addEventListener('click',vkStep);dlg.addEventListener('close',()=>{if(look)turn(0)});
  addEventListener('sitenav',()=>{if(dlg.open)close()});addEventListener('resize',()=>{if(dlg.open){const t=line.textContent;reserve();line.textContent=t}})})();
 
-// главная: нажатие на шкаф, ружьё и лампу — лёгкий толчок и обратно
+// главная: нажатие на шкаф, ружьё, лампу, чеснок, подкову, травы и ручку двери — короткое движение и обратно
 (()=>{const scene=document.querySelector('.scene');if(!scene)return;
  scene.querySelectorAll('.sc-hit').forEach(b=>b.addEventListener('click',()=>{b.classList.remove('is-push');void b.offsetWidth;b.classList.add('is-push');}));
  scene.addEventListener('animationend',e=>{if(e.animationName.startsWith('sc-'))e.target.classList.remove('is-push')})})();
 
-/* Корзина для фидбека: окно с формой, письмо уходит автору на почту (/api/feedback). Скрипт только открывает окно и отправляет форму — размеры и вид в CSS. */
+/* «Написать мне»: окно с формой, письмо уходит автору на почту (/api/feedback). Скрипт только открывает окно и отправляет форму — размеры и вид в CSS. */
 // «Написать мне»: значок письма в шапке и подвале открывает форму прямо на сайте (без скриптов остаётся обычная ссылка на почту)
 (()=>{const dlg=document.getElementById('fb-view');if(!dlg)return;let opener=null;
  const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',T=(ru,en)=>EN?en:ru;
