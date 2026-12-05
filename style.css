@@ -1702,21 +1702,21 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
    Как шкаф, ружьё и лампа: под предметом подложка со стеной без него (sc-…-u), сверху сам предмет; нажатие — короткое движение.
    Предметы вырезаны из всех трёх ночных фонов (night1–3), подложка и предмет берутся под тот фон, что сейчас на экране.
    Подкова — как на фоне, из двух половинок (автор вернул старую 5 дек.). Чеснок и травы качаются от гвоздя, подкова дребезжит, рычаг ручки дважды дёргается вниз — заперто. */
-.sc-garlic,.sc-garlic-u{left:83.529cqw;top:14.435cqh;width:4.118cqw;height:19.247cqh}
-.sc-garlic-u{background-image:url(assets/sc-garlic-u1-4094aabf51.webp)}
-.sc-garlic{background-image:url(assets/sc-garlic1-3d9060e89c.webp);transform-origin:45.71% 1.09%}
-.scene:has(.profile-image-bg[src*="night2"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u2-5b43ad2548.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-garlic{background-image:url(assets/sc-garlic2-4a84388e8f.webp)}
-.scene:has(.profile-image-bg[src*="night3"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u3-e0d267c69d.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-garlic{background-image:url(assets/sc-garlic3-67a8590819.webp)}
-.sc-shoe,.sc-shoe-u{left:88.353cqw;top:17.573cqh;width:5.529cqw;height:10.042cqh}
-.sc-shoe-u{background-image:url(assets/sc-shoe-u1-1dc30ebd30.webp)}
-.sc-shoe{background-image:url(assets/sc-shoe1-5f97688e44.webp);transform-origin:50.00% 12.50%}
-.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u2-aa06b354ac.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe{background-image:url(assets/sc-shoe2-ae8cb9bc15.webp)}
-.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u3-dbe866dc05.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe{background-image:url(assets/sc-shoe3-6a9619cf6c.webp)}
+.sc-garlic,.sc-garlic-u{left:83.529cqw;top:14.435cqh;width:3.647cqw;height:17.364cqh}
+.sc-garlic-u{background-image:url(assets/sc-garlic-u1-8a4b577095.webp)}
+.sc-garlic{background-image:url(assets/sc-garlic1-449cc447d3.webp);transform-origin:51.61% 1.20%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u2-2de16160c0.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-garlic{background-image:url(assets/sc-garlic2-94039f7d87.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-garlic-u{background-image:url(assets/sc-garlic-u3-b867f442f7.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-garlic{background-image:url(assets/sc-garlic3-258d1861f1.webp)}
+.sc-shoe,.sc-shoe-u{left:88.471cqw;top:18.201cqh;width:5.176cqw;height:9.414cqh}
+.sc-shoe-u{background-image:url(assets/sc-shoe-u1-92437d72ee.webp)}
+.sc-shoe{background-image:url(assets/sc-shoe1-703f9c7ffd.webp);transform-origin:51.14% 6.67%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u2-d9e832b70d.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-shoe{background-image:url(assets/sc-shoe2-8c06f386b6.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe-u{background-image:url(assets/sc-shoe-u3-54846015d4.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-shoe{background-image:url(assets/sc-shoe3-4444e71cf1.webp)}
 .sc-herbs,.sc-herbs-u{left:94cqw;top:14.226cqh;width:5.059cqw;height:20.084cqh}
-.sc-herbs-u{background-image:url(assets/sc-herbs-u1-80c8073730.webp)}
-.sc-herbs{background-image:url(assets/sc-herbs1-433b5f65b0.webp);transform-origin:53.49% 1.04%}
-.scene:has(.profile-image-bg[src*="night2"]) .sc-herbs-u{background-image:url(assets/sc-herbs-u2-92fc6c3cc2.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-herbs{background-image:url(assets/sc-herbs2-4857b75448.webp)}
-.scene:has(.profile-image-bg[src*="night3"]) .sc-herbs-u{background-image:url(assets/sc-herbs-u3-55c8b2b0f2.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-herbs{background-image:url(assets/sc-herbs3-d546f3cfd5.webp)}
+.sc-herbs-u{background-image:url(assets/sc-herbs-u1-34e8b59726.webp)}
+.sc-herbs{background-image:url(assets/sc-herbs1-2a50fdca39.webp);transform-origin:53.49% 1.04%}
+.scene:has(.profile-image-bg[src*="night2"]) .sc-herbs-u{background-image:url(assets/sc-herbs-u2-bcb36554b7.webp)}.scene:has(.profile-image-bg[src*="night2"]) .sc-herbs{background-image:url(assets/sc-herbs2-05c01c5949.webp)}
+.scene:has(.profile-image-bg[src*="night3"]) .sc-herbs-u{background-image:url(assets/sc-herbs-u3-466263604b.webp)}.scene:has(.profile-image-bg[src*="night3"]) .sc-herbs{background-image:url(assets/sc-herbs3-f24aca89de.webp)}
 .sc-handle,.sc-handle-u{left:85.412cqw;top:63.389cqh;width:2.588cqw;height:2.092cqh}
 .sc-handle-u{background-image:url(assets/sc-handle-u1-1a160e1c81.webp)}
 .sc-handle{background-image:url(assets/sc-handle1-9675b4fb0d.webp);transform-origin:15.91% 50.00%}
