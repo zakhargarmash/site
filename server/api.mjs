@@ -110,7 +110,7 @@ export async function handleApi(request,env){
   await query('INSERT INTO feedback(id,topic,email,message,lang,page,created_at) VALUES(?,?,?,?,?,?,?)',id,topic,email||null,message,en?'en':'ru',page,now()).run();
   if(env.FEEDBACK_MAIL?.send){
    try{
-    await env.FEEDBACK_MAIL.send({to:env.FEEDBACK_TO||'zakhargarmash.dev@gmail.com',from:{email:env.FEEDBACK_FROM||'feedback@zakhargarmash.com',name:'Корзина на сайте'},subject:`Фидбек: ${TOPICS[topic]}${email?' от '+email:''}`,
+    await env.FEEDBACK_MAIL.send({to:env.FEEDBACK_TO||'zakhargarmash.dev@gmail.com',from:{email:env.FEEDBACK_FROM||'feedback@zakhargarmash.com',name:'Сайт zakhargarmash.com'},subject:`Фидбек: ${TOPICS[topic]}${email?' от '+email:''}`,
      text:`Тема: ${TOPICS[topic]}\nПочта для ответа: ${email||'не оставили'}\nЯзык: ${en?'английский':'русский'}\nСтраница: ${page||'—'}\n\n${message}\n`});
     await query('UPDATE feedback SET mailed=1 WHERE id=?',id).run();
    }catch(e){console.error('feedback mail',e?.code,e?.message)} // письмо не ушло — записка всё равно в базе
