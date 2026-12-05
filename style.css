@@ -1730,3 +1730,5 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 @keyframes sc-swing-soft{0%{transform:rotate(0)}16%{transform:rotate(-3.6deg)}38%{transform:rotate(2.6deg)}58%{transform:rotate(-1.6deg)}76%{transform:rotate(.8deg)}90%{transform:rotate(-.3deg)}100%{transform:rotate(0)}}
 @keyframes sc-rattle{0%{transform:rotate(0)}20%{transform:rotate(2deg)}40%{transform:rotate(-1.6deg)}60%{transform:rotate(1.1deg)}80%{transform:rotate(-.5deg)}100%{transform:rotate(0)}}
 @keyframes sc-handle{0%{transform:rotate(0);animation-timing-function:ease-in}16%{transform:rotate(18deg);animation-timing-function:ease-out}34%{transform:rotate(0);animation-timing-function:ease-in}54%{transform:rotate(14deg);animation-timing-function:ease-out}74%{transform:rotate(0)}100%{transform:rotate(0)}}
+/* страницы приложений на компьютере: картинки 64 %, описание 36 % (5 дек., вариант Б с холста, решение автора); общая ширина прежняя */
+@media(min-width:1150px){html .sw-hero>.sw-media{flex:0 0 64%!important;max-width:none!important;width:auto!important}html .sw-hero>.sw-info{flex:1 1 0!important;min-width:0!important;width:auto!important}}
