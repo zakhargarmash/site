@@ -1793,3 +1793,85 @@ body.screen-blog [data-screen="article"]>.crumbs{background:#0f0906;padding:12px
 .art-side .art-sub{display:block;margin:0;background:none;border:0;border-radius:0}
 .art-side .art-sub p{margin:0 0 12px}
 .art-side .art-sub .release-btn{display:inline-flex}
+
+/* Запись (5 дек., вариант А): без полосы «Вести ›»; одна карточка слева на высоту окна — автор, данные записи, «Поделиться» значками, «Ещё вести», Телеграм-канал внизу */
+.art-back{display:inline-block;margin:0 0 8px;font-size:13px;line-height:18px;color:#bfae94;text-decoration:none}
+.art-back:hover{color:#fff}
+.art-card{display:flex;flex-direction:column;background:#120c09;border:1px solid #3a2f2b;border-radius:6px;padding:16px}
+.art-au{display:flex;gap:12px;align-items:center;text-decoration:none;color:#fff}
+.art-au img{width:56px;height:56px;flex:0 0 56px;border-radius:4px;border:1px solid #4a3a2a;object-fit:cover}
+.art-au b{display:block;font-size:16px;line-height:22px}
+.art-au small{display:block;font-size:13px;line-height:18px;color:#b9aea0}
+.art-proj{align-self:flex-start;margin:8px 0 0;font-size:14px;line-height:22px;color:var(--iz-acc,#d9a35f)}
+.art-sec{border-top:1px solid #2e2420;margin-top:16px;padding-top:16px}
+.art-card .art-cap{all:unset;display:block;margin:0 0 8px;font-size:13px;line-height:18px;color:#9a8f84}
+.art-card .art-meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13px;line-height:18px;color:#e9e1d6}
+.art-card .art-meta dt{color:#9a8f84}.art-card .art-meta dd{margin:0}
+.art-card .art-tags{gap:6px;margin:12px 0 0}
+.art-card .art-share{display:flex;gap:8px;margin:0;padding:0;border:0}
+.art-card .art-sh{width:40px;height:40px;padding:0;display:grid;place-items:center;border:1px solid #3a2f2b;background:#1d1613;color:#e9e1d6}
+.art-card .art-sh:hover{border-color:var(--iz-acc,#c48a4a);color:#fff}
+.art-more>div{display:flex;flex-direction:column;gap:10px}
+.art-more a{display:block;text-decoration:none;color:#e9e1d6}
+.art-more a b{display:block;font-size:14px;line-height:20px;font-weight:600}
+.art-more a small{font-size:13px;line-height:18px;color:#9a8f84}
+.art-more a:hover b{text-decoration:underline}
+.art-card .art-sub{display:block;margin-top:16px;padding:14px;background:#1b1310;border:1px solid #3a2f2b;border-radius:6px}
+.art-tgh{display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;line-height:20px}
+.art-tgh svg{color:#5ab3e8;flex:0 0 auto}
+.art-card .art-sub p{margin:8px 0 12px;font-size:13px;line-height:18px;color:#c9beb0}
+.art-card .art-sub .release-btn{display:flex;white-space:nowrap;padding:0 10px;font-size:13px}
+@media(min-width:761px){
+ [data-screen="article"] .art-side{position:sticky;top:76px;align-self:start;height:calc(100vh - 108px);display:flex;flex-direction:column}
+ [data-screen="article"] .art-card{flex:1;min-height:0;overflow:auto}
+ [data-screen="article"] .art-card .art-sub{margin-top:auto}
+ [data-screen="article"] .art-card .art-more+.art-sub,[data-screen="article"] .art-card .art-sec+.art-sub{margin-top:auto}
+}
+[data-screen="article"] .art-more:not([hidden]){display:block!important}
+[data-screen="article"] .art-more a{padding:0;text-transform:none;letter-spacing:0}
+[data-screen="article"] .art-more a small{display:block;font-weight:400}
+/* ===== Главная (5 дек.): отступы блока «Кто я» и карточек проектов + свежая весть от Виктора Корнеплода ===== */
+html.snap body:not(.inner-page) .screen-one .profile-header{padding:20px 24px!important;column-gap:24px!important}
+html body:not(.inner-page) .screen-one .avatar-slot{margin-left:0!important}
+html body:not(.inner-page) .bio p.cms-lines{margin-top:12px!important}
+html.snap .screen-one .pcard .pcard-text{padding:18px 20px!important;display:grid!important;grid-template-columns:36px 1fr;column-gap:12px;align-content:start;align-self:stretch!important}
+html.snap .screen-one .pcard .pcard-icon{display:block!important;width:36px!important;height:36px!important;border-radius:8px!important;grid-row:1;grid-column:1;align-self:center;margin:0!important}
+html.snap .screen-one .pcard h3{grid-row:1;grid-column:2;align-self:center;margin:0!important}
+html.snap .screen-one .pcard .pcard-desc,html.snap .screen-one .pcard .pcard-open{grid-column:1/-1}
+html.snap .screen-one .pcard .pcard-desc{margin-top:8px!important}
+html.snap .screen-one .pcard .pcard-open{margin-top:12px!important}
+/* свежая весть — нижний ярус блока «Кто я», во всю ширину под фото и описанием */
+html body:not(.inner-page) .profile-header{row-gap:16px}
+html body:not(.inner-page) .profile-header>.identity{grid-row:1/3}
+.home-news{grid-column:1/3;grid-row:2;min-width:0;display:flex;align-items:center;gap:14px;padding:10px 14px;background:rgba(28,20,15,.8);border:1px solid #3a2f2b;border-radius:10px;text-decoration:none;color:#e9e1d6}
+.home-news[hidden]{display:none!important}
+.home-news:hover{border-color:#5a3f26}
+.home-news:hover .hn-title{text-decoration:underline}
+.hn-av{position:relative;flex:0 0 44px;height:44px}
+.hn-av img{display:block;width:44px;height:44px;border-radius:50%;object-fit:cover;image-rendering:pixelated;border:1px solid #5a3f26}
+.hn-av i{position:absolute;right:-1px;top:-1px;width:11px;height:11px;border-radius:50%;background:#5ab3e8;border:2px solid #1c140f}
+.hn-mid{flex:1;min-width:0}
+.hn-mid small{display:block;font-size:13px;line-height:18px;color:#a8977f}
+.hn-mid small b{color:#d9c9b2;font-weight:600}
+.hn-title{display:block;font-family:Russo,Arial,sans-serif;font-weight:400;font-size:16px;line-height:22px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hn-text{display:block;font-size:14px;line-height:20px;color:#b9ab98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hn-go{flex:0 0 auto;margin-left:auto;font-size:14px;color:var(--iz-acc,#d9a35f);white-space:nowrap}
+@media(max-width:760px){
+ html body:not(.inner-page) .profile-header>.identity{grid-row:auto}
+ .home-news{grid-column:1/-1;grid-row:auto;padding:10px 12px;gap:12px}
+ .hn-go{display:none}
+}
+html.snap body:not(.inner-page) .screen-one .profile-header{padding:16px 24px!important;row-gap:12px}
+html.snap .screen-one .pcard .pcard-text{padding:16px 20px!important}
+.home-news{padding:8px 14px}
+html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
+.hn-mid small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:761px) and (max-height:800px){.hn-text{display:none}}
+@media(min-width:1450px) and (max-height:900px){html.snap body:not(.inner-page) .screen-one .profile-header{padding-top:12px!important;padding-bottom:12px!important;row-gap:8px}}
+@media(max-width:760px){
+ html body:not(.inner-page) .profile-header>.identity{order:2}
+ .home-news{order:1}
+ .hn-title{white-space:normal}
+ .hn-mid small{white-space:normal}
+ .hn-text{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
