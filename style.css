@@ -1734,3 +1734,5 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 @media(min-width:1150px){html .sw-hero>.sw-media{flex:0 0 64%!important;max-width:none!important;width:auto!important}html .sw-hero>.sw-info{flex:1 1 0!important;min-width:0!important;width:auto!important}}
 /* телефоны на странице приложения появляются сразу, как готова картинка, без проявления (проявление выглядело миганием) */
 .pd-ph video{transition:none!important}
+/* фон ролика — его же картинка (задаётся в cms.js), без серой заливки */
+.pd-ph video{background-color:transparent}
