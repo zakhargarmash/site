@@ -1779,3 +1779,12 @@ footer .foot-copy{margin-left:auto;font-size:13px;color:#8f98a0;white-space:nowr
 html .article-body h2{background:none!important;padding:0!important;border:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;font-size:20px!important;line-height:26px!important;margin:28px 0 10px!important}
 .art-meta span:empty{display:none}
 @media(min-width:761px){[data-screen="article"] .art-side{position:sticky;top:76px;align-self:start}[data-screen="article"] .art-toc{position:static}}
+/* «Вести»: карточка записи нажимается целиком (ссылка «Читать весть» растянута на карточку) */
+.blog-preview{position:relative;cursor:pointer}
+.blog-preview .post-open::after{content:"";position:absolute;inset:0}
+.blog-preview:hover h3{text-decoration:underline}
+/* запись: фон горницы, как у «Вестей»; Виктор нажимается там, где его не закрывает запись */
+body.screen-blog main,body.screen-blog [data-screen=article]{pointer-events:none}
+body.screen-blog [data-screen=article]>*{pointer-events:auto}
+body.screen-blog [data-screen="article"].page-screen{background:transparent}
+body.screen-blog [data-screen="article"]>.crumbs{background:#0f0906;padding:12px 16px;margin:0 0 16px}
