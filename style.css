@@ -1884,3 +1884,14 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
 .hn-title{font-family:inherit;font-weight:600;font-size:14px;line-height:20px;color:#d9c9b2}
 .hn-text{font-size:13px;line-height:18px;color:#8f8272}
 .hn-go{font-size:13px}
+/* весть в две строки (6 дек.): подпись сверху, название и начало текста через тире снизу; Виктор 32 px */
+.hn-av{flex:0 0 32px;height:32px}
+.hn-av img{width:32px;height:32px}
+.hn-av i{width:8px;height:8px}
+.hn-mid{display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline}
+.hn-mid small{flex:0 0 100%}
+.hn-title{flex:0 0 auto;max-width:100%}
+.hn-text{flex:1;min-width:0;line-height:20px}
+.hn-text::before{content:"— "}
+@media(min-width:761px) and (max-height:800px){.hn-text{display:block}}
+@media(max-width:760px){.hn-mid{display:block}.hn-text::before{content:none}}
