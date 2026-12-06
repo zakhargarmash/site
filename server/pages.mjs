@@ -129,7 +129,7 @@ export async function pageResponse(url,db,loadHtml,opts={}){
  if(meta.status===404)return new Response(null,{status:302,headers:{Location:(route.page==='post'?'/news':'/')+url.search}});
  let html=renderPage(await loadHtml(lang),meta,url.pathname);
  /* содержимое сайта сразу в странице: скрипт рисует его без лишнего запроса, и ничего не прыгает, пока оно грузится */
- try{const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub,lang);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
+ try{const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);html=injectContent(html,pub,lang);html=pickBackground(html,pub,url.pathname,meta.status);if(route.page==='app')html=injectApp(html,pub,route.slug,lang);try{const last='latestPost' in opts?opts.latestPost:await db.prepare("SELECT id,title,body,created_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 1").bind().first();html=injectNews(html,last,lang)}catch{}const data=JSON.stringify({lang,content:pub}).replace(/</g,'\\u003c');html=html.replace('<script src="i18n.js">','<script type="application/json" id="site-data">'+data+'</script><script src="i18n.js">')}catch{}
  return new Response(html,{status:meta.status,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
 
@@ -177,6 +177,16 @@ export function injectContent(html,c,lang='ru'){
 }
 
 // Страница приложения: название, описание и «Сказ» сразу в HTML
+// Свежая весть на главной — сразу в HTML: плашка видна с первого кадра и ничего не сдвигает, когда загрузится скрипт
+export function newsExcerpt(body){return String(body||'').split('\n').filter(l=>l.trim()&&!/^#{2,3}\s/.test(l))[0]||''}
+export function injectNews(html,post,lang='ru'){
+ if(!post||!post.id||!post.title)return html;
+ const d=new Date(post.created_at).toLocaleDateString(lang==='en'?'en-GB':'ru-RU',{day:'numeric',month:'short'});
+ return html.replace(/<a class="home-news" id="home-news" href="\/news" hidden>/,'<a class="home-news" id="home-news" href="/news/'+esc(post.id)+'">')
+  .replace(/(<span class="hn-date">)(<\/span>)/,'$1 · '+esc(d)+'$2')
+  .replace(/(<b class="hn-title">)(<\/b>)/,(m,a,b)=>a+esc(post.title)+b)
+  .replace(/(<span class="hn-text">)(<\/span>)/,(m,a,b)=>a+esc(newsExcerpt(post.body))+b);
+}
 export function injectApp(html,c,slug,lang){
  const p=(c&&c.projects||[]).find(x=>projectSlug(x.name)===slug);if(!p)return html;
  const t=(cls,v,tag)=>{html=html.replace(new RegExp('(<'+tag+' class="'+cls+'">)(</'+tag+'>)'),(m,a,b)=>a+esc(v)+b)};

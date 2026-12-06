@@ -55,7 +55,7 @@ let allPosts=[],lastPosts=null;
 addEventListener('sitenav',()=>{if(lastPosts&&location.pathname.replace(/\/+$/,'')==='/news')renderPosts(lastPosts)});
 const ARTL=(ru,en)=>typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?en:ru;
 async function postsList(){if(!allPosts.length){try{allPosts=(await api('/posts')).posts||[]}catch{}}return allPosts}
-async function renderHomeNews(){const box=$('#home-news');if(!box)return;const list=await postsList(),p=list[0];if(!p){box.hidden=true;return}
+async function renderHomeNews(){const box=$('#home-news');if(!box)return;const list=await postsList(),p=list[0];if(!p)return;
  box.href='/news/'+p.id;box.querySelector('.hn-title').textContent=p.title;box.querySelector('.hn-date').textContent=' · '+new Date(p.created_at).toLocaleDateString(ARTL('ru-RU','en-GB'),{day:'numeric',month:'short'});
  box.querySelector('.hn-text').textContent=String(p.body||'').split('\n').filter(l=>l.trim()&&!/^#{2,3}\s/.test(l))[0]||'';box.hidden=false}
 renderHomeNews();
