@@ -1900,3 +1900,8 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
 .sw-stage.is-live-demo{display:block;aspect-ratio:auto;height:auto;padding:0;background:#050302}
 .sw-stage.is-live-demo .st-player{width:100%;min-height:0;grid-template-columns:minmax(0,1fr) 220px}
 @media(max-width:760px){.sw-stage.is-live-demo .st-player{grid-template-columns:1fr}}
+
+/* видео геймплея в широком кадре игры и значок ▶ на его миниатюре */
+.sw-stage .sw-video{display:block;width:100%;height:100%;object-fit:contain;background:#000;image-rendering:pixelated}
+.sw-thumb.is-video{position:relative}
+.sw-thumb.is-video::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;text-shadow:0 1px 3px #000;pointer-events:none}
