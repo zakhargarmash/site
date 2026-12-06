@@ -30,7 +30,7 @@ const now=()=>new Date().toISOString();
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers}});
 class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
 function field(data,key,min,max){const value=data[key];if(typeof value!=='string'||value.trim().length<min||value.trim().length>max)throw new HttpError(400,`Проверьте поле «${key}» (${min}–${max} символов).`);return value.trim()}
-async function body(request){if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'Ожидается JSON.');const text=await request.text();const p=new URL(request.url).pathname;if(encoder.encode(text).length>(p==='/api/admin/media'?750000:p==='/api/admin/settings'||p==='/api/admin/preview'?128000:24000))throw new HttpError(413,'Слишком большой запрос.');try{const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error();return data}catch{throw new HttpError(400,'Некорректный запрос.')}}
+async function body(request){if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'Ожидается JSON.');const text=await request.text();const p=new URL(request.url).pathname;if(encoder.encode(text).length>(p==='/api/admin/media'?750000:p==='/api/admin/settings'||p==='/api/admin/preview'?128000:p.startsWith('/api/admin/posts')?64000:24000))throw new HttpError(413,'Слишком большой запрос.');try{const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error();return data}catch{throw new HttpError(400,'Некорректный запрос.')}}
 function sameOrigin(request){if(request.headers.get('origin')!==new URL(request.url).origin||request.headers.get('X-SPM-Request')!=='1')throw new HttpError(403,'Запрос должен быть отправлен с этого сайта.')}
 // Логово управляет сайтом с сервера по закрытому ключу (секрет LOGOVO_TOKEN). Ключ сравниваем по хешу.
 async function logovo(request,env){const header=request.headers.get('authorization')||'';if(!env.LOGOVO_TOKEN||env.LOGOVO_TOKEN.length<32||!header.startsWith('Bearer '))return false;return await digest(header.slice(7))===await digest(env.LOGOVO_TOKEN)}
@@ -51,8 +51,20 @@ export async function handleApi(request,env){
  const mediaMatch=path.match(/^\/api\/media\/([a-f0-9-]{36})$/);
  if(method==='GET'&&mediaMatch){const file=await query('SELECT mime,data FROM media WHERE id=?',mediaMatch[1]).first();if(!file)throw new HttpError(404,'Файл не найден.');return new Response(Uint8Array.from(atob(file.data),c=>c.charCodeAt(0)),{headers:{'Content-Type':file.mime,'Cache-Control':'public, max-age=31536000, immutable'}})}
  /* теги и просмотры записей — в отдельной таблице post_meta, создаётся при первом обращении */
- const ensureMeta=()=>query("CREATE TABLE IF NOT EXISTS post_meta(post_id TEXT PRIMARY KEY,tags TEXT NOT NULL DEFAULT '',views INTEGER NOT NULL DEFAULT 0)").run();
- const POST_COLS="p.id,p.title,p.body,p.created_at,p.updated_at,COALESCE(m.tags,'') AS tags,COALESCE(m.views,0) AS views";
+ const ensureMeta=async()=>{await query("CREATE TABLE IF NOT EXISTS post_meta(post_id TEXT PRIMARY KEY,tags TEXT NOT NULL DEFAULT '',views INTEGER NOT NULL DEFAULT 0)").run();
+  // английский перевод записи: заполняется автоматически через Claude API (секрет ANTHROPIC_API_KEY), src — отпечаток русского текста, чтобы не переводить одно и то же дважды
+  for(const col of ['title_en','body_en','tags_en','src'])try{await query(`ALTER TABLE post_meta ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`).run()}catch{}};
+ // Перевод записи на английский. Ошибка перевода не мешает сохранить запись — просто английской версии пока не будет
+ const translatePost=async(id,force=false)=>{const key=env.ANTHROPIC_API_KEY;if(!key)return 'no-key';
+  const p=await query("SELECT p.title,p.body,COALESCE(m.tags,'') AS tags,COALESCE(m.src,'') AS src FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.id=?",id).first();if(!p)return 'missing';
+  const src=[...new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(p.title+'\n'+p.tags+'\n'+p.body)))].slice(0,8).map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(!force&&src===p.src)return 'same';
+  const prompt='Translate this Russian blog post into natural, idiomatic English for an English-speaking reader. It is the personal blog of a solo indie developer: keep his informal, ironic, sometimes crude voice; do not soften, censor or add anything. Keep the markup exactly: lines starting with "## " stay headings, keep lists, **bold** and links. Keep names of apps and games as they are. Translate the tags too (short, lowercase, comma-separated). Reply with JSON only: {"title":"…","body":"…","tags":"…"}\n\nTITLE: '+p.title+'\nTAGS: '+p.tags+'\nBODY:\n'+p.body;
+  let out;try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:env.TRANSLATE_MODEL||'claude-sonnet-5-5',max_tokens:16000,messages:[{role:'user',content:prompt}]})});
+   if(!r.ok)return 'api-'+r.status;const j=await r.json();const t=(j.content||[]).map(c=>c.text||'').join('');out=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{return 'error'}
+  if(!out||typeof out.title!=='string'||typeof out.body!=='string')return 'error';
+  await query("INSERT INTO post_meta(post_id,title_en,body_en,tags_en,src) VALUES(?,?,?,?,?) ON CONFLICT(post_id) DO UPDATE SET title_en=excluded.title_en,body_en=excluded.body_en,tags_en=excluded.tags_en,src=excluded.src",id,out.title.slice(0,200),out.body.slice(0,40000),cleanTags(String(out.tags||'')),src).run();return 'ok'};
+ const POST_COLS="p.id,p.title,p.body,p.created_at,p.updated_at,COALESCE(m.tags,'') AS tags,COALESCE(m.views,0) AS views,COALESCE(m.title_en,'') AS title_en,COALESCE(m.body_en,'') AS body_en,COALESCE(m.tags_en,'') AS tags_en";
  if(method==='GET'&&path==='/api/posts'){await ensureMeta();return json({posts:(await query(`SELECT ${POST_COLS} FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 100`).all()).results})}
  const viewMatch=path.match(/^\/api\/posts\/([a-f0-9-]{36})\/view$/);
  if(method==='POST'&&viewMatch){await ensureMeta();const id=viewMatch[1];if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",id).first())throw new HttpError(404,'Запись не найдена.');
@@ -146,13 +158,16 @@ export async function handleApi(request,env){
  const saveTags=async(id,v)=>{await ensureMeta();await query("INSERT INTO post_meta(post_id,tags) VALUES(?,?) ON CONFLICT(post_id) DO UPDATE SET tags=excluded.tags",id,cleanTags(v)).run()};
  if(method==='POST'&&path==='/api/admin/posts'){
   const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,20000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
-  const id=crypto.randomUUID(),stamp=now();await query('INSERT INTO posts(id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',id,title,text,status,stamp,stamp).run();await saveTags(id,data.tags);return json({ok:true,id},201);
+  const id=crypto.randomUUID(),stamp=now();await query('INSERT INTO posts(id,title,body,status,created_at,updated_at) VALUES(?,?,?,?,?,?)',id,title,text,status,stamp,stamp).run();await saveTags(id,data.tags);const translated=await translatePost(id);return json({ok:true,id,translated},201);
  }
  const postMatch=path.match(/^\/api\/admin\/posts\/([a-f0-9-]{36})$/);
  if(postMatch&&method==='PATCH'){
   const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,20000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
   if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
-  await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();await saveTags(postMatch[1],data.tags);return json({ok:true});
+  await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();await saveTags(postMatch[1],data.tags);const translated=await translatePost(postMatch[1]);return json({ok:true,translated});
+ }
+ const trMatch=path.match(/^\/api\/admin\/posts\/([a-f0-9-]{36})\/translate$/);
+ if(trMatch&&method==='POST'){await ensureMeta();return json({translated:await translatePost(trMatch[1],true)});
  }
  const commentMatch=path.match(/^\/api\/admin\/comments\/([a-f0-9-]{36})$/);
  if(commentMatch&&method==='PATCH'){
