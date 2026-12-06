@@ -1896,3 +1896,7 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
 @media(min-width:761px) and (max-height:800px){.hn-text{display:block}}
 @media(max-width:760px){.hn-mid{display:block}.hn-text::before{content:none}}
 @media(max-width:400px){body:not(.inner-page) .bio h1{font-size:24px;line-height:28px;overflow-wrap:normal}}
+/* «Заперто» в Проектах: вместо скриншотов в кадре живое окно демо (то же, что в тизере на главной) */
+.sw-stage.is-live-demo{display:block;aspect-ratio:auto;height:auto;padding:0;background:#050302}
+.sw-stage.is-live-demo .st-player{width:100%;min-height:0;grid-template-columns:minmax(0,1fr) 220px}
+@media(max-width:760px){.sw-stage.is-live-demo .st-player{grid-template-columns:1fr}}
