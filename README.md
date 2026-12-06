@@ -1,4 +1,16 @@
-# Запуск SHITPOSTMACHINE
+# zakhargarmash.com
+
+Personal site of [Zakhar Garmash](https://github.com/zakhargarmash), indie games/apps developer — live at **https://zakhargarmash.com**.
+
+A Steam-profile-style page with my apps and games, a news feed, a comment wall and visitor achievements, plus a small admin panel to edit everything.
+
+**Stack:** vanilla JS/HTML/CSS · Cloudflare Workers + D1 (SQLite) · auto-deploy from `main` · Node 24 for local runs and tests (`node --test server/`).
+
+Secrets (admin setup key, rate-limit salt, wall password, feedback recipient) live only in Cloudflare settings, never in this repo.
+
+---
+
+## Заметки (рус.)
 
 Дизайн: references/ui-kit.png и references/profile.png. Навигация: Профиль → Проекты → Вести (в английской версии: Profile → Apps → News); рисунки публикуются в «Вестях». Страницы поддержки нет — написать можно на почту. Отдельных страниц приложений нет. Разделы проектов и блога перенесены из принятых приблизительных макетов; адрес записи — #post/ID. Логотип LOVE предоставлен автором; оригиналы сохранены в references/. В шапке — версии 40/80 px (WebP без потерь, 712/2192 байт), для вкладки — отдельные PNG/ICO. Большой исходник при открытии страницы не загружается.
 
@@ -27,9 +39,9 @@
 
 ## Cloudflare — выкладка
 
-Сайт живёт на https://zakhar.garmash.workers.dev (Workers + D1). После слияния в `main` Cloudflare сам собирает и выкладывает новую версию за пару минут. Если сайт не обновился — смотри Cloudflare → Workers → zakhar → Deployments: там текст ошибки.
+Сайт живёт на https://zakhargarmash.com (и https://zakhar.garmash.workers.dev) (Workers + D1). После слияния в `main` Cloudflare сам собирает и выкладывает новую версию за пару минут. Если сайт не обновился — смотри Cloudflare → Workers → zakhar → Deployments: там текст ошибки.
 
-Первичная настройка (уже сделана, повторять не нужно): `npx wrangler d1 create`, `node cloudflare/prepare.mjs DATABASE_ID`, `npx wrangler d1 migrations apply DB --remote`, секреты `SETUP_KEY` и `RATE_SECRET`, `npx wrangler deploy`. Базу заново не создавать.
+Первичная настройка (уже сделана, повторять не нужно): `npx wrangler d1 create`, `node cloudflare/prepare.mjs DATABASE_ID`, `npx wrangler d1 migrations apply DB --remote`, секреты `SETUP_KEY`, `RATE_SECRET`, `WALL_PASSWORD` (слова через запятую) и `FEEDBACK_TO`, `npx wrangler deploy`. Базу заново не создавать.
 
 ### Правила, чтобы выкладка не ломалась
 

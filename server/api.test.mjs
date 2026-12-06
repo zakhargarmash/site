@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {openDatabase} from './database.mjs';
 import {handleApi} from './api.mjs';
 const origin='http://localhost:4173';
-function fixture(){const DB=openDatabase(':memory:');let session='';const env={DB,ALLOW_LOCAL_SETUP:true,clientIP:'test'};return {DB,env,async call(path,method='GET',data,options={}){const headers={};if(method!=='GET')Object.assign(headers,{'Content-Type':'application/json','Origin':origin,'X-SPM-Request':'1'});if(session&&!options.anonymous)headers.Cookie=session;Object.assign(headers,options.headers);const response=await handleApi(new Request(origin+'/api'+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data)}),env);if(response.headers.get('set-cookie'))session=response.headers.get('set-cookie').split(';')[0];return {status:response.status,data:await response.json(),cookie:response.headers.get('set-cookie')}}}}
+function fixture(){const DB=openDatabase(':memory:');let session='';const env={DB,ALLOW_LOCAL_SETUP:true,WALL_PASSWORD:'тестслово,testword',clientIP:'test'};return {DB,env,async call(path,method='GET',data,options={}){const headers={};if(method!=='GET')Object.assign(headers,{'Content-Type':'application/json','Origin':origin,'X-SPM-Request':'1'});if(session&&!options.anonymous)headers.Cookie=session;Object.assign(headers,options.headers);const response=await handleApi(new Request(origin+'/api'+path,{method,headers,body:data===undefined?undefined:JSON.stringify(data)}),env);if(response.headers.get('set-cookie'))session=response.headers.get('set-cookie').split(';')[0];return {status:response.status,data:await response.json(),cookie:response.headers.get('set-cookie')}}}}
 const account={name:'test-owner',password:'temporary-test-password-123'};
 test('setup, authentication, publication lifecycle, moderation and logout',async()=>{
  const f=fixture();try{
@@ -21,7 +21,7 @@ test('setup, authentication, publication lifecycle, moderation and logout',async
  assert.equal((await f.call('/posts')).data.posts[0].title,'Published');
  assert.equal((await f.call('/admin/content','GET',undefined,{anonymous:true})).status,401);
  assert.equal((await f.call('/admin/posts/'+created.data.id,'PATCH',{title:'hijack',body:'x',status:'published'},{anonymous:true})).status,401);
- assert.equal((await f.call('/comments','POST',{name:"O'Connor",body:'A real visitor comment',password:'Килька'})).status,201);
+ assert.equal((await f.call('/comments','POST',{name:"O'Connor",body:'A real visitor comment',password:'Тестслово'})).status,201);
  assert.equal((await f.call('/comments')).data.comments.filter(c=>!String(c.id).startsWith('seed-')).length,0);
  const pending=(await f.call('/admin/content')).data.comments[0];assert.equal(pending.status,'pending');
  assert.equal((await f.call('/admin/comments/'+pending.id,'PATCH',{status:'approved'})).status,200);
@@ -39,10 +39,10 @@ test('cross-origin requests, limits, validation and public setup lock',async()=>
  assert.equal((await f.call('/comments','POST',{body:'x'.repeat(2001)})).status,400);
  assert.equal((await f.call('/comments','POST',{body:'No password'})).status,403);
  assert.equal((await f.call('/wall-key','POST',{password:'щука'})).status,403);
- assert.equal((await f.call('/wall-key','POST',{password:' КИЛЬКА '})).status,200);
- assert.equal((await f.call('/comments','POST',{body:'My one word',password:'килька'})).status,201);
- assert.equal((await f.call('/comments','POST',{body:'Second word',password:'килька'})).status,409);
- assert.equal((await f.call('/wall-key','POST',{password:'килька'})).status,409);
+ assert.equal((await f.call('/wall-key','POST',{password:' ТЕСТСЛОВО '})).status,200);
+ assert.equal((await f.call('/comments','POST',{body:'My one word',password:'тестслово'})).status,201);
+ assert.equal((await f.call('/comments','POST',{body:'Second word',password:'тестслово'})).status,409);
+ assert.equal((await f.call('/wall-key','POST',{password:'тестслово'})).status,409);
  f.env.ALLOW_LOCAL_SETUP=false;assert.equal((await f.call('/setup','POST',account)).status,403);
  f.env.SETUP_KEY='test-only-key';assert.equal((await f.call('/setup','POST',{...account,setupKey:'wrong'})).status,403);
  assert.equal((await f.call('/setup','POST',{...account,setupKey:'test-only-key'})).status,201);

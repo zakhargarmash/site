@@ -94,7 +94,7 @@ export async function handleApi(request,env){
   return json({ok:true},200,{'Set-Cookie':sessionCookie(request,'',0)});
  }
  // Кривотолки заперты: пароль знает тот, кто видел лицо Кильки. Один кривотолк на человека — навсегда.
- const wallPass=p=>{const n=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е');const v=n(p);return !!v&&(v===n(env.WALL_PASSWORD||'килька')||v==='kilka')};
+ const wallPass=p=>{const n=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е');const v=n(p);return !!v&&String(env.WALL_PASSWORD||'').split(',').map(n).filter(Boolean).includes(v)}; // слова-пароли — в секрете WALL_PASSWORD через запятую; без секрета стена закрыта
  const wallUsed=async()=>!!await query('SELECT key FROM rate_limits WHERE key=? AND expires_at>?',`wall-once:${clientKey}`,Date.now()).first();
  if(method==='POST'&&path==='/api/wall-key'){
   const data=await body(request);await limit(db,`wall-try:${clientKey}`,12,600);
@@ -126,9 +126,9 @@ export async function handleApi(request,env){
   await query('CREATE TABLE IF NOT EXISTS feedback(id TEXT PRIMARY KEY,topic TEXT NOT NULL,email TEXT,message TEXT NOT NULL,lang TEXT,page TEXT,created_at TEXT NOT NULL,mailed INTEGER NOT NULL DEFAULT 0)').run();
   const id=crypto.randomUUID();
   await query('INSERT INTO feedback(id,topic,email,message,lang,page,created_at) VALUES(?,?,?,?,?,?,?)',id,topic,email||null,message,en?'en':'ru',page,now()).run();
-  if(env.FEEDBACK_MAIL?.send){
+  if(env.FEEDBACK_MAIL?.send&&env.FEEDBACK_TO){ // адрес получателя — только в секрете FEEDBACK_TO
    try{
-    await env.FEEDBACK_MAIL.send({to:env.FEEDBACK_TO||'zakhargarmash.dev@gmail.com',from:{email:env.FEEDBACK_FROM||'feedback@zakhargarmash.com',name:'Сайт zakhargarmash.com'},subject:`Фидбек: ${TOPICS[topic]}${email?' от '+email:''}`,
+    await env.FEEDBACK_MAIL.send({to:env.FEEDBACK_TO,from:{email:env.FEEDBACK_FROM||'feedback@zakhargarmash.com',name:'Сайт zakhargarmash.com'},subject:`Фидбек: ${TOPICS[topic]}${email?' от '+email:''}`,
      text:`Тема: ${TOPICS[topic]}\nПочта для ответа: ${email||'не оставили'}\nЯзык: ${en?'английский':'русский'}\nСтраница: ${page||'—'}\n\n${message}\n`});
     await query('UPDATE feedback SET mailed=1 WHERE id=?',id).run();
    }catch(e){console.error('feedback mail',e?.code,e?.message)} // письмо не ушло — записка всё равно в базе
