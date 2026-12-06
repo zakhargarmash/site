@@ -1905,3 +1905,8 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
 .sw-stage .sw-video{display:block;width:100%;height:100%;object-fit:contain;background:#000;image-rendering:pixelated}
 .sw-thumb.is-video{position:relative}
 .sw-thumb.is-video::after{content:"▶";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:16px;text-shadow:0 1px 3px #000;pointer-events:none}
+/* страницы игр в два экрана: живое демо занимает всю высоту кадра, миниатюры — одной строкой */
+.app-page.is-compact .sw-stage.is-live-demo{height:100%;display:flex;align-items:stretch}
+.app-page.is-compact .sw-stage.is-live-demo .st-player{height:100%;align-items:center}
+.app-page.is-compact.is-game .sw-thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.app-page.is-compact.is-game .sw-thumbs[hidden]{display:none}
