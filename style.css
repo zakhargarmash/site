@@ -1895,26 +1895,4 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
 .hn-text::before{content:"— "}
 @media(min-width:761px) and (max-height:800px){.hn-text{display:block}}
 @media(max-width:760px){.hn-mid{display:block}.hn-text::before{content:none}}
-
-/* ===== Рама-наличник вокруг фото (6 дек.): спрайт 78×96 на сетке, масштаб --av-s (2 или 3) — целый, чтобы пиксели были чёткими ===== */
-body:not(.inner-page) .profile-header{--av-s:2}
-@media(min-width:1500px) and (min-height:1000px){body:not(.inner-page) .profile-header{--av-s:3}}
-html body:not(.inner-page) .profile-header .avatar-slot,html.snap body:not(.inner-page) .screen-one .profile-header .avatar-slot{width:calc(78px * var(--av-s));height:calc(96px * var(--av-s));margin:calc(-10px * var(--av-s)) 0 0;box-shadow:none;background:none;border:0;isolation:isolate}
-.avatar-slot .avatar{position:absolute;left:calc(13px * var(--av-s));top:calc(28px * var(--av-s));width:calc(52px * var(--av-s))!important;height:calc(52px * var(--av-s))!important;border:0;outline:0;box-shadow:none}
-.avatar-slot::after{content:"";position:absolute;left:calc(13px * var(--av-s));top:calc(28px * var(--av-s));width:calc(52px * var(--av-s));height:calc(52px * var(--av-s));box-shadow:inset 0 0 8px rgba(0,0,0,.7);pointer-events:none}
-.av-frame{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));z-index:1}
-.av-plaque{position:absolute;z-index:2;left:calc(7px * var(--av-s));top:calc(81px * var(--av-s));width:calc(64px * var(--av-s));height:calc(8px * var(--av-s));display:grid;place-items:center;font:700 12px/1 Georgia,"Times New Roman",serif;color:#2b1a09;letter-spacing:.02em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,240,200,.35);pointer-events:none}
-@media(min-width:1500px) and (min-height:1000px){.av-plaque{font-size:16px}}
-@media(min-width:761px){
- html body:not(.inner-page) .profile-header{grid-template-columns:calc(78px * var(--av-s)) minmax(0,1fr) var(--profile-side)!important}
- html.snap .screen-one{container-type:inline-size}
-}
-@container one (max-width:900px){html body:not(.inner-page) .profile-header{grid-template-columns:calc(78px * var(--av-s)) minmax(0,1fr) 230px!important}}
-@media(max-width:760px){
- html body:not(.inner-page) .profile-header{grid-template-columns:minmax(0,1fr)!important}
- html body:not(.inner-page) .profile-header>.avatar-slot{grid-column:1/-1;justify-self:center;margin:0}
- html body:not(.inner-page) .profile-header>.bio{grid-column:1/-1;text-align:center}
- html body:not(.inner-page) .profile-header .name-line{justify-content:center}
-}
-html.snap body:not(.inner-page) .screen-one .profile-header{padding-bottom:8px!important;row-gap:8px!important}
-html.snap #profile-projects .project-grid{grid-auto-rows:minmax(180px,1fr)}
+@media(max-width:400px){body:not(.inner-page) .bio h1{font-size:24px;line-height:28px;overflow-wrap:normal}}
