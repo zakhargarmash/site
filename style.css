@@ -1943,3 +1943,14 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
  /* телефон короче: без «Ныне забавляется», юродивых и грамот; на страницах проектов без «Что люди бают» */
  body:not(.inner-page) .layout>aside,.ach-drop,#visit-ach,.app-page .sw-row-reviews,.app-page .sw-reviews-box{display:none!important}
 }
+/* 8 декабря. Кривотолки по содержимому: панель не тянется на весь экран, форма в одну строку на широкой колонке */
+.screen-three>.comments-panel{align-self:start}
+@container (min-width:640px){
+ .comments-panel .wall-fields{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:start}
+ .comments-panel .wall-fields>label{grid-area:1/1/2/4}
+ .comments-panel .wall-fields #name{grid-area:2/1;max-width:none;height:44px;box-sizing:border-box}
+ .comments-panel .wall-fields #message{grid-area:2/2;min-height:44px;height:44px;box-sizing:border-box}
+ .comments-panel .wall-fields .form-bottom{display:contents}
+ .comments-panel .wall-fields .form-bottom small{grid-area:3/2;justify-self:start}
+ .comments-panel .wall-fields .form-bottom button{grid-area:2/3;min-height:44px;margin:0}
+}
