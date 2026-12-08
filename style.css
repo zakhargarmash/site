@@ -1910,3 +1910,62 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
 .app-page.is-compact .sw-stage.is-live-demo .st-player{height:100%;align-items:center}
 .app-page.is-compact.is-game .sw-thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .app-page.is-compact.is-game .sw-thumbs[hidden]{display:none}
+
+/* 8 декабря. Главная без экрана «Заперто»: игра закреплена в «Проектах», грамоты — в «Вестях», кривотолки уже */
+#kilka-demo{display:none!important}
+.h2-link{color:inherit;text-decoration:none}.h2-link:hover,.h2-link:focus-visible{text-decoration:underline;text-underline-offset:4px;color:#fff}
+/* кривотолки во всю ширину колонки (62% окна, между шкафом и дверью) — без грамот справа */
+.screen-three{grid-template-columns:minmax(0,1fr)}
+/* «Проекты»: «Заперто» первым, крупнее, с обложкой и призывом сыграть на сайте; вся карточка — одна цель */
+.catalog-item.is-pinned{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:16px;border-color:var(--iz-line)}
+.catalog-item.is-pinned:hover,.catalog-item.is-pinned:focus-visible{border-color:var(--iz-acc)}
+.catalog-item.is-pinned .catalog-icon{width:100%;height:auto;aspect-ratio:300/140;background:none;display:block}
+.catalog-item.is-pinned .catalog-icon img{width:100%;height:100%;display:block;image-rendering:pixelated}
+.catalog-item.is-pinned>div{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:0 4px}
+.catalog-item.is-pinned>div>h2,.catalog-item.is-pinned>div>p{flex-basis:100%}
+.pin-label{flex-basis:100%;font-size:13px;line-height:18px;color:var(--iz-acc);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.pin-play{flex-basis:100%;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:0 20px;background:linear-gradient(110deg,var(--iz-b1),var(--iz-b2));color:#fff;font:600 14px/20px Russo,Arial,sans-serif}
+.catalog-item.is-pinned:hover .pin-play,.catalog-item.is-pinned:focus-visible .pin-play{filter:brightness(1.15)}
+@media(max-width:760px){.catalog-item.is-pinned{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}}
+/* «Вести»: грамоты свёрнуты в плашку справа от заголовка, раскрываются списком */
+[data-screen="blog"]{position:relative}
+.ach-drop{position:absolute;top:12px;right:16px;z-index:5}
+.ach-drop>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;background:var(--iz-c1);border:1px solid var(--iz-line);cursor:pointer;color:var(--iz-txt);font-size:13px;line-height:18px}
+.ach-drop>summary::-webkit-details-marker{display:none}
+.ach-drop>summary:hover,.ach-drop>summary:focus-visible,.ach-drop[open]>summary{border-color:var(--iz-acc)}
+.ach-drop-t{font:16px/22px Russo,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff}
+.ach-mini{display:flex;gap:4px}.ach-mini i{display:block;width:20px;height:20px;opacity:.55}.ach-mini i.is-got{opacity:1}.ach-mini svg{width:20px;height:20px;display:block}
+.ach-drop>summary b{font-weight:400;color:#fff}
+.ach-chev{color:var(--iz-acc);transition:transform .15s}.ach-drop[open] .ach-chev{transform:rotate(180deg)}
+.ach-pop{position:absolute;right:0;top:calc(100% + 4px);width:300px;padding:12px 16px 16px;background:var(--iz-solid);border:1px solid var(--iz-line);box-shadow:0 12px 32px #000b}
+.ach-pop .ach-list{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+@media(max-width:760px){
+ /* телефон короче: без «Ныне забавляется», юродивых и грамот; на страницах проектов без «Что люди бают» */
+ body:not(.inner-page) .layout>aside,.ach-drop,#visit-ach,.app-page .sw-row-reviews,.app-page .sw-reviews-box{display:none!important}
+}
+/* 8 декабря. Кривотолки по содержимому: панель не тянется на весь экран, форма в одну строку на широкой колонке */
+.screen-three>.comments-panel{align-self:start}
+@container (min-width:640px){
+ .comments-panel .wall-fields{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:start}
+ .comments-panel .wall-fields>label{grid-area:1/1/2/4}
+ .comments-panel .wall-fields #name{grid-area:2/1;max-width:none;height:44px;box-sizing:border-box}
+ .comments-panel .wall-fields #message{grid-area:2/2;min-height:44px;height:44px;box-sizing:border-box}
+ .comments-panel .wall-fields .form-bottom{display:contents}
+ .comments-panel .wall-fields .form-bottom small{grid-area:3/2;justify-self:start}
+ .comments-panel .wall-fields .form-bottom button{grid-area:2/3;min-height:44px;margin:0}
+}
+
+/* 8 декабря. Над кривотолками: «Недавняя возня» (2 вести) и «Рисую между делом» (2 рисунка) в одну полосу; кривотолки — в самом низу */
+#screen-three{row-gap:16px;align-content:start!important;grid-template-rows:none!important}
+.recent-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:stretch}
+.recent-row>.panel{margin:0;min-width:0}
+.recent-row>.panel[hidden]{display:none}
+.recent-row-item{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:8px 0;border-top:1px solid var(--iz-line);color:var(--iz-txt);text-decoration:none;justify-content:center}
+.recent-row-item:first-child{border-top:0}
+.recent-row-item b{font-size:14px;line-height:22px;font-weight:700}
+.recent-row-item small{font-size:13px;line-height:18px;opacity:.7}
+.recent-row-item:hover b,.recent-row-item:focus-visible b{color:var(--iz-acc)}
+#art-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.art-fig{margin:0}.art-fig img{display:block;width:100%;height:112px;object-fit:cover;image-rendering:pixelated;border:1px solid var(--iz-line)}
+.art-fig figcaption{font-size:13px;line-height:18px;margin-top:4px;opacity:.7}
+@media(max-width:760px){.recent-panel,.art-panel{display:none!important}}
