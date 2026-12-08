@@ -7,3 +7,12 @@
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+/app.js
+  Cache-Control: public, max-age=60, stale-while-revalidate=604800
+/cms.js
+  Cache-Control: public, max-age=60, stale-while-revalidate=604800
+/i18n.js
+  Cache-Control: public, max-age=60, stale-while-revalidate=604800
+/style.css
+  Cache-Control: public, max-age=60, stale-while-revalidate=604800

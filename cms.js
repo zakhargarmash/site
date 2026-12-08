@@ -149,7 +149,6 @@ matchMedia('(max-width:760px)').addEventListener('change',()=>window.__arrangeSh
 /* Заранее подгружаем то, что понадобится при переходе: обложки роликов приложений (лёгкие, ~180 КБ) — когда страница уже загрузилась и простаивает,
    фон «Проектов» — когда человек навёл или нажал на ссылку туда. Тогда при переходе не видно пустых телефонов и чёрного фона */
 (()=>{const warm=src=>{const i=new Image();i.src=src};
- addEventListener('load',()=>(window.requestIdleCallback||setTimeout)(()=>{for(const d of Object.values(typeof APP_DEMOS==='object'?APP_DEMOS:{}))for(const [,poster] of d.v||[])warm(poster)},{timeout:4000}));
  let bg=false;const intent=e=>{if(bg)return;const a=e.target.closest?.('a[href^="/projects"],.catalog-item,.pcard');if(!a)return;bg=true;warm('assets/izba-rukoblud-365533f5e7.webp')};
  document.addEventListener('pointerover',intent,{passive:true});document.addEventListener('touchstart',intent,{passive:true});document.addEventListener('focusin',intent)})();
 /* Переход на страницу проекта без мигания и задержки (5 дек.): раньше фон комнаты и скриншоты начинали грузиться только
@@ -162,4 +161,4 @@ matchMedia('(max-width:760px)').addEventListener('change',()=>window.__arrangeSh
  const intent=e=>{const card=e.target.closest?.('[data-proj]');if(card){pre(ROOM);const p=bySlug(card.dataset.proj);if(p)imgs(p).forEach(pre);return}const a=e.target.closest?.('a[href]');if(!a)return;const m=new URL(a.href,location.href).pathname.match(/^\/projects(?:\/([a-z0-9-]+))?\/?$/);if(!m)return;pre(ROOM);const p=m[1]&&bySlug(m[1]);if(p)imgs(p).forEach(pre)};
  document.addEventListener('pointerover',intent,{passive:true});document.addEventListener('focusin',intent);document.addEventListener('touchstart',intent,{passive:true});
  const idle=window.requestIdleCallback||(f=>setTimeout(f,1200));
- addEventListener('load',()=>idle(()=>{pre(ROOM);if(navigator.connection?.saveData)return;(siteContent?.projects||[]).filter(p=>p.kind==='app'&&p.visible!=='False').forEach(p=>imgs(p).forEach(pre))}))})();
+ /* 8 дек.: скриншоты и постеры всех проектов больше не качаются «про запас» (~1 МБ на медленном канале); только фон комнаты, остальное — при наведении/касании */addEventListener('load',()=>idle(()=>{pre(ROOM)}))})();
