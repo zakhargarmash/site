@@ -1914,7 +1914,8 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
 /* 8 декабря. Главная без экрана «Заперто»: игра закреплена в «Проектах», грамоты — в «Вестях», кривотолки уже */
 #kilka-demo{display:none!important}
 .h2-link{color:inherit;text-decoration:none}.h2-link:hover,.h2-link:focus-visible{text-decoration:underline;text-underline-offset:4px;color:#fff}
-@media(min-width:761px){.screen-three{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* кривотолки во всю ширину колонки (62% окна, между шкафом и дверью) — без грамот справа */
+.screen-three{grid-template-columns:minmax(0,1fr)}
 /* «Проекты»: «Заперто» первым, крупнее, с обложкой и призывом сыграть на сайте; вся карточка — одна цель */
 .catalog-item.is-pinned{grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;padding:16px;border-color:var(--iz-line)}
 .catalog-item.is-pinned:hover,.catalog-item.is-pinned:focus-visible{border-color:var(--iz-acc)}
