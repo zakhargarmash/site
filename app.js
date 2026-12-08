@@ -368,7 +368,7 @@ const KILKA_EN={"Давно здесь не было новых лиц. Ты к�
   {t:'Пламя детям не игрушка',en:'Fire is not a toy',secret:true,got:L('Задул свечу в шкафу','Blew out the cupboard candle'),icon:CANDLE}];
  const draw=()=>{let have=[];try{have=JSON.parse(localStorage.getItem('spm-ach')||'[]')}catch{}
   const on=ALL.map(a=>a.always||have.includes(a.t)),n=on.filter(Boolean).length;
-  $('#ach-count').textContent=n+'/'+ALL.length;$('#ach-prog-n').textContent=n+L(' из ',' of ')+ALL.length;$('#ach-bar').style.width=(100*n/ALL.length)+'%';
+  $('#ach-count').textContent=n+'/'+ALL.length;{const mini=$('#ach-mini');if(mini)mini.innerHTML=ALL.map((x,k)=>'<i'+(on[k]?' class="is-got"':'')+'>'+(on[k]||!x.secret?x.icon:LOCK)+'</i>').join('')}$('#ach-prog-n').textContent=n+L(' из ',' of ')+ALL.length;$('#ach-bar').style.width=(100*n/ALL.length)+'%';
   list.replaceChildren(...ALL.map((a,k)=>{const row=el('div','','ach-item'+(on[k]?' is-got':''));const ic=el('span','','ach-ic');ic.innerHTML=on[k]||!a.secret?a.icon:LOCK;const tx=el('div');
    tx.append(el('b',on[k]||!a.secret?L(a.t,a.en):'???'),el('small',on[k]?(a.got||a.sub):(a.secret?L('Скрыто, пока не увидишь','Hidden until you see it'):a.sub)));row.append(ic,tx);return row}))};
  draw();document.addEventListener('spm-ach',draw);addEventListener('storage',e=>{if(e.key==='spm-ach')draw()})})();
