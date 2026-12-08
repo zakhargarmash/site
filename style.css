@@ -1954,3 +1954,18 @@ html.snap .screen-one .pcard h3{white-space:normal!important;overflow:visible!im
  .comments-panel .wall-fields .form-bottom small{grid-area:3/2;justify-self:start}
  .comments-panel .wall-fields .form-bottom button{grid-area:2/3;min-height:44px;margin:0}
 }
+
+/* 8 декабря. Над кривотолками: «Недавняя возня» (2 вести) и «Рисую между делом» (2 рисунка) в одну полосу; кривотолки — в самом низу */
+#screen-three{row-gap:16px;align-content:start!important;grid-template-rows:none!important}
+.recent-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;align-items:stretch}
+.recent-row>.panel{margin:0;min-width:0}
+.recent-row>.panel[hidden]{display:none}
+.recent-row-item{display:flex;flex-direction:column;gap:2px;min-height:44px;padding:8px 0;border-top:1px solid var(--iz-line);color:var(--iz-txt);text-decoration:none;justify-content:center}
+.recent-row-item:first-child{border-top:0}
+.recent-row-item b{font-size:14px;line-height:22px;font-weight:700}
+.recent-row-item small{font-size:13px;line-height:18px;opacity:.7}
+.recent-row-item:hover b,.recent-row-item:focus-visible b{color:var(--iz-acc)}
+#art-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.art-fig{margin:0}.art-fig img{display:block;width:100%;height:112px;object-fit:cover;image-rendering:pixelated;border:1px solid var(--iz-line)}
+.art-fig figcaption{font-size:13px;line-height:18px;margin-top:4px;opacity:.7}
+@media(max-width:760px){.recent-panel,.art-panel{display:none!important}}
