@@ -145,7 +145,7 @@ export function injectContent(html,c,lang='ru'){
  const rep=(re,fn)=>{html=html.replace(re,(...a)=>{const out=fn(...a);return out})};
  rep(/(<div class="bio"><div class="name-line"><h1>)[^<]*(<\/h1>)/,(m,a,b)=>a+esc(nm(p.name))+b);
  if(Array.isArray(p.aliases))rep(/(<div id="name-history"[^>]*>[\s\S]*?<ul>)[\s\S]*?(<\/ul>)/,(m,a,b)=>a+p.aliases.map(n=>'<li>'+esc(n)+'</li>').join('')+b);
- rep(/(<\/div><\/div>)<p>[\s\S]*?<\/p>(<\/div><div class="identity">)/,(m,a,b)=>a+'<p class="cms-lines">'+esc(nm(p.description))+'</p>'+b);
+ rep(/(<\/div><\/div>)<p>[\s\S]*?<\/p>(<\/div><\/section>)/,(m,a,b)=>a+'<p class="cms-lines">'+esc(nm(p.description))+'</p>'+b);
  if(p.level!=null)rep(/(<span class="level">)[^<]*(<\/span>)/,(m,a,b)=>a+esc(p.level)+b);
  rep(/(<div class="badge">[\s\S]*?<b>)[^<]*(<\/b><small>)[^<]*(<\/small>)/,(m,a,b,d)=>a+esc(nm(p.badgeTitle))+b+esc(p.badgeText)+d);
  const pr=c.presence||{state:'playing',title:c.playing?'Сейчас в игре':'',line:c.playing||''};
