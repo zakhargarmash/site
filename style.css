@@ -2011,7 +2011,7 @@ body:not(.inner-page) .layout>aside>.identity{padding:16px;margin-bottom:16px;ba
 #screen-three .comments-panel .comment>div{display:block}
 #screen-three .comments-panel .comment p{font-size:14px;line-height:22px}
 /* рисунок один, на всю ширину блока, как «Недавняя возня» */
-#art-list .art-one{display:block;width:100%;height:auto;aspect-ratio:1000/633;object-fit:cover;border:1px solid var(--iz-line)}
+#art-list .art-one{display:block;width:100%;height:auto;border:1px solid var(--iz-line)}
 /* телефон: шапка, затем «Опыт» с кнопкой, затем проекты; весть и кривотолки на втором экране */
 @media(max-width:760px){
  body:not(.inner-page) .layout{display:flex;flex-direction:column;gap:16px}
@@ -2036,3 +2036,17 @@ body:not(.inner-page) .layout>aside>.identity{padding:16px;margin-bottom:16px;ba
 html.snap .screen-one .pcard h3,html .pcard h3{overflow-wrap:normal!important;word-break:normal!important}
 @media(max-width:1400px){html.snap .screen-one .pcard .pcard-text{padding:16px 12px!important}}
 @media(max-width:760px){#screen-three>.home-news{order:-1}body:not(.inner-page) .pcard .pcard-text{padding:12px!important}}
+/* рисунки: на главной один под другим, на странице «Рисунки» — сетка */
+.art-fig{margin:0}
+#art-list .art-fig+.art-fig{margin-top:16px}
+.art-fig figcaption{margin-top:8px;font-size:14px;line-height:20px;color:var(--muted)}
+.drawings-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:24px 16px;align-items:start}
+.drawings-grid .art-one{display:block;width:100%;height:auto;border:1px solid var(--iz-line)}
+.drawings-grid .art-fig{margin:0}
+/* страница «Рисунки» стоит в той же горнице, что и «Вести» */
+body.screen-blog [data-screen=drawings]{pointer-events:none;position:relative}
+body.screen-blog [data-screen=drawings]>*{pointer-events:auto}
+body.screen-blog [data-screen="drawings"]>h1{margin:0;padding:16px 16px 4px;background:#0f0906}
+body.screen-blog [data-screen="drawings"]>.page-subtitle{margin:0 0 16px;padding:0 16px 16px;background:#0f0906}
+[data-screen="drawings"] .page-layout{grid-template-columns:minmax(0,1fr)}
+@media(max-width:480px){html header .topbar-nav,html header nav.topbar-nav{gap:14px!important;padding-right:0}html header .topbar-nav a{font-size:13px!important;letter-spacing:0!important}}
