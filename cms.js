@@ -40,7 +40,7 @@ function applySiteContent(c){
   cards.forEach((b,i)=>{b.className='pcard span-'+spans[i]+(cols===2?' is-phone':'')})};
  const play=document.getElementById('cms-play'),promo=c.projects.find(p=>p.page==='zaperto');
  if(play){play.replaceChildren();play.hidden=!promo;if(promo){const card=el('div','','play-card'),hit=el('button','','play-hit');hit.type='button';hit.setAttribute('aria-label',promo.name);hit.onclick=()=>openProject(promo);card.append(hit,mark(promo,'play-icon'));
-  const tx=el('div','','play-text');tx.append(el('h3',promo.name),el('p',promo.description,'play-desc'));const a=el('a',SITE_LANG==='en'?'Play it right here':'Сыграйте прямо на сайте','play-btn');a.href='/projects/'+(promo.slug||'zaperto');a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();openProject(promo)});card.append(tx,a);play.append(card)}}
+  const tx=el('div','','play-text');tx.append(el('h3',promo.name),el('p',promo.description,'play-desc'));const a=el('a',SITE_LANG==='en'?'Play it right here':'Сыграйте прямо на сайте','store-btn');a.href='/projects/'+(promo.slug||'zaperto');a.addEventListener('click',e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();openProject(promo)});card.append(tx,a);play.append(card)}}
  arrange();grid.append(...cards);window.__arrangeShowcase=arrange;
  showcase.append(grid);
 
