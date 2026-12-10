@@ -25,13 +25,61 @@ $('#wall-more')?.addEventListener('click',()=>{wallShown+=3;renderComments()});$
 const enPost=p=>p&&typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'&&p.title_en?{...p,title:p.title_en,body:p.body_en||p.body,tags:p.tags_en||p.tags}:p;
 /* «Недавняя возня»: 2-я и 3-я вести (самая свежая — на плашке над кривотолками); «Рисунки»: один рисунок из content.drawings, а пока его нет — запасной из assets */
 function renderRecent(posts){const box=$('#recent-list'),pan=$('#recent-panel');if(!box)return;box.replaceChildren();const last=(posts||[]).slice(1,3);for(const p of last){const a=el('a','','recent-row-item');a.href='/news/'+p.id;a.append(el('b',p.title),el('small',date(p.created_at)));box.append(a)}pan.hidden=!last.length}
-const DEFAULT_DRAWINGS=[{src:'assets/drawing-5d6a1b892b.webp',title:'',w:1000,h:633}];
+const DEFAULT_DRAWINGS=[{src:'assets/drawing-girl-52c9e0e042.webp',title:'',w:633,h:1000}];
 /* «Рисунки»: на главной первые два (второй — под первым), на странице /drawings — все.
    Список лежит в content.drawings (управление → «Рисунки»); пока в данных его нет — запасной рисунок из assets */
 function drawingList(){let list;try{list=JSON.parse(document.getElementById('site-data')?.textContent||'null')?.content?.drawings}catch{}return Array.isArray(list)?list:DEFAULT_DRAWINGS}
-function drawingFig(d){const en=document.documentElement.lang==='en',t=(en&&d.title_en)||d.title||'',f=el('figure','','art-fig'),i=new Image();i.src=d.src;i.alt=t||(en?'Drawing':'Рисунок');if(d.w&&d.h){i.width=d.w;i.height=d.h}i.loading='lazy';i.decoding='async';i.className='art-one';f.append(i);if(t)f.append(el('figcaption',t));return f}
-function renderDrawings(){const list=drawingList().filter(d=>d&&d.src),box=$('#art-list'),pan=$('#art-panel');if(box){box.replaceChildren();for(const d of list.slice(0,2))box.append(drawingFig(d));if(pan)pan.hidden=!box.children.length}
- const all=$('#drawings-list');if(all){all.replaceChildren();for(const d of list)all.append(drawingFig(d));const empty=$('#drawings-empty');if(empty)empty.hidden=!!list.length}}
+/* 10 декабря. Рисунки: № (снизу вверх, самый старый — № 01), дата, название, подпись, теги.
+   Главная — самый новый и предыдущий той же ориентации (решение автора), две строки одной высоты: рисунок слева, подпись справа.
+   /drawings — ряды одной высоты, сортировка и теги (?tag=). Просмотр — по центру поверх затемнённой страницы, рисунок вырастает из плитки. */
+const DRW={en:()=>document.documentElement.lang==='en'};
+const drwT=(ru,en)=>DRW.en()?en:ru;
+const drwVal=(d,k)=>(DRW.en()&&d[k+'_en'])||d[k]||'';
+const drwTags=d=>drwVal(d,'tags').split(',').map(t=>t.trim()).filter(Boolean);
+const drwNum=n=>'№ '+String(n).padStart(2,'0');
+const drwDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(DRW.en()?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric'})};
+const drwV=d=>d.w&&d.h?d.h>d.w:false;
+function drwAll(){const list=drawingList().filter(d=>d&&d.src);return list.map((d,i)=>({...d,n:list.length-i}))}
+function drawingTile(d,row){const b=el('button','','drw-tile'+(row?' is-row':''));b.type='button';b.dataset.n=d.n;const t=drwVal(d,'title');b.setAttribute('aria-label',drwNum(d.n)+(t?' '+t:''));
+ const r=d.w&&d.h?d.w/d.h:4/3;b.style.setProperty('--r',String(r));
+ const i=new Image();i.src=d.src;i.alt='';if(d.w&&d.h){i.width=d.w;i.height=d.h}i.loading='lazy';i.decoding='async';i.className='drw-img';
+ const tx=el('span','','drw-txt'),meta=el('span','','drw-meta');meta.append(el('b',drwNum(d.n)));const dt=drwDate(d.date);if(dt)meta.append(el('span',dt));tx.append(meta);if(t)tx.append(el('span',t,'drw-title'));
+ const c=drwVal(d,'cap');if(row&&c)tx.append(el('span',c,'drw-cap'));b.append(i,tx);return b}
+let drwSort='new',drwTag='';
+function renderDrawings(){const all=drwAll(),box=$('#art-list'),pan=$('#art-panel');
+ if(box){box.replaceChildren();if(all.length){const top=all[0],mate=all.slice(1).find(d=>drwV(d)===drwV(top)),pick=mate?[top,mate]:[top];box.classList.add('drw-pair');for(const d of pick){const b=drawingTile(d,true);b.onclick=()=>drwOpen(b,pick);box.append(b)}}if(pan)pan.hidden=!all.length}
+ const grid=$('#drawings-list');if(!grid)return;
+ try{drwTag=new URLSearchParams(location.search).get('tag')||drwTag}catch{}
+ let bar=$('#drw-bar');if(!bar){bar=el('div','','drw-bar');bar.id='drw-bar';grid.before(bar)}bar.replaceChildren();
+ const seg=el('div','','drw-seg');seg.setAttribute('role','group');seg.setAttribute('aria-label',drwT('Порядок','Order'));
+ for(const [k,ru,en] of [['new','Сначала новые','Newest first'],['old','Сначала старые','Oldest first']]){const s=el('button',drwT(ru,en));s.type='button';s.setAttribute('aria-pressed',String(drwSort===k));s.onclick=()=>{drwSort=k;renderDrawings()};seg.append(s)}
+ const tags=[...new Set(all.flatMap(drwTags))];bar.append(seg);
+ if(tags.length){const chips=el('div','','drw-chips');for(const t of ['',...tags]){const c=el('button',t||drwT('Все','All'),'drw-chip');c.type='button';c.setAttribute('aria-pressed',String(drwTag===t));c.onclick=()=>drwFilter(t);chips.append(c)}bar.append(chips)}
+ bar.hidden=all.length<2;
+ const list=all.filter(d=>!drwTag||drwTags(d).includes(drwTag)).sort((x,y)=>drwSort==='new'?y.n-x.n:x.n-y.n);
+ grid.className='drw-rows';grid.replaceChildren();for(const d of list){const b=drawingTile(d,false);b.onclick=()=>drwOpen(b,list);grid.append(b)}
+ const empty=$('#drawings-empty');if(empty)empty.hidden=!!list.length}
+function drwFilter(t){drwTag=t;try{const u=new URL(location.href);if(t)u.searchParams.set('tag',t);else u.searchParams.delete('tag');history.replaceState(history.state,'',u)}catch{}renderDrawings()}
+let drwBox=null,drwCtx=[],drwCur=0,drwFrom=null;
+function drwBuild(){if(drwBox)return drwBox;const dim=el('div','','drw-dim'),v=el('div','','drw-viewer');v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label',drwT('Рисунок','Drawing'));
+ const box=el('div','','drw-box'),img=el('img','','drw-big');img.alt='';const info=el('div','','drw-info');box.append(img,info);v.append(box);
+ const mk=(cls,txt,lab)=>{const b=el('button',txt,'drw-ib '+cls);b.type='button';b.setAttribute('aria-label',lab);return b};
+ const prev=mk('is-prev','←',drwT('Предыдущий','Previous')),next=mk('is-next','→',drwT('Следующий','Next')),close=mk('is-close','×',drwT('Закрыть','Close'));
+ dim.hidden=v.hidden=prev.hidden=next.hidden=close.hidden=true;document.body.append(dim,v,prev,next,close);
+ dim.onclick=drwClose;v.onclick=e=>{if(e.target===v)drwClose()};close.onclick=drwClose;prev.onclick=()=>drwGo(-1);next.onclick=()=>drwGo(1);
+ document.addEventListener('keydown',e=>{if(v.hidden)return;if(e.key==='Escape')drwClose();else if(e.key==='ArrowLeft')drwGo(-1);else if(e.key==='ArrowRight')drwGo(1)});
+ return drwBox={dim,v,box,img,info,prev,next,close}}
+function drwFill(){const B=drwBox,d=drwCtx[drwCur];B.box.classList.toggle('is-v',drwV(d));B.img.src=d.src;if(d.w&&d.h){B.img.width=d.w;B.img.height=d.h}const t=drwVal(d,'title');B.img.alt=t||drwT('Рисунок','Drawing');
+ B.info.replaceChildren();const num=el('div','','drw-num');num.append(el('b',drwNum(d.n)),el('span',' '+drwT('из','of')+' '+drwAll().length));B.info.append(num);if(t)B.info.append(el('h3',t));const c=drwVal(d,'cap');if(c)B.info.append(el('p',c));
+ const row=el('div','','drw-row'),dt=drwDate(d.date);if(dt)row.append(el('span',dt));for(const tg of drwTags(d)){const ch=el('button',tg,'drw-chip');ch.type='button';ch.onclick=()=>{drwClose();if($('#drawings-list')&&!$('[data-screen=drawings]').hidden)drwFilter(tg);else location.href='/drawings?tag='+encodeURIComponent(tg)};row.append(ch)}if(row.children.length)B.info.append(row);
+ B.prev.disabled=drwCur<=0;B.next.disabled=drwCur>=drwCtx.length-1}
+function drwGo(k){const n=drwCur+k;if(n<0||n>=drwCtx.length)return;drwCur=n;drwFill()}
+function drwOpen(btn,ctx){const B=drwBuild();drwFrom=btn;drwCtx=ctx;drwCur=Math.max(0,ctx.findIndex(d=>String(d.n)===btn.dataset.n));drwFill();
+ for(const x of [B.dim,B.v,B.prev,B.next,B.close])x.hidden=false;
+ const from=btn.querySelector('img').getBoundingClientRect(),fly=B.img.cloneNode();fly.className='drw-fly';for(const [k,v] of [['left',from.left],['top',from.top],['width',from.width],['height',from.height]])fly.style.setProperty(k,v+'px');document.body.append(fly);B.img.classList.add('is-wait');
+ requestAnimationFrame(()=>{document.documentElement.classList.add('drw-on');requestAnimationFrame(()=>{const to=B.img.getBoundingClientRect();for(const [k,v] of [['left',to.left],['top',to.top],['width',to.width],['height',to.height]])fly.style.setProperty(k,v+'px')})});
+ setTimeout(()=>{B.img.classList.remove('is-wait');fly.remove()},320);B.close.focus()}
+function drwClose(){const B=drwBox;if(!B||B.v.hidden)return;document.documentElement.classList.remove('drw-on');setTimeout(()=>{for(const x of [B.dim,B.v,B.prev,B.next,B.close])x.hidden=true},300);drwFrom?.focus()}
 function renderPosts(posts){posts=(posts||[]).map(enPost);allPosts=posts;lastPosts=posts;renderRecent(posts);const tag=location.pathname.replace(/\/+$/,'')==='/news'?new URLSearchParams(location.search).get('tag'):null;{const bar=$('#news-tagbar');if(bar){bar.hidden=!tag;if(tag){bar.querySelector('b').textContent='#'+tag}}}if(tag)posts=posts.filter(p=>String(p.tags||'').split(',').map(t=>t.trim()).includes(tag));
  for(const selector of ['#published-posts','#blog-posts']){const list=$(selector);if(!list)continue;list.replaceChildren();if(!posts.length){/* пустые Вести — не тупик: где сейчас пишу и кнопка в группу */const box=el('div','','empty panel-body posts-empty');box.append(el('p','Пока нет публикаций.'),el('p','Пока пишу в своей группе в Telegram. Там не только о разработке — и там меня всегда можно найти.','posts-empty-note'));const tg=document.querySelector('.socials a[href*="t.me/"]');if(tg){const a=el('a','','release-btn posts-empty-btn');a.href='https://t.me/makimaidinaxyu';a.target='_blank';a.rel='noopener noreferrer';const ic=tg.querySelector('svg');if(ic)a.append(ic.cloneNode(true));a.append('Моя группа в Telegram');box.append(a)}list.append(box)}for(const post of posts){const row=el('article','','published-post blog-preview');const title=el('h3',post.title),link=el('a','Читать запись');link.href='/news/'+post.id;/* вся карточка нажимается: кнопка остаётся, а её ссылка растянута на карточку */link.className='post-open';row.append(el('small',date(post.created_at)),title,el('p',(t=>t.length>220?t.slice(0,220)+'…':t)(String(post.body).replace(/^#{2,3}\s+.*$/gm,'').replace(/\n{3,}/g,'\n\n').trim())),link);list.append(row)}}
 }
