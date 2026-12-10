@@ -2178,3 +2178,8 @@ html.snap .screen-one .home-play .play-card .pcard-desc{max-width:none!important
  html.snap #screen-three{padding-inline:0}
 }
 @media(min-width:761px){html.snap .screen-one .home-play .play-card{padding-left:24px;padding-right:11px}html.snap #screen-three{column-gap:16px}}
+/* 10 декабря (7). Карточки проектов — на краю колонки, как полоса «Заперто», весть и «Кривотолки»: одна левая линия на обоих экранах */
+@media(min-width:761px){
+ html body:not(.inner-page) #profile-projects>.panel-body{padding-left:0!important;padding-right:0!important}
+ html.snap .screen-one .home-play .play-card{padding-left:var(--sp-3)}
+}
