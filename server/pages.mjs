@@ -10,7 +10,8 @@ export const ORIGIN='https://zakhargarmash.com';
 const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
 const SECTION={
  projects:{ru:['Проекты','Делаю приложения, которые напоминают, пугают, учат и копят.'],en:['Projects','I make apps that remind, scare, teach and save.']},
- news:{ru:['Вести','Труды, обновы и думы промеж дел.'],en:['News','Development, updates and thoughts in between.']}
+ news:{ru:['Вести','Труды, обновы и думы промеж дел.'],en:['News','Development, updates and thoughts in between.']},
+ drawings:{ru:['Рисунки','Рисунки Захара Гармаша: карандаш, бумага, между делом.'],en:['Drawings','Drawings by Zakhar Garmash: pencil and paper, in between.']}
 };
 
 // Что это за адрес: страница сайта, переадресация или ничего (тогда 404)
@@ -21,11 +22,12 @@ export function pageRoute(pathname){
  if(['/projects','/projects/apps','/projects/games'].includes(pathname))return {page:'projects'};
  let m=pathname.match(/^\/projects\/([a-z0-9-]+)$/);if(m)return {page:'app',slug:m[1]};
  if(pathname==='/news')return {page:'news'};
+ if(pathname==='/drawings')return {page:'drawings'};
  m=pathname.match(/^\/news\/([a-f0-9-]{36})$/);if(m)return {page:'post',id:m[1]};
  return null;
 }
 // пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
-export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/robots.txt','/sitemap.xml'];
+export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/drawings','/robots.txt','/sitemap.xml'];
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
@@ -34,7 +36,7 @@ const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?
 export async function pageMeta(route,db,lang='ru'){
  const en=lang==='en',L=en?'en':'ru',SITE=SITE_NAMES[L];
  if(route.page==='profile')return {status:200,title:SITE,description:SITE_DESC[L][0],ogDescription:SITE_DESC[L][1],lang:L};
- if(route.page==='projects'||route.page==='news'){const [t,d]=SECTION[route.page][L];return {status:200,title:t+' · '+SITE,description:d,lang:L}}
+ if(route.page==='projects'||route.page==='news'||route.page==='drawings'){const [t,d]=SECTION[route.page][L];return {status:200,title:t+' · '+SITE,description:d,lang:L}}
  if(route.page==='app'){
   let projects=[];try{projects=(await readContent(db)).content.projects||[]}catch{}
   const p=projects.find(x=>projectSlug(x.name)===route.slug);
@@ -59,6 +61,7 @@ export function screenFor(pathname,status=200){
  if(/^\/projects\/(apps|games)$/.test(p)||p==='/projects')return 'projects';
  if(/^\/projects\/[a-z0-9-]+$/.test(p))return 'app';
  if(p==='/news')return 'blog';
+ if(p==='/drawings')return 'drawings';
  return p==='/'||p==='/profile'||p==='/index.html'?'profile':'notfound';
 }
 // приложения с живой витриной в два экрана (ключи APP_DEMOS в cms.js)
@@ -75,7 +78,7 @@ function presetScreen(html,meta,pathname){
  const screen=screenFor(pathname,meta.status);html=layoutClasses(html,meta,screen);if(screen==='profile')return html;
  html=html.replace('<div data-screen="profile">','<div data-screen="profile" hidden>');
  html=html.replace(new RegExp('(<section data-screen="'+screen+'"[^>]*?) hidden>'),'$1>');
- const cls=['inner-page',screen==='projects'||screen==='app'?'screen-projects':'',screen==='blog'?'screen-blog':'',screen==='projects'?'screen-catalog':''].filter(Boolean).join(' ');
+ const cls=['inner-page',screen==='projects'||screen==='app'?'screen-projects':'',screen==='blog'||screen==='drawings'?'screen-blog':'',screen==='projects'?'screen-catalog':''].filter(Boolean).join(' ');
  return html.replace('<body>','<body class="'+cls+'">');
 }
 
@@ -101,7 +104,7 @@ export async function sitemapXml(db){
  try{projects=(await readContent(db)).content.projects||[]}catch{}
  try{posts=(await db.prepare("SELECT id,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC").all()).results||[]}catch{}
  const day=v=>/^\d{4}-\d{2}-\d{2}/.test(v||'')?String(v).slice(0,10):'';
- const urls=[['/'],['/projects'],['/news'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
+ const urls=[['/'],['/projects'],['/news'],['/drawings'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
  const seen=new Set(),out=[];
  for(const [path,mod] of urls){if(seen.has(path))continue;seen.add(path);
   const loc=ORIGIN+path,en=loc+'?lang=en';
@@ -205,7 +208,7 @@ export function injectApp(html,c,slug,lang){
 // Фон страницы — сразу нужный и с предзагрузкой. Главная: ночная изба под число рядов витрины (как в cms.js),
 // «Проекты» и приложения — горница с окном, «Вести» — горница Виктора. Внутренние страницы фон главной не грузят
 const NIGHT=['assets/izba-night1-0616ab1619.webp','assets/izba-night2-0fb18003f1.webp','assets/izba-night3-08dc1c286c.webp'];
-const PAGE_BG={projects:'assets/izba-rukoblud-365533f5e7.webp',app:'assets/izba-rukoblud-365533f5e7.webp',blog:'assets/izba-gornica-0abbe43056.webp',article:'assets/izba-gornica-0abbe43056.webp'};
+const PAGE_BG={projects:'assets/izba-rukoblud-365533f5e7.webp',app:'assets/izba-rukoblud-365533f5e7.webp',blog:'assets/izba-gornica-0abbe43056.webp',drawings:'assets/izba-gornica-0abbe43056.webp',article:'assets/izba-gornica-0abbe43056.webp'};
 function homeBackground(c){
  const bgSet=c&&c.appearance&&c.appearance.background;if(bgSet&&!NIGHT.includes(bgSet))return bgSet;
  if(c&&c.visibility&&c.visibility.projects===false)return NIGHT[0];
