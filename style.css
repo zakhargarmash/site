@@ -2110,8 +2110,6 @@ html.snap .screen-one .pcard.span-3 .pcard-text{padding-right:var(--sp-2)!import
  body:not(.inner-page) .layout>aside{gap:var(--sp-2)}
 }
 .sw-first{display:contents}
-.store-btn.play-btn{width:auto;padding:0 var(--sp-4)}
-.pcard.is-game .pcard-text{align-content:start}
 @media(min-width:1150px){
  html.app-snap .app-page.is-compact{grid-template-rows:calc(var(--F) - 16px) var(--H2)}
  html.app-snap .app-page.is-compact>.sw-first{display:flex;flex-direction:column;justify-content:center;gap:var(--sp-3);min-height:0}
@@ -2122,10 +2120,35 @@ html.snap .screen-one .pcard.span-3 .pcard-text{padding-right:var(--sp-2)!import
  html.app-snap .app-page.is-compact .sw-buy{padding:var(--sp-3) var(--sp-4)}
  html.app-snap .app-page.is-compact .sw-head{padding:var(--sp-2) var(--sp-3)}
 }
-/* карточка «Заперто» на главной: значок и название слева, кнопка справа в той же строке, описание под ними на всю ширину */
-html.snap .screen-one .pcard.is-game .pcard-text{grid-template-columns:36px minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center;align-content:center!important;row-gap:var(--sp-1);padding:var(--sp-2) var(--sp-3)!important}
-html.snap .screen-one .pcard.is-game .pcard-icon{grid-column:1;grid-row:1;align-self:center}
-html.snap .screen-one .pcard.is-game h3{grid-column:2;grid-row:1}
-html.snap .screen-one .pcard.is-game .pcard-desc{grid-column:1/-1;grid-row:2}
-html.snap .screen-one .pcard.is-game .store-btn.play-btn{grid-column:3;grid-row:1;align-self:center;justify-self:end;margin:0;height:36px}
-html.snap .screen-one .pcard.is-game .pcard-desc{max-width:none!important;width:auto}
+/* 10 декабря (4). «Заперто» — отдельная полоса на всю ширину под обеими колонками; кнопка «играть» своего вида, не как кнопки магазинов */
+.home-play{flex:0 0 auto;margin-top:var(--sp-3)}
+.home-play[hidden]{display:none}
+.play-card{position:relative;display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) var(--sp-4);border:1px solid var(--iz-line);background:linear-gradient(110deg,var(--iz-c1),var(--iz-c2) 60%,var(--iz-c3))}
+.play-card:hover{border-color:var(--iz-acc)}
+.play-hit{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:none;cursor:pointer}
+.play-hit:focus-visible{outline:2px solid #66c0f4;outline-offset:-2px}
+.play-icon{flex:0 0 auto;display:block;width:48px;height:48px;border-radius:10px;object-fit:cover}
+.play-text{flex:1 1 auto;min-width:0}
+.play-text h3{margin:0;font-size:20px;line-height:26px}
+.play-desc{margin:0;font-size:16px;line-height:22px;color:#c6d4df;display:block;max-width:none}
+.play-btn{position:relative;z-index:2;flex:0 0 auto;display:inline-flex;align-items:center;gap:var(--sp-2);box-sizing:border-box;height:44px;padding:0 var(--sp-5);border:0;border-radius:22px;background:#2e7d68;color:#fff;font:700 16px/20px Arial,sans-serif;text-decoration:none;white-space:nowrap}
+.play-btn::before{content:"";width:0;height:0;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #fff}
+.play-btn:hover{background:#38917a}
+.play-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:760px){.play-card{flex-wrap:wrap}.play-text{flex-basis:calc(100% - 64px)}.play-btn{width:100%;justify-content:center}}
+/* карточки проектов: полей вокруг скриншотов меньше (10 вместо 15–22), сами телефоны на ~8% меньше, без обрезки */
+@media(min-width:761px){
+ html.snap .screen-one .pcard .pcard-shots{--ph:156px;--pw:72px;min-height:176px}
+ html.snap .screen-one .pcard .pcard-shots img{height:var(--ph)!important;width:var(--pw)!important;top:10px!important}
+ html.snap .screen-one .pcard.span-3 .pcard-shots img+img{top:18px!important;height:calc(var(--ph) - 8px)!important;width:calc((var(--ph) - 8px) * .4615)!important}
+ html.snap .screen-one .pcard.span-3 .pcard-shots{width:calc(var(--pw) * 2 + 32px)}
+ html.snap .screen-one .pcard.span-3 .pcard-shots img:first-child{left:calc(var(--pw) + 20px)}
+ html.snap body:not(.inner-page) .screen-one .profile-header .avatar-slot{width:148px;height:148px}
+ html body:not(.inner-page) .screen-one .main-column>.profile-header,html.snap body:not(.inner-page) .screen-one .main-column>.profile-header{padding:var(--sp-4)!important;column-gap:var(--sp-4)!important}
+ html body:not(.inner-page) .bio p.cms-lines{font-size:16px!important;line-height:24px!important}
+}
+/* проекты не растягиваются на остаток колонки: полоса «Заперто» стоит сразу под колонками, свободное место остаётся внизу экрана (пол избы) */
+@media(min-width:761px){
+ html.snap .screen-one .main-column>#profile-projects{flex:0 0 auto}
+ html.snap .screen-one>.layout{flex:0 1 auto}
+}
