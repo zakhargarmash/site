@@ -2144,3 +2144,13 @@ html.snap .screen-one .home-play .play-card .pcard-text{flex:1 1 auto}
  html.snap .screen-one>.layout{flex:0 1 auto}
 }
 html.snap .screen-one .home-play .play-card .pcard-desc{max-width:none!important}
+/* «Заперто»: полоса ≈ половина карточки проекта — значок слева на две строки, название и описание рядом, кнопка справа.
+   Значок стоит на одной вертикали со значками карточек (поле колонки 12 + рамка 1 + поле карточки 12 = 25), кнопка — на краю содержимого правой колонки (12) */
+@media(min-width:761px){
+ html.snap .screen-one .home-play .play-card{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:var(--sp-3);row-gap:var(--sp-1);align-items:center;padding:var(--sp-2) var(--sp-3) var(--sp-2) 24px}
+ html.snap .screen-one .home-play .play-card .pcard-text{display:contents!important}
+ html.snap .screen-one .home-play .play-card .pcard-icon{grid-column:1;grid-row:1/3;align-self:center;margin:0!important}
+ html.snap .screen-one .home-play .play-card h3{grid-column:2;grid-row:1;margin:0!important}
+ html.snap .screen-one .home-play .play-card .pcard-desc{grid-column:2;grid-row:2;margin:0!important;-webkit-line-clamp:2}
+ html.snap .screen-one .home-play .play-card .play-btn{grid-column:3;grid-row:1/3;align-self:center}
+}
