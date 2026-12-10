@@ -17,6 +17,7 @@ export const WALL_SEED=[
  {id:'seed-homie',name:'Свой',name_en:'The Friendly',avatar:'assets/ava-alien-896bfdf646.png',body:'Первый! Вылупился раньше всех.',body_en:'First! Hatched before everyone.',created_at:'2026-09-01T03:00:00.000Z'},
  {id:'seed-tyler',name:'Тайно Дергал',name_en:"Tyler Jerkin'",avatar:'assets/ava-tyler-344176dd8d.png',body:'Ставлю лайк одной рукой.',body_en:'Liking this one-handed.',created_at:'2026-11-20T23:40:00.000Z'},
  {id:'seed-quiet',name:'Тихоня',name_en:'The Quiet One',avatar:'assets/ava-quiet-0793c158f6.png',body:'Могу подержать вторую.',body_en:'I can hold the other one.',created_at:'2026-11-21T07:15:00.000Z'},
+ {id:'seed-groom',name:'Женишок',name_en:'Forever Groom',avatar:'assets/ava-groom-bb790c1686.webp',body:'Принцессы тут есть? Спрашиваю для друга.',body_en:'Any princesses here? Asking for a friend.',created_at:'2026-11-23T21:10:00.000Z'},
  {id:'seed-ceo',name:'Гендир',name_en:'The CEO',avatar:'assets/ava-ceo-daef448499.webp',body:'Тайно Дергал, зайдите ко мне. Обе руки на стол.',body_en:'Tyler, my office. Both hands on the desk.',created_at:'2026-11-26T04:20:00.000Z'},
  // ссылка «на релиз» ведёт на рикролл
  {id:'seed-raptor',name:'Велоцирэппер',name_en:'Velocirapper',avatar:'assets/ava-raptor-7b0a2e7f95.png',body:'Зацените мой новый релиз',body_en:'Check out my new release',link:{href:'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=43s',text:'Велоцирэппер — На самом деле в перьях',text_en:'Velocirapper — Actually Has Feathers'},created_at:'2026-11-24T19:05:00.000Z'}];
