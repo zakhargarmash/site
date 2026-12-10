@@ -2096,3 +2096,36 @@ html.snap .screen-one .pcard.span-3 .pcard-text{padding-right:var(--sp-2)!import
 .pcard-text{min-width:0}
 @media(min-width:1150px){html .pcard .pcard-desc{font-size:16px!important;line-height:22px!important}}
 @media(min-width:761px) and (max-width:1149px){.store-btn{font-size:12px;line-height:16px;padding:0 var(--sp-1)}}
+
+/* 10 декабря (3). Компактные блоки: поля 12/8, фото 120, карточки проектов по содержимому, на странице проекта кадр + «Добыть» одной группой по центру экрана. */
+@media(min-width:761px){
+ html.snap body:not(.inner-page) .screen-one .profile-header .avatar-slot{width:120px;height:120px;align-self:start}
+ html body:not(.inner-page) .screen-one .main-column>.profile-header,html.snap body:not(.inner-page) .screen-one .main-column>.profile-header{padding:var(--sp-3)!important;column-gap:var(--sp-3)!important}
+ html body:not(.inner-page) .bio p.cms-lines{font-size:16px!important;line-height:22px!important}
+ html.snap #profile-projects .project-grid{grid-auto-rows:auto;flex:0 0 auto;align-content:start}
+ html.snap .screen-one .pcard .pcard-text{padding:var(--sp-2) var(--sp-3) var(--sp-3)!important}
+ html body:not(.inner-page) .panel>.panel-body{padding:var(--sp-3)!important}
+ html body #profile-projects>h2{padding:var(--sp-2) var(--sp-3)!important}
+ html body:not(.inner-page) .layout>aside>.identity,html body:not(.inner-page) .layout>aside>.sidebar{padding:var(--sp-3)!important}
+ body:not(.inner-page) .layout>aside{gap:var(--sp-2)}
+}
+.sw-first{display:contents}
+.store-btn.play-btn{width:auto;padding:0 var(--sp-4)}
+.pcard.is-game .pcard-text{align-content:start}
+@media(min-width:1150px){
+ html.app-snap .app-page.is-compact{grid-template-rows:calc(var(--F) - 16px) var(--H2)}
+ html.app-snap .app-page.is-compact>.sw-first{display:flex;flex-direction:column;justify-content:center;gap:var(--sp-3);min-height:0}
+ html.app-snap .app-page.is-compact .sw-hero{flex:0 0 auto;padding:var(--sp-3);gap:var(--sp-3);align-items:start}
+ html.app-snap .app-page.is-compact .sw-stage.is-demo,html.app-snap.inner-zoom .app-page.is-compact .sw-stage.is-demo{flex:0 0 auto;height:clamp(360px,34vw,520px);min-height:0}
+ html.app-snap .app-page.is-compact .sw-info{overflow:visible}
+ html.app-snap .app-page.is-compact .sw-foot{margin-top:var(--sp-3);padding-top:0}
+ html.app-snap .app-page.is-compact .sw-buy{padding:var(--sp-3) var(--sp-4)}
+ html.app-snap .app-page.is-compact .sw-head{padding:var(--sp-2) var(--sp-3)}
+}
+/* карточка «Заперто» на главной: значок и название слева, кнопка справа в той же строке, описание под ними на всю ширину */
+html.snap .screen-one .pcard.is-game .pcard-text{grid-template-columns:36px minmax(0,1fr) auto!important;grid-template-rows:auto auto!important;align-items:center;align-content:center!important;row-gap:var(--sp-1);padding:var(--sp-2) var(--sp-3)!important}
+html.snap .screen-one .pcard.is-game .pcard-icon{grid-column:1;grid-row:1;align-self:center}
+html.snap .screen-one .pcard.is-game h3{grid-column:2;grid-row:1}
+html.snap .screen-one .pcard.is-game .pcard-desc{grid-column:1/-1;grid-row:2}
+html.snap .screen-one .pcard.is-game .store-btn.play-btn{grid-column:3;grid-row:1;align-self:center;justify-self:end;margin:0;height:36px}
+html.snap .screen-one .pcard.is-game .pcard-desc{max-width:none!important;width:auto}

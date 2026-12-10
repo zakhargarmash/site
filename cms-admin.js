@@ -46,8 +46,8 @@ function stepper(parent,obj,key,label,min,max,suffix){const wrap=el('div','','ad
 
 // подсказка с размерами и счётчик знаков
 function sizeHint(control,onSite,upload){const h=el('small','','adm-hint adm-size');h.append('На сайте ',el('b',onSite),' · загружай ',el('b',upload));control.closest('label').append(h)}
-function limit(control,max){const label=control.closest('label').querySelector('.adm-label'),count=el('em','','adm-count');label.append(count);const sync=()=>{const n=[...control.value].length;count.textContent=n+' / '+max;count.classList.toggle('is-over',n>max)};control.addEventListener('input',sync);sync();return control}
-const CARD_SIZES={3:{name:'Большая',pc:'628 × 200',phone:'318 × 180',title:20,text:110,shots:2,lines:2},2:{name:'Средняя',pc:'414 × 200',phone:'318 × 180',title:20,text:70,shots:1,lines:2},1:{name:'Маленькая',pc:'201 × 200',phone:'154 × 180',title:16,text:55,shots:0,lines:3}};
+function limit(control,max,hard){if(hard)control.maxLength=max;const label=control.closest('label').querySelector('.adm-label'),count=el('em','','adm-count');label.append(count);const sync=()=>{const n=[...control.value].length;count.textContent=n+' / '+max;count.classList.toggle('is-over',n>max)};control.addEventListener('input',sync);sync();return control}
+const CARD_SIZES={3:{name:'Большая',pc:'628 × 200',phone:'318 × 180',title:20,text:110,shots:2,lines:2},2:{name:'Средняя',pc:'414 × 200',phone:'318 × 180',title:20,text:80,shots:1,lines:2},1:{name:'Маленькая',pc:'201 × 200',phone:'154 × 180',title:16,text:60,shots:0,lines:3}};
 const fitRows=(sizes,cols=3,maxRows=3)=>{let rows=0,pos=0,n=0;for(const size of sizes){const span=Math.min(size,cols);if(pos+span>cols){rows++;pos=0}if(rows>=maxRows)break;n++;pos+=span;if(pos===cols){rows++;pos=0}}return {n,rows:rows+(pos?1:0)}};
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
 const cardSize=pr=>[1,2,3].includes(Number(pr.size))?Number(pr.size):1;
@@ -194,7 +194,7 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
   if(!game){const sw=el('div','','adm-field');sw.append(el('span','Размер','adm-label'));segmented(sw,[[1,'Маленькая'],[2,'Средняя'],[3,'Большая']],size,v=>{pr.size=v;changed();drawAll()},'Размер карточки');side.append(sw)}
   if(!game)switchControl(side,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;drawAll()});
   const nm=field(side,pr,'name','Название');if(!game)limit(nm,S.title);
-  const desc=field(side,pr,'description','Описание','textarea');if(!game)limit(desc,S.text);
+  const desc=field(side,pr,'description','Описание','textarea');if(!game)limit(desc,S.text,true);
   sizeHint(media(side,pr,'icon','Иконка'),'56 × 56','256 × 256, квадрат');
   if(!game&&S.shots){sizeHint(media(side,pr,'shot',S.shots===2?'Скриншот справа':'Скриншот'),'104 × 226','720 × 1600, вертикальный');if(S.shots===2)sizeHint(media(side,pr,'shot2','Скриншот слева'),'104 × 226','720 × 1600, вертикальный')}
   field(side,pr,'page','Окно при нажатии','text',[['','Страница как в Steam'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]).addEventListener('change',()=>drawSide());
