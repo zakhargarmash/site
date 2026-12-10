@@ -2159,3 +2159,14 @@ html.snap .screen-one .home-play .play-card .pcard-desc{max-width:none!important
  html.snap .screen-one .home-play{margin-inline:var(--sp-3)}
  html.snap .screen-one .home-play .play-card{padding-left:var(--sp-3)}
 }
+/* 10 декабря (5). Одни линии на обоих экранах главной: левый край — рамки карточек проектов, правый — край «Юродивых» (поле колонки 12 с каждой стороны); зазоры между блоками 8, как между карточками */
+@media(min-width:761px){
+ html.snap body:not(.inner-page) #profile-projects>.panel-body{padding-bottom:0!important}
+ html.snap .screen-one .home-play{margin-top:var(--sp-2)}
+ html.snap .screen-one .home-play .play-card{align-items:start}
+ html.snap .screen-one .home-play .play-card .pcard-icon{grid-row:1;align-self:center}
+ html.snap .screen-one .home-play .play-card .play-btn{align-self:center}
+ html.snap #screen-three{padding-inline:var(--sp-3);column-gap:var(--sp-2);row-gap:var(--sp-2);box-sizing:border-box}
+}
+@media(min-width:761px){html.snap .screen-one>.layout{flex:0 0 auto}}
+@media(min-width:761px){html.snap body:not(.inner-page) .screen-one>#cms-play{margin-top:var(--sp-2)!important}}
