@@ -41,7 +41,7 @@ const drwDate=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return '';const[y,m,d]=s
 const drwV=d=>d.w&&d.h?d.h>d.w:false;
 function drwAll(){const list=drawingList().filter(d=>d&&d.src);return list.map((d,i)=>({...d,n:list.length-i}))}
 function drawingTile(d,row){const b=el('button','','drw-tile'+(row?' is-row':''));b.type='button';b.dataset.n=d.n;const t=drwVal(d,'title');b.setAttribute('aria-label',drwNum(d.n)+(t?' '+t:''));
- const r=d.w&&d.h?d.w/d.h:4/3;b.style.setProperty('--r',String(r));
+ if(d.w&&d.h)b.style.setProperty('--r',String(d.w/d.h));
  const i=new Image();i.src=d.src;i.alt='';if(d.w&&d.h){i.width=d.w;i.height=d.h}i.loading='lazy';i.decoding='async';i.className='drw-img';
  const tx=el('span','','drw-txt'),meta=el('span','','drw-meta');meta.append(el('b',drwNum(d.n)));const dt=drwDate(d.date);if(dt)meta.append(el('span',dt));tx.append(meta);if(t)tx.append(el('span',t,'drw-title'));
  const c=drwVal(d,'cap');if(row&&c)tx.append(el('span',c,'drw-cap'));b.append(i,tx);return b}

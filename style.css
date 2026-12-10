@@ -2231,3 +2231,6 @@ html.drw-on .drw-dim,html.drw-on .drw-ib{opacity:1}html.drw-on .drw-box{opacity:
 html.drw-on{overflow:hidden}
 @media(max-width:760px){.drw-viewer{padding:16px 16px 72px}.drw-box.is-v{grid-template-columns:auto}.drw-big,.drw-box.is-v .drw-big{max-width:calc(100vw - 32px);max-height:calc(100vh - 260px)}.drw-ib.is-prev,.drw-ib.is-next{top:auto;bottom:16px}.drw-tile.is-row{height:140px}.drw-chips{margin-left:0}}
 html body #art-list.drw-pair{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:var(--sp-2)!important}
+/* рисунок никогда не обрезается: пропорции — из размеров файла (их пишет управление), а без них — из самой картинки */
+.drw-img{aspect-ratio:var(--r,auto);object-fit:contain}
+.drw-rows .drw-tile{flex:var(--r,1) 1 calc(var(--r,1) * 220px)}
