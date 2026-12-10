@@ -2050,3 +2050,18 @@ body.screen-blog [data-screen="drawings"]>h1{margin:0;padding:16px 16px 4px;back
 body.screen-blog [data-screen="drawings"]>.page-subtitle{margin:0 0 16px;padding:0 16px 16px;background:#0f0906}
 [data-screen="drawings"] .page-layout{grid-template-columns:minmax(0,1fr)}
 @media(max-width:480px){html header .topbar-nav,html header nav.topbar-nav{gap:14px!important;padding-right:0}html header .topbar-nav a{font-size:13px!important;letter-spacing:0!important}}
+
+/* 10 декабря. Отступы внутри блоков одной лестницей: чем ближе к содержимому, тем меньше.
+   16 — между блоками и от рамки блока до содержимого; 12 — поля вложенной карточки; 8 — зазор между карточками и строками; 4 — внутри группы */
+:root{--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px}
+html body:not(.inner-page) .screen-one .main-column>.profile-header,html.snap body:not(.inner-page) .screen-one .main-column>.profile-header{padding:var(--sp-4)!important;column-gap:var(--sp-4)!important;row-gap:0!important;align-items:start}
+html body:not(.inner-page) .main-column>.profile-header .avatar-slot{align-self:center}
+html body:not(.inner-page) .layout>aside>.identity,html body:not(.inner-page) .layout>aside>.sidebar{padding:var(--sp-4)!important}
+html body:not(.inner-page) .layout>aside>.sidebar{flex:0 0 auto!important;min-height:0}
+body:not(.inner-page) .panel>h2,html body:not(.inner-page) .panel>h2{padding:var(--sp-3) var(--sp-4)!important}
+body:not(.inner-page) .panel>.panel-body,html body:not(.inner-page) .panel>.panel-body{padding:var(--sp-4)!important}
+html body:not(.inner-page) #profile-projects .project-grid{gap:var(--sp-2)!important}
+html.snap .screen-one .pcard .pcard-text,html.snap .screen-one .pcard .pcard-text{padding:var(--sp-3) var(--sp-4)!important}
+@media(max-width:1400px){html.snap .screen-one .pcard .pcard-text{padding:var(--sp-3) var(--sp-4)!important}}
+#screen-three .comments-panel .comment{padding:var(--sp-2) 0}
+.home-news{padding:var(--sp-4)!important}
