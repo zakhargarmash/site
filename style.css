@@ -2170,3 +2170,11 @@ html.snap .screen-one .home-play .play-card .pcard-desc{max-width:none!important
 }
 @media(min-width:761px){html.snap .screen-one>.layout{flex:0 0 auto}}
 @media(min-width:761px){html.snap body:not(.inner-page) .screen-one>#cms-play{margin-top:var(--sp-2)!important}}
+/* 10 декабря (6). Края блоков = края тёмных панелей первого экрана: левая колонка (шапка, «Проекты») слева, панель «Юродивых» справа.
+   Полоса «Заперто» и все блоки второго экрана стоят на этих же краях; внутри полосы значок — на линии значков карточек, кнопка — на линии текста «Юродивых» */
+@media(min-width:761px){
+ html.snap .screen-one .home-play{margin-inline:0}
+ html.snap .screen-one .home-play .play-card{padding-left:25px;padding-right:var(--sp-3)}
+ html.snap #screen-three{padding-inline:0}
+}
+@media(min-width:761px){html.snap .screen-one .home-play .play-card{padding-left:24px;padding-right:11px}html.snap #screen-three{column-gap:16px}}
