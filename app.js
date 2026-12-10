@@ -47,7 +47,10 @@ function drawingTile(d,row){const b=el('button','','drw-tile'+(row?' is-row':'')
  const c=drwVal(d,'cap');if(row&&c)tx.append(el('span',c,'drw-cap'));b.append(i,tx);return b}
 let drwSort='new',drwTag='';
 function renderDrawings(){const all=drwAll(),box=$('#art-list'),pan=$('#art-panel');
- if(box){box.replaceChildren();if(all.length){const top=all[0],mate=all.slice(1).find(d=>drwV(d)===drwV(top)),pick=mate?[top,mate]:[top];box.classList.add('drw-pair');for(const d of pick){const b=drawingTile(d,true);b.onclick=()=>drwOpen(b,pick);box.append(b)}}if(pan)pan.hidden=!all.length}
+ if(box){box.replaceChildren();if(all.length){const top=all[0],v=drwV(top),mate=all.slice(1).find(d=>drwV(d)===v),pick=mate?[top,mate]:[top];box.className='panel-body drw-pair '+(v?'is-v':'is-h');
+  for(const d of pick){const b=drawingTile(d,true);b.onclick=()=>drwOpen(b,pick);box.append(b)}
+  /* пары нет — второе место занимает заглушка того же размера, блок не меняет высоту */
+  if(!mate){const ph=el('div','','drw-tile is-row is-ph'),f=el('span','','drw-img drw-ph-img'),tx=el('span','','drw-txt');tx.append(el('span',drwT('Скоро здесь будет новый лист','A new sheet is coming'),'drw-title'));ph.append(f,tx);ph.setAttribute('aria-hidden','true');box.append(ph)}}if(pan)pan.hidden=!all.length}
  const grid=$('#drawings-list');if(!grid)return;
  try{drwTag=new URLSearchParams(location.search).get('tag')||drwTag}catch{}
  let bar=$('#drw-bar');if(!bar){bar=el('div','','drw-bar');bar.id='drw-bar';grid.before(bar)}bar.replaceChildren();
