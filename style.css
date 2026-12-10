@@ -2120,19 +2120,13 @@ html.snap .screen-one .pcard.span-3 .pcard-text{padding-right:var(--sp-2)!import
  html.app-snap .app-page.is-compact .sw-buy{padding:var(--sp-3) var(--sp-4)}
  html.app-snap .app-page.is-compact .sw-head{padding:var(--sp-2) var(--sp-3)}
 }
-/* 10 декабря (4). «Заперто» — отдельная полоса на всю ширину под обеими колонками. Вид и сетка те же, что у карточек проектов: значок 36, название и описание, кнопка магазина того же вида (.store-btn) */
-.home-play{flex:0 0 auto;margin:var(--sp-3) var(--sp-3) 0}
+/* 10 декабря (4). «Заперто» — та же карточка проекта (.pcard) на всю ширину верхних блоков, кнопка — общая .release-btn сайта */
+.home-play{flex:0 0 auto;margin:var(--sp-2) 0 0}
 .home-play[hidden]{display:none}
-.play-card{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:var(--sp-3);row-gap:var(--sp-1);align-items:center;padding:var(--sp-2) var(--sp-3) var(--sp-3);border:1px solid var(--iz-line);background:linear-gradient(110deg,var(--iz-c1),var(--iz-c2) 60%,var(--iz-c3))}
-.play-card:hover{border-color:var(--iz-acc)}
-.play-hit{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;background:none;cursor:pointer}
-.play-hit:focus-visible{outline:2px solid #66c0f4;outline-offset:-2px}
-.play-icon{grid-column:1;grid-row:1;display:block;width:36px;height:36px;border-radius:8px;object-fit:cover}
-.play-text{display:contents}
-.play-text h3{grid-column:2;grid-row:1;margin:0;font-size:20px;line-height:26px}
-.play-desc{grid-column:1/-1;grid-row:2;margin:0;font-size:16px;line-height:22px;color:#c6d4df;max-width:none}
-.play-card .store-btn{grid-column:3;grid-row:1;justify-self:end;margin:0;width:auto;padding:0 var(--sp-4)}
-@media(max-width:760px){.play-card{grid-template-columns:36px minmax(0,1fr)}.play-card .store-btn{grid-column:1/-1;grid-row:3;justify-self:stretch;margin-top:var(--sp-2)}}
+html.snap .screen-one .home-play .play-card{display:flex;align-items:center;gap:var(--sp-4);min-height:0;padding-right:var(--sp-4)}
+html.snap .screen-one .home-play .play-card .pcard-text{flex:1 1 auto}
+.play-card .play-btn{position:relative;z-index:2;flex:0 0 auto;display:inline-flex;padding:0 var(--sp-4);white-space:nowrap;text-decoration:none}
+@media(max-width:760px){html.snap .screen-one .home-play .play-card,.home-play .play-card{flex-direction:column;align-items:stretch;padding:0 0 var(--sp-3)}.play-card .play-btn{margin:0 var(--sp-3)}}
 /* карточки проектов: полей вокруг скриншотов меньше (10 вместо 15–22), сами телефоны на ~8% меньше, без обрезки */
 @media(min-width:761px){
  html.snap .screen-one .pcard .pcard-shots{--ph:156px;--pw:72px;min-height:176px}
@@ -2149,3 +2143,4 @@ html.snap .screen-one .pcard.span-3 .pcard-text{padding-right:var(--sp-2)!import
  html.snap .screen-one .main-column>#profile-projects{flex:0 0 auto}
  html.snap .screen-one>.layout{flex:0 1 auto}
 }
+html.snap .screen-one .home-play .play-card .pcard-desc{max-width:none!important}
