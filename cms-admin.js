@@ -3,7 +3,7 @@
 let settings,dirty=false,editorBusy=false,current=sessionStorage.getItem('adm-pane')||'quote';
 const host=$('#cms-admin'),nav=$('#adm-nav');
 const packaged=['assets/drawing-girl-52c9e0e042.webp','assets/profile-photo-b41eb04ad6.webp','assets/logo-love-80-53c31664e9.webp','assets/photo-logo-32-565ae3de25.png','assets/profile-frame-0c5700ea3d.webp','assets/prichal-home-b9b5369ff4.webp','assets/dalshe-home-9230f7e7e8.webp','assets/dalshe-card-6c9b6849e1.webp','assets/dalshe-courses-8d5d1b0135.webp','assets/dalshe-icon-292b76f986.webp','assets/prichal-stats-3b77b49762.webp','assets/prichal-focus-bf882e1e0f.webp',...['again','done','slow','next','pier','savings','lock','guest','word','phone','coffee','badge'].map(n=>'assets/'+n+'.png')];
-const ICONS={guests:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="14.5" cy="12" r="1"/><circle cx="12" cy="7" r="1.6"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',bg:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',quote:'<path d="M5 7h5v5H7c0 2 1 3 3 4M14 7h5v5h-3c0 2 1 3 3 4"/>',status:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',friends:'<circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c1-3.5 3.5-5 6-5s5 1.5 6 5M15 15.5c2.5 0 4.5 1.5 5.5 4.5"/>',ach:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>',proj:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 7"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',blog:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',comments:'<path d="M4 5h16v11H9l-5 4z"/>'};
+const ICONS={pages:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/>',guests:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M3 21h18"/><circle cx="14.5" cy="12" r="1"/><circle cx="12" cy="7" r="1.6"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',bg:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',quote:'<path d="M5 7h5v5H7c0 2 1 3 3 4M14 7h5v5h-3c0 2 1 3 3 4"/>',status:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',friends:'<circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c1-3.5 3.5-5 6-5s5 1.5 6 5M15 15.5c2.5 0 4.5 1.5 5.5 4.5"/>',ach:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>',proj:'<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/>',img:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 17l-5-5-8 7"/>',hist:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',blog:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/>',comments:'<path d="M4 5h16v11H9l-5 4z"/>'};
 const svgNS='http://www.w3.org/2000/svg';
 function icon(name,size=18){const s=document.createElementNS(svgNS,'svg');s.setAttribute('width',size);s.setAttribute('height',size);s.setAttribute('viewBox','0 0 24 24');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','1.8');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.setAttribute('aria-hidden','true');const tmp=new DOMParser().parseFromString('<svg xmlns="'+svgNS+'">'+ICONS[name]+'</svg>','image/svg+xml').documentElement;s.append(...tmp.childNodes);return s}
 const button=(text,cls,onClick)=>{const b=el('button',text,cls);b.type='button';if(onClick)b.onclick=onClick;return b};
@@ -14,7 +14,7 @@ function syncBar(text){const state=$('#cms-state');state.textContent=text||(dirt
 // ---------- поля ----------
 let fieldIndex=0;
 // Тексты сайта на английском: тот же редактор, поля «_en». Пустое поле — на сайте показывается русский текст.
-let editLang='ru';const TR=new Set(['cap','description','badgeTitle','badgeText','name','status','statuses','quotes','playing','nightLines','morningLines','tags','about','features','specs','reviews','release','traits']);
+let editLang='ru';const TR=new Set(['btn','cap','description','badgeTitle','badgeText','name','status','statuses','quotes','playing','nightLines','morningLines','tags','about','features','specs','reviews','release','traits']);
 function field(parent,obj,key,label,type='text',options){const en=editLang==='en'&&TR.has(key)&&!options&&type!=='number'&&obj!==settings.content.profile||editLang==='en'&&obj===settings.content.profile&&['description','badgeTitle','badgeText'].includes(key);const ruKey=key;if(en)key=key+'_en';
  const wrap=el('label','','adm-field'+(en?' is-en':'')),id='adm-f'+fieldIndex++;wrap.append(el('span',en?label+' · English':label,'adm-label'));let control;
  if(options){control=el('select');for(const [value,name] of options){const o=el('option',name);o.value=value;control.append(o)}}
@@ -26,13 +26,13 @@ function storeFields(side,pr,cardShots){const box=el('div','','adm-store');box.a
  hint(field(box,pr,'gplay','Ссылка на Google Play (https://)','url'),'Пока пусто — на странице будет «Google Play — скоро».');
  field(box,pr,'rustore','Ссылка на RuStore (https://)','url');
  field(box,pr,'privacy','Политика конфиденциальности (https://)','url');field(box,pr,'terms','Условия использования (https://)','url');
- hint(field(box,pr,'release','Дата выхода'),'Например: 12 марта 2027. Пусто — покажем статус.');
- hint(field(box,pr,'tags','Метки'),'Через запятую: Хоррор, Напоминания, Пиксель-арт');
- hint(field(box,pr,'traits','Особенности'),'Через запятую, справа на странице: Виджеты, Работает без интернета, Достижения');
- hint(field(box,pr,'about','Подробно о приложении','textarea'),'Каждый абзац с новой строки.');
- hint(field(box,pr,'features','Возможности','textarea'),'Каждая возможность с новой строки.');
- hint(field(box,pr,'specs','Системные требования','textarea'),'Каждая строка — «Что: значение». Например: Нервы: крепкие');
- hint(field(box,pr,'reviews','Отзывы','textarea'),'Каждый отзыв с новой строки — «Имя: текст». Минус в начале — «Не рекомендую».');
+ hint(limit(field(box,pr,'release','Дата выхода'),30,true),'Например: 12 марта 2027. Пусто — покажем статус.');
+ hint(limit(field(box,pr,'tags','Метки'),120,true),'Через запятую: Хоррор, Напоминания, Пиксель-арт. На странице — первые пять.');
+ hint(limit(field(box,pr,'traits','Особенности'),160,true),'Через запятую, справа на странице: Виджеты, Работает без интернета, Достижения');
+ hint(limit(field(box,pr,'about','Подробно о приложении','textarea'),900,true),'Каждый абзац с новой строки.');
+ hint(limit(field(box,pr,'features','Возможности','textarea'),700,true),'Каждая возможность с новой строки.');
+ hint(limit(field(box,pr,'specs','Системные требования','textarea'),400,true),'Каждая строка — «Что: значение». Например: Нервы: крепкие');
+ hint(limit(field(box,pr,'reviews','Отзывы','textarea'),1500,true),'Каждый отзыв с новой строки — «Имя: текст». Минус в начале — «Не рекомендую».');
  const shotHint='720 × 1600, вертикальный';
  if(cardShots<1)sizeHint(media(box,pr,'shot','Скриншот 1'),'до 360 × 640',shotHint);
  if(cardShots<2)sizeHint(media(box,pr,'shot2','Скриншот 2'),'до 360 × 640',shotHint);
@@ -50,26 +50,7 @@ function sizeHint(control,onSite,upload){const h=el('small','','adm-hint adm-siz
 async function drawingUpload(d,blob,name,w,h){const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});const result=await api('/admin/media','POST',{name,mime:blob.type,data});settings.media.unshift({id:result.id,name,mime:blob.type});d.src='/api/media/'+result.id;d.w=w;d.h=h;changed()}
 async function drawingSizes(c){for(const d of c.drawings||[]){if(!d.src)continue;try{const i=new Image();i.src=d.src;await i.decode();if(i.naturalWidth&&i.naturalHeight){d.w=i.naturalWidth;d.h=i.naturalHeight}}catch{}}}
 function limit(control,max,hard){if(hard)control.maxLength=max;const label=control.closest('label').querySelector('.adm-label'),count=el('em','','adm-count');label.append(count);const sync=()=>{const n=[...control.value].length;count.textContent=n+' / '+max;count.classList.toggle('is-over',n>max)};control.addEventListener('input',sync);sync();return control}
-const CARD_SIZES={3:{name:'Большая',pc:'628 × 200',phone:'318 × 180',title:20,text:110,shots:2,lines:2},2:{name:'Средняя',pc:'414 × 200',phone:'318 × 180',title:20,text:80,shots:1,lines:2},1:{name:'Маленькая',pc:'201 × 200',phone:'154 × 180',title:16,text:60,shots:0,lines:3}};
-const fitRows=(sizes,cols=3,maxRows=3)=>{let rows=0,pos=0,n=0;for(const size of sizes){const span=Math.min(size,cols);if(pos+span>cols){rows++;pos=0}if(rows>=maxRows)break;n++;pos+=span;if(pos===cols){rows++;pos=0}}return {n,rows:rows+(pos?1:0)}};
 const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<10||h>=20)?b:c};
-const cardSize=pr=>[1,2,3].includes(Number(pr.size))?Number(pr.size):1;
-const miniCells=v=>v===3?['x3 on']:v===2?['x2 on','']:['on','',''];
-function sizeMap(parent,size){const s=CARD_SIZES[size],box=el('div','','adm-map');box.append(el('b','Где на сайте'));const mini=el('div','','adm-mini-grid');for(const c of miniCells(size))mini.append(el('i','',c.replace('on','is-on')));box.append(mini);
- const rows=[['Карточка, ПК',s.pc],['Карточка, телефон',s.phone],null,['Иконка','56 × 56']];if(s.shots)rows.push([s.shots===2?'Два скриншота':'Скриншот','104 × 226']);rows.push(null,['Название','до '+s.title+' знаков'],['Описание','до '+s.text+' знаков']);
- const list=el('dl');for(const r of rows){if(!r){list.append(el('hr'));continue}const d=el('div');d.append(el('dt',r[0]),el('dd',r[1]));list.append(d)}box.append(list);parent.append(box)}
-function sizePicker(parent,pr,redraw){const wrap=el('div','','adm-field');wrap.append(el('span','Размер на витрине','adm-label'));const row=el('div','','adm-sizes');row.setAttribute('role','radiogroup');row.setAttribute('aria-label','Размер на витрине');
- for(const v of [3,2,1]){const s=CARD_SIZES[v],on=cardSize(pr)===v,b=button('','adm-size-opt'+(on?' is-on':''),()=>{pr.size=v;changed();redraw();window.__admCount&&window.__admCount()});b.setAttribute('role','radio');b.setAttribute('aria-checked',String(on));const m=el('span','','adm-size-mini');for(const c of miniCells(v))m.append(el('i','',c));const t=el('span');t.append(el('b',s.name),el('small',s.pc));b.append(m,t);row.append(b)}
- wrap.append(row);parent.append(wrap)}
-function gptPrompt(pr){const v=cardSize(pr),s=CARD_SIZES[v],kind=pr.kind==='game'?'игры':'приложения';
- const inside=v===3?'иконка 56 × 56, название, описание в 2 строки, справа два скриншота телефона':v===2?'иконка 56 × 56, название, описание в 2 строки, справа один скриншот телефона':'иконка 56 × 56, название, описание в 3 строки, скриншота нет';
- return 'Это карточка '+kind+' «'+(pr.name||'название')+'» на витрине сайта разработчика (стиль — профиль Steam, тёмно-синий фон, белый текст).\n'+
-  'Карточка '+s.name.toLowerCase()+': '+s.pc+' px на компьютере, '+s.phone+' на телефоне. В карточке: '+inside+'.\n'+
-  'Напиши 5 вариантов:\n— название: до '+s.title+' знаков;\n— описание: до '+s.text+' знаков с пробелами, без кавычек и эмодзи.\n'+
-  'Пиши просто и по делу, без шуток: это карточка, по которой человек решает, открыть ли '+(pr.kind==='game'?'игру':'приложение')+'.'}
-function promptBox(parent,pr){const box=el('div','','adm-prompt'),top=el('div','','adm-prompt-top'),text=gptPrompt(pr);top.append(el('b','Промпт для GPT — '+CARD_SIZES[cardSize(pr)].name.toLowerCase()+' карточка'));
- const copy=button('Скопировать','primary',async()=>{try{await navigator.clipboard.writeText(text);copy.textContent='Скопировано'}catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);copy.textContent='Выделено — нажми Ctrl+C'}setTimeout(()=>copy.textContent='Скопировать',2000)});
- top.append(copy);const pre=el('pre',text);box.append(top,pre);parent.append(box)}
 
 // ---------- перетаскивание (мышь, палец, Alt+стрелки) ----------
 function sortable(list,items,redraw){let drag=null;
@@ -100,10 +81,10 @@ function accordion(parent,items,{head,body,create,addLabel,max=60,afterDraw}){co
 
 // ---------- разделы ----------
 function pane(key,title,sub,visKey){const section=el('section','','adm-pane');section.dataset.pane=key;section.hidden=true;const top=el('div','','adm-pane-head'),text=el('div');text.append(el('h3',title),el('p',sub,'adm-sub'));top.append(text);if(visKey)visibility(top,visKey);section.append(top);host.append(section);return section}
-const SECTIONS=[['profile','Профиль'],['bg','Фон'],['quote','Фразы'],['status','Статус'],['friends','Друзья'],['guests','Гости'],['ach','Достижения'],['proj','Проекты'],['draw','Рисунки'],['img','Картинки'],['hist','История'],['blog','Блог'],['comments','Комментарии']];
-function counts(){const c=settings.content;return {quote:c.quotes.length,status:c.playing.length+c.nightLines.length+c.morningLines.length,friends:c.friends.items.length,ach:c.achievements.length,proj:c.projects.length,draw:(c.drawings||[]).length,img:settings.media.length}}
+const SECTIONS=[['profile','Профиль'],['bg','Фон'],['quote','Фразы'],['status','Статус'],['friends','Друзья'],['guests','Гости'],['ach','Достижения'],['proj','Витрина'],['pages','Страницы проектов'],['draw','Рисунки'],['img','Картинки'],['hist','История'],['blog','Блог'],['comments','Комментарии']];
+function counts(){const c=settings.content;return {quote:c.quotes.length,status:c.playing.length+c.nightLines.length+c.morningLines.length,friends:c.friends.items.length,ach:c.achievements.length,proj:c.projects.filter(x=>x.home).length,pages:c.projects.length,draw:(c.drawings||[]).length,img:settings.media.length}}
 function drawNav(){nav.replaceChildren();const langBox=el('div','','adm-lang');langBox.append(el('span','Тексты сайта','adm-label'));segmented(langBox,[['ru','Русский'],['en','English']],editLang,v=>{if(v===editLang)return;editLang=v;render()},'Язык текстов сайта');nav.append(langBox);const n=counts();for(const [key,title] of SECTIONS){if(key==='blog')nav.append(el('span','','adm-nav-sep'));const b=button('','adm-nav-item'+(key===current?' is-on':''),()=>show(key));b.setAttribute('aria-current',key===current?'page':'false');b.append(icon(key),el('span',title));if(n[key]!==undefined)b.append(el('small',String(n[key])));nav.append(b)}}
-function show(key){current=key;sessionStorage.setItem('adm-pane',key);for(const p of $('#admin-workspace').querySelectorAll('.adm-pane'))p.hidden=p.dataset.pane!==key;drawNav();$('.adm-main').scrollTop=0;$('#adm-savebar').hidden=['blog','comments','support'].includes(key)}
+function show(key){current=key;sessionStorage.setItem('adm-pane',key);for(const p of $('#admin-workspace').querySelectorAll('.adm-pane'))p.hidden=p.dataset.pane!==key;drawNav();$('.adm-main').scrollTop=0;$('#adm-savebar').hidden=['blog','comments','support'].includes(key);if(key==='proj')window.__admTilesDraw?.();if(key==='pages')window.__admPagesDraw?.()}
 
 function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p=c.profile;c.visibility||={};
  c.nightLines||=[];c.morningLines||=[];c.layout||={enabled:false,columns:3,rowHeight:146,gap:12};c.projects.forEach((project,i)=>{project.width??=i?1:3;project.height??=i?146:204;project.page??=''});
@@ -166,82 +147,99 @@ function render(){host.replaceChildren();fieldIndex=0;const c=settings.content,p
   body:(b,a,i,redraw)=>{const g=el('div','','adm-grid');b.append(g);limit(field(g,a,'name','Название'),22).addEventListener('change',redraw);field(g,a,'joke','Шутка при нажатии');sizeHint(media(g,a,'icon','Значок'),'64 × 64, на телефоне 56 × 56','256 × 256, квадрат')}});
 
  // Проекты: витрина из блоков. Перетаскивай, тяни за правый край, нажми — справа настройки.
- const proj=pane('proj','Проекты','Перетаскивай блоки и тяни за правый край, чтобы изменить размер. Нажми на блок — откроются его настройки.','projects');proj.classList.add('adm-pane-wide');
- const layout=el('div','','adm-blocks'),work=el('div','','adm-blocks-work'),side=el('div','','adm-blocks-side');layout.append(work,side);proj.append(layout);
- const addBtn=button('+ Новый проект','secondary adm-blocks-add',()=>{const item={name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,size:1,shot:'',shot2:'',width:1,height:146};c.projects.push(item);selected=item;changed();drawAll();side.querySelector('input')?.focus()});
- const board=el('div','','adm-board-grid'),info=el('p','','adm-blocks-info'),tray=el('div','','adm-tray');work.append(board,info,tray,addBtn);
- let selected=c.projects.find(x=>x.visible&&x.kind!=='game')||c.projects[0]||null,dragState=null,resizeState=null;
- const onBoard=()=>c.projects.filter(x=>x.visible&&x.kind!=='game');
- function spansFor(list){let pos=0;const spans=list.map(x=>cardSize(x));spans.forEach((span,i)=>{if(pos&&pos+span>3){spans[i-1]+=3-pos;pos=0}pos=(pos+span)%3});if(pos&&spans.length)spans[spans.length-1]+=3-pos;return spans}
- function blockEl(pr,span,extra=''){const b=el('div','','adm-blk span-'+span+extra);b.dataset.index=c.projects.indexOf(pr);
-  const ic=pr.icon?el('img','','adm-blk-icon'):el('span',(pr.name.trim()[0]||'?').toUpperCase(),'adm-blk-icon is-empty');if(pr.icon){ic.src=pr.icon;ic.alt=''}
-  const sz=cardSize(pr),note=span>sz?CARD_SIZES[sz].name+' · растянута':CARD_SIZES[sz].name+' · '+CARD_SIZES[sz].pc;
-  const del=button('','adm-blk-del');del.title='Удалить проект';del.setAttribute('aria-label','Удалить «'+(pr.name||'без названия')+'»');del.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
-  b.append(ic,el('b',pr.name||'Без названия'),el('small',note),del);
-  if(pr===selected){b.classList.add('is-selected');const h=el('span','','adm-blk-resize');h.title='Потяни, чтобы изменить размер';b.append(h)}
-  b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',(pr.name||'Без названия')+', '+CARD_SIZES[sz].name.toLowerCase()+' карточка');return b}
- function drawBoard(){let list=onBoard();if(dragState){list=list.filter(x=>x!==dragState.item);if(dragState.index!==null)list.splice(dragState.index,0,dragState.item)}
-  const f=fitRows(list.map(cardSize)),shown=list.slice(0,f.n),spans=spansFor(shown),guides=el('div','','adm-board-guides'),items=el('div','','adm-board-items');for(let i=0;i<9;i++)guides.append(el('i','','adm-board-cell'));board.replaceChildren(guides,items);
-  shown.forEach((pr,i)=>{const isDrag=dragState&&pr===dragState.item;items.append(isDrag?el('div','','adm-blk adm-blk-slot span-'+spans[i]):blockEl(pr,spans[i]))});
-  const overflow=list.slice(f.n);const hidden=c.projects.filter(x=>!x.visible&&x.kind!=='game'),games=c.projects.filter(x=>x.kind==='game');
-  info.replaceChildren(el('span','На витрине '),el('b',shown.length+' '+plural(shown.length,'карточка','карточки','карточек')),el('span',' · занято '),el('b',f.rows+' '+plural(f.rows,'ряд','ряда','рядов')+' из 3'),el('span',overflow.length?' · не поместились: '+overflow.map(x=>x.name||'без названия').join(', '):''));info.classList.toggle('is-over',!!overflow.length);
-  tray.replaceChildren();const head=el('div','','adm-tray-head');head.append(el('span','Скрытые — перетащи сюда, чтобы убрать с витрины, или отсюда, чтобы вернуть'));tray.append(head);
-  const chips=el('div','','adm-tray-chips');for(const pr of hidden){const ch=el('span',pr.name||'Без названия','adm-chipblk'+(pr===selected?' is-selected':''));ch.dataset.index=c.projects.indexOf(pr);ch.tabIndex=0;ch.setAttribute('role','button');chips.append(ch)}
-  if(!hidden.length)chips.append(el('span','пусто','adm-tray-empty'));tray.append(chips);tray.classList.toggle('is-target',!!dragState&&dragState.overTray);
-  if(games.length){const g=el('div','','adm-tray-games');g.append(el('span','Игры (на витрине не показываются): '));games.forEach((pr,i)=>{const b=button(pr.name||'без названия','adm-link',()=>{selected=pr;drawAll()});g.append(b);if(i<games.length-1)g.append(', ')});tray.append(g)}
-  syncNav()}
+ // ---- Витрина на главной: сетка 3×3, плитка w×h. Размеры, при которых другим плиткам не хватит места, выбрать нельзя.
+ // Тексты проверяются на настоящем размере плиток (окно 1445×876) сразу на двух языках.
+ const TLS={cw:211,rh:169,gap:8},LIM={name:24,description:140,btn:28};
+ const SIZES=[[1,1],[2,1],[3,1],[1,2],[2,2],[3,2],[1,3],[2,3],[3,3]];
+ if(!c.projects.some(x=>x.w)){const {tiles}=homeTiles(c.projects);for(const x of c.projects){const t=tiles.find(t=>t.p===x);x.home=!!t;x.w=t?t.w:1;x.h=t?t.h:1}}
+ for(const x of c.projects)x.tile=tileParts(x);
+ const loc=(p,lang)=>lang==='en'?{...p,name:p.name_en||p.name,description:p.description_en||p.description,btn:p.btn_en||p.btn}:p;
+ const defLabel=(p,lang)=>p.page==='zaperto'?(lang==='en'?'Play it right here':'Сыграйте прямо на сайте'):p.gplay?'Google Play':(lang==='en'?'Learn more':'Подробнее');
+ const proj=pane('proj','Витрина на главной','Главная — сетка 3×3. Нажми плитку: справа её размер, из чего она собрана и тексты. Размеры, при которых другим плиткам не хватит места, выбрать нельзя.','projects');proj.classList.add('adm-pane-wide');
+ const tlWrap=el('div','','adm-tl'),work=el('div','','adm-tl-work'),side=el('div','','adm-tl-side');tlWrap.append(work,side);proj.append(tlWrap);
+ const board=el('div','','adm-tl-board'),meter=el('p','','adm-tl-meter'),tray=el('div','','adm-tl-tray');
+ const newProject=()=>{const item={name:'',kind:'app',description:'',status:'Концепт',detail:'',icon:'',color:'',url:'',page:'',visible:true,home:false,w:1,h:1,btn:'',tile:{icon:true,name:true,desc:'auto',btn:false,btnAt:'bottom',media:'auto'},size:1,shot:'',shot2:'',capsule:'',width:1,height:146};c.projects.push(item);item.home=fits(item,1,1);selected=item;changed();show('proj');drawAll();side.querySelector('input')?.focus();if(!item.home)toast('На главной нет свободной клетки — проект пока только в «Проектах». Уменьши другую плитку, чтобы поставить его.')};
+ work.append(board,meter,tray,button('+ Новый проект','secondary adm-tl-add',newProject));
+ let selected=c.projects.find(x=>x.home)||c.projects[0]||null;
+ function fits(pr,w,h){const o=[pr.w,pr.h,pr.home];pr.w=w;pr.h=h;pr.home=true;const ok=!homeTiles(c.projects).over.length;[pr.w,pr.h,pr.home]=o;return ok}
+ // что обрезается в отрисованной плитке
+ function clipped(t){const vis=n=>n&&n.offsetParent!==null&&getComputedStyle(n).display!=='none',out=[],box=t.getBoundingClientRect(),h3=t.querySelector('h3'),d=t.querySelector('.tl-desc'),b=t.querySelector('.tl-btn');
+  if(vis(h3)&&h3.scrollWidth>h3.clientWidth+1)out.push('название');if(vis(d)&&d.scrollHeight>d.clientHeight+1)out.push('описание');
+  if(vis(b)&&(b.scrollWidth>b.clientWidth+1||b.getBoundingClientRect().bottom>box.bottom-1||b.getBoundingClientRect().right>box.right-1))out.push('кнопка');
+  if(vis(h3)&&vis(b)&&t.classList.contains('btn-head')&&h3.getBoundingClientRect().right>b.getBoundingClientRect().left&&!out.includes('название'))out.push('название');return out}
+ const probe=el('div','','adm-tl-probe');probe.setAttribute('aria-hidden','true');
+ function check(pr){document.body.append(probe);probe.replaceChildren();const res={};
+  for(const lang of ['ru','en'])for(const [w,h] of SIZES){const holder=el('div');holder.innerHTML=tileMarkup({p:loc(pr,lang),w,h,r:0,c:0},lang,'x');const t=holder.firstChild;t.style.setProperty('width',(w*TLS.cw+(w-1)*TLS.gap)+'px');t.style.setProperty('height',(h*TLS.rh+(h-1)*TLS.gap)+'px');probe.append(t);(res[w+'×'+h]||={})[lang]=t}
+  for(const k in res)for(const lang in res[k])res[k][lang]=clipped(res[k][lang]);probe.remove();return res}
+ function drawBoard(){const {tiles,used}=homeTiles(c.projects);
+  const guides=el('div','','tl-grid rows-3 adm-tl-guides');for(let i=0;i<9;i++)guides.append(el('i'));
+  const grid=el('div','','tl-grid rows-3 adm-tl-tiles');grid.innerHTML=tiles.map(t=>tileMarkup({...t,p:loc(t.p,editLang)},editLang,'x')).join('');board.replaceChildren(guides,grid);
+  grid.querySelectorAll('.tl').forEach((b,i)=>{const pr=tiles[i].p;b.dataset.index=c.projects.indexOf(pr);b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',(pr.name||'Без названия')+', '+tiles[i].w+'×'+tiles[i].h);b.querySelector('.pcard-hit').remove();b.querySelector('a.tl-btn')?.removeAttribute('href');b.classList.toggle('is-sel',pr===selected);
+   const bad=clipped(b),badge=el('span',bad.length?'обрезается':tiles[i].w+'×'+tiles[i].h,'adm-tl-badge'+(bad.length?' is-bad':''));if(bad.length)badge.title='Обрезается: '+bad.join(', ');b.append(badge)});
+  meter.replaceChildren(el('span','Занято '),el('b',used+' из 9'),el('span',' клеток · '+(used<9?'внизу будет пусто — увеличь плитку или поставь ещё проект':'витрина заполнена ровно')));meter.classList.toggle('is-warn',used<9);
+  tray.replaceChildren(el('span','Не на главной: ','adm-label'));const off=c.projects.filter(x=>!x.home);for(const pr of off){const b=button(pr.name||'Без названия','adm-chipblk'+(pr===selected?' is-selected':''),()=>{selected=pr;drawAll()});tray.append(b)}if(!off.length)tray.append(el('span','—','adm-hint'));syncNav()}
  function syncNav(){const n=nav.querySelector('.adm-nav-item.is-on small');if(n)n.textContent=String(c.projects.length)}
- // ---- настройки выбранного блока
- function drawSide(){side.replaceChildren();const pr=selected;if(!pr||!c.projects.includes(pr)){side.append(el('p','Нажми на блок, чтобы изменить его.','adm-hint'));return}
-  const size=cardSize(pr),S=CARD_SIZES[size],game=pr.kind==='game',boardList=onBoard(),pos=boardList.indexOf(pr);
-  const head=el('div','','adm-side-head'),ic=pr.icon?el('img'):el('span',(pr.name.trim()[0]||'?').toUpperCase(),'is-empty');if(pr.icon){ic.src=pr.icon;ic.alt=''}const ht=el('div');
-  ht.append(el('b',pr.name||'Без названия'),el('small',game?'Игра — на витрине не показывается':!pr.visible?'Скрыт с витрины':'Блок '+(pos+1)+' · '+S.name.toLowerCase()+' карточка'));head.append(ic,ht);side.append(head);
-  if(!game){const sw=el('div','','adm-field');sw.append(el('span','Размер','adm-label'));segmented(sw,[[1,'Маленькая'],[2,'Средняя'],[3,'Большая']],size,v=>{pr.size=v;changed();drawAll()},'Размер карточки');side.append(sw)}
-  if(!game)switchControl(side,'Показывать на витрине',()=>pr.visible,v=>{pr.visible=v;drawAll()});
-  const nm=field(side,pr,'name','Название');if(!game)limit(nm,S.title);
-  const desc=field(side,pr,'description','Описание','textarea');if(!game)limit(desc,S.text,true);
-  sizeHint(media(side,pr,'icon','Иконка'),'56 × 56','256 × 256, квадрат');
-  if(!game&&S.shots){sizeHint(media(side,pr,'shot',S.shots===2?'Скриншот справа':'Скриншот'),'104 × 226','720 × 1600, вертикальный');if(S.shots===2)sizeHint(media(side,pr,'shot2','Скриншот слева'),'104 × 226','720 × 1600, вертикальный')}
-  field(side,pr,'page','Окно при нажатии','text',[['','Страница как в Steam'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]).addEventListener('change',()=>drawSide());
-  field(side,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]).addEventListener('change',()=>drawAll());
-  field(side,pr,'status','Статус разработки');field(side,pr,'url','Ссылка на проект (https://)','url');
-  if(!pr.page)storeFields(side,pr,game?0:S.shots);
-  if(!game)promptBox(side,pr);
-  side.append(button('Удалить проект','adm-danger',()=>removeProject(pr)))}
+ const FIX={'название':[['Скрыть значок',T=>T.icon=false,T=>T.icon],['Кнопку — вниз',T=>T.btnAt='bottom',T=>T.btn&&T.btnAt==='head']],'описание':[['Скрыть кнопку',T=>T.btn=false,T=>T.btn],['Скрыть картинку',T=>T.media='off',(T,pr)=>T.media!=='off'&&pr.w*pr.h>1],['Описание в 1 строку',T=>T.desc=1,T=>T.desc!==1]],'кнопка':[['Кнопку — вниз',T=>T.btnAt='bottom',T=>T.btnAt==='head'],['Скрыть кнопку',T=>T.btn=false,T=>T.btn]]};
+ function drawFit(){const pr=selected;if(!pr||!side.isConnected||!side.offsetParent)return;const res=check(pr),cur=pr.w+'×'+pr.h,T=pr.tile;
+  for(const [what,key] of [['название','name'],['описание','description'],['кнопка','btn']]){const m=side.querySelector('[data-fit="'+key+'"]');if(!m)continue;m.replaceChildren();if(!pr.home){m.hidden=true;continue}m.hidden=false;
+   const langs=['ru','en'].filter(l=>res[cur][l].includes(what));if(!langs.length){m.className='adm-fit is-ok';m.textContent='В размере '+cur+' влезает.';continue}
+   if(what==='описание'&&typeof T.desc==='number'){m.className='adm-fit';m.textContent='Описание урезано до '+T.desc+' '+plural(T.desc,'строки','строк','строк')+' — так задано в сборке.';continue}
+   m.className='adm-fit is-bad';m.append('В размере '+cur+' '+what+' обрежется'+(langs.length<2?(langs[0]==='en'?' (English)':' (русский)'):'')+'. Сократи текст, выбери плитку больше или поправь сборку:');const fx=el('span','','adm-fit-fix');for(const [t,fn,need] of FIX[what])if(need(T,pr))fx.append(button(t,'adm-link',()=>{fn(T);changed();drawAll()}));m.append(fx)}
+  const list=side.querySelector('.adm-tl-sizes');if(list){list.replaceChildren();for(const [w,h] of SIZES){const k=w+'×'+h,bad=[...new Set([...res[k].ru,...res[k].en])],li=el('li','','');if(pr.home&&k===cur)li.className='is-cur';li.append(el('b',k),bad.length?el('span','обрежется: '+bad.join(', ')+(res[k].ru.length?'':' (English)')+(res[k].en.length?'':' (русский)'),'is-bad'):el('span','влезает целиком','is-ok'));list.append(li)}}}
+ function drawSide(){side.replaceChildren();const pr=selected;if(!pr||!c.projects.includes(pr)){side.append(el('p','Нажми на плитку, чтобы изменить её.','adm-hint'));return}const T=pr.tile||(pr.tile=tileParts(pr));
+  const head=el('div','','adm-side-head'),ic=pr.icon?el('img'):el('span',((pr.name||'').trim()[0]||'?').toUpperCase(),'is-empty');if(pr.icon){ic.src=pr.icon;ic.alt=''}const ht=el('div');ht.append(el('b',pr.name||'Без названия'),el('small',pr.home?'На главной · '+pr.w+'×'+pr.h:'Не на главной — только в «Проектах»'));head.append(ic,ht);side.append(head);
+  const sz=el('div','','adm-field');sz.append(el('span','Размер на главной','adm-label'));const pk=el('div','','adm-tl-picker');
+  for(let h=1;h<=3;h++)for(let w=1;w<=3;w++){const ok=fits(pr,w,h),b=button('','adm-tl-cell'+(pr.home&&w<=pr.w&&h<=pr.h?' is-in':''),()=>{pr.w=w;pr.h=h;pr.home=true;changed();drawAll()});b.disabled=!ok;b.dataset.w=w;b.dataset.h=h;b.setAttribute('aria-label',w+'×'+h+(ok?'':' — не влезет'));b.title=w+'×'+h+(ok?'':' — не влезет: другим плиткам не хватит места');pk.append(b)}
+  pk.addEventListener('pointerover',e=>{const b=e.target.closest('.adm-tl-cell');if(!b||b.disabled)return;pk.querySelectorAll('.adm-tl-cell').forEach(x=>x.classList.toggle('is-hover',+x.dataset.w<=+b.dataset.w&&+x.dataset.h<=+b.dataset.h))});pk.addEventListener('pointerleave',()=>pk.querySelectorAll('.is-hover').forEach(x=>x.classList.remove('is-hover')));
+  sz.append(pk,el('small','Нажми клетку — это правый нижний угол плитки. Заштрихованные не влезут: другим плиткам не хватит места, сначала уменьши соседнюю.','adm-hint'));side.append(sz);
+  switchControl(side,'Показывать на главной',()=>!!pr.home,v=>{if(v&&!fits(pr,pr.w||1,pr.h||1)){if(fits(pr,1,1)){pr.w=1;pr.h=1}else{toast('На главной нет места даже для 1×1 — сначала уменьши другую плитку.');drawSide();return}}pr.home=v;drawAll()});
+  const parts=el('div','','adm-field adm-tl-parts');parts.append(el('span','Из чего собрана плитка','adm-label'));
+  const part=(label,key,items)=>{const row=el('div','','adm-tl-part');row.append(el('span',label));segmented(row,items,T[key],v=>{T[key]=v;changed();drawAll()},label);parts.append(row)};
+  part('Значок','icon',[[true,'Показать'],[false,'Скрыть']]);part('Название','name',[[true,'Показать'],[false,'Скрыть']]);part('Описание','desc',[['auto','Авто'],[1,'1 строка'],[2,'2'],[3,'3'],['off','Скрыть']]);
+  part('Кнопка','btn',[[true,'Показать'],[false,'Скрыть']]);if(T.btn)part('Где кнопка','btnAt',[['bottom','Внизу слева'],['right','Справа'],['head','У названия']]);part('Картинка','media',[['auto','Авто'],['shots','Скриншоты'],['cover','Обложка'],['off','Скрыть']]);
+  parts.append(el('small','«Авто» — описание берёт столько строк, сколько влезает; картинка: в больших плитках обложка, в остальных скриншоты.','adm-hint'));side.append(parts);
+  const fit=(ctl,key)=>{ctl.closest('label').append(el('small','','adm-fit'));ctl.closest('label').lastChild.dataset.fit=key;return ctl};
+  fit(limit(field(side,pr,'name','Название'),LIM.name,true),'name');fit(limit(field(side,pr,'description','Описание в плитке','textarea'),LIM.description,true),'description');
+  if(T.btn){const b=fit(limit(field(side,pr,'btn','Текст кнопки'),LIM.btn,true),'btn');b.placeholder=defLabel(pr,editLang)+' (так, если пусто)';b.closest('label').append(el('small',pr.gplay&&pr.page!=='zaperto'?'Ведёт в Google Play.':'Ведёт на страницу проекта.','adm-hint'))}
+  const fl=el('div','','adm-tl-fit');fl.append(el('b','Влезает ли в каждом размере'),el('ul','','adm-tl-sizes'),el('small','Считается по настоящему размеру плиток на главной (окно 1445×876), русский и English. На окнах ниже плитки меньше.','adm-hint'));side.append(fl);
+  sizeHint(media(side,pr,'icon','Значок'),'36 × 36','256 × 256, квадрат');
+  sizeHint(media(side,pr,'shot','Скриншот 1'),'80 × 174','720 × 1600, вертикальный');sizeHint(media(side,pr,'shot2','Скриншот 2'),'80 × 174','720 × 1600, вертикальный');sizeHint(media(side,pr,'capsule','Обложка'),'до 650 × 300','1340 × 624, горизонтальная');
+  side.append(button('Страница проекта →','secondary adm-tl-topage',()=>{pageSel=pr;show('pages')}),button('Удалить проект','adm-danger',()=>removeProject(pr)));
+  requestAnimationFrame(drawFit)}
  function drawAll(){drawBoard();drawSide()}
- let sideTimer;side.addEventListener('input',()=>{clearTimeout(sideTimer);sideTimer=setTimeout(()=>{drawBoard();const h=side.querySelector('.adm-side-head b');if(h&&selected)h.textContent=selected.name||'Без названия'},120)});
- // ---- перетаскивание и растягивание
- const pick=e=>{const b=e.target.closest('.adm-blk:not(.adm-blk-slot),.adm-chipblk');return b?c.projects[Number(b.dataset.index)]:null};
- function startDrag(e,item,fromEl){const r=fromEl.getBoundingClientRect();dragState={item,index:null,overTray:false,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,moved:false,wasVisible:item.visible,ghost:null}}
- function moveDrag(e){const d=dragState;if(!d.moved){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<6)return;d.moved=true;d.index=d.wasVisible?onBoard().indexOf(d.item):null;
-   d.ghost=blockEl(d.item,1,' adm-blk-ghost');d.ghost.classList.add('is-selected');document.body.append(d.ghost);d.ghost.style.width=Math.min(d.w,260)+'px';d.ghost.style.height=d.h+'px';document.body.classList.add('adm-dragging')}
-  d.ghost.style.left=(e.clientX-Math.min(d.ox,120))+'px';d.ghost.style.top=(e.clientY-d.oy)+'px';
-  const tr=tray.getBoundingClientRect(),overTray=e.clientX>=tr.left&&e.clientX<=tr.right&&e.clientY>=tr.top&&e.clientY<=tr.bottom;
-  let index=d.index;if(overTray)index=null;else{const br=board.getBoundingClientRect();if(e.clientX>=br.left-30&&e.clientX<=br.right+30&&e.clientY>=br.top-30&&e.clientY<=br.bottom+30){
-   const blocks=[...board.querySelectorAll('.adm-blk')];const others=onBoard().filter(x=>x!==d.item);let best=null;
-   for(const b of blocks){if(b.classList.contains('adm-blk-slot'))continue;const r=b.getBoundingClientRect();if(e.clientY>=r.top&&e.clientY<=r.bottom&&e.clientX>=r.left&&e.clientX<=r.right){best={pr:c.projects[Number(b.dataset.index)],after:e.clientX>r.left+r.width/2};break}}
-   if(best){index=others.indexOf(best.pr)+(best.after?1:0)}else if(!board.querySelector('.adm-blk-slot')||d.index===null){const last=blocks[blocks.length-1];if(!last||e.clientY>last.getBoundingClientRect().bottom||e.clientY>=last.getBoundingClientRect().top&&e.clientX>last.getBoundingClientRect().right)index=others.length}}}
-  if(index!==d.index||overTray!==d.overTray){d.index=index;d.overTray=overTray;drawBoard()}}
- function endDrag(){const d=dragState;dragState=null;document.body.classList.remove('adm-dragging');d.ghost?.remove();
-  if(!d.moved){selected=d.item;drawAll();return}
-  if(d.overTray){if(d.item.visible){d.item.visible=false;changed()}}
-  else if(d.index!==null){const order=onBoard().filter(x=>x!==d.item);order.splice(d.index,0,d.item);d.item.visible=true;const rest=c.projects.filter(x=>!order.includes(x));c.projects.splice(0,c.projects.length,...order,...rest);changed()}
-  selected=d.item;drawAll()}
- function startResize(e,item,blk){const cell=board.querySelector('.adm-board-cell').getBoundingClientRect(),gap=parseFloat(getComputedStyle(board.querySelector('.adm-board-items')).columnGap)||10;resizeState={item,x:e.clientX,base:cardSize(item)*(cell.width+gap)-gap,cw:cell.width,gap,tip:null};
-  const tip=el('span','','adm-resize-tip');document.body.append(tip);resizeState.tip=tip;moveResize(e)}
- function moveResize(e){const r=resizeState,w=r.base+(e.clientX-r.x),size=Math.max(1,Math.min(3,Math.round((w+r.gap)/(r.cw+r.gap))));
-  r.tip.textContent=CARD_SIZES[size].name+' · '+CARD_SIZES[size].pc;r.tip.style.left=Math.min(e.clientX+14,innerWidth-r.tip.offsetWidth-8)+'px';r.tip.style.top=Math.max(8,e.clientY-34)+'px';
-  if(size!==cardSize(r.item)){r.item.size=size;changed();drawBoard();drawSide()}}
- function endResize(){resizeState.tip.remove();resizeState=null;drawSide()}
- const removeProject=pr=>{if(!confirm('Удалить «'+(pr.name||'без названия')+'»? Его можно будет вернуть через «Отменить», пока не сохранишь.'))return;c.projects.splice(c.projects.indexOf(pr),1);if(selected===pr)selected=onBoard()[0]||c.projects[0]||null;changed();drawAll()};
- layout.addEventListener('click',e=>{const d=e.target.closest('.adm-blk-del');if(d){e.stopPropagation();removeProject(c.projects[Number(d.closest('.adm-blk').dataset.index)])}});
- layout.addEventListener('pointerdown',e=>{if(e.button>0||e.target.closest('.adm-blk-del'))return;if(e.target.closest('.adm-blk-resize')){const blk=e.target.closest('.adm-blk');e.preventDefault();startResize(e,c.projects[Number(blk.dataset.index)],blk);return}
-  const item=pick(e);if(!item)return;e.preventDefault();startDrag(e,item,e.target.closest('.adm-blk,.adm-chipblk'))});
- addEventListener('pointermove',e=>{if(resizeState)moveResize(e);else if(dragState)moveDrag(e)});
- addEventListener('pointerup',()=>{if(resizeState)endResize();else if(dragState)endDrag()});
- addEventListener('pointercancel',()=>{if(resizeState)endResize();else if(dragState){dragState.moved=false;dragState.ghost?.remove();dragState=null;document.body.classList.remove('adm-dragging');drawBoard()}});
- layout.addEventListener('keydown',e=>{const item=(e.key==='Enter'||e.key===' ')&&pick(e);if(item){e.preventDefault();selected=item;drawAll();side.querySelector('input,select,button')?.focus()}});
- drawAll();
+ let sideTimer;side.addEventListener('input',()=>{clearTimeout(sideTimer);sideTimer=setTimeout(()=>{drawBoard();drawFit();const h=side.querySelector('.adm-side-head b');if(h&&selected)h.textContent=selected.name||'Без названия'},150)});
+ const removeProject=pr=>{if(!confirm('Удалить «'+(pr.name||'без названия')+'»? Его можно будет вернуть через «Отменить», пока не сохранишь.'))return;c.projects.splice(c.projects.indexOf(pr),1);if(selected===pr)selected=c.projects.find(x=>x.home)||c.projects[0]||null;if(pageSel===pr)pageSel=selected;changed();drawAll()};
+ board.addEventListener('click',e=>{const t=e.target.closest('.tl');if(!t)return;selected=c.projects[Number(t.dataset.index)];drawAll()});
+ board.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const t=e.target.closest('.tl');if(!t)return;e.preventDefault();selected=c.projects[Number(t.dataset.index)];drawAll();side.querySelector('button,input')?.focus()});
+ window.__admTilesDraw=()=>{drawAll()};
+
+ // ---- Страницы проектов: отдельный раздел — наполнение страницы каждого проекта
+ const pagesPane=pane('pages','Страницы проектов','Что видно, когда открываешь проект: кадр сверху, скриншоты, тексты, отзывы. Плитка на главной настраивается в «Витрине».');pagesPane.classList.add('adm-pane-wide');
+ const pgWrap=el('div','','adm-pg'),plist=el('nav','','adm-pg-list'),pedit=el('div','','adm-pg-edit'),pprev=el('div','','adm-pg-prev');plist.setAttribute('aria-label','Проекты');pgWrap.append(plist,pedit,pprev);pagesPane.append(pgWrap);
+ let pageSel=selected;
+ function drawPages(){const pr=c.projects.includes(pageSel)?pageSel:(pageSel=c.projects[0]);plist.replaceChildren();
+  for(const x of c.projects){const b=button('','adm-pg-item'+(x===pr?' is-on':''),()=>{pageSel=x;drawPages()});b.setAttribute('aria-current',String(x===pr));const ic=x.icon?el('img'):el('span',((x.name||'').trim()[0]||'?').toUpperCase(),'is-empty');if(x.icon){ic.src=x.icon;ic.alt=''}b.append(ic,el('span',x.name||'Без названия'));plist.append(b)}
+  plist.append(button('+ Новый проект','secondary',()=>{newProject();pageSel=selected;show('pages')}));
+  pedit.replaceChildren();pprev.replaceChildren();if(!pr)return;
+  pedit.append(el('h4',pr.name||'Без названия','adm-store-title'),el('p','Адрес: /projects/'+(pr.slug||'…появится после сохранения'),'adm-hint'));
+  limit(field(pedit,pr,'name','Название'),LIM.name,true);limit(field(pedit,pr,'description','Короткое описание (оно же в плитке)','textarea'),LIM.description,true);
+  field(pedit,pr,'kind','Тип','text',[['app','Приложение'],['game','Игра']]);field(pedit,pr,'status','Статус разработки');
+  field(pedit,pr,'page','Окно при нажатии','text',[['','Страница как в Steam'],['prichal','Своё окно: Причал'],['dalshe','Своё окно: Дальше']]).addEventListener('change',()=>drawPages());
+  sizeHint(media(pedit,pr,'icon','Значок'),'56 × 56','256 × 256, квадрат');sizeHint(media(pedit,pr,'capsule','Обложка'),'670 × 312','1340 × 624, горизонтальная');
+  field(pedit,pr,'url','Ссылка на проект (https://)','url');
+  if(!pr.page)storeFields(pedit,pr,0);else pedit.append(el('p','У этого проекта своё окно — его наполнение задаётся в коде сайта.','adm-hint'));
+  pedit.append(button('Удалить проект','adm-danger',()=>{removeProject(pr);drawPages()}));
+  drawPreview()}
+ function drawPreview(){const pr=pageSel;if(!pr)return;const L=p=>editLang==='en'?(k=>p[k+'_en']||p[k]):(k=>p[k]),g=L(pr),lines=k=>String(g(k)||'').split('\n').filter(Boolean),tags=String(g('tags')||'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,5);
+  pprev.replaceChildren(el('b','Как выглядит страница','adm-label'));const pp=el('div','','adm-pp'),hero=el('div','','adm-pp-hero'),frame=el('div','','adm-pp-frame');const shot=pr.capsule||pr.shot;if(shot){const im=el('img');im.src=shot;im.alt='';frame.append(im)}
+  const info=el('div','','adm-pp-info');info.append(el('h4',g('name')||'Без названия'),el('p',g('description')||''));const tg=el('div','','adm-pp-tags');for(const t of tags)tg.append(el('span',t));info.append(tg,el('small',(editLang==='en'?'Release: ':'Выход: ')+(g('release')||g('status')||'—')),el('span',pr.gplay?'Google Play':editLang==='en'?'Follow in the camp':'Следить в обозе','adm-pp-store'));hero.append(frame,info);pp.append(hero);
+  const blk=(t,node)=>{const b=el('div','','adm-pp-blk');b.append(el('b',t),node);pp.append(b)};
+  if(g('about'))blk(editLang==='en'?'About':'Сказ',el('p',g('about')));if(lines('features').length){const u=el('ul');for(const l of lines('features'))u.append(el('li',l));blk(editLang==='en'?'Inside':'Что внутри',u)}
+  if(lines('specs').length){const d=el('div');for(const l of lines('specs'))d.append(el('div',l));blk(editLang==='en'?'Specs':'Характеристики',d)}
+  if(lines('reviews').length){const d=el('div');for(const l of lines('reviews').slice(0,5))d.append(el('div',l.replace(/^-/,''),'adm-pp-rev'+(l.startsWith('-')?' is-bad':'')));blk(editLang==='en'?'What people say':'Что люди бают',d)}
+  pprev.append(pp,button('Открыть на сайте (предпросмотр)','secondary',()=>{$('#adm-preview').click();try{openProjectWindow(structuredClone(pr))}catch(e){console.error(e)}}))}
+ let pgTimer;pedit.addEventListener('input',()=>{clearTimeout(pgTimer);pgTimer=setTimeout(()=>{drawPreview();const h=pedit.querySelector('.adm-store-title');if(h)h.textContent=pageSel.name||'Без названия';const cur=plist.querySelector('.is-on span:last-child');if(cur)cur.textContent=pageSel.name||'Без названия'},150)});
+ window.__admPagesDraw=()=>drawPages();
 
  // Картинки
  const img=pane('img','Картинки','PNG, JPEG или WebP. Фото и значки сами обрезаются по центру до квадрата — под круглые и квадратные места на сайте. Большие картинки уменьшаются и сохраняются в WebP до 500 КБ.');const up=el('div','','adm-grid');img.append(up);
