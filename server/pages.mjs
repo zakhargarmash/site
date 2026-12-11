@@ -1,6 +1,7 @@
 // Страницы сайта живут по обычным адресам: /, /projects, /projects/<проект>, /news, /news/<запись>.
 // Сервер отдаёт на них одну и ту же index.html, а в заголовок и превью для соцсетей подставляет данные этой страницы.
 import {readContent,projectSlug,publicContent} from './content.mjs';
+import {homeTiles,tileMarkup} from './tiles.mjs';
 
 const SITE_NAMES={ru:'Захар Гармаш',en:'Zakhar Garmash'};
 // описание сайта для поиска и превью — на языке страницы
@@ -161,18 +162,8 @@ export function injectContent(html,c,lang='ru'){
  /* витрина на главной: две готовые сетки (3 колонки — для широкого окна, 2 — для телефона, как раскладывает cms.js);
     видна одна по ширине окна, скрипт потом заменяет обе своей */
  if(Array.isArray(c.projects)){
-  const shown=c.projects.filter(p=>p.kind!=='game'),sizeOf=p=>[1,2,3].includes(Number(p.size))?Number(p.size):1;
-  let rows=0,pos=0,n=0;for(const size of shown.map(sizeOf)){const span=Math.min(size,3);if(pos+span>3){rows++;pos=0}if(rows>=3)break;n++;pos+=span;if(pos===3){rows++;pos=0}}
-  const list=shown.slice(0,n);
-  const spansFor=cols=>{let pos=0;const sp=list.map(p=>Math.min(sizeOf(p),cols));sp.forEach((span,i)=>{if(pos&&pos+span>cols){sp[i-1]+=cols-pos;pos=0}pos=(pos+span)%cols});if(pos&&sp.length)sp[sp.length-1]+=cols-pos;return sp};
-  const card=(p,span,phone)=>{const st=String(p.status||'').toLowerCase(),tone=/google|скоро|вышл|доступ|релиз/.test(st)?'soon':/концепт|идея/.test(st)?'idea':'dev';
-   const mark=p.icon?'<img class="pcard-icon" src="'+esc(p.icon)+'" alt="" loading="lazy">':'<span class="pcard-icon symbol-empty">'+esc((String(p.name).trim()[0]||'?').toUpperCase())+'</span>';
-   const shots=[p.shot,p.shot2].filter(Boolean);
-   return '<div class="pcard span-'+span+(phone?' is-phone':'')+'" data-size="'+sizeOf(p)+'"><button class="pcard-hit" type="button" aria-label="'+esc(p.name)+'"></button>'+(p.status&&tone!=='dev'?'<span class="pcard-status '+tone+'">'+esc(p.status)+'</span>':'')+'<div class="pcard-text">'+mark+'<h3>'+esc(p.name)+'</h3><p class="pcard-desc">'+esc(p.description)+'</p>'+(p.gplay?'<a class="store-btn" href="'+esc(p.gplay)+'" target="_blank" rel="noopener noreferrer" aria-label="'+(lang==='en'?'Get it on Google Play: ':'Скачать в Google Play: ')+esc(p.name)+'"><span>Google Play</span></a>':'')+'</div>'+(shots.length?'<span class="pcard-shots" aria-hidden="true">'+shots.map(u=>'<img src="'+esc(u)+'" alt="" loading="lazy">').join('')+'</span>':'')+'</div>'};
-  const grid=(cols,cls)=>{const sp=spansFor(cols);return '<div class="project-grid '+cls+'">'+list.map((p,i)=>card(p,sp[i],cols===2)).join('')+'</div>'};
-  html=html.replace(/(<[a-z]+ [^>]*id="cms-projects"[^>]*>)(<\/[a-z]+>)/,(m,a,b)=>a+grid(3,'ssr-wide')+grid(2,'ssr-phone')+b);
-  {const promo=c.projects.find(p=>p.page==='zaperto');
-   if(promo)html=html.replace(/<section class="home-play" id="cms-play"( hidden)?><\/section>/,'<section class="home-play" id="cms-play"><div class="pcard span-3 play-card"><button class="pcard-hit" type="button" aria-label="'+esc(promo.name)+'"></button><div class="pcard-text">'+(promo.icon?'<img class="pcard-icon" src="'+esc(promo.icon)+'" alt="" loading="lazy">':'<span class="pcard-icon symbol-empty">'+esc((String(promo.name).trim()[0]||'?').toUpperCase())+'</span>')+'<h3>'+esc(promo.name)+'</h3><p class="pcard-desc">'+esc(promo.description)+'</p></div><a class="release-btn play-btn" href="/projects/'+esc(promo.slug||'zaperto')+'">'+(lang==='en'?'Play it right here':'Сыграйте прямо на сайте')+'</a></div></section>')}
+  const {tiles,rows}=homeTiles(c.projects);
+  html=html.replace(/(<[a-z]+ [^>]*id="cms-projects"[^>]*>)(<\/[a-z]+>)/,(m,a,b)=>a+'<div class="tl-grid rows-'+rows+'">'+tiles.map(t=>tileMarkup(t,lang,t.p.slug||projectSlug(t.p.name))).join('')+'</div>'+b);
  }
  // что автор скрыл в настройках — скрыто сразу, как это делает cms.js
  const vis=c.visibility||{},hide=(tag,cond)=>{if(cond)html=html.replace(tag,tag.replace(/>$/,' hidden>'))};
@@ -214,9 +205,7 @@ const PAGE_BG={projects:'assets/izba-rukoblud-365533f5e7.webp',app:'assets/izba-
 function homeBackground(c){
  const bgSet=c&&c.appearance&&c.appearance.background;if(bgSet&&!NIGHT.includes(bgSet))return bgSet;
  if(c&&c.visibility&&c.visibility.projects===false)return NIGHT[0];
- const sizes=(c&&c.projects||[]).filter(p=>p.kind!=='game').map(p=>[1,2,3].includes(Number(p.size))?Number(p.size):1);
- let rows=0,pos=0;for(const size of sizes){const span=Math.min(size,3);if(pos+span>3){rows++;pos=0}if(rows>=3)break;pos+=span;if(pos===3){rows++;pos=0}}
- rows=Math.min(3,Math.max(1,rows+(pos?1:0)));return NIGHT[rows-1];
+ const rows=Math.min(3,homeTiles(c&&c.projects).rows);return NIGHT[rows-1];
 }
 export function pickBackground(html,c,pathname,status){
  const screen=screenFor(pathname,status);
