@@ -2403,3 +2403,19 @@ html body:not(.inner-page) #profile-projects>.panel-body{flex:1 1 auto;display:f
 .adm-pp-rev{padding:3px 0;border-bottom:1px dashed #ffffff14}.adm-pp-rev.is-bad{color:#e0a09a}
 .adm-tl-work{position:sticky;top:0}
 .adm-pg-list{align-items:stretch}.adm-pg-item{width:100%;justify-content:flex-start;font-size:14px}
+.comment.has-card .wall-ava,.comment.has-card .comment-head b{cursor:pointer}
+/* 11 декабря. Кривотолки: форма как в YouTube — заглушка-аватар, одно поле с кнопкой, имя строкой под полем */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#comment-form.wall-a{display:flex;gap:var(--sp-3);align-items:flex-start;margin:0 0 var(--sp-2)}
+.wall-me{flex:none;width:32px;height:32px;display:grid;place-items:center;border:1px dashed var(--iz-line);color:var(--muted,#a99a8a);font:400 16px/1 'Russo',Arial,sans-serif}
+.wall-a-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.wall-a-in{display:flex;gap:var(--sp-2);align-items:stretch}
+#comment-form.wall-a #message{flex:1;min-width:0;height:44px;min-height:44px;box-sizing:border-box;resize:none}
+#comment-form.wall-a #send{flex:none;min-height:44px;margin:0}
+.wall-as{margin:0;font-size:13px;line-height:18px;color:#a99a8a}
+.wall-as b{color:#d8c8b8}
+.wall-rename{background:none;border:0;padding:0;min-height:24px;color:var(--iz-acc);font:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.wall-rename:hover{text-decoration-style:solid}
+#comment-form.wall-a #name{height:32px;max-width:260px;padding:4px 8px;font-size:14px;box-sizing:border-box}
+.wall-a-in{align-items:flex-start}#comment-form.wall-a #send{height:44px;min-height:44px;padding-top:0;padding-bottom:0}
+@media(max-width:760px){#comment-form.wall-a .wall-me{display:none}#comment-form.wall-a #send{padding-left:var(--sp-3);padding-right:var(--sp-3)}#comment-form.wall-a #message{line-height:22px;padding-top:10px;padding-bottom:10px}}

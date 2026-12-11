@@ -1,3 +1,4 @@
+import {friendCard} from './friend-cards.mjs';
 import {readContent,publicContent,validateContent,saveContent} from './content.mjs';
 const encoder=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
@@ -78,7 +79,10 @@ export async function handleApi(request,env){
   const postId=url.searchParams.get('post');
   if(postId){if(!await query("SELECT id FROM posts WHERE id=? AND status='published'",postId).first())throw new HttpError(404,'Запись не найдена.');const real=(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id=? ORDER BY created_at DESC LIMIT 200",postId).all()).results;return json({comments:[...real,...(POST_SEED[postId]||[])].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))})}
   const real=(await query("SELECT id,name,body,created_at FROM comments WHERE status='approved' AND post_id IS NULL ORDER BY created_at DESC LIMIT 200").all()).results;
-  return json({comments:[...real,...WALL_SEED].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))});
+  // авторы-юродивые: к комментарию — их мини-профиль (тот же, что в «Юродивых»), чтобы наведение на аватар открывало карточку
+  let items=[];try{items=(await readContent(db)).content?.friends?.items||[]}catch{}
+  const withCard=c=>{const ru=friendCard(c.name,'ru');if(!ru)return c;const f=items.find(x=>x.name===c.name)||{};return {...c,card:{ru,en:friendCard(c.name,'en')},state:f.state||'online',status:(f.statuses||[])[0]||'',status_en:(f.statuses_en||[])[0]||''}};
+  return json({comments:[...real,...WALL_SEED.map(withCard)].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))});
  }
  if(!['POST','PATCH','DELETE'].includes(method)&&!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
  if(['POST','PATCH','DELETE'].includes(method)&&!viaLogovo)sameOrigin(request);

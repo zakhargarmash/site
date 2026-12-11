@@ -205,7 +205,7 @@ const PAGE_BG={projects:'assets/izba-rukoblud-365533f5e7.webp',app:'assets/izba-
 function homeBackground(c){
  const bgSet=c&&c.appearance&&c.appearance.background;if(bgSet&&!NIGHT.includes(bgSet))return bgSet;
  if(c&&c.visibility&&c.visibility.projects===false)return NIGHT[0];
- const rows=Math.min(3,homeTiles(c&&c.projects).rows);return NIGHT[rows-1];
+ return NIGHT[1];
 }
 export function pickBackground(html,c,pathname,status){
  const screen=screenFor(pathname,status);
