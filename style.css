@@ -2403,3 +2403,4 @@ html body:not(.inner-page) #profile-projects>.panel-body{flex:1 1 auto;display:f
 .adm-pp-rev{padding:3px 0;border-bottom:1px dashed #ffffff14}.adm-pp-rev.is-bad{color:#e0a09a}
 .adm-tl-work{position:sticky;top:0}
 .adm-pg-list{align-items:stretch}.adm-pg-item{width:100%;justify-content:flex-start;font-size:14px}
+.comment.has-card .wall-ava,.comment.has-card .comment-head b{cursor:pointer}

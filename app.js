@@ -18,7 +18,7 @@ const rtf=(()=>{try{return new Intl.RelativeTimeFormat(typeof SITE_LANG!=='undef
 const ago=v=>{const d=(new Date(v)-Date.now())/1000,a=Math.abs(d);if(!rtf||a>30*86400)return new Date(v).toLocaleDateString(typeof SITE_LANG!=='undefined'&&SITE_LANG==='en'?'en-GB':'ru-RU',{day:'numeric',month:'long'});for(const [u,s] of [['day',86400],['hour',3600],['minute',60]])if(a>=s)return rtf.format(Math.round(d/s),u);return rtf.format(0,'minute')};
 let wallAll=[],wallShown=5;
 function renderComments(comments){if(comments)wallAll=comments,wallShown=6;const list=$('#comment-list');list.replaceChildren();$('#comment-count').textContent=wallAll.length;if(!wallAll.length)list.append(el('p','Пока нет комментариев.','empty'));
- wallAll.slice(0,wallShown).forEach((c,k)=>{if(k===6)list.append(el('div','Старые','wall-old'));const row=el('article','','comment'),body=el('div');const en=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';const av=el('span','','wall-ava');if(c.avatar)av.style.backgroundImage='url('+c.avatar+')';row.append(av);const head=el('div','','comment-head');head.append(el('b',en&&c.name_en||c.name),el('small',ago(c.created_at)));const tx=el('p',en&&c.body_en||c.body);if(c.link&&/^https:\/\//.test(c.link.href)){const ln=el('a',en&&c.link.text_en||c.link.text,'wall-link');ln.href=c.link.href;ln.target='_blank';ln.rel='noopener noreferrer';tx.append(document.createElement('br'),ln)}body.append(head,tx);row.append(body);list.append(row)});
+ wallAll.slice(0,wallShown).forEach((c,k)=>{if(k===6)list.append(el('div','Старые','wall-old'));const row=el('article','','comment'),body=el('div');const en=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';const av=el('span','','wall-ava');if(c.avatar)av.style.backgroundImage='url('+c.avatar+')';row.append(av);const head=el('div','','comment-head');head.append(el('b',en&&c.name_en||c.name),el('small',ago(c.created_at)));const tx=el('p',en&&c.body_en||c.body);if(c.link&&/^https:\/\//.test(c.link.href)){const ln=el('a',en&&c.link.text_en||c.link.text,'wall-link');ln.href=c.link.href;ln.target='_blank';ln.rel='noopener noreferrer';tx.append(document.createElement('br'),ln)}body.append(head,tx);row.append(body);{/* автор — юродивый с сайта: наведение на аватар или имя открывает его мини-профиль, как в «Юродивых» */const fr=c.card&&(c.card[en?'en':'ru']||c.card.ru);if(fr){row._f={name:en&&c.name_en||c.name,avatar:c.avatar,state:c.state||'online',status:en&&c.status_en||c.status||'',card:fr};row.classList.add('has-card');const b=head.querySelector('b');b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-haspopup','dialog')}}list.append(row)});
  const more=$('#wall-more'),less=$('#wall-less');if(more){const rest=wallAll.length-wallShown;more.hidden=rest<=0;more.textContent=(wallShown===6?'Раскрыть старые кривотолки':'Ещё')+' · '+rest;less.hidden=wallShown<=6}}
 $('#wall-more')?.addEventListener('click',()=>{wallShown+=3;renderComments()});$('#wall-less')?.addEventListener('click',()=>{wallShown=6;renderComments()});
 // английская версия записи (переводится автоматически при сохранении); нет перевода — показываем русский
@@ -465,7 +465,7 @@ const KILKA_EN={"Давно здесь не было новых лиц. Ты к�
 (()=>{const show=()=>{const a=document.querySelector('header nav [aria-current="page"]'),n=a&&a.closest('nav');if(n&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,a.offsetLeft-n.offsetLeft-16)};addEventListener('sitenav',()=>setTimeout(show,0));addEventListener('load',show)})();
 
 // Мини-профиль юродивого, как в Стиме: наведение на аватар показывает, уход — прячет; нажатие на строку закрепляет. На телефоне раскрывается под строкой
-(()=>{const list=document.querySelector('.friends');if(!list)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru,loc=EN?'en-US':'ru-RU';
+(()=>{const lists=[document.querySelector('.friends'),document.querySelector('#comment-list')].filter(Boolean);if(!lists.length)return;const ROW='.person.has-card,.comment.has-card',AV='.person.has-card>i,.comment.has-card>.wall-ava,.comment.has-card .comment-head b';const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en',L=(ru,en)=>EN?en:ru,loc=EN?'en-US':'ru-RU';
  const WIDE=matchMedia('(hover:hover) and (min-width:761px)');let card=null,cur=null,pinned=false,tShow=0,tHide=0;
  const mk=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
  const fmt=n=>Number(n).toLocaleString(loc,{maximumFractionDigits:2});
@@ -492,15 +492,17 @@ const KILKA_EN={"Давно здесь не было новых лиц. Ты к�
   if(prev&&card.classList.contains('is-float')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const z=card.currentCSSZoom||1,to=card.style.top;card.style.top=prev.top/z+'px';card.getBoundingClientRect();card.style.transition='top .14s cubic-bezier(.2,0,0,1)';card.style.top=to}}
  function hide(){clearTimeout(tHide);if(card)card.remove();if(cur){cur.classList.remove('is-open');cur.setAttribute('aria-expanded','false')}card=null;cur=null;pinned=false}
  const hideSoon=()=>{clearTimeout(tHide);tHide=setTimeout(hide,150)};
- list.addEventListener('mouseover',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av)return;const row=av.parentElement;clearTimeout(tHide);clearTimeout(tShow);if(cur!==row)tShow=setTimeout(()=>show(row,false),card?60:150)});
- list.addEventListener('mouseout',e=>{if(!WIDE.matches)return;const av=e.target.closest('.person.has-card>i');if(!av||av.contains(e.relatedTarget))return;clearTimeout(tShow);if(!pinned&&!(card&&card.contains(e.relatedTarget)))hideSoon()});
  const toggle=row=>{if(cur===row&&pinned)hide();else show(row,true)};
- list.addEventListener('click',e=>{const row=e.target.closest('.person.has-card');if(row)toggle(row)});
- list.addEventListener('keydown',e=>{const row=e.target.closest('.person.has-card');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(row)}});
- document.addEventListener('click',e=>{if(card&&!card.contains(e.target)&&!e.target.closest('.person.has-card'))hide()});
+ for(const list of lists){
+ list.addEventListener('mouseover',e=>{if(!WIDE.matches)return;const av=e.target.closest(AV);if(!av)return;const row=av.closest(ROW);clearTimeout(tHide);clearTimeout(tShow);if(cur!==row)tShow=setTimeout(()=>show(row,false),card?60:150)});
+ list.addEventListener('mouseout',e=>{if(!WIDE.matches)return;const av=e.target.closest(AV);if(!av||av.contains(e.relatedTarget))return;clearTimeout(tShow);if(!pinned&&!(card&&card.contains(e.relatedTarget)))hideSoon()});
+ list.addEventListener('click',e=>{const row=e.target.closest('.person.has-card')||(e.target.closest(AV)&&e.target.closest('.comment.has-card'));if(row)toggle(row)});
+ list.addEventListener('keydown',e=>{const row=e.target.closest('.person.has-card')||(e.target.closest(AV)&&e.target.closest('.comment.has-card'));if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggle(row)}});
+ }
+ document.addEventListener('click',e=>{if(card&&!card.contains(e.target)&&!e.target.closest(ROW))hide()});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&card){const r=cur;hide();r?.focus()}});
  addEventListener('scroll',()=>{if(card&&WIDE.matches)hide()},{passive:true});addEventListener('sitenav',hide);addEventListener('resize',hide);
- new MutationObserver(()=>{if(cur&&!cur.isConnected)hide()}).observe(list,{childList:true})})();
+ for(const list of lists)new MutationObserver(()=>{if(cur&&!cur.isConnected)hide()}).observe(list,{childList:true})})();
 
 // «Проекты»: свечу в шкафу можно задуть — гаснет и дымит пару секунд; сама не загорается, зажечь можно тем же кликом; в первый раз — скрытая грамота
 (()=>{const bg=document.querySelector('.room-bg'),hit=bg?.querySelector('.rl-hit');if(!hit)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';let t=0;

@@ -63,7 +63,7 @@ function applySiteContent(c){
  let frame=$('.cms-avatar-frame');if(!frame){frame=image('','cms-avatar-frame');$('.avatar-slot').append(frame)}frame.hidden=!c.appearance.frame;if(c.appearance.frame)frame.src=c.appearance.frame;
  let shade=$('.cms-shade');if(!shade){shade=el('div','','cms-shade');$('.scene').append(shade)}shade.style.opacity=String(c.appearance.shade/100);
  // Ночная изба: под каждое число рядов витрины свой фон — где карточек меньше, внизу видно больше обстановки.
- const NIGHT=['assets/izba-night1-0616ab1619.webp','assets/izba-night2-0fb18003f1.webp','assets/izba-night3-08dc1c286c.webp'],rows=c.visibility?.projects===false?1:Math.min(3,shown.rows);
+ const NIGHT=['assets/izba-night1-0616ab1619.webp','assets/izba-night2-0fb18003f1.webp','assets/izba-night3-08dc1c286c.webp'],rows=c.visibility?.projects===false?1:2;
  let bg=c.appearance.background||NIGHT[0];if(NIGHT.includes(bg))bg=NIGHT[rows-1];const pic=$('.profile-image-bg');if(pic.getAttribute('src')!==bg)pic.src=bg;$('.scene').classList.toggle('is-izba',NIGHT.includes(bg));window.__placeComments?.();
  const visible=c.visibility||{};for(const [key,selector] of Object.entries({profile:'.profile-header',quote:'.personal-description',playing:'.sidebar>.playing',badge:'.badge',projects:'#profile-projects',friends:'.friends'})){const node=$(selector);if(node)node.hidden=visible[key]===false||(key==='quote'&&!c.quote)}
  $('.sidebar>h2').hidden=visible.playing===false||!presence.title;$('.sidebar>.playing').hidden=visible.playing===false||!presence.line;$('.sidebar>h3').hidden=visible.friends===false||!c.friends.length;
