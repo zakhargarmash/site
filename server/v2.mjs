@@ -5,7 +5,7 @@ import {readContent,publicContent} from './content.mjs';
 import {ICONS} from './v2-icons.mjs';
 
 export const BASE='/v2';
-export const V2_PATHS=['/v2','/v2/*','/v2.css','/v2.js'];
+export const V2_PATHS=['/v2','/v2/*','/v2.css','/v2.js','/v2-admin.css','/v2-admin.js'];
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 const GORNICA={src:'assets/izba-gornica-0abbe43056.webp',w:1672,h:940};
 
@@ -31,8 +31,8 @@ const T={
   scene:'The attic room: stove, candle, Viktor Korneplod by the window',write:'Write',menu:'Site sections',rights:'© '+new Date().getFullYear()+' Zakhar Garmash'}
 };
 
-// Что в данных проекта пока не хранится: цвет окна, готовность, короткая строка для плитки и шутка.
-// Ключ — поле page проекта. Этим полям место в админке (часть 4); без записи проект получает нейтральное оформление
+// Запасные значения: цвет окна по полю page проекта; готовность, короткая строка плитки и шутка берутся из данных проекта (админка), а если там пусто — отсюда.
+// Ключ — поле page проекта. Без записи проект получает нейтральное оформление
 const X={
  prichal:{t:'pier',prog:72,short:{ru:'Приложение для телефона: лимиты на приложения и сайты',en:'Phone app: limits for apps and sites'},joke:{ru:'Телефон отложен — рыба клюёт.',en:'Phone down — the fish are biting.'}},
  dalshe:{t:'dal',prog:60,short:{ru:'Приложение для телефона: английский и испанский, 10 000 слов',en:'Phone app: English and Spanish, 10,000 words'},joke:{ru:'Десять тысяч слов. По одному в день — всего 27 лет.',en:'Ten thousand words. One a day — only 27 years.'}},
@@ -53,6 +53,7 @@ export function v2Route(pathname){
  if(p===BASE)return {view:'home'};
  if(p===BASE+'/projects')return {view:'inv'};
  if(p===BASE+'/news')return {view:'news'};
+ if(p===BASE+'/admin')return {view:'admin'};
  const n=p.match(/^\/v2\/news\/([a-f0-9-]{36})$/);if(n)return {view:'post',id:n[1]};
  const m=p.match(/^\/v2\/projects\/([a-z0-9-]+)$/);if(m)return {view:'p',slug:m[1]};
  return null;
@@ -64,18 +65,24 @@ function model(p,lang,t){
  const plat=p.page==='zaperto'?t.platBrowser:p.kind==='game'?t.platPc:t.platAndroid;
  const kind=p.page==='zaperto'?t.gameSite:p.kind==='game'?t.game:t.app;
  const shots=(x.shots||['shot','shot2','shot3','shot4','shotLeft','shotRight'].map(k=>p[k]).filter(Boolean)).slice(0,p.kind==='game'?4:5);
- const prog=Number.isFinite(x.prog)?Math.max(0,Math.min(100,Math.round(x.prog))):null;
+ const pr=Number.isFinite(p.progress)?p.progress:x.prog,prog=Number.isFinite(pr)?Math.max(0,Math.min(100,Math.round(pr))):null;
  return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),prog,theme:x.t||'def',
-  short:x.short?x.short[lang]:clip(p.description,90),joke:x.joke?x.joke[lang]:'',slug:p.slug};
+  short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
 }
 const seg=(prog)=>prog==null?'':'<span class="seg">'+Array.from({length:10},(_,k)=>'<i'+(k<Math.floor(prog/10)?' class="on"':'')+'></i>').join('')+'</span>'+prog+'%';
 
+// Страница управления: пустой каркас, всё остальное рисует v2-admin.js (нужен вход)
+function adminPage(){
+ const html='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Управление · Захар Гармаш</title><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/png" sizes="32x32" href="/assets/photo-logo-32-565ae3de25.png"><link rel="stylesheet" href="/v2-admin.css"></head><body><div id="adm-root"></div><script src="/v2-admin.js" defer></script></body></html>';
+ return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+}
 export async function v2Page({url,route,db,opts={}}){
+ if(route.view==='admin')return adminPage();
  const lang=url.searchParams.get('lang')==='en'?'en':'ru',t=T[lang],q=lang==='en'?'?lang=en':'';
  const U=path=>BASE+path+q,U0=path=>BASE+path;
  const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);
  // тексты проекта на английском лежат рядом, в полях <поле>_en: их публичный контент сам не подставляет
- const loc=p=>{if(lang!=='en')return p;const o={...p};for(const k of ['name','description','status','release','traits','tags','about','features','specs','reviews','languages'])if(p[k+'_en'])o[k]=p[k+'_en'];return o};
+ const loc=p=>{if(lang!=='en')return p;const o={...p};for(const k of ['name','description','status','release','traits','tags','about','features','specs','reviews','languages','joke','short'])if(p[k+'_en'])o[k]=p[k+'_en'];return o};
  const projects=(pub.projects||[]).filter(p=>p.visible!==false).map(p=>({...loc(p),icon:abs(p.icon)}));
  let posts=[];
  if('posts' in opts)posts=opts.posts||[];
