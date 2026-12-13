@@ -53,6 +53,7 @@ export function v2Route(pathname){
  if(p===BASE)return {view:'home'};
  if(p===BASE+'/projects')return {view:'inv'};
  if(p===BASE+'/news')return {view:'news'};
+ const n=p.match(/^\/v2\/news\/([a-f0-9-]{36})$/);if(n)return {view:'post',id:n[1]};
  const m=p.match(/^\/v2\/projects\/([a-z0-9-]+)$/);if(m)return {view:'p',slug:m[1]};
  return null;
 }
@@ -71,17 +72,18 @@ const seg=(prog)=>prog==null?'':'<span class="seg">'+Array.from({length:10},(_,k
 
 export async function v2Page({url,route,db,opts={}}){
  const lang=url.searchParams.get('lang')==='en'?'en':'ru',t=T[lang],q=lang==='en'?'?lang=en':'';
+ const U=path=>BASE+path+q,U0=path=>BASE+path;
  const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);
  // тексты проекта на английском лежат рядом, в полях <поле>_en: их публичный контент сам не подставляет
  const loc=p=>{if(lang!=='en')return p;const o={...p};for(const k of ['name','description','status','release','traits','tags','about','features','specs','reviews','languages'])if(p[k+'_en'])o[k]=p[k+'_en'];return o};
  const projects=(pub.projects||[]).filter(p=>p.visible!==false).map(p=>({...loc(p),icon:abs(p.icon)}));
  let posts=[];
  if('posts' in opts)posts=opts.posts||[];
- else try{posts=(await db.prepare("SELECT p.id,p.title,p.created_at,COALESCE(m.title_en,'') AS title_en FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 40").bind().all()).results||[]}catch{try{posts=(await db.prepare("SELECT id,title,created_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 40").bind().all()).results||[]}catch{}}
- if(lang==='en')posts=posts.map(x=>({...x,title:x.title_en||x.title}));
- const U=path=>BASE+path+q;
+ else try{posts=(await db.prepare("SELECT p.id,p.title,p.body,p.created_at,COALESCE(m.title_en,'') AS title_en,COALESCE(m.body_en,'') AS body_en,COALESCE(m.tags,'') AS tags,COALESCE(m.tags_en,'') AS tags_en FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 40").bind().all()).results||[]}catch{try{posts=(await db.prepare("SELECT id,title,body,created_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 40").bind().all()).results||[]}catch{}}
+ if(lang==='en')posts=posts.map(x=>({...x,title:x.title_en||x.title,body:x.body_en||x.body,tags:x.tags_en||x.tags}));
+ if(route.view==='post'&&!posts.some(x=>x.id===route.id))return new Response(null,{status:302,headers:{Location:U0('/news')+q}});
  const M=projects.map(p=>model(p,lang,t));
- const cur=route.view==='p'?'inv':route.view;
+ const cur=route.view==='p'?'inv':route.view==='post'?'news':route.view;
  const curLabel={home:t.home,inv:t.projects,news:t.blog}[cur];
  const nm=v=>lang==='en'?v:String(v??'').replace(/Zakhar Garmash/g,T.ru.site);
  const prof=pub.profile||{};
@@ -99,7 +101,7 @@ export async function v2Page({url,route,db,opts={}}){
  const homeM=M.slice(0,6);
  const sqs=homeM.map((m,i)=>`<a class="sq" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}"><img src="${esc(m.p.icon)}" alt="" width="48" height="48" decoding="async"><b>${esc(m.p.name)}</b><span>${esc(m.short)}</span></a>`).join('')
   +Array.from({length:Math.max(0,6-homeM.length)},()=>`<div class="sq empty"><b>${esc(t.empty)}</b><span>${esc(t.emptyTile)}</span></div>`).join('');
- const rowOf=x=>`<a class="nr" href="/news/${esc(x.id)}"><time class="mono">${esc(dateOf(x.created_at))}</time><span class="tg mono">${esc(t.post)}</span><b>${esc(x.title)}</b></a>`;
+ const rowOf=x=>`<a class="nr" href="${U('/news/'+x.id)}" data-nav><time class="mono">${esc(dateOf(x.created_at))}</time><span class="tg mono">${esc(t.post)}</span><b>${esc(x.title)}</b></a>`;
  const last=posts.slice(0,3).map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
  const stores=m=>{
@@ -140,7 +142,16 @@ export async function v2Page({url,route,db,opts={}}){
 
  const hs=[['polka',U('/projects'),[.675,.33,.83,.43],t.projects],['vik',U('/news'),[.855,.47,.995,.97],t.blog],['stol','mailto:zakhargarmash@gmail.com',[.6,.5,.78,.65],t.write]].map(([k,h,r,n])=>`<a class="hs" data-hs="${k}" href="${esc(h)}"${h.startsWith('/')?' data-nav':''} data-r="${r.join(',')}"><span class="lb mono">${esc(n)}</span></a>`).join('');
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
- const sec=(v,extra='')=>`<section class="view${extra}" data-view="${v}"${cur===v?'':' hidden'}>`;
+
+ const dfull=v=>{try{return new Date(v).toLocaleDateString(lang==='en'?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch{return ''}};
+ const articles=posts.map(x=>{
+  const blocks=String(x.body||'').replace(/\r/g,'').split(/\n{2,}/);let html='';
+  for(const b of blocks){let para=[];const flush=()=>{if(para.length){html+='<p>'+para.map(esc).join('<br>')+'</p>';para=[]}};for(const line of b.split('\n')){const m=line.match(/^#{2,3}\s+(.+)$/);if(m){flush();html+='<h2>'+esc(m[1].trim())+'</h2>'}else para.push(line)}flush()}
+  const words=String(x.body||'').split(/\s+/).filter(Boolean).length,min=Math.max(1,Math.round(words/180));
+  const tags=csv(x.tags).map(c=>'<span class="chip">#'+esc(c)+'</span>').join('');
+  const open=route.view==='post'&&route.id===x.id;
+  return `<section class="view art" data-view="post" data-id="${esc(x.id)}"${open?'':' hidden'}><div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › <a href="${U('/news')}" data-nav>${esc(t.blog.toUpperCase())}</a></span><h1>${esc(x.title)}</h1><p class="meta mono">${esc(dfull(x.created_at))} · ≈ ${min} ${lang==='en'?'min':'мин'}</p></div><div class="artb">${html}</div>${tags?`<div class="chips">${tags}</div>`:''}</section>`}).join('');
+ const sec=(v,extra='')=>`<section class="view${extra}" data-view="${v}"${cur===v&&route.view!=='post'?'':' hidden'}>`;
  const meBio=nm(prof.description||'');
  const body=`<body${route.view==='p'?' class="pp-open"':''}><div class="app"><aside class="side">${header}
 ${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof.name||t.site))}" width="80" height="80"><div><h1>${esc(nm(prof.name||t.site))}</h1><p>${esc(meBio)}</p></div></div>
@@ -148,10 +159,10 @@ ${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.blog.toUpperCase())}</span><a href="${U('/news')}" data-nav class="mono">${esc(t.all)}</a></div>${last}</div></section>
 ${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1>${esc(t.inv)}</h1><p>${esc(t.invLead(M.length))}</p></div><div class="grid">${slots}</div></section>
 ${sec('news')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.blog.toUpperCase())}</span><h1>${esc(t.blog)}</h1><p>${esc(t.blogLead)}</p></div><div class="blk">${nrows}</div></section>
-<footer class="sfoot"><span>${esc(t.rights)}</span><span>zakhargarmash@gmail.com</span></footer></aside>
+${articles}<footer class="sfoot"><span>${esc(t.rights)}</span><span>zakhargarmash@gmail.com</span></footer></aside>
 <main class="stage"><canvas id="scene" data-img="/${GORNICA.src}" data-w="${GORNICA.w}" data-h="${GORNICA.h}" aria-label="${esc(t.scene)}"></canvas>${hs}<div class="pops">${pops}</div><div class="inv-panel"${cur==='inv'?'':' hidden'}>${details}</div></main></div>
 ${pages}<script src="/v2.js" defer></script></body>`;
- const title=(route.view==='p'?(M.find(m=>m.slug===route.slug)?.p.name||t.site)+' · ':route.view==='inv'?t.projects+' · ':route.view==='news'?t.blog+' · ':'')+t.site;
+ const title=(route.view==='post'?(posts.find(x=>x.id===route.id)?.title||t.site)+' · ':route.view==='p'?(M.find(m=>m.slug===route.slug)?.p.name||t.site)+' · ':route.view==='inv'?t.projects+' · ':route.view==='news'?t.blog+' · ':'')+t.site;
  const html=`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><meta name="description" content="${esc(clip(meBio,160))}"><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/png" sizes="32x32" href="/assets/photo-logo-32-565ae3de25.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/photo-logo-180-e62b32b9be.png"><link rel="preload" as="image" href="/${GORNICA.src}" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="/assets/v2-onest-cyr-400.woff2" crossorigin><link rel="stylesheet" href="/v2.css"></head>${body}</html>`;
  return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }

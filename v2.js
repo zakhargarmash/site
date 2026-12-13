@@ -24,10 +24,10 @@ const ready=()=>{fit();tags();requestAnimationFrame(frame)};img.complete&&img.na
 addEventListener('resize',()=>{fit();tags()});
 
 // ---- адреса: /v2, /v2/projects, /v2/projects/<проект>, /v2/news; сервер отдаёт нужный экран открытым, здесь только переключение
-const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BASE.length);const m=r.match(/^\/projects\/([a-z0-9-]+)$/);
- return m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
-function show(){const r=parse(),cur=r.view==='p'?'inv':r.view;
- $$('.view').forEach(v=>v.hidden=v.dataset.view!==cur);$('.inv-panel').hidden=cur!=='inv';$$('.hs').forEach(t=>t.hidden=cur==='inv');
+const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BASE.length);const m=r.match(/^\/projects\/([a-z0-9-]+)$/),n=r.match(/^\/news\/([a-f0-9-]{36})$/);
+ return n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
+function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;
+ $$('.view').forEach(v=>v.hidden=r.view==='post'?!(v.dataset.view==='post'&&v.dataset.id===r.id):v.dataset.view!==cur);$('.inv-panel').hidden=cur!=='inv';$$('.hs').forEach(t=>t.hidden=cur==='inv');
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});

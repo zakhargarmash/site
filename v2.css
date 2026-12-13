@@ -561,3 +561,10 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
 
 /* «Проекты»: панель описания не выше сцены, скриншоты сжимаются */
 .inv-panel{grid-template-rows:minmax(0,1fr)}.det{min-height:0}
+
+/* запись блога: текст читается в левой колонке; длинная запись прокручивается внутри колонки между шапкой и подвалом (на малых экранах — вместе со страницей) */
+.art .meta{margin:0;color:var(--mu);font-size:12px}
+.artb{max-width:65ch;font-size:16px;line-height:1.6;color:#d6d6db}.artb p{margin:0 0 1em}.artb h2{margin:1.4em 0 .5em;font-size:20px;line-height:1.25;font-weight:600;color:var(--tx);text-wrap:balance}
+.art .chips{margin-top:8px}
+@media (min-width:1150px) and (min-height:640px){.view.art{flex:1 1 0;min-height:0;overflow-y:auto;padding-right:8px}}
+.view.art .ttl p.meta{display:block}
