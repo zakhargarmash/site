@@ -18,7 +18,7 @@ function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H)
  if(k<1.2){cx.fillStyle='#0a0a0b';const bs=B*(devicePixelRatio||1);for(const b of blocks)if(b[2]>k)cx.fillRect(b[0],b[1],bs+1,bs+1)}
  const ps=SC==='gor'?Math.max(2,Math.round(s*3)):3;
  if(SC==='gor'){
- const [cx1,cy1]=G2S(.695,.57),f=.75+.25*Math.sin(t/140)*Math.sin(t/57),R=GH*s*.22*f,g=cx.createRadialGradient(cx1,cy1,0,cx1,cy1,R);g.addColorStop(0,'rgba(255,190,100,.35)');g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(cx1-R,cy1-R,R*2,R*2);
+ const [cx1,cy1]=G2S(.695,.57),f=.93+.07*Math.sin(t/900)*Math.sin(t/370),R=GH*s*.22*f,g=cx.createRadialGradient(cx1,cy1,0,cx1,cy1,R);g.addColorStop(0,'rgba(255,190,100,.22)');g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(cx1-R,cy1-R,R*2,R*2);
  }
  requestAnimationFrame(frame)}
 // подписи-точки на сцене стоят там, где предмет, при любом размере окна
