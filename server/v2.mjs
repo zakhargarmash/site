@@ -68,7 +68,7 @@ function model(p,lang,t){
  const shots=(x.shots||['shot','shot2','shot3','shot4','shotLeft','shotRight'].map(k=>p[k]).filter(Boolean)).slice(0,p.kind==='game'?4:5);
  const pr=Number.isFinite(p.progress)?p.progress:x.prog,prog=Number.isFinite(pr)?Math.max(0,Math.min(100,Math.round(pr))):null;
  return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),prog,theme:x.t||'def',
-  short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
+  video:abs((lines(p.videos)[0]||'').split('|')[0]),short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
 }
 const seg=(prog)=>prog==null?'':'<span class="seg">'+Array.from({length:10},(_,k)=>'<i'+(k<Math.floor(prog/10)?' class="on"':'')+'></i>').join('')+'</span>'+prog+'%';
 
@@ -123,7 +123,7 @@ export async function v2Page({url,route,db,opts={}}){
  const head3=m=>`<div class="ph3"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small>${esc(m.kind)} · ${esc(m.plat)}</small></div></div>`;
 
  // окна при наведении на плитку
- const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}"><div class="gt">${m.shots.map((s,k)=>`<button class="g2${k?'':' on'}" type="button" data-src="${esc(s)}" aria-label="${esc(t.shot(k+1))}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div><div class="pb">${head3(m)}<p class="sd">${esc(m.p.description)}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}<div class="chips">${csv(m.p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd>${m.prog==null?'':`<dt>${esc(t.progress)}</dt><dd>${seg(m.prog)}</dd>`}</dl><div class="stores">${stores(m)}</div><p class="hint">${esc(t.hint)}</p></div></div>`).join('');
+ const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}<div class="gt">${m.shots.map((s,k)=>`<button class="g2${k?'':' on'}" type="button" data-src="${esc(s)}" aria-label="${esc(t.shot(k+1))}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div><div class="pb">${head3(m)}<p class="sd">${esc(m.p.description)}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}<div class="chips">${csv(m.p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd>${m.prog==null?'':`<dt>${esc(t.progress)}</dt><dd>${seg(m.prog)}</dd>`}</dl><div class="stores">${stores(m)}</div><p class="hint">${esc(t.hint)}</p></div></div>`).join('');
 
  // «Проекты»: сетка предметов и описание справа
  const slots=M.map((m,i)=>`<a class="slot" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}"><img src="${esc(m.p.icon)}" alt=""><span>${esc(m.p.name)}</span></a>`).join('')+Array.from({length:Math.max(0,12-M.length)},()=>`<div class="slot empty"><span>${esc(t.empty)}</span></div>`).join('');
