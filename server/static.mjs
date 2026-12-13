@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import path from 'node:path';
 const cache=new Map();
-const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.ico':'image/x-icon','.woff2':'font/woff2','.mp4':'video/mp4','.jpg':'image/jpeg'};
+const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.ico':'image/x-icon','.woff2':'font/woff2','.mp4':'video/mp4','.jpg':'image/jpeg'};
 export async function staticResponse(target,request){
  const info=await stat(target);let asset=cache.get(target);
  if(!asset||asset.stamp!==info.mtimeMs||asset.size!==info.size){const data=await readFile(target);const compress=/\.(html|css|js)$/.test(target)&&data.length>1024;asset={stamp:info.mtimeMs,size:info.size,data,gzip:compress?gzipSync(data):null,etag:'W/"'+createHash('sha256').update(data).digest('hex').slice(0,24)+'"'};cache.set(target,asset)}
