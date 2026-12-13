@@ -127,7 +127,7 @@ a{color:inherit;text-decoration:none}img{display:block}.px{image-rendering:pixel
 body,button,input{font-family:var(--f),system-ui,sans-serif}
 .me2 h1,.ttl h1{font-family:var(--f);font-weight:600}
 .lh{display:flex;align-items:center;justify-content:space-between;height:42px}
-.zgl2{display:block}
+.zgl2{display:block}.zgi{display:block;width:32px;height:32px;border-radius:4px}
 .zs{width:84px;height:42px}.zs i{background:#ededef}
 .zgl2:focus-visible{outline:2px solid #e8833f;outline-offset:6px}
 /* фото: без прыжка, при наведении пиксельная версия */
