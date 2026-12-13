@@ -89,13 +89,13 @@ function pxfill(t,on){let c=$('canvas.pf',t);if(!c){c=document.createElement('ca
  cancelAnimationFrame(t._raf);const t0=performance.now(),from=t._k||0,D=260;
  (function step(n){const k=Math.min(1,(n-t0)/D);t._k=from+(on-from)*k;g.clearRect(0,0,c.width,c.height);for(const q of t._o)if(q[2]<t._k){g.fillStyle='rgba(232,131,63,'+(.07+q[3]*.13)+')';g.fillRect(q[0]*S,q[1]*S,S-dpr,S-dpr)}if(k<1)t._raf=requestAnimationFrame(step)})(t0)}
 $$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i;
- t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);clearTimeout(intentT);
+ t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);closeT=0;clearTimeout(intentT);
   if(openI===i)return;
   if(openI<0)intentT=setTimeout(()=>popShow(i),120);              // ничего не открыто: небольшая задержка, чтобы не мигать при пролёте мыши
   else if(towardPop())intentT=setTimeout(()=>popShow(i),300);      // мышь идёт к окну: чужая плитка не должна его заменить сразу
   else popShow(i)});                                               // обычный переход между плитками: сразу
  t.addEventListener('mouseleave',()=>{pxfill(t,0);clearTimeout(intentT);if(openI>=0)hideSoon()});
- t.addEventListener('focus',()=>{clearTimeout(closeT);clearTimeout(intentT);popShow(i)});t.addEventListener('blur',hideSoon);
+ t.addEventListener('focus',()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT);popShow(i)});t.addEventListener('blur',hideSoon);
  t.addEventListener('click',hideNow)});
 
 // превью-видео в окне проекта, как в Steam: через 400 мс после показа окна появляется за 300 мс, при уходе — стоп и в начало
