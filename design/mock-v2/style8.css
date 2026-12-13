@@ -1,0 +1,21 @@
+/* v8: меню в избе, ZG точь-в-точь из варианта 4 */
+.side{padding-top:28px}
+.ttl .k a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.zgl{position:absolute;z-index:3;left:32px;top:28px;display:block}
+.zg4{position:relative;display:block;width:168px;height:84px}
+.zg4 i{position:absolute;background:#ededef;animation:pop 3s ease-in-out infinite}
+@keyframes pop{0%,90%,100%{transform:none}95%{transform:scale(.6)}}
+/* подписи видны всегда */
+.hs .lb{opacity:1;transform:none;top:auto;bottom:calc(100% + 6px);left:50%;translate:-50% 0;display:inline-flex;align-items:center;gap:6px;background:#0a0a0bcc;color:#ededef;border:1px solid #e8833f;padding:4px 10px;font-size:12px;letter-spacing:.04em;transition:background .15s,color .15s}
+.hs .lb::before{content:"";width:6px;height:6px;background:#e8833f;animation:dot 2.4s ease-in-out infinite}
+@keyframes dot{0%,100%{opacity:1}50%{opacity:.25}}
+.hs.lit .lb{background:#e8833f;color:#1a0f08}.hs.lit .lb::before{background:#1a0f08}
+/* угасающая подсветка: по очереди проявляется и гаснет, потом повторяется раз в 9 с */
+.hs::after{content:"";position:absolute;inset:0;border:2px dashed #e8833f;background:#e8833f1f;opacity:0;pointer-events:none;animation:fade 9s ease-out infinite}
+.hs:nth-of-type(2)::after{animation-delay:.5s}.hs:nth-of-type(3)::after{animation-delay:1s}.hs:nth-of-type(4)::after{animation-delay:1.5s}.hs:nth-of-type(5)::after{animation-delay:2s}
+@keyframes fade{0%{opacity:0}4%{opacity:1}22%{opacity:0}100%{opacity:0}}
+.stage .hs:nth-of-type(1) .lb{animation:none}
+/* v9: без мигающей обводки, рамка только при наведении */
+.hs::after{content:none}
+/* v10: вместо рамки — свет свечи */
+.hs.lit::before{border-color:transparent;background:none}

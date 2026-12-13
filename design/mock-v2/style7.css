@@ -1,0 +1,13 @@
+.sh{align-items:flex-start}.sh .brand.big .zg{width:calc(11*11px);height:calc(5*11px)}.sh .brand.big .zg i{left:calc(var(--x)*11px);top:calc(var(--y)*11px);width:10px;height:10px}.sh .nl{padding-top:16px}
+.view[data-view=home]{justify-content:flex-start;gap:24px}
+.me2{display:flex;gap:18px;align-items:flex-start;padding-top:8px}.me2 .ph{width:112px;height:112px;border-radius:14px;object-fit:cover;border:1px solid var(--line2);flex:none;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.me2:hover .ph{transform:rotate(-4deg) scale(1.03)}
+.me2 h1{font-size:34px;letter-spacing:-.03em;line-height:1.05;margin:2px 0 8px;font-weight:600}.me2 p{margin:0;color:var(--mu);font-size:15px;line-height:1.5}
+.cta{display:flex;align-items:center;gap:12px}.cta .btn{height:40px;padding:0 16px;font-size:14px}
+.sqs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding-top:10px}
+.sq{position:relative;aspect-ratio:1;border:2px solid var(--line2);border-radius:6px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;transition:background .15s,border-color .15s;overflow:hidden}
+.sq img{width:30px;height:30px;border-radius:7px;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.sq b{font-size:12px;font-weight:600;line-height:1.15}.sq small{position:absolute;right:7px;top:6px;font-size:10px;color:var(--mu2)}
+.sq:hover{background:var(--a);border-color:var(--a);color:#0a0a0b}.sq:hover small{color:#0a0a0b99}.sq:hover img{transform:translateY(-3px) rotate(-8deg) scale(1.1)}
+.sq:focus-visible,.btn:focus-visible,.hs:focus-visible{outline:2px solid #e8833f;outline-offset:2px}
+.nr{grid-template-columns:42px 62px 1fr}
+.sqs{grid-template-columns:repeat(3,1fr);gap:10px}.sq{aspect-ratio:auto;min-height:132px;padding:12px;gap:6px;justify-content:flex-start}.sq img{width:36px;height:36px;border-radius:8px}.sq b{font-size:15px;margin-top:auto}.sq span{font-size:12px;line-height:1.35;color:var(--mu)}.sq small{position:static;font-size:10px;order:-1;margin-bottom:2px}
+.sq:hover span{color:#0a0a0bcc}.sq.empty{border-style:dashed;color:var(--mu2)}.sq.empty:hover{background:none;border-color:var(--line2);color:var(--mu2)}

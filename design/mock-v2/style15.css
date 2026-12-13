@@ -1,0 +1,69 @@
+/* v15: шрифты, кнопки, окна проектов */
+:root{--f:'Onest'}
+body,button,input{font-family:var(--f),system-ui,sans-serif}
+.me2 h1,.ttl h1{font-family:var(--f);font-weight:600}
+.lh{display:flex;align-items:center;justify-content:space-between;height:42px}
+.zgl2{display:block}
+.zs{width:84px;height:42px}.zs i{background:#ededef}
+.zgl2:focus-visible{outline:2px solid #e8833f;outline-offset:6px}
+/* фото: без прыжка, при наведении пиксельная версия */
+.me2:hover .ph{transform:none}
+.phw{position:relative;flex:none;width:112px;height:112px}
+.phw .ph{position:absolute;inset:0;transition:none}
+.phx{opacity:0;image-rendering:pixelated;transition:opacity .2s steps(4)}
+.me2:hover .phx{opacity:1}
+/* кнопки: одна главная, одна второстепенная, квадратные иконки */
+.bt{display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 18px;border-radius:8px;font:600 15px/1 var(--f),sans-serif;white-space:nowrap;cursor:pointer;text-decoration:none;transition:background .12s,border-color .12s,color .12s}
+.bt-p{background:#e8833f;color:#140b05}.bt-p:hover{background:#f19656}.bt-p:active{background:#d6732f}
+.bt-p .ar{font-size:17px;transition:transform .12s}.bt-p:hover .ar{transform:translateX(3px)}
+.bt-s{border:1.5px solid currentColor;color:inherit;opacity:.85}.bt-s:hover{opacity:1}
+.bt:focus-visible,.ib:focus-visible{outline:2px solid #e8833f;outline-offset:2px}
+.cta{display:flex;align-items:center;gap:12px}
+.soc2{display:flex;gap:8px}
+.ib{display:grid;place-items:center;width:44px;height:44px;border:1.5px solid var(--line2);border-radius:8px;color:#d8d8dc;cursor:pointer;transition:border-color .12s,color .12s}
+.ib:hover{border-color:#e8833f;color:#e8833f}
+/* плитки: без заливки и прыжка, фон пикселизуется */
+.sq{position:relative;isolation:isolate}
+.sq:hover{background:transparent;border-color:#e8833f66;color:inherit}
+.sq:hover small{color:var(--mu2)}.sq:hover span{color:var(--mu)}
+.sq:hover img{transform:none}
+.sq canvas.pf{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;image-rendering:pixelated}
+/* подписи в избе — пиксельный шрифт (декор) */
+.hs .lb{font-family:'Tiny5',monospace;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+/* окно при наведении: своё у каждого проекта */
+.pops{position:absolute;left:40px;top:40px;z-index:4;pointer-events:none}
+.pop{position:absolute;left:0;top:0;width:360px;border-radius:12px;overflow:hidden;opacity:0;transform:translateY(8px);transition:opacity .16s,transform .16s;box-shadow:0 20px 50px #0009;background:var(--wb);color:var(--wi)}
+.pop.on{opacity:1;transform:none}
+.ph2{height:150px;overflow:hidden;background:var(--wa2)}.ph2 img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.pb{padding:16px 18px 14px}
+.ph3{display:flex;gap:12px;align-items:center}.ph3 img{width:40px;height:40px;border-radius:9px}.ph3 b{display:block;font-size:20px;line-height:1.1}.ph3 small{font-size:13px;color:var(--wm)}
+.joke{margin:12px 0;font-size:15px;line-height:1.4;font-weight:500}
+.pop dl,.win dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:13px}.pop dt,.win dt{color:var(--wm)}.pop dd,.win dd{margin:0;display:flex;align-items:center;gap:8px}
+.seg{display:inline-flex;gap:2px}.seg i{width:8px;height:8px;background:var(--wm);opacity:.3}.seg i.on{background:var(--wa);opacity:1}
+.hint{margin:12px 0 0;font-size:12px;color:var(--wm)}
+/* темы */
+.t-pier{--wb:#f3f1ec;--wi:#17211c;--wm:#6b7a72;--wa:#2fae7a;--wa2:#e3ebe5}
+.t-dal{--wb:#f6efe2;--wi:#2a2118;--wm:#8a7a66;--wa:#c9852e;--wa2:#eadfcb}
+.t-pla{--wb:#ffffff;--wi:#15131c;--wm:#7d7a8a;--wa:#7a5cf0;--wa2:#efedf7}
+.t-zap{--wb:#0b0e0e;--wi:#d9e7e3;--wm:#6f8580;--wa:#3fe0c0;--wa2:#000}
+.t-zap .ph2 img{image-rendering:pixelated;object-position:50% 40%}
+.t-zap .joke{color:#3fe0c0;font-family:'Tiny5',monospace;font-size:17px;letter-spacing:.03em}
+.t-sm{--wb:#e9efee;--wi:#111a1a;--wm:#62706f;--wa:#d0303a;--wa2:#cfd8d7}
+.t-sm .ph3 b{letter-spacing:.08em;text-transform:uppercase}
+.t-pier .joke{color:#1d7f58}.t-dal .joke{font-style:italic}.t-pla .joke{color:#5b3fd6}.t-sm .joke{color:#b3222b}
+/* окно по клику поверх страницы */
+.mdl{border:0;padding:0;background:transparent;max-width:none;max-height:none}
+.mdl::backdrop{background:#000a}
+.win{position:relative;width:min(760px,92vw);max-height:86vh;overflow:auto;border-radius:14px;padding:28px 30px;background:var(--wb);color:var(--wi)}
+.win .ph3 img{width:56px;height:56px;border-radius:12px}.win .ph3 b{font-size:28px}
+.win p{font-size:15px;line-height:1.55;margin:0 0 14px}.win .joke{font-size:17px}
+.shs{display:flex;gap:12px;margin:6px 0 18px;height:300px}.shs img{height:100%;width:auto;max-width:48%;object-fit:cover;border-radius:8px;background:var(--wa2)}
+.t-zap .shs img{image-rendering:pixelated}
+.acts{display:flex;gap:10px;margin-top:20px}
+.win .bt-p{background:var(--wa);color:var(--wb)}.t-zap .bt-p{color:#04110e}
+.x{position:absolute;right:16px;top:16px;width:40px;height:40px;border:0;border-radius:8px;background:transparent;color:var(--wm);font-size:18px;cursor:pointer}.x:hover{color:var(--wi);background:#8881}
+/* переключатель шрифта — только макет */
+.fsw{position:fixed;left:50%;bottom:14px;translate:-50% 0;z-index:60;display:flex;gap:4px;align-items:center;padding:6px;border-radius:10px;background:#1b1b1f;border:1px solid #333;font:12px 'JetBrains Mono',monospace;color:#999}
+.fsw span{padding:0 8px}.fsw button{border:0;border-radius:6px;padding:6px 10px;background:transparent;color:#ccc;cursor:pointer;font-family:inherit}.fsw button.on{background:#e8833f;color:#140b05}
+.win .joke{margin:16px 0 10px}
+.t-zap .ph2{display:grid;place-items:center}.t-zap .ph2 img{width:150px;height:150px;object-fit:contain;border-radius:50%;box-shadow:0 0 40px #3fe0c033}

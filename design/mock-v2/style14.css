@@ -1,0 +1,11 @@
+.pxt{position:fixed;inset:0;width:100vw;height:100vh;z-index:50;pointer-events:none;display:none;image-rendering:pixelated}.pxt.on{display:block}
+.sq{min-height:184px}
+.inv-panel{top:136px}
+.hs[hidden]{display:none}
+/* v13: левая колонка шире, оранжевый акцент слева */
+.app{grid-template-columns:minmax(520px,640px) 1fr}
+.btn-w{background:#e8833f;color:#1a0f08}.btn-w:hover{background:#f09a5c}
+.bh a,.ttl .k a{color:#e8833f}
+.slot.on{border-color:#e8833f}
+.soc a:hover{color:#e8833f}
+.det{border-color:#e8833f}
