@@ -12,23 +12,23 @@ const GORNICA={src:'assets/izba-gornica-0abbe43056.webp',w:1672,h:940};
 // Подписи интерфейса. Тексты проектов, профиля и записей приходят из контента сайта уже на нужном языке
 const T={
  ru:{site:'Захар Гармаш',home:'Главная',homeSub:'кто я и что делаю',projects:'Проекты',projectsSub:'все приложения и игры',blog:'Блог',blogSub:'записи и рисунки',
-  langLabel:'Язык',toHome:'Захар Гармаш, на главную',allInv:'весь инвентарь →',all:'все →',inv:'Инвентарь',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Наведи или нажми — справа описание.',
+  langSwitch:'Сменить язык на английский',toHome:'Захар Гармаш, на главную',allInv:'Все →',all:'Все →',inv:'Инвентарь',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Наведи или нажми — справа описание.',
   blogLead:'Ведёт Виктор Корнеплод.',empty:'пусто',emptyTile:'скоро тут будет новый проект',soon:'скоро',post:'весть',noPosts:'Записей пока нет.',
   app:'приложение',game:'игра',gameSite:'игра · на сайте',platAndroid:'Android',platBrowser:'Браузер',platPc:'ПК',
   status:'Статус',progress:'Прогресс',release:'Выйдет',ready:'ГОТОВНОСТЬ',ads:'РЕКЛАМА',noAds:'нет и не будет',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
   hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,
   about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
-  scene:'Горница: печь, свеча, Виктор Корнеплод у окна',write:'Написать',menu:'Разделы сайта',rights:'© {Y} Захар Гармаш'},
+  scene:'Горница: печь, свеча, Виктор Корнеплод у окна',write:'Написать',menu:'Разделы сайта',rights:'© {Y} Захар Гармаш · Все права защищены'},
  en:{site:'Zakhar Garmash',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
-  langLabel:'Language',toHome:'Zakhar Garmash, home',allInv:'all items →',all:'all →',inv:'Inventory',invLead:n=>n+(n===1?' item':' items')+'. Hover or tap — the description is on the right.',
+  langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',allInv:'All →',all:'All →',inv:'Inventory',invLead:n=>n+(n===1?' item':' items')+'. Hover or tap — the description is on the right.',
   blogLead:'Written by Viktor Korneplod.',empty:'empty',emptyTile:'a new project will be here soon',soon:'soon',post:'post',noPosts:'No posts yet.',
   app:'app',game:'game',gameSite:'game · on the site',platAndroid:'Android',platBrowser:'Browser',platPc:'PC',
   status:'Status',progress:'Progress',release:'Release',ready:'READINESS',ads:'ADS',noAds:'none, ever',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
   hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,
   about:'About',aboutApp:'About the app',aboutGame:'About the game',langs:'Languages',features:'What it does',specs:'Specs',reviews:'Reviews from the guests',reviewsTab:'Reviews',
-  scene:'The attic room: stove, candle, Viktor Korneplod by the window',write:'Write',menu:'Site sections',rights:'© {Y} Zakhar Garmash'}
+  scene:'The attic room: stove, candle, Viktor Korneplod by the window',write:'Write',menu:'Site sections',rights:'© {Y} Zakhar Garmash · All rights reserved'}
 };
 
 // Запасные значения: цвет окна по полю page проекта; готовность, короткая строка плитки и шутка берутся из данных проекта (админка), а если там пусто — отсюда.
@@ -103,7 +103,7 @@ export async function v2Page({url,route,db,opts={}}){
  const chev='<svg class="chev" viewBox="0 0 7 4" width="14" height="8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">'+[[0,0],[1,1],[2,2],[3,3],[4,2],[5,1],[6,0]].map(([a,b])=>'<rect x="'+a+'" y="'+b+'" width="1" height="1"/>').join('')+'</svg>';
  const header=`<header class="lh"><a class="zgl2" href="${U('')}" data-nav aria-label="${esc(t.toHome)}">${logo}</a><div class="dd"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false"><span class="ddv">${esc(curLabel)}</span>${chev}</button><div class="ddm" role="menu" hidden>`+
   [['home',U(''),t.home,t.homeSub],['inv',U('/projects'),t.projects,t.projectsSub],['news',U('/news'),t.blog,t.blogSub]].map(([k,h,a,b])=>`<a role="menuitem" href="${h}" data-nav data-k="${k}"${k===cur?' class="cur"':''}><b>${esc(a)}</b><small>${esc(b)}</small></a>`).join('')+
-  `</div></div><span class="soc2"><span class="lgs" role="group" aria-label="${esc(t.langLabel)}"><a href="${esc(url.pathname)}" hreflang="ru" lang="ru"${lang==='ru'?' class="cur" aria-current="true"':''}>RU</a><a href="${esc(url.pathname+'?lang=en')}" hreflang="en" lang="en"${lang==='en'?' class="cur" aria-current="true"':''}>EN</a></span>`+SOCIAL.map(([k,h,n])=>`<a class="ib" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n[lang])}" title="${esc(n[lang])}">${ICONS[k]}</a>`).join('')+`</span></header>`;
+  `</div></div><span class="soc2">`+SOCIAL.map(([k,h,n])=>`<a class="ib" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n[lang])}" title="${esc(n[lang])}">${ICONS[k]}</a>`).join('')+`<a class="lgl" href="${esc(url.pathname+(lang==='ru'?'?lang=en':''))}" data-to="${lang==='ru'?'en':'ru'}" hreflang="${lang==='ru'?'en':'ru'}" lang="${lang==='ru'?'en':'ru'}" aria-label="${esc(t.langSwitch)}">${lang.toUpperCase()}</a></span></header>`;
 
  // плитки главной и пустые клетки до шести
  const homeM=M.slice(0,6);
@@ -167,7 +167,7 @@ ${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.blog.toUpperCase())}</span><a href="${U('/news')}" data-nav class="mono">${esc(t.all)}</a></div>${last}</div></section>
 ${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1>${esc(t.inv)}</h1><p>${esc(t.invLead(M.length))}</p></div><div class="grid">${slots}</div></section>
 ${sec('news')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.blog.toUpperCase())}</span><h1>${esc(t.blog)}</h1><p>${esc(t.blogLead)}</p></div><div class="blk">${nrows}</div></section>
-${articles}<footer class="sfoot"><span>${esc(t.rights)}</span><span>zakhargarmash@gmail.com</span></footer></aside>
+${articles}<footer class="sfoot"><span>${esc(t.rights)}</span><a href="mailto:zakhargarmash@gmail.com">zakhargarmash@gmail.com</a></footer></aside>
 <main class="stage"><canvas id="scene" data-img="/${GORNICA.src}" data-w="${GORNICA.w}" data-h="${GORNICA.h}" aria-label="${esc(t.scene)}"></canvas>${hs}<div class="pops">${pops}</div><div class="inv-panel"${cur==='inv'?'':' hidden'}>${details}</div></main></div>
 ${pages}<script src="/v2.js" defer></script></body>`;
  const title=(route.view==='post'?(posts.find(x=>x.id===route.id)?.title||t.site)+' · ':route.view==='p'?(M.find(m=>m.slug===route.slug)?.p.name||t.site)+' · ':route.view==='inv'?t.projects+' · ':route.view==='news'?t.blog+' · ':'')+t.site;

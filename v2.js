@@ -31,7 +31,7 @@ function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
- pops.forEach(p=>p.classList.remove('on'));$$('.lgs a').forEach(a=>a.href=location.pathname+(a.hreflang==='en'?'?lang=en':''))}
+ pops.forEach(p=>p.classList.remove('on'));$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 function pick(i){$$('.slot[data-i]').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));$$('.det').forEach(d=>d.classList.toggle('on',+d.dataset.i===i))}
 $$('.slot[data-i]').forEach(s=>{s.addEventListener('mouseenter',()=>pick(+s.dataset.i));s.addEventListener('focus',()=>pick(+s.dataset.i))});
 
@@ -52,20 +52,36 @@ document.addEventListener('click',ev=>{const a=ev.target.closest('a[data-nav]');
 addEventListener('popstate',()=>pxt(show));
 
 // ---- окна проектов при наведении на плитку
-const pops=$$('.pop2');let hideT=0;
-const hideSoon=()=>{clearTimeout(hideT);hideT=setTimeout(()=>pops.forEach(p=>p.classList.remove('on')),220)};
-pops.forEach(p=>{p.addEventListener('mouseenter',()=>clearTimeout(hideT));p.addEventListener('mouseleave',hideSoon)});
+const pops=$$('.pop2');
+// Окно не пропадает, пока мышь идёт к его кнопкам: открывается через 120 мс, закрывается через 400 мс после ухода и с плитки, и с окна,
+// а пока мышь движется к окну (внутри «безопасного треугольника» от курсора к краю окна), другие плитки его не меняют сразу
+let openI=-1,closeT=0,intentT=0,mx=0,my=0,px=0,py=0;
+const popOf=i=>pops.find(p=>+p.dataset.i===i);
+const popShow=i=>{openI=i;pops.forEach(p=>p.classList.toggle('on',+p.dataset.i===i))};
+const hideNow=()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT);openI=-1;pops.forEach(p=>p.classList.remove('on'))};
+const hideSoon=()=>{clearTimeout(closeT);closeT=setTimeout(hideNow,400)};
+addEventListener('mousemove',e=>{px=mx;py=my;mx=e.clientX;my=e.clientY;if(closeT&&openI>=0&&towardPop())hideSoon()},{passive:true});
+const side=(a,b,c)=>(a[0]-c[0])*(b[1]-c[1])-(b[0]-c[0])*(a[1]-c[1]);
+const inTri=(p,a,b,c)=>{const d1=side(p,a,b),d2=side(p,b,c),d3=side(p,c,a);return !((d1<0||d2<0||d3<0)&&(d1>0||d2>0||d3>0))};
+// движется ли мышь к открытому окну: курсор (откуда пришёл) и две дальние вертикальные вершины края окна, ближнего к плиткам
+const towardPop=()=>{const p=popOf(openI);if(!p)return false;const r=p.getBoundingClientRect(),x=(mx<r.left)?r.left:r.right;return inTri([mx,my],[px||mx,py||my],[x,r.top],[x,r.bottom])||inTri([mx,my],[px,py],[x,r.top],[x,r.bottom])};
+pops.forEach(p=>{p.addEventListener('mouseenter',()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT)});p.addEventListener('mouseleave',hideSoon)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&openI>=0)hideNow()});
 $$('.gal').forEach(g=>$$('.g2',g).forEach(b=>b.addEventListener('click',()=>{$('.gm',g).src=b.dataset.src;$$('.g2',g).forEach(x=>x.classList.toggle('on',x===b))})));
 // пиксельная заливка плитки: сетка клеток запоминается и пересоздаётся, когда окно сменило размер
 function pxfill(t,on){let c=$('canvas.pf',t);if(!c){c=document.createElement('canvas');c.className='pf';t.prepend(c)}const r=t.getBoundingClientRect(),dpr=devicePixelRatio||1,S=8*dpr;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');
  const nx=Math.ceil(c.width/S),ny=Math.ceil(c.height/S);if(!t._o||t._nx!==nx||t._ny!==ny){t._nx=nx;t._ny=ny;t._o=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)t._o.push([x,y,Math.random(),Math.random()])}
  cancelAnimationFrame(t._raf);const t0=performance.now(),from=t._k||0,D=260;
  (function step(n){const k=Math.min(1,(n-t0)/D);t._k=from+(on-from)*k;g.clearRect(0,0,c.width,c.height);for(const q of t._o)if(q[2]<t._k){g.fillStyle='rgba(232,131,63,'+(.07+q[3]*.13)+')';g.fillRect(q[0]*S,q[1]*S,S-dpr,S-dpr)}if(k<1)t._raf=requestAnimationFrame(step)})(t0)}
-$$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i,open=()=>pops.forEach(p=>p.classList.toggle('on',+p.dataset.i===i));
- t.addEventListener('mouseenter',()=>{clearTimeout(hideT);open();pxfill(t,1)});
- t.addEventListener('mouseleave',()=>{pxfill(t,0);hideSoon()});
- t.addEventListener('focus',open);t.addEventListener('blur',()=>pops.forEach(p=>p.classList.remove('on')));
- t.addEventListener('click',()=>pops.forEach(p=>p.classList.remove('on')))});
+$$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i;
+ t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);clearTimeout(intentT);
+  if(openI===i)return;
+  if(openI<0)intentT=setTimeout(()=>popShow(i),120);              // ничего не открыто: небольшая задержка, чтобы не мигать при пролёте мыши
+  else if(towardPop())intentT=setTimeout(()=>popShow(i),300);      // мышь идёт к окну: чужая плитка не должна его заменить сразу
+  else popShow(i)});                                               // обычный переход между плитками: сразу
+ t.addEventListener('mouseleave',()=>{pxfill(t,0);clearTimeout(intentT);if(openI>=0)hideSoon()});
+ t.addEventListener('focus',()=>{clearTimeout(closeT);clearTimeout(intentT);popShow(i)});t.addEventListener('blur',hideSoon);
+ t.addEventListener('click',hideNow)});
 
 // ---- страница проекта: скриншоты и вкладки
 $$('.prj').forEach(pp=>$$('.th',pp).forEach(b=>b.addEventListener('click',()=>{const im=$('.show .p0 img, .show .big img',pp);im.src=b.dataset.src;$$('.th',pp).forEach(x=>x.classList.toggle('on',x===b))})));
