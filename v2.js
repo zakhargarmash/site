@@ -7,13 +7,13 @@ const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.quer
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
 let W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
 // Виктор: кадры диалога ведёт viktor.js через VK.vk.dataset.f / VK.fl.dataset.f (в сцене его больше не рисуем)
-const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image();vkImg.src='/assets/vk-seat-c56b9831f9.png';
+const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image();vkImg.src='/assets/vk-seat-73f5268657.png';
 let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/viktor.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/viktor.js';document.body.appendChild(e)}
 
 function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.min(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.5;cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
  blocks=[];const nx=Math.ceil(W/(B*dpr)),ny=Math.ceil(H/(B*dpr));for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)blocks.push([x*B*dpr,y*B*dpr,Math.random()*0.9+(1-y/ny)*0.25])}
 const G2S=(x,y)=>[ox+x*GW*s,oy+y*GH*s];
-function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);if(SC==='desk'&&vkImg.complete&&vkImg.naturalWidth){const u=GW/184*s;cx.drawImage(vkImg,(+VK.vk.dataset.f||0)*64,0,64,108,ox+68*u,oy+154*u,64*u,108*u)}{const fw=Math.min(GW*s*.25,160*(devicePixelRatio||1)),g=cx.createLinearGradient(ox,0,ox+fw,0);g.addColorStop(0,'#050505');g.addColorStop(1,'rgba(5,5,5,0)');cx.fillStyle=g;cx.fillRect(ox-1,oy,fw+1,GH*s)}
+function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);if(SC==='desk'&&vkImg.complete&&vkImg.naturalWidth){const u=GW/184*s;cx.drawImage(vkImg,0,0,59,104,ox+70*u,oy+158*u,59*u,104*u)}{const fw=Math.min(GW*s*.25,160*(devicePixelRatio||1)),g=cx.createLinearGradient(ox,0,ox+fw,0);g.addColorStop(0,'#050505');g.addColorStop(1,'rgba(5,5,5,0)');cx.fillStyle=g;cx.fillRect(ox-1,oy,fw+1,GH*s)}
  if(k<1.2){cx.fillStyle='#0a0a0b';const bs=B*(devicePixelRatio||1);for(const b of blocks)if(b[2]>k)cx.fillRect(b[0],b[1],bs+1,bs+1)}
  requestAnimationFrame(frame)}
 // подписи-точки на сцене стоят там, где предмет, при любом размере окна
