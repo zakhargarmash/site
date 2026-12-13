@@ -602,3 +602,8 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 }
 @media (min-width:1150px) and (min-height:800px){:root{--z:1.1}}
 @media (min-width:1150px) and (min-height:1000px){:root{--z:1.2}}
+/* v34: окна проектов — только правее колонки, по размеру видимой части сцены */
+@media (min-width:1150px) and (min-height:640px){
+ .pops{left:calc(var(--cw) - 640px + 24px);right:24px;top:32px;bottom:32px}
+}
+@media (min-width:1150px) and (max-height:720px){.pop2 .hint{display:none}.pop2 .pb{padding:20px 20px 16px}.pop2 .sd,.pop2 .joke{margin-top:8px;font-size:14px}.fl2{font-size:13px;margin-bottom:6px}}
