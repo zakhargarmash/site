@@ -16,3 +16,7 @@
   Cache-Control: no-cache
 /v2-admin.js
   Cache-Control: no-cache
+/oak.css
+  Cache-Control: no-cache
+/oak.js
+  Cache-Control: no-cache

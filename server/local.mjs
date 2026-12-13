@@ -26,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
   /* страница сайта: /, /projects/…, /news/… */
  }else{
   const pathname=decodeURIComponent(url.pathname);
-  const allowed=['/v2.css','/v2.js','/v2-admin.css','/v2-admin.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|jpg|ico|woff2|mp4)$/.test(pathname);
+  const allowed=['/v2.css','/v2.js','/oak.css','/oak.js','/v2-admin.css','/v2-admin.js'].includes(pathname)||/^\/assets\/[a-z0-9-]+\.(png|webp|jpg|ico|woff2|mp4)$/.test(pathname);
   if(!allowed||!['GET','HEAD'].includes(req.method))response=['GET','HEAD'].includes(req.method)&&!/\.[a-z0-9]+$/i.test(pathname)?new Response(notFoundHtml(),{status:404,headers:{'Content-Type':'text/html; charset=utf-8'}}):new Response('Не найдено',{status:404});
   else{const target=path.join(root,pathname);response=await staticResponse(target,new Request(url,{method:req.method,headers:req.headers}))}
  }

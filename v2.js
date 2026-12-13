@@ -4,36 +4,50 @@
 const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
-const cv=$('#scene'),cx=cv.getContext('2d'),GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image();img.src=cv.dataset.img;
+const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
 let W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
 function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.max(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.8;cx.imageSmoothingEnabled=false;
  blocks=[];const nx=Math.ceil(W/(B*dpr)),ny=Math.ceil(H/(B*dpr));for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)blocks.push([x*B*dpr,y*B*dpr,Math.random()*0.9+(1-y/ny)*0.25])}
 const G2S=(x,y)=>[ox+x*GW*s,oy+y*GH*s];
-function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.drawImage(img,ox,oy,GW*s,GH*s);
+function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);
  if(k<1.2){cx.fillStyle='#0a0a0b';const bs=B*(devicePixelRatio||1);for(const b of blocks)if(b[2]>k)cx.fillRect(b[0],b[1],bs+1,bs+1)}
+ const ps=SC==='gor'?Math.max(2,Math.round(s*3)):3;
+ if(SC==='gor'){
  const [cx1,cy1]=G2S(.695,.57),f=.75+.25*Math.sin(t/140)*Math.sin(t/57),R=GH*s*.22*f,g=cx.createRadialGradient(cx1,cy1,0,cx1,cy1,R);g.addColorStop(0,'rgba(255,190,100,.35)');g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(cx1-R,cy1-R,R*2,R*2);
- const [wx0,wy0]=G2S(.868,.315),[wx1,wy1]=G2S(.955,.62),ps=Math.max(2,Math.round(s*3));
+ const [wx0,wy0]=G2S(.868,.315),[wx1,wy1]=G2S(.955,.62);
  if(snow.length<40)snow.push({x:Math.random(),y:0,v:.0006+Math.random()*.0008,w:Math.random()*6});
  cx.fillStyle='rgba(235,240,255,.85)';snow=snow.filter(f=>(f.y+=f.v*16)<1);for(const f of snow){const x=wx0+(f.x+Math.sin(t/900+f.w)*.03)*(wx1-wx0),y=wy0+f.y*(wy1-wy0);cx.fillRect(Math.round(x/ps)*ps,Math.round(y/ps)*ps,ps,ps)}
+ }
  if(Math.random()<.08)sparks.push({x:Math.random()*W,y:Math.random()*H*.8,a:1});cx.fillStyle='#ffd9a0';sparks=sparks.filter(p=>(p.a-=.02)>0);for(const p of sparks){cx.globalAlpha=p.a*.6;cx.fillRect(Math.round(p.x/ps)*ps,Math.round(p.y/ps)*ps,ps,ps)}cx.globalAlpha=1;
  requestAnimationFrame(frame)}
 // подписи-точки на сцене стоят там, где предмет, при любом размере окна
 function tags(){const dpr=devicePixelRatio||1;$$('.hs').forEach(t=>{const r=t.dataset.r.split(',').map(Number),[x0,y0]=G2S(r[0],r[1]),[x1,y1]=G2S(r[2],r[3]);Object.assign(t.style,{left:x0/dpr+'px',top:y0/dpr+'px',width:(x1-x0)/dpr+'px',height:(y1-y0)/dpr+'px'})})}
 $$('[data-hs]').forEach(el=>{el.addEventListener('mouseenter',()=>$$('[data-hs='+el.dataset.hs+']').forEach(x=>x.classList.add('lit')));el.addEventListener('mouseleave',()=>$$('.lit').forEach(x=>x.classList.remove('lit')))});
-const ready=()=>{fit();tags();requestAnimationFrame(frame)};img.complete&&img.naturalWidth?ready():img.onload=ready;
+const ready=()=>{fit();tags();requestAnimationFrame(frame);if(SC==='room')setTimeout(loadOak,600)};img.complete&&img.naturalWidth?ready():img.onload=ready;
 addEventListener('resize',()=>{fit();tags()});
 
 // ---- адреса: /, /projects, /projects/<проект>, /news, /news/<запись>; сервер отдаёт нужный экран открытым, здесь только переключение
 const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BASE.length);const m=r.match(/^\/projects\/([a-z0-9-]+)$/),n=r.match(/^\/news\/([a-f0-9-]{36})$/);
  return n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
+
+// сцена зависит от экрана: «Проекты» — комната с окном, остальные — горница; подсказки-точки показываются только своей сцены
+function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='room')loadOak()};n.src=d[0]}
+let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/oak.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/oak.js';document.body.appendChild(e)}
+window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;
- $$('.view').forEach(v=>v.hidden=r.view==='post'?!(v.dataset.view==='post'&&v.dataset.id===r.id):v.dataset.view!==cur);$('.inv-panel').hidden=cur!=='inv';$$('.hs').forEach(t=>t.hidden=cur==='inv');
+ $$('.view').forEach(v=>v.hidden=r.view==='post'?!(v.dataset.view==='post'&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'room':'gor');{const v=$('.hs[data-hs=vik]');if(v){v.dataset.h0=v.dataset.h0||v.getAttribute('href');v.dataset.l0=v.dataset.l0||$('.lb',v).textContent;const n=cur==='news';v.setAttribute('href',n?v.dataset.altHref:v.dataset.h0);$('.lb',v).textContent=n?v.dataset.altLabel.toUpperCase():v.dataset.l0}}
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 function pick(i){$$('.slot[data-i]').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));$$('.det').forEach(d=>d.classList.toggle('on',+d.dataset.i===i))}
-$$('.slot[data-i]').forEach(s=>{s.addEventListener('mouseenter',()=>pick(+s.dataset.i));s.addEventListener('focus',()=>pick(+s.dataset.i))});
+// описание проекта: закрыто, пока не нажали на предмет; открывается поверх экрана, закрывается нажатием мимо, крестиком или Esc
+const panel=$('.inv-panel');
+function openPanel(i){pick(i);panel.hidden=false;document.body.classList.add('pn-open');$('.pclose',panel).focus({preventScroll:true})}
+function closePanel(){if(panel.hidden)return;panel.hidden=true;document.body.classList.remove('pn-open');$$('.slot.on').forEach(s=>s.classList.remove('on'))}
+$$('.slot[data-i]').forEach(s=>s.addEventListener('click',ev=>{if(ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;ev.preventDefault();openPanel(+s.dataset.i)}));
+panel.addEventListener('click',ev=>{if(ev.target===panel||ev.target.closest('.pclose'))closePanel()});
+addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden)closePanel()});
 
 // ---- пиксельный переход: только над левой колонкой (размер холста задаёт CSS), на малых экранах — над всей страницей
 const tv=document.createElement('canvas');tv.className='pxt';document.body.appendChild(tv);const tx=tv.getContext('2d');let busy=false;
@@ -48,7 +62,7 @@ function pxt(swap){if(busy){swap();return}busy=true;const dpr=devicePixelRatio||
 // внутренние ссылки: меняем экран без перезагрузки, адрес и «назад» работают как обычно
 document.addEventListener('click',ev=>{const a=ev.target.closest('a[data-nav]');if(!a||ev.defaultPrevented||ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;
  const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;ev.preventDefault();if(u.pathname+u.search===location.pathname+location.search)return;
- pxt(()=>{history.pushState(null,'',u.pathname+u.search);show()})});
+ pxt(()=>{history.pushState(null,'',u.pathname+u.search);dispatchEvent(new Event('sitenav'));show()})});
 addEventListener('popstate',()=>pxt(show));
 
 // ---- окна проектов при наведении на плитку
