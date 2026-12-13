@@ -19,7 +19,7 @@ const T={
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
   hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,
   about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
-  scene:'Горница: печь, свеча, Виктор Корнеплод у окна',write:'Написать',menu:'Разделы сайта',rights:'© '+new Date().getFullYear()+' Захар Гармаш'},
+  scene:'Горница: печь, свеча, Виктор Корнеплод у окна',write:'Написать',menu:'Разделы сайта',rights:'© {Y} Захар Гармаш'},
  en:{site:'Zakhar Garmash',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
   langLabel:'Language',toHome:'Zakhar Garmash, home',allInv:'all items →',all:'all →',inv:'Inventory',invLead:n=>n+(n===1?' item':' items')+'. Hover or tap — the description is on the right.',
   blogLead:'Written by Viktor Korneplod.',empty:'empty',emptyTile:'a new project will be here soon',soon:'soon',post:'post',noPosts:'No posts yet.',
@@ -28,7 +28,7 @@ const T={
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
   hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,
   about:'About',aboutApp:'About the app',aboutGame:'About the game',langs:'Languages',features:'What it does',specs:'Specs',reviews:'Reviews from the guests',reviewsTab:'Reviews',
-  scene:'The attic room: stove, candle, Viktor Korneplod by the window',write:'Write',menu:'Site sections',rights:'© '+new Date().getFullYear()+' Zakhar Garmash'}
+  scene:'The attic room: stove, candle, Viktor Korneplod by the window',write:'Write',menu:'Site sections',rights:'© {Y} Zakhar Garmash'}
 };
 
 // Запасные значения: цвет окна по полю page проекта; готовность, короткая строка плитки и шутка берутся из данных проекта (админка), а если там пусто — отсюда.
@@ -78,7 +78,7 @@ function adminPage(){
 }
 export async function v2Page({url,route,db,opts={}}){
  if(route.view==='admin')return adminPage();
- const lang=url.searchParams.get('lang')==='en'?'en':'ru',t=T[lang],q=lang==='en'?'?lang=en':'';
+ const lang=url.searchParams.get('lang')==='en'?'en':'ru',t={...T[lang],rights:T[lang].rights.replace('{Y}',new Date().getFullYear())},q=lang==='en'?'?lang=en':'';
  const U=path=>(BASE+path||'/')+q,U0=path=>BASE+path||'/';
  const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);
  // тексты проекта на английском лежат рядом, в полях <поле>_en: их публичный контент сам не подставляет

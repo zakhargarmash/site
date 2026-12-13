@@ -1,0 +1,158 @@
+/* Стили Виктора Корнеплода и Мудрого дуба из style.css сайта v1 (отобраны по именам; проверь переменные и @font-face рядом). */
+/* ===== Тема «Изба»: тёмно-коричневые тона и монолитный шрифт Russo One ===== */
+@font-face{font-family:'Russo';font-weight:400;font-display:swap;src:url(assets/russo-cyrillic-ae0eadf1b0.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Russo';font-weight:400;font-display:swap;src:url(assets/russo-latin-8a6b754cd3.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.topbar-name,.topbar-nav,.bio h1,.panel h2,.level-title,body:not(.inner-page) .sidebar>h2,.sidebar h3,.pcard h3,.release-btn,footer .foot-top>b,body.inner-page h1{font-family:'Russo',Arial,sans-serif;font-weight:400}
+.app-page .sw-title{margin:0;font:400 clamp(28px,4vw,40px)/1.15 'Russo',Arial,sans-serif;color:#fff}
+.sw-stage-icon{width:30%;aspect-ratio:1;border-radius:22%}.sw-stage-letter{font:400 120px 'Russo',Arial,sans-serif;color:var(--iz-acc)}
+.sw-icon{width:56px;height:56px;border-radius:12px}.sw-icon-empty{font:400 40px 'Russo',Arial,sans-serif;color:var(--iz-acc)}
+.sw-capsule-name{font:400 30px/1.1 'Russo',Arial,sans-serif;color:#fff}
+.sw-buy-title{margin:0;font:400 20px 'Russo',Arial,sans-serif;color:#fff}
+.sw-panel>h2{margin:0;padding:12px 16px;background:#ffffff08;font:400 17px 'Russo',Arial,sans-serif;color:#fff}
+.sw-more-letter{display:flex;align-items:center;justify-content:center;background:var(--iz-c3);color:var(--iz-acc);font:400 16px 'Russo',Arial,sans-serif}
+.peep-line{margin:0;padding:14px 18px;background:#1a0f08;border:1px solid #3a2412;border-radius:10px;color:#e8d9c0;font-family:'Russo',Arial,sans-serif;font-size:18px;line-height:1.4;min-height:1.4em;animation:peep-rise .3s ease-out}
+.peep-view .peep-choice{font-family:'Russo',Arial,sans-serif;font-size:15px;min-height:46px;animation:peep-rise .35s ease-out backwards}
+@keyframes peep-rise{from{opacity:0;transform:translateY(8px)}}
+.visitor-feet.is-judge{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-judge-0a912f3cff.png)}.visitor-feet.is-beast{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-beast-5f8259d03c.png)}.visitor-feet.is-dog{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-dog-6f5e0716ab.png)}.visitor-feet.is-long{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-long-bb41c63b0f.png)}.visitor-feet.is-krol{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-krol-2c94be1e28.png)}.visitor-feet.is-kilka{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-kilka-124b09689f.png)}.visitor-feet.is-mama{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-mama-2c7a0453ee.png)}.visitor-feet.is-coin{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-coin-95175e0c6c.png)}.visitor-feet.is-curly{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-curly-50b20b889d.png)}.visitor-feet.is-uriel{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-uriel-84c59e9bf0.png)}.visitor-feet.is-qu{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-qu-669cc7806f.png)}.visitor-feet.is-jug{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-jug-3b20a4dd53.png)}.visitor-feet.is-listener{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-listener-9795f05b4d.png)}.visitor-feet.is-quartal{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-quartal-10c57a5bec.png)}.visitor-feet.is-salesman{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-salesman-c745b9e524.png)}.visitor-feet.is-tall{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-tall-d84f3a25dc.png)}.visitor-feet.is-guide{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-guide-d0e1bb8245.png)}.visitor-feet.is-cloak{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-cloak-124b09689f.png)}.visitor-feet.is-post{left:84.235cqw;top:88.703cqh;width:13.882cqw;height:11.297cqh;background-image:url(assets/shadow-post-3cb9aa2974.png)}
+.zat-line{position:relative;margin:0 0 0 12px;max-width:340px;font-family:'Russo',Arial,sans-serif;font-size:16px;line-height:22px;color:#1a120c;background:#efe3cf;border:3px solid #1a120c;box-shadow:4px 4px 0 #000;padding:8px 12px}.zat-line{overflow-wrap:anywhere;hyphens:auto}.zat-line:empty{visibility:hidden}.zat-line::before{content:'';position:absolute;left:-15px;top:10px;border:6px solid transparent;border-right-color:#1a120c}
+.st-title{margin:0;font:400 26px/32px Russo,sans-serif;color:var(--iz-txt)}
+.st-cap b{position:absolute;left:12px;bottom:8px;font:400 30px/32px Russo,sans-serif;color:var(--iz-acc);letter-spacing:2px;text-shadow:0 2px 0 #000}
+.st-ach{margin-top:14px;display:flex;justify-content:space-between;align-items:center;padding:8px 10px;background:var(--iz-c1);border:1px solid var(--iz-line)}.st-ach b{font:400 14px/18px Russo,sans-serif;color:var(--iz-txt)}
+.st-buy h3{margin:0;font:400 18px/22px Russo,sans-serif;color:var(--iz-txt)}.st-buy p{margin:2px 0 0;font-size:13px;line-height:16px;color:var(--iz-mute)}
+.st-box h4{margin:0 0 6px;font:400 13px/16px Russo,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--iz-acc);border-bottom:1px solid var(--iz-line);padding-bottom:4px}
+.sw-rev-ava.is-letter{display:flex;align-items:center;justify-content:center;font:400 18px/1 'Russo',Arial,sans-serif;color:#7fd0dc}
+.sw-ea b{display:block;margin-bottom:4px;font:400 15px/20px 'Russo',Arial,sans-serif;color:#fff}
+.topbar-logo{width:32px;height:32px;display:grid;place-items:center;border:2px dashed var(--iz-acc);color:var(--iz-acc);font:400 12px/1 'Russo',Arial,sans-serif;letter-spacing:.04em}
+.fcard-who{min-width:0}.fcard-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fcard-name b{font:400 18px/22px 'Russo',Arial,sans-serif;color:#efe3cf}
+.fcard-gi{width:40px;height:40px;flex:none;display:grid;place-items:center;background:#2a1f17;border:1px solid #3a2e24;font:400 16px 'Russo',Arial,sans-serif;color:#c9a55a}
+/* окно нажимается, как глазок на главной: в него смотрит Мудрый дуб и говорит мудрость */
+/* Окно «Проектов»: по клику камера прижимается к стеклу, за ним стоит Мудрый дуб.
+   Слои: поляна → свечение луны → дальний снег → дуб (спрайт 5 кадров) → ближний снег → рама и иней → дыхание на стекле */
+.oak-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#02040b;display:none;cursor:pointer;overflow:hidden}
+.oak-view[open]{display:grid;align-content:center;justify-items:center;gap:18px}
+.oak-view::backdrop{background:#02040b}
+.oak-frame{width:min(96vw,calc((100dvh - 300px) * 1.7768));aspect-ratio:1672/941;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 30px 80px #000c;cursor:default}
+.oak-scene{position:absolute;inset:0;transform-origin:16% 92%}
+.oak-view.is-in .oak-scene{animation:oak-press 1.5s cubic-bezier(.2,.75,.25,1) both}
+@keyframes oak-press{from{transform:scale(1.45);filter:brightness(.35) blur(3px)}60%{filter:brightness(.9) blur(0)}to{transform:none;filter:none}}
+.oak-scene>*{position:absolute}
+.oak-bg,.oak-glass,.oak-snow{inset:0;width:100%;height:100%;pointer-events:none}
+.oak-moon{left:79.8%;top:14.9%;width:16%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,#9cc6ff55,#6f9fe022 45%,transparent);mix-blend-mode:screen;animation:oak-moon 6s ease-in-out infinite}
+@keyframes oak-moon{50%{opacity:.55;scale:1.08}}
+.oak-tree{left:12.44%;top:-6.59%;width:75.66%;height:131.77%;pointer-events:none}
+.oak-view.is-in .oak-tree{animation:oak-rise 1.9s .35s cubic-bezier(.16,.8,.3,1) both}
+@keyframes oak-rise{from{transform:translateY(22%)}to{transform:none}}
+.oak-tree i{position:absolute;inset:0;background:url(assets/oak-sheet-10b157833d.webp) 0 0/800% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 100%;animation:oak-breathe 7s ease-in-out infinite}
+.oak-tree i[data-f="1"]{background-position-x:14.2857%}.oak-tree i[data-f="2"]{background-position-x:28.5714%}.oak-tree i[data-f="3"]{background-position-x:42.8571%}.oak-tree i[data-f="4"]{background-position-x:57.1429%}.oak-tree i[data-f="5"]{background-position-x:71.4286%}.oak-tree i[data-f="6"]{background-position-x:85.7143%}.oak-tree i[data-f="7"]{background-position-x:100.0000%}
+@keyframes oak-breathe{0%,100%{transform:none}30%{transform:scale(1.006,1.012) translateX(.15%)}65%{transform:scale(.998,1.004) translateX(-.2%)}}
+.oak-fog{width:22%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(closest-side,#dbe8ffaa,#c6d8ff44 55%,transparent);opacity:0;pointer-events:none;filter:blur(4px)}
+.oak-fog.is-on{animation:oak-fog 2.6s ease-out}
+@keyframes oak-fog{0%{opacity:0;scale:.6}12%{opacity:.75;scale:1}to{opacity:0;scale:1.25}}
+.oak-talk{width:min(92vw,620px);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:stretch;cursor:default}
+.oak-line{margin:0;padding:12px 16px;background:#0b1428;border:1px solid #2a3f66;border-radius:10px;color:#e3ebf8;font:17px/1.4 'Russo',Arial,sans-serif}
+.oak-line b{display:block;font-weight:400;font-size:13px;color:#f0bd72;margin-bottom:4px}
+.oak-view.is-in .oak-talk{animation:peep-rise .5s 1.1s ease-out backwards}
+.oak-more{min-height:46px;align-self:center}
+@media(max-width:560px){.oak-talk{grid-template-columns:1fr}.oak-frame{width:96vw}}
+.oak-line span{display:block;min-height:2.8em}.oak-line i{font-style:normal;visibility:hidden}
+.oak-cloud{left:62%;top:3%;width:44%;height:24%;border-radius:50%;background:radial-gradient(closest-side,#050a18e6,#0a1430aa 50%,transparent);filter:blur(6px);opacity:0;pointer-events:none}
+.oak-cloud.is-on{animation:oak-cloud 13s linear}
+@keyframes oak-cloud{0%{opacity:0;transform:translateX(70%)}12%,80%{opacity:1}to{opacity:0;transform:translateX(-95%)}}
+.oak-star{width:11%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#cfe0ff 70%,#fff);opacity:0;rotate:-24deg;pointer-events:none;box-shadow:0 0 6px #bcd4ff}
+.oak-star.is-on{animation:oak-star 1.1s ease-out}
+@keyframes oak-star{0%{opacity:0;transform:translateX(30%)}15%{opacity:1}to{opacity:0;transform:translateX(-160%)}}
+.oak-view .oak-hint{position:static;margin:0}
+.sw-name-text{font:400 48px/1 'Russo',Arial,sans-serif;color:#fff;overflow-wrap:anywhere}
+/* Горница в «Вестях»: Виктор Корнеплод у окна (пиксель 2, как фон), свеча на столе; нажатие — разговор */
+.gor-bg{display:none}
+body.screen-blog .gor-bg{display:block;position:fixed;inset:0;pointer-events:none;background:#070507;--W:max(100vw,calc(100dvh * 1672 / 940))}
+@media(min-width:1150px){body.screen-blog .gor-bg{--W:calc(100vw * 1672 / 1680)}}
+.gor-bg i{position:absolute;top:0;bottom:0;width:50%;background:url(assets/izba-gornica-0abbe43056.webp) no-repeat;background-size:var(--W) auto;image-rendering:pixelated}
+.gor-bg i:first-child{left:0;background-position:left bottom}
+.gor-bg i:last-of-type{right:0;background-position:right bottom}
+.gor-bg .gl{position:absolute;display:block;pointer-events:none;right:calc(var(--W) * var(--r) / 1672);bottom:calc(var(--W) * var(--b) / 1672);width:calc(var(--W) * var(--w) / 1672);height:calc(var(--W) * var(--h) / 1672)}
+.gl-vk{background:url(assets/gor-viktor-cb24131be8.png) 0 0/1200% 100% no-repeat;image-rendering:pixelated}
+.gl-vk{--r:0;--b:268;--w:200;--h:224}
+.gl-vk[data-f="1"]{background-position-x:9.091%}.gl-vk[data-f="2"]{background-position-x:18.182%}.gl-vk[data-f="3"]{background-position-x:27.273%}.gl-vk[data-f="4"]{background-position-x:36.364%}.gl-vk[data-f="5"]{background-position-x:45.455%}.gl-vk[data-f="6"]{background-position-x:54.545%}.gl-vk[data-f="7"]{background-position-x:63.636%}.gl-vk[data-f="8"]{background-position-x:72.727%}.gl-vk[data-f="9"]{background-position-x:81.818%}.gl-vk[data-f="10"]{background-position-x:90.909%}.gl-vk[data-f="11"]{background-position-x:100.000%}
+.gl-flame{--r:496;--b:406;--w:26;--h:34;background:url(assets/gor-flame-c2bb4c200b.png) 0 0/400% 100% no-repeat;image-rendering:pixelated}
+.gl-flame[data-f="1"]{background-position-x:33.333%}.gl-flame[data-f="2"]{background-position-x:66.667%}.gl-flame[data-f="3"]{background-position-x:100%}
+.gl-candle{--r:390;--b:298;--w:240;--h:240;background:radial-gradient(closest-side,rgba(255,200,120,.45),rgba(255,140,50,.14) 50%,rgba(255,140,50,0));mix-blend-mode:plus-lighter;animation:rl-candle 2.3s ease-in-out infinite,rl-candle-s 1.3s ease-in-out infinite alternate}
+.gl-hit{--r:0;--b:58;--w:233;--h:430;pointer-events:auto!important;background:none;border:0;padding:0;cursor:pointer;border-radius:6px}
+.gl-hit:hover,.gl-hit:focus-visible{box-shadow:0 0 0 2px #8fb4e0,0 0 22px #8fb4e099;outline:none}
+@media(max-width:760px){.gor-bg i:first-child{display:none}.gor-bg i:last-of-type{width:100%;background-position:right bottom}.gor-bg::after{content:"";position:absolute;inset:0;background:#080504a6}.gor-bg .gl{display:none}}
+.vk-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#070405;display:none;cursor:pointer;overflow:hidden}
+.vk-view[open]{display:grid;align-content:center;justify-items:center;gap:16px}
+.vk-view::backdrop{background:#070405}
+.vk-frame{height:min(52dvh,480px);aspect-ratio:264/272;position:relative;overflow:hidden;border-radius:6px;box-shadow:0 30px 80px #000c;cursor:default}
+.vk-shot{position:absolute;inset:0}
+.vk-talk{width:min(92vw,620px);display:grid;gap:10px;cursor:default;animation:peep-rise .45s .25s ease-out backwards}
+.vk-line{margin:0;padding:12px 16px;min-height:6.6em;background:#1a100a;border:1px solid #4a3020;border-radius:10px;color:#f1e4cf;font:17px/1.45 'Russo',Arial,sans-serif}
+.vk-line b{display:block;color:var(--iz-acc);font-size:15px;margin-bottom:4px}
+.vk-choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vk-choices:empty{display:none}
+.vk-choices .peep-choice:last-child:nth-child(odd){grid-column:1/-1}
+.vk-choices .peep-choice{min-height:44px;font-size:14px}
+.vk-choices .peep-choice:not(.primary){background:#2b1d12;border:1px solid #452c18;color:#efe3cf}
+@media(max-width:560px){.vk-choices{grid-template-columns:1fr}.vk-frame{height:min(40dvh,360px)}}
+/* пустые края «Вестей» пропускают нажатие к Виктору; сами записки нажимаются как обычно */
+/* крупный план Виктора: фон горницы, тело и голова отдельными слоями — дыхание, моргание, речь, борода */
+.vk-shot i{position:absolute;display:block;image-rendering:pixelated;background-repeat:no-repeat}
+.vk-pbg{inset:0;background:url(assets/vk-por-bg-3c1493f903.webp) 0 0/100% 100%}
+.vk-pbody{inset:0;background:url(assets/vk-por-body-a33f2f4cf1.webp) 0 0/100% 100%}
+.vk-phead{left:22.727%;top:0;width:54.545%;height:72.426%;background:url(assets/vk-por-head-1398d33965.webp) 0 0/900% 1500%}
+.vk-shot[data-up="1"] .vk-pbody,.vk-shot[data-up="2"] .vk-pbody{translate:0 -.3676%}
+.vk-shot[data-up="2"] .vk-phead{translate:0 -.5076%}
+.vk-shot[data-nod="1"] .vk-phead{translate:0 .5076%}.vk-shot[data-nod="2"] .vk-phead{translate:0 1.0152%}
+.vk-plight{inset:0;background:radial-gradient(60% 70% at 8% 45%,rgba(255,170,80,.22),rgba(255,140,50,0) 70%);mix-blend-mode:plus-lighter;opacity:.6}
+.vk-zz{position:absolute;right:14%;top:6%;font:700 clamp(14px,3.4vh,24px)/1 'Russo',Arial,sans-serif;color:#dfe6ff;opacity:0;transition:opacity .4s;text-shadow:0 2px 0 #0008}
+.vk-shot[data-doze="1"] .vk-zz{opacity:.85;animation:vk-zz 2.4s steps(3) infinite}
+@keyframes vk-zz{0%{translate:0 0}100%{translate:0 -12px}}
+.vk-frame,.vk-line{cursor:pointer}
+.fcard-bi{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#e8c46a,#8a5a2b);color:#1a120c;font:400 15px 'Russo',Arial,sans-serif}
+/* «Вести»: изба живёт — кошка на печи дышит, лампа под потолком чуть мерцает, за окном идёт снег (свеча и Виктор — выше) */
+.gl-cat{--r:1556;--b:704;--w:90;--h:52;background:url(assets/gor-cat-fd8dc3aee8.png) 0 0/300% 100% no-repeat;image-rendering:pixelated;animation:gor-cat 4.2s steps(1,end) infinite}
+@keyframes gor-cat{0%{background-position:0 0}22%{background-position:50% 0}44%{background-position:100% 0}62%{background-position:50% 0}80%,100%{background-position:0 0}}
+.gl-lampglow{--r:1324;--b:673;--w:260;--h:260;background:radial-gradient(closest-side,rgba(255,196,110,.42),rgba(255,150,60,.14) 55%,rgba(255,140,50,0));mix-blend-mode:plus-lighter;animation:gor-lamp 5.5s ease-in-out infinite}
+@keyframes gor-lamp{0%,100%{opacity:.8}18%{opacity:1}24%{opacity:.7}31%{opacity:.95}47%{opacity:.85}63%{opacity:.72}70%{opacity:.98}80%{opacity:.88}}
+.gl-snow{overflow:hidden;--tile:calc(var(--W) * 60 / 1672);background:url(assets/gor-snow-0a3bce803b.png) 0 0/calc(var(--W) * 40 / 1672) var(--tile) repeat,url(assets/gor-snow2-42feac4ea0.png) 0 0/calc(var(--W) * 30 / 1672) calc(var(--W) * 40 / 1672) repeat;image-rendering:pixelated;animation:gor-snow 9s linear infinite}
+.gl-snow-a{--r:155;--b:512;--w:62;--h:85}.gl-snow-b{--r:72;--b:512;--w:70;--h:85;animation-delay:-3s}
+.gl-snow-c{--r:155;--b:350;--w:62;--h:144;animation-delay:-5s}.gl-snow-d{--r:72;--b:350;--w:70;--h:144;animation-delay:-7s}
+@keyframes gor-snow{from{background-position:0 0,0 0}to{background-position:calc(var(--W) * 8 / 1672) calc(var(--tile) * 2),calc(var(--W) * -6 / 1672) calc(var(--W) * 40 / 1672)}}
+@media(prefers-reduced-motion:reduce){.gl-cat,.gl-lampglow,.gl-snow{animation:none}}
+.gl-herbs-bg{--r:310;--b:496;--w:68;--h:182;background:url(assets/gor-herbs-bg-7d58a19c73.png) 0 0/100% 100% no-repeat;image-rendering:pixelated}
+.gl-herbs{--r:310;--b:496;--w:68;--h:182;background:url(assets/gor-herbs-55fee1de58.webp) 0 0/100% 100% no-repeat;image-rendering:pixelated;transform-origin:46% 1%;animation:gor-herbs 7s ease-in-out infinite}
+@keyframes gor-herbs{0%,100%{transform:rotate(-1.1deg)}50%{transform:rotate(1.1deg)}}
+.gl-moon{--r:72;--b:512;--w:70;--h:85;background:radial-gradient(circle at 51% 35%,rgba(200,222,255,.42),rgba(150,185,255,.14) 28%,rgba(150,185,255,0) 52%);mix-blend-mode:plus-lighter;animation:gor-moon 8s ease-in-out infinite}
+@keyframes gor-moon{0%,100%{opacity:.55}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.gl-herbs,.gl-moon{animation:none}}
+/* Пиксельный шрифт Izba (латиница из Pixel Lab + дорисованная кириллица, исходники в tools/fonts/izba): разговоры с Виктором и дубом, шутка в подвале */
+@font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(assets/izba-a256a233b8.woff2) format('woff2')}
+.vk-line,.vk-line b,.vk-choices button,.oak-line,.oak-line b,.oak-more,footer .personal-description{font-family:'Izba','Russo',Arial,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:0}
+.vk-line,.oak-line{font-size:16px;line-height:1.5}
+.vk-line b,.oak-line b{font-size:16px}
+/* портрет Виктора показывается целиком, когда загружены все три слоя */
+.vk-shot>i{transition:opacity .2s}
+.vk-shot.is-wait>i{opacity:0}
+/* подсказки и кнопки в окнах глазка, дуба и Виктора: окна не масштабируются, поэтому размеры сразу ≥ 15/16 px */
+.oak-more,.peep-view .peep-choice,.oak-view .peep-choice,.vk-view .peep-choice{font-size:16px}
+.fb-view h2{font:400 26px/1.2 Russo,Arial,sans-serif;color:#fff;margin:0 40px 8px 0}
+.fb-view .primary{background:linear-gradient(110deg,#9a5e2c,#43220c);color:#fff;padding:12px 24px;font:600 14px Russo,Arial,sans-serif;border:0}
+   Не входят в шкалу: значки уровней, цифры-счётчики, буквы-заглушки иконок, пиксельные реплики Виктора, дуба и Кильки (шрифт рисован под 16 px),
+ html .panel>h2,html .sw-panel>h2,html .sw-box>h3,html .sidebar h3{font-family:'Russo',Arial,sans-serif;font-size:16px!important;line-height:22px!important;text-transform:uppercase;letter-spacing:.05em}
+.article-body h2{font-family:'Russo',Arial,sans-serif;font-size:20px;line-height:26px;color:#fff;margin:28px 0 10px;scroll-margin-top:90px;text-transform:none;letter-spacing:0}
+/* запись: фон горницы, как у «Вестей»; Виктор нажимается там, где его не закрывает запись */
+/* ===== Главная (5 дек.): отступы блока «Кто я» и карточек проектов + свежая весть от Виктора Корнеплода ===== */
+.hn-title{display:block;font-family:Russo,Arial,sans-serif;font-weight:400;font-size:16px;line-height:22px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* весть в две строки (6 дек.): подпись сверху, название и начало текста через тире снизу; Виктор 32 px */
+.pin-play{flex-basis:100%;display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:12px;padding:0 20px;background:linear-gradient(110deg,var(--iz-b1),var(--iz-b2));color:#fff;font:600 14px/20px Russo,Arial,sans-serif}
+.ach-drop-t{font:16px/22px Russo,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#fff}
+.drw-meta b{font:13px/18px 'Russo',Arial,sans-serif;color:var(--iz-acc);font-weight:400}
+.drw-tile.is-row .drw-title{font:16px/22px 'Russo',Arial,sans-serif;white-space:normal}
+.drw-num b{font:16px/22px 'Russo',Arial,sans-serif;font-weight:400;color:var(--iz-acc)}.drw-num span{font-size:13px;color:var(--iz-mute)}
+.drw-info h3{margin:0;font:20px/26px 'Russo',Arial,sans-serif;font-weight:400}
+   Вид плитки — как у карточек проектов (рамка, фон, Russo), кнопка — общая .release-btn.
+.tl h3{margin:0;min-width:0;font:400 20px/26px 'Russo',Arial,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm-pp-info{display:flex;flex-direction:column;gap:6px;min-width:0}.adm-pp-info h4{margin:0;font:16px/22px 'Russo',Arial,sans-serif;color:#fff}.adm-pp-info p{margin:0}
+.adm-pp-store{align-self:flex-start;padding:4px 10px;background:linear-gradient(110deg,var(--iz-b1),var(--iz-b2));color:#fff;font:12px 'Russo',Arial,sans-serif}
+.adm-pp-blk{border-top:1px solid #ffffff14;padding-top:8px}.adm-pp-blk>b{display:block;margin-bottom:4px;font:12px/16px 'Russo',Arial,sans-serif;color:var(--iz-acc);text-transform:uppercase;letter-spacing:.06em}
+.wall-me{flex:none;width:32px;height:32px;display:grid;place-items:center;border:1px dashed var(--iz-line);color:var(--muted,#a99a8a);font:400 16px/1 'Russo',Arial,sans-serif}
