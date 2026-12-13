@@ -3,12 +3,14 @@
 // Старые адреса /v2/… перенаправляются в pages.mjs.
 import {readContent,publicContent} from './content.mjs';
 import {ICONS} from './v2-icons.mjs';
+import {LOGO} from './v2-logo.mjs';
 
 export const BASE='';
 export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/v2-admin.css','/v2-admin.js'];
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
-const GORNICA={src:'assets/izba-gornica-0abbe43056.webp',w:1672,h:940};
-const ROOM={src:'assets/room-window-v1.png',w:248,h:232};
+// три сцены, по одной на раздел: дверь (главная), окно (проекты), стол со свечой (блог)
+const SCENES={door:{src:'assets/scene-door-3721601319.webp',w:1002,h:1569},win:{src:'assets/scene-win-718d5aa631.webp',w:1002,h:1569},desk:{src:'assets/scene-desk-7a32d02d10.webp',w:1002,h:1569}};
+const sceneOf=v=>v==='inv'?'win':v==='news'?'desk':'door';
 
 // Подписи интерфейса. Тексты проектов, профиля и записей приходят из контента сайта уже на нужном языке
 const T={
@@ -20,7 +22,7 @@ const T={
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
   hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,follow:'Следить в блоге →',latest:'Свежее из блога',platRow:'Платформа',langRow:'Язык',prevShot:'Предыдущий кадр',nextShot:'Следующий кадр',
   about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
-  scene:'Горница: печь, свеча, Виктор Корнеплод у окна',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',rights:'© {Y} Захар Гармаш · Все права защищены'},
+  scene:'Изба изнутри: дверь, окно, стол со свечой',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',rights:'© {Y} Захар Гармаш · Все права защищены'},
  en:{site:'Zakhar Garmash',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
   langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',window:'Window',close:'Close',allInv:'All →',all:'All →',inv:'Projects',invLead:n=>n+(n===1?' item':' items')+'. Tap one to open its description.',
   blogLead:'Written by Viktor Korneplod.',empty:'empty',emptyTile:'a new project will be here soon',soon:'soon',post:'post',noPosts:'No posts yet.',
@@ -29,7 +31,7 @@ const T={
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
   hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,follow:'Follow on the blog →',latest:'Latest from the blog',platRow:'Platform',langRow:'Language',prevShot:'Previous shot',nextShot:'Next shot',
   about:'About',aboutApp:'About the app',aboutGame:'About the game',langs:'Languages',features:'What it does',specs:'Specs',reviews:'Reviews from the guests',reviewsTab:'Reviews',
-  scene:'The attic room: stove, candle, Viktor Korneplod by the window',write:'Write',talk:'Talk',menu:'Site sections',rights:'© {Y} Zakhar Garmash · All rights reserved'}
+  scene:'Inside the hut: door, window, desk with a candle',write:'Write',talk:'Talk',menu:'Site sections',rights:'© {Y} Zakhar Garmash · All rights reserved'}
 };
 
 // Запасные значения: цвет окна по полю page проекта; готовность, короткая строка плитки и шутка берутся из данных проекта (админка), а если там пусто — отсюда.
@@ -68,13 +70,13 @@ function model(p,lang,t){
  const shots=(x.shots||['shot','shot2','shot3','shot4','shotLeft','shotRight'].map(k=>p[k]).filter(Boolean)).slice(0,p.kind==='game'?4:5);
  const pr=Number.isFinite(p.progress)?p.progress:x.prog,prog=Number.isFinite(pr)?Math.max(0,Math.min(100,Math.round(pr))):null;
  return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),prog,theme:x.t||'def',
-  short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
+  video:abs((lines(p.videos)[0]||'').split('|')[0]),short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
 }
 const seg=(prog)=>prog==null?'':'<span class="seg">'+Array.from({length:10},(_,k)=>'<i'+(k<Math.floor(prog/10)?' class="on"':'')+'></i>').join('')+'</span>'+prog+'%';
 
 // Страница управления: пустой каркас, всё остальное рисует v2-admin.js (нужен вход)
 function adminPage(){
- const html='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Управление · Захар Гармаш</title><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/png" sizes="32x32" href="/assets/photo-logo-32-565ae3de25.png"><link rel="stylesheet" href="/v2-admin.css"></head><body><div id="adm-root"></div><script src="/v2-admin.js" defer></script></body></html>';
+ const html='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Управление · Захар Гармаш</title><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/svg+xml" href="/assets/logo-eyes-c732fb6f38.svg"><link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-eyes-32-d915bea327.png"><link rel="stylesheet" href="/v2-admin.css"></head><body><div id="adm-root"></div><script src="/v2-admin.js" defer></script></body></html>';
  return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 }
 export async function v2Page({url,route,db,opts={}}){
@@ -99,7 +101,7 @@ export async function v2Page({url,route,db,opts={}}){
  const photo=esc(abs(prof.avatar||'assets/profile-photo.webp'));
  const dateOf=v=>{const d=new Date(v);return isNaN(d)?'':String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')};
 
- const logo='<span class="zg4 zs">'+'<i></i>'.repeat(31)+'</span>';
+ const logo=LOGO;
  const logoBig='<span class="zg4">'+'<i></i>'.repeat(31)+'</span>';
  const chev='<svg class="chev" viewBox="0 0 7 4" width="14" height="8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">'+[[0,0],[1,1],[2,2],[3,3],[4,2],[5,1],[6,0]].map(([a,b])=>'<rect x="'+a+'" y="'+b+'" width="1" height="1"/>').join('')+'</svg>';
  const header=`<header class="lh"><a class="zgl2" href="${U('')}" data-nav aria-label="${esc(t.toHome)}">${logo}</a><div class="dd"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false"><span class="ddv">${esc(curLabel)}</span>${chev}</button><div class="ddm" role="menu" hidden>`+
@@ -123,7 +125,7 @@ export async function v2Page({url,route,db,opts={}}){
  const head3=m=>`<div class="ph3"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small>${esc(m.kind)} · ${esc(m.plat)}</small></div></div>`;
 
  // окна при наведении на плитку
- const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}"><div class="gt">${m.shots.map((s,k)=>`<button class="g2${k?'':' on'}" type="button" data-src="${esc(s)}" aria-label="${esc(t.shot(k+1))}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div><div class="pb">${head3(m)}<p class="sd">${esc(m.p.description)}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}<div class="chips">${csv(m.p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd>${m.prog==null?'':`<dt>${esc(t.progress)}</dt><dd>${seg(m.prog)}</dd>`}</dl><div class="stores">${stores(m)}</div><p class="hint">${esc(t.hint)}</p></div></div>`).join('');
+ const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}<div class="gt">${m.shots.map((s,k)=>`<button class="g2${k?'':' on'}" type="button" data-src="${esc(s)}" aria-label="${esc(t.shot(k+1))}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div><div class="pb">${head3(m)}<p class="sd">${esc(m.p.description)}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}<div class="chips">${csv(m.p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd>${m.prog==null?'':`<dt>${esc(t.progress)}</dt><dd>${seg(m.prog)}</dd>`}</dl><div class="stores">${stores(m)}</div><p class="hint">${esc(t.hint)}</p></div></div>`).join('');
 
  // «Проекты»: сетка предметов и описание справа
  const slots=M.map((m,i)=>`<a class="slot" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}"><img src="${esc(m.p.icon)}" alt=""><span>${esc(m.p.name)}</span></a>`).join('')+Array.from({length:Math.max(0,12-M.length)},()=>`<div class="slot empty"><span>${esc(t.empty)}</span></div>`).join('');
@@ -151,10 +153,11 @@ export async function v2Page({url,route,db,opts={}}){
   return `<section class="prj ${m.pc?'is-pc':'is-mob'}" data-i="${i}" data-slug="${esc(m.slug)}"${open?'':' hidden'}><div class="pnl"><a class="pclose2" href="${U('/projects')}" data-nav aria-label="${esc(t.close)}">×</a><div class="pl"><div class="cr" data-n="${n}"><div class="crs">${imgs}${arrows}</div>${segs}</div>${about?`<div class="ab"><h2 class="mono">${esc(m.pc?t.aboutGame:t.aboutApp)}</h2>${about}</div>`:''}</div><div class="ppt">${head3(m).replace(/<b>([^<]*)<\/b>/,'<h1>$1</h1>').replace(/<small>[^<]*<\/small>/,`<small>${esc(m.kind)} · ${esc(m.plat)}</small>`)}<p class="lead">${esc(p.description)}</p><div class="acts">${acts}</div><dl class="facts"><dt>${esc(t.status)}</dt><dd>${esc(p.status)}${m.prog==null?'':' · '+m.prog+'%'}</dd><dt>${esc(t.platRow)}</dt><dd>${esc(m.plat)}</dd>${langs?`<dt>${esc(t.langRow)}</dt><dd>${esc(langs)}</dd>`:''}</dl><div class="chips">${csv(p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${bl?`<div class="bl"><h2 class="mono">${esc(t.latest)}</h2>${bl}</div>`:''}</div></div></section>`;
  }).join('');
 
- const hsRow=(sc,k,h,r,n,extra='')=>{const vis=cur===(sc==='room'?'inv':'x')||(sc==='gor'&&cur!=='inv')?'':' hidden',lb=`<span class="lb mono">${esc(k==='win'&&cur==='news'?t.home:n)}</span>`;return k==='vik'?`<button type="button" class="hs" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}>${lb}</button>`:`<a class="hs" data-sc="${sc}" data-hs="${k}" href="${esc(k==='win'&&cur==='news'?U(''):h)}"${h.startsWith('/')?' data-nav':''} data-r="${r.join(',')}"${vis}${extra}>${lb}</a>`};
- const hs=[['polka',U('/projects'),[.675,.33,.83,.43],t.projects],['win',U('/news'),[.855,.28,.965,.49],t.blog,` data-alt-href="${U('')}" data-alt-label="${esc(t.home)}"`],['vik','#',[.86,.5,.995,.97],t.talk]].map(([k,h,r,n,x])=>hsRow('gor',k,h,r,n,x||'')).join('')
- +[['rhome',U(''),[.15,.26,.50,.57],t.home],['rblog',U('/news'),[.17,.69,.41,.87],t.blog]].map(([k,h,r,n])=>hsRow('room',k,h,r,n)).join('')
- +`<button class="hs rl-win-hit" type="button" data-sc="room" data-hs="rwin" data-r=".58,.20,.92,.64" aria-label="${esc(t.window)}"${cur==='inv'?'':' hidden'}><span class="lb mono">${esc(t.window.toUpperCase())}</span></button>`;
+ // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
+ const HS=[['door','chest',U('/projects'),[.155,.676,.477,.829],t.projects],['door','lantern',U('/news'),[.028,.598,.132,.709],t.blog],
+  ['win','towel',U(''),[.066,.315,.213,.570],t.home],['win','herbs',U('/news'),[.766,.159,.963,.454],t.blog],['win','rwin',null,[.255,.167,.749,.523],t.window],
+  ['desk','shelf',U('/projects'),[.060,.115,.384,.287],t.projects],['desk','dwin',U(''),[.469,.112,.968,.472],t.home],['desk','vik',null,[.155,.468,.544,.637],t.talk]];
+ const hs=HS.map(([sc,k,h,r,n])=>{const vis=sceneOf(cur)===sc?'':' hidden',lb=`<span class="lb mono">${esc(n)}</span>`,a=`class="hs${k==='rwin'?' rl-win-hit':''}" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}`;return h===null?`<button type="button" ${a}${k==='rwin'?` aria-label="${esc(t.window)}"`:''}>${lb}</button>`:`<a ${a} href="${esc(h)}"${h.startsWith('/')?' data-nav':''}>${lb}</a>`}).join('')
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
  const dfull=v=>{try{return new Date(v).toLocaleDateString(lang==='en'?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch{return ''}};
@@ -174,9 +177,9 @@ ${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof
 ${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1>${esc(t.inv)}</h1></div><div class="grid">${slots}</div></section>
 ${sec('news')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.blog.toUpperCase())}</span><h1>${esc(t.blog)}</h1><p>${esc(t.blogLead)}</p></div><div class="blk">${nrows}</div></section>
 ${articles}<footer class="sfoot"><span>${esc(t.rights)}</span></footer></aside>
-<main class="stage"><canvas id="scene" data-img="/${(cur==='inv'?ROOM:GORNICA).src}" data-w="${(cur==='inv'?ROOM:GORNICA).w}" data-h="${(cur==='inv'?ROOM:GORNICA).h}" data-sc="${cur==='inv'?'room':'gor'}" data-sc-gor="/${GORNICA.src}|${GORNICA.w}|${GORNICA.h}" data-sc-room="/${ROOM.src}|${ROOM.w}|${ROOM.h}" aria-label="${esc(t.scene)}"></canvas>${hs}<div class="pops">${pops}</div><div class="inv-panel" hidden><button class="pclose" type="button" aria-label="${esc(t.close)}">×</button>${details}</div></main></div>
+<main class="stage"><canvas id="scene" data-img="/${SCENES[sceneOf(cur)].src}" data-w="${SCENES[sceneOf(cur)].w}" data-h="${SCENES[sceneOf(cur)].h}" data-sc="${sceneOf(cur)}" ${Object.entries(SCENES).map(([k,v])=>`data-sc-${k}="/${v.src}|${v.w}|${v.h}"`).join(' ')} aria-label="${esc(t.scene)}"></canvas>${hs}<div class="pops">${pops}</div><div class="inv-panel" hidden><button class="pclose" type="button" aria-label="${esc(t.close)}">×</button>${details}</div></main></div>
 ${pages}<dialog id="vk-view" class="vk-view" aria-label="Виктор Корнеплод"><div class="vk-frame"><div class="vk-shot" role="img" aria-label="Виктор Корнеплод"><i class="vk-pbg"></i><i class="vk-pbody"></i><i class="vk-phead"></i><i class="vk-plight"></i><b class="vk-zz" aria-hidden="true">z z</b></div></div><div class="vk-talk"><p class="vk-line" aria-live="polite"><b>Виктор Корнеплод</b><span></span></p><div class="vk-choices"></div></div><p class="vk-hint">${lang==='en'?'Click outside or press Esc to step away':'Кликни мимо или нажми Esc, чтобы отойти'}</p></dialog><dialog id="oak-view" class="oak-view" aria-label="Окно"><div class="oak-frame"><div class="oak-scene"><img loading="lazy" class="oak-bg" src="assets/oak-scene-ccce5fe4e7.webp" alt="" width="1672" height="941" decoding="async"><i class="oak-moon"></i><i class="oak-cloud"></i><i class="oak-star"></i><canvas class="oak-snow oak-snow-back"></canvas><div class="oak-tree" role="img" aria-label="Мудрый дуб"><i></i></div><canvas class="oak-snow oak-snow-front"></canvas><img loading="lazy" class="oak-glass" src="assets/oak-front-81f0bf5905.webp" alt="" width="1672" height="941" decoding="async"><i class="oak-fog"></i></div></div><div class="oak-talk"><p class="oak-line" aria-live="polite"><b>Мудрый дуб</b><span></span></p><button class="primary peep-choice oak-more" type="button">Ещё мудрость</button></div><p class="peep-hint oak-hint">Кликни мимо или нажми Esc, чтобы отойти от окна</p></dialog><script src="/v2.js" defer></script></body>`;
  const title=(route.view==='post'?(posts.find(x=>x.id===route.id)?.title||t.site)+' · ':route.view==='p'?(M.find(m=>m.slug===route.slug)?.p.name||t.site)+' · ':route.view==='inv'?t.projects+' · ':route.view==='news'?t.blog+' · ':'')+t.site;
- const html=`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="alternate" hreflang="ru" href="${esc(url.pathname)}"><link rel="alternate" hreflang="en" href="${esc(url.pathname+'?lang=en')}"><title>${esc(title)}</title><meta name="description" content="${esc(clip(meBio,160))}"><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/png" sizes="32x32" href="/assets/photo-logo-32-565ae3de25.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/photo-logo-180-e62b32b9be.png"><link rel="preload" as="image" href="/${(route.view==='inv'||route.view==='p'?ROOM:GORNICA).src}" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="/assets/v2-onest-cyr-400.woff2" crossorigin><link rel="stylesheet" href="/v2.css"></head>${body}</html>`;
+ const html=`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="alternate" hreflang="ru" href="${esc(url.pathname)}"><link rel="alternate" hreflang="en" href="${esc(url.pathname+'?lang=en')}"><title>${esc(title)}</title><meta name="description" content="${esc(clip(meBio,160))}"><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/svg+xml" href="/assets/logo-eyes-c732fb6f38.svg"><link rel="icon" type="image/png" sizes="32x32" href="/assets/logo-eyes-32-d915bea327.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/logo-eyes-180-c31c1339e6.png"><link rel="preload" as="image" href="/${SCENES[sceneOf(cur)].src}" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="/assets/v2-onest-cyr-400.woff2" crossorigin><link rel="stylesheet" href="/v2.css"></head>${body}</html>`;
  return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }

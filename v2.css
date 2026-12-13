@@ -127,7 +127,7 @@ a{color:inherit;text-decoration:none}img{display:block}.px{image-rendering:pixel
 body,button,input{font-family:var(--f),system-ui,sans-serif}
 .me2 h1,.ttl h1{font-family:var(--f);font-weight:600}
 .lh{display:flex;align-items:center;justify-content:space-between;height:42px}
-.zgl2{display:block}
+.zgl2{display:block}.zgi{display:block;width:32px;height:32px;border-radius:4px;overflow:hidden}@keyframes zgin{from{visibility:hidden}to{visibility:visible}}.zgi path{animation:zgin 1ms both}.zgi .b0{animation-delay:150ms}.zgi .b1{animation-delay:290ms}.zgi .b2{animation-delay:430ms}.zgi .b3{animation-delay:570ms}.zgi .b4{animation-delay:710ms}.zgi .b5{animation-delay:850ms}.zgi .b6{animation-delay:990ms}.zgi .b7{animation-delay:1130ms}.zgi .b8{animation-delay:1270ms}.zgi .b9{animation-delay:1410ms}
 .zs{width:84px;height:42px}.zs i{background:#ededef}
 .zgl2:focus-visible{outline:2px solid #e8833f;outline-offset:6px}
 /* фото: без прыжка, при наведении пиксельная версия */
@@ -275,7 +275,7 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
 /* v26: вариант D — экран + миниатюры, окно на всю высоту избы */
 .pop2,.pop2.is-pc{bottom:0}
 .pop2.is-mob{grid-template-columns:auto 1fr;grid-template-rows:1fr}
-.gal{display:flex;gap:8px;align-items:flex-start;padding:28px 0 28px 28px}
+.gal{position:relative;display:flex;gap:8px;align-items:flex-start;padding:28px 0 28px 28px}
 .gm{width:150px;height:333px;object-fit:cover;display:block;border-radius:12px;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 8px 20px rgba(20,40,30,.16)}
 .gt{display:flex;flex-direction:column;gap:6px}
 .g2{width:34px;height:52px;padding:0;border:2px solid transparent;border-radius:5px;overflow:hidden;background:none;cursor:pointer;opacity:.6}
@@ -531,3 +531,5 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
  .ppt{order:-1}.pclose2{position:fixed}.crs{height:min(112vw,420px)}
 }
 .cs b,.cs small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gm{transition:transform .2s ease-in-out}.pop2.on .gm,.pop2.on .gv{transform:scale(1.03);transition:transform .2s ease-in-out .1s}
+.gv{position:absolute;display:block;object-fit:cover;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s,transform .2s ease-in-out}.gal.vid .gv{opacity:1}

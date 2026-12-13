@@ -6,25 +6,20 @@ const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.quer
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
 let W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
-// Виктор и пламя свечи: кадры спрайтов рисует viktor.js через VK.vk.dataset.f / VK.fl.dataset.f
-const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkS=new Image(),flS=new Image();vkS.src='/assets/gor-viktor-cb24131be8.png';flS.src='/assets/gor-flame-c2bb4c200b.png';
+// Виктор: кадры диалога ведёт viktor.js через VK.vk.dataset.f / VK.fl.dataset.f (в сцене его больше не рисуем)
+const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}};
 let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/viktor.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/viktor.js';document.body.appendChild(e)}
 
-function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.max(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.8;if(SC==='room'){const sd=$('.side'),vl=sd?Math.max(0,sd.getBoundingClientRect().right-r.left)*dpr:0;s=Math.min((W-vl)/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.5}cx.imageSmoothingEnabled=false;
+function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.min(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.5;cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
  blocks=[];const nx=Math.ceil(W/(B*dpr)),ny=Math.ceil(H/(B*dpr));for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)blocks.push([x*B*dpr,y*B*dpr,Math.random()*0.9+(1-y/ny)*0.25])}
 const G2S=(x,y)=>[ox+x*GW*s,oy+y*GH*s];
-function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);
- if(SC==='gor'&&GW===1672){if(vkS.complete&&vkS.naturalWidth)cx.drawImage(vkS,VK.vk.dataset.f*200,0,200,224,ox+1472*s,oy+448*s,200*s,224*s);if(flS.complete&&flS.naturalWidth)cx.drawImage(flS,VK.fl.dataset.f*26,0,26,34,ox+1150*s,oy+500*s,26*s,34*s)}
+function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=s<1;cx.drawImage(img,ox,oy,GW*s,GH*s);{const fw=Math.min(GW*s*.25,160*(devicePixelRatio||1)),g=cx.createLinearGradient(ox,0,ox+fw,0);g.addColorStop(0,'#050505');g.addColorStop(1,'rgba(5,5,5,0)');cx.fillStyle=g;cx.fillRect(ox-1,oy,fw+1,GH*s)}
  if(k<1.2){cx.fillStyle='#0a0a0b';const bs=B*(devicePixelRatio||1);for(const b of blocks)if(b[2]>k)cx.fillRect(b[0],b[1],bs+1,bs+1)}
- const ps=SC==='gor'?Math.max(2,Math.round(s*3)):3;
- if(SC==='gor'){
- const [cx1,cy1]=G2S(.695,.57),f=.93+.07*Math.sin(t/900)*Math.sin(t/370),R=GH*s*.22*f,g=cx.createRadialGradient(cx1,cy1,0,cx1,cy1,R);g.addColorStop(0,'rgba(255,190,100,.22)');g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(cx1-R,cy1-R,R*2,R*2);
- }
  requestAnimationFrame(frame)}
 // подписи-точки на сцене стоят там, где предмет, при любом размере окна
 function tags(){const dpr=devicePixelRatio||1;$$('.hs').forEach(t=>{const r=t.dataset.r.split(',').map(Number),[x0,y0]=G2S(r[0],r[1]),[x1,y1]=G2S(r[2],r[3]);Object.assign(t.style,{left:x0/dpr+'px',top:y0/dpr+'px',width:(x1-x0)/dpr+'px',height:(y1-y0)/dpr+'px'})})}
 $$('[data-hs]').forEach(el=>{el.addEventListener('mouseenter',()=>$$('[data-hs='+el.dataset.hs+']').forEach(x=>x.classList.add('lit')));el.addEventListener('mouseleave',()=>$$('.lit').forEach(x=>x.classList.remove('lit')))});
-const ready=()=>{fit();tags();requestAnimationFrame(frame);(window.requestIdleCallback||setTimeout)(loadVk,{timeout:1500});if(SC==='room')setTimeout(loadOak,600)};img.complete&&img.naturalWidth?ready():img.onload=ready;
+const ready=()=>{fit();tags();requestAnimationFrame(frame);(window.requestIdleCallback||setTimeout)(loadVk,{timeout:1500});if(SC==='win')setTimeout(loadOak,600)};img.complete&&img.naturalWidth?ready():img.onload=ready;
 addEventListener('resize',()=>{fit();tags()});
 
 // ---- адреса: /, /projects, /projects/<проект>, /news, /news/<запись>; сервер отдаёт нужный экран открытым, здесь только переключение
@@ -32,11 +27,11 @@ const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BAS
  return n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
 
 // сцена зависит от экрана: «Проекты» — комната с окном, остальные — горница; подсказки-точки показываются только своей сцены
-function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='room')loadOak()};n.src=d[0]}
+function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
 let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/oak.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/oak.js';document.body.appendChild(e)}
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;
- $$('.view').forEach(v=>v.hidden=r.view==='post'?!(v.dataset.view==='post'&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'room':'gor');{const v=$('.hs[data-hs=win]');if(v){v.dataset.h0=v.dataset.h0||v.getAttribute('href');v.dataset.l0=v.dataset.l0||$('.lb',v).textContent;const n=cur==='news';v.setAttribute('href',n?v.dataset.altHref:v.dataset.h0);$('.lb',v).textContent=n?v.dataset.altLabel.toUpperCase():v.dataset.l0}}
+ $$('.view').forEach(v=>v.hidden=r.view==='post'?!(v.dataset.view==='post'&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'win':cur==='news'?'desk':'door');
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
@@ -82,21 +77,25 @@ const inTri=(p,a,b,c)=>{const d1=side(p,a,b),d2=side(p,b,c),d3=side(p,c,a);retur
 const towardPop=()=>{const p=popOf(openI);if(!p)return false;const r=p.getBoundingClientRect(),x=(mx<r.left)?r.left:r.right;return inTri([mx,my],[px||mx,py||my],[x,r.top],[x,r.bottom])||inTri([mx,my],[px,py],[x,r.top],[x,r.bottom])};
 pops.forEach(p=>{p.addEventListener('mouseenter',()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT)});p.addEventListener('mouseleave',hideSoon)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&openI>=0)hideNow()});
-$$('.gal').forEach(g=>$$('.g2',g).forEach(b=>b.addEventListener('click',()=>{$('.gm',g).src=b.dataset.src;$$('.g2',g).forEach(x=>x.classList.toggle('on',x===b))})));
+$$('.gal').forEach(g=>$$('.g2',g).forEach(b=>b.addEventListener('click',()=>{$('.gm',g).src=b.dataset.src;{const v=$('.gv',g);if(v){v.pause();g.classList.remove('vid')}}$$('.g2',g).forEach(x=>x.classList.toggle('on',x===b))})));
 // пиксельная заливка плитки: сетка клеток запоминается и пересоздаётся, когда окно сменило размер
 function pxfill(t,on){let c=$('canvas.pf',t);if(!c){c=document.createElement('canvas');c.className='pf';t.prepend(c)}const r=t.getBoundingClientRect(),dpr=devicePixelRatio||1,S=8*dpr;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');
  const nx=Math.ceil(c.width/S),ny=Math.ceil(c.height/S);if(!t._o||t._nx!==nx||t._ny!==ny){t._nx=nx;t._ny=ny;t._o=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)t._o.push([x,y,Math.random(),Math.random()])}
  cancelAnimationFrame(t._raf);const t0=performance.now(),from=t._k||0,D=260;
  (function step(n){const k=Math.min(1,(n-t0)/D);t._k=from+(on-from)*k;g.clearRect(0,0,c.width,c.height);for(const q of t._o)if(q[2]<t._k){g.fillStyle='rgba(232,131,63,'+(.07+q[3]*.13)+')';g.fillRect(q[0]*S,q[1]*S,S-dpr,S-dpr)}if(k<1)t._raf=requestAnimationFrame(step)})(t0)}
 $$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i;
- t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);clearTimeout(intentT);
+ t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);closeT=0;clearTimeout(intentT);
   if(openI===i)return;
   if(openI<0)intentT=setTimeout(()=>popShow(i),120);              // ничего не открыто: небольшая задержка, чтобы не мигать при пролёте мыши
   else if(towardPop())intentT=setTimeout(()=>popShow(i),300);      // мышь идёт к окну: чужая плитка не должна его заменить сразу
   else popShow(i)});                                               // обычный переход между плитками: сразу
  t.addEventListener('mouseleave',()=>{pxfill(t,0);clearTimeout(intentT);if(openI>=0)hideSoon()});
- t.addEventListener('focus',()=>{clearTimeout(closeT);clearTimeout(intentT);popShow(i)});t.addEventListener('blur',hideSoon);
+ t.addEventListener('focus',()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT);popShow(i)});t.addEventListener('blur',hideSoon);
  t.addEventListener('click',hideNow)});
+
+// превью-видео в окне проекта, как в Steam: через 400 мс после показа окна появляется за 300 мс, при уходе — стоп и в начало
+pops.forEach(pp=>{const v=$('.gv',pp);if(!v)return;const g=$('.gal',pp),m=$('.gm',pp);let t=0;
+ new MutationObserver(()=>{clearTimeout(t);if(pp.classList.contains('on'))t=setTimeout(()=>{if(!v.src)v.src=v.dataset.src;v.style.cssText='left:'+m.offsetLeft+'px;top:'+m.offsetTop+'px;width:'+m.offsetWidth+'px;height:'+m.offsetHeight+'px';v.play().then(()=>g.classList.add('vid')).catch(()=>{})},400);else{g.classList.remove('vid');v.pause();v.currentTime=0}}).observe(pp,{attributes:true,attributeFilter:['class']})});
 
 // ---- страница проекта: кадр с соседями, полоса заполняется 6 с и переключает кадр; один круг, потом стоп на первом
 $$('.cr').forEach(cr=>{
