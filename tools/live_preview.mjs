@@ -7,7 +7,6 @@ import {readFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pageResponse,notFoundHtml} from '../server/pages.mjs';
-import {prerender} from '../server/prerender.mjs';
 import {staticResponse} from '../server/static.mjs';
 
 const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -20,10 +19,10 @@ const fakeDb=lang=>({prepare:()=>({bind:()=>({first:async()=>({revision:1,body:J
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');const lang=url.searchParams.get('lang')==='en'?'en':'ru';
-  let response=await pageResponse(url,fakeDb(lang),async l=>prerender(await readFile(path.join(root,'index.html'),'utf8'),l),{publicContent:l=>pub[l],latestPost,posts:allPosts});
+  let response=await pageResponse(url,fakeDb(lang),{publicContent:l=>pub[l],latestPost,posts:allPosts});
   if(!response){
    const p=url.pathname;
-   if(/^\/(style\.css|i18n\.js|app\.js|cms\.js|cms-admin\.js|v2\.css|v2\.js|v2-admin\.css|v2-admin\.js)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
+   if(/^\/(v2\.css|v2\.js|v2-admin\.css|v2-admin\.js)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
    else if(p.startsWith('/api/')){
     // GET /api/comments и /api/posts — настоящие ответы домена, если audit_check их скачал; иначе пусто
     let body=JSON.stringify({posts:[],comments:[],items:[]});

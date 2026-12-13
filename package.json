@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server/local.mjs",
-    "check": "node --check server/api.mjs && node --check server/local.mjs && node --check app.js",
+    "check": "node --check server/api.mjs && node --check server/local.mjs && node --check v2.js && node --check v2-admin.js",
     "test": "node --test server/*.test.mjs"
   },
   "devDependencies": {

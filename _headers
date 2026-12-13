@@ -8,11 +8,11 @@
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/app.js
+/v2.css
   Cache-Control: no-cache
-/cms.js
+/v2.js
   Cache-Control: no-cache
-/i18n.js
+/v2-admin.css
   Cache-Control: no-cache
-/style.css
+/v2-admin.js
   Cache-Control: no-cache
