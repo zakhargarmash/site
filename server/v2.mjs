@@ -72,7 +72,9 @@ const seg=(prog)=>prog==null?'':'<span class="seg">'+Array.from({length:10},(_,k
 export async function v2Page({url,route,db,opts={}}){
  const lang=url.searchParams.get('lang')==='en'?'en':'ru',t=T[lang],q=lang==='en'?'?lang=en':'';
  const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);
- const projects=(pub.projects||[]).filter(p=>p.visible!==false).map(p=>({...p,icon:abs(p.icon)}));
+ // тексты проекта на английском лежат рядом, в полях <поле>_en: их публичный контент сам не подставляет
+ const loc=p=>{if(lang!=='en')return p;const o={...p};for(const k of ['name','description','status','release','traits','tags','about','features','specs','reviews','languages'])if(p[k+'_en'])o[k]=p[k+'_en'];return o};
+ const projects=(pub.projects||[]).filter(p=>p.visible!==false).map(p=>({...loc(p),icon:abs(p.icon)}));
  let posts=[];
  if('posts' in opts)posts=opts.posts||[];
  else try{posts=(await db.prepare("SELECT p.id,p.title,p.created_at,COALESCE(m.title_en,'') AS title_en FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 40").bind().all()).results||[]}catch{try{posts=(await db.prepare("SELECT id,title,created_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 40").bind().all()).results||[]}catch{}}
