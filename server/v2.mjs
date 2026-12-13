@@ -3,6 +3,7 @@
 // Старые адреса /v2/… перенаправляются в pages.mjs.
 import {readContent,publicContent} from './content.mjs';
 import {ICONS} from './v2-icons.mjs';
+import {LOGO} from './v2-logo.mjs';
 
 export const BASE='';
 export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/v2-admin.css','/v2-admin.js'];
@@ -99,7 +100,7 @@ export async function v2Page({url,route,db,opts={}}){
  const photo=esc(abs(prof.avatar||'assets/profile-photo.webp'));
  const dateOf=v=>{const d=new Date(v);return isNaN(d)?'':String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')};
 
- const logo='<img class="zgi" src="/assets/logo-eyes-c732fb6f38.svg" width="32" height="32" alt="">';
+ const logo=LOGO;
  const logoBig='<span class="zg4">'+'<i></i>'.repeat(31)+'</span>';
  const chev='<svg class="chev" viewBox="0 0 7 4" width="14" height="8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">'+[[0,0],[1,1],[2,2],[3,3],[4,2],[5,1],[6,0]].map(([a,b])=>'<rect x="'+a+'" y="'+b+'" width="1" height="1"/>').join('')+'</svg>';
  const header=`<header class="lh"><a class="zgl2" href="${U('')}" data-nav aria-label="${esc(t.toHome)}">${logo}</a><div class="dd"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false"><span class="ddv">${esc(curLabel)}</span>${chev}</button><div class="ddm" role="menu" hidden>`+
