@@ -2,6 +2,7 @@
 // Сервер отдаёт на них одну и ту же index.html, а в заголовок и превью для соцсетей подставляет данные этой страницы.
 import {readContent,projectSlug,publicContent} from './content.mjs';
 import {homeTiles,tileMarkup} from './tiles.mjs';
+import {v2Route,v2Page,V2_PATHS} from './v2.mjs';
 
 const SITE_NAMES={ru:'Захар Гармаш',en:'Zakhar Garmash'};
 // описание сайта для поиска и превью — на языке страницы
@@ -28,7 +29,7 @@ export function pageRoute(pathname){
  return null;
 }
 // пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
-export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/drawings','/robots.txt','/sitemap.xml'];
+export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/drawings','/robots.txt','/sitemap.xml','/v2','/v2/*'];
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
@@ -122,6 +123,7 @@ export async function pageResponse(url,db,loadHtml,opts={}){
   const robots=url.pathname==='/robots.txt';
   return new Response(robots?robotsTxt():await sitemapXml(db),{status:200,headers:{'Content-Type':robots?'text/plain; charset=utf-8':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}});
  }
+ if(url.pathname==='/v2'||url.pathname.startsWith('/v2/')){const r=v2Route(url.pathname);if(!r)return new Response(null,{status:302,headers:{Location:'/v2'+url.search}});return v2Page({url,route:r,db,opts})}
  const route=pageRoute(url.pathname);
  if(!route)return null;
  if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname+url.search}});
