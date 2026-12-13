@@ -29,7 +29,7 @@ export function pageRoute(pathname){
  return null;
 }
 // пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
-export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/drawings','/robots.txt','/sitemap.xml','/v2','/v2/*'];
+export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/drawings','/robots.txt','/sitemap.xml','/admin','/v2','/v2/*'];
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n-1).trimEnd()+'…':s};
@@ -106,7 +106,7 @@ export async function sitemapXml(db){
  try{projects=(await readContent(db)).content.projects||[]}catch{}
  try{posts=(await db.prepare("SELECT id,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC").all()).results||[]}catch{}
  const day=v=>/^\d{4}-\d{2}-\d{2}/.test(v||'')?String(v).slice(0,10):'';
- const urls=[['/'],['/projects'],['/news'],['/drawings'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
+ const urls=[['/'],['/projects'],['/news'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
  const seen=new Set(),out=[];
  for(const [path,mod] of urls){if(seen.has(path))continue;seen.add(path);
   const loc=ORIGIN+path,en=loc+'?lang=en';
@@ -123,10 +123,19 @@ export async function pageResponse(url,db,loadHtml,opts={}){
   const robots=url.pathname==='/robots.txt';
   return new Response(robots?robotsTxt():await sitemapXml(db),{status:200,headers:{'Content-Type':robots?'text/plain; charset=utf-8':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}});
  }
- if(url.pathname==='/v2'||url.pathname.startsWith('/v2/')){const r=v2Route(url.pathname);if(!r)return new Response(null,{status:302,headers:{Location:'/v2'+url.search}});return v2Page({url,route:r,db,opts})}
+ // Сайт v2 живёт на «/»: старые адреса /v2/… ведут на новые, старые /drawings, /index.html, /profile — на главную
+ const pth=url.pathname.replace(/\/+$/,'')||'/';
+ const old=pth==='/v2'||pth.startsWith('/v2/')?pth.slice(3)||'/':['/drawings','/index.html','/profile'].includes(pth)?'/':null;
+ if(old!==null)return new Response(null,{status:301,headers:{Location:(OLD_HOSTS.includes(url.hostname)?ORIGIN:'')+old+url.search}});
+ const r2=v2Route(pth);
+ if(!r2){// неизвестная запись или проект ведут в свой раздел, остальное — не страница сайта
+  const sec=pth.match(/^\/(projects|news)\//);
+  return sec?new Response(null,{status:302,headers:{Location:'/'+sec[1]+url.search}}):null}
+ if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname+url.search}});
+ if(url.pathname.length>1&&url.pathname.endsWith('/'))return new Response(null,{status:301,headers:{Location:pth+url.search}});
+ return v2Page({url,route:r2,db,opts});
  const route=pageRoute(url.pathname);
  if(!route)return null;
- if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname+url.search}});
  if(route.redirect)return new Response(null,{status:301,headers:{Location:route.redirect+url.search+url.hash}});
  const lang=url.searchParams.get('lang')==='en'?'en':'ru';
  const meta=await pageMeta(route,db,lang);

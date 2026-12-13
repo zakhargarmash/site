@@ -1,7 +1,7 @@
 // Сайт v2: сцена-изба, пиксельный переход, окна проектов, вкладки. Разметку и данные отдаёт сервер (server/v2.mjs).
 // Скрипт только переключает экраны и рисует; inline-стили запрещены CSP, поэтому позиции задаются через CSSOM (el.style.x=).
 (()=>{
-const BASE='/v2',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
 const cv=$('#scene'),cx=cv.getContext('2d'),GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image();img.src=cv.dataset.img;
@@ -23,7 +23,7 @@ $$('[data-hs]').forEach(el=>{el.addEventListener('mouseenter',()=>$$('[data-hs='
 const ready=()=>{fit();tags();requestAnimationFrame(frame)};img.complete&&img.naturalWidth?ready():img.onload=ready;
 addEventListener('resize',()=>{fit();tags()});
 
-// ---- адреса: /v2, /v2/projects, /v2/projects/<проект>, /v2/news; сервер отдаёт нужный экран открытым, здесь только переключение
+// ---- адреса: /, /projects, /projects/<проект>, /news, /news/<запись>; сервер отдаёт нужный экран открытым, здесь только переключение
 const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BASE.length);const m=r.match(/^\/projects\/([a-z0-9-]+)$/),n=r.match(/^\/news\/([a-f0-9-]{36})$/);
  return n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
 function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;
@@ -31,7 +31,7 @@ function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
- pops.forEach(p=>p.classList.remove('on'))}
+ pops.forEach(p=>p.classList.remove('on'));$$('.lgs a').forEach(a=>a.href=location.pathname+(a.hreflang==='en'?'?lang=en':''))}
 function pick(i){$$('.slot[data-i]').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));$$('.det').forEach(d=>d.classList.toggle('on',+d.dataset.i===i))}
 $$('.slot[data-i]').forEach(s=>{s.addEventListener('mouseenter',()=>pick(+s.dataset.i));s.addEventListener('focus',()=>pick(+s.dataset.i))});
 

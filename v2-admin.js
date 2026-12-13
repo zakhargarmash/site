@@ -11,7 +11,7 @@ async function api(path,method='GET',data){
 const root=$('#adm-root');
 let settings=null,posts=[],dirty=false,tab='projects',lang='ru',cur=0,curPost=null,mobile='ed',session=null;
 const L=k=>lang==='en'?k+'_en':k;           // поле на выбранном языке
-let stateEl,saveBtn,pane,frame,pv={w:1445,h:876,name:'1445',route:'/v2',en:false,phone:false};
+let stateEl,saveBtn,pane,frame,pv={w:1445,h:876,name:'1445',route:'/',en:false,phone:false};
 
 // ---------- вход
 async function start(){
@@ -41,7 +41,7 @@ function shell(){
  const ed=h('section',{class:'ed'},tabs,pane);
  const pvs=h('section',{class:'pv'},previewBar(),devicesBar(),h('div',{class:'stage'},h('div',{class:'frame',id:'frame'},frame)));
  root.replaceChildren(h('div',{class:'adm','data-m':'ed'},
-  h('header',{class:'top'},h('h1',{},'Управление сайтом'),h('a',{href:'/v2',target:'_blank',rel:'noopener'},'Открыть сайт'),h('span',{class:'sp'}),stateEl,saveBtn,h('span',{class:'who'},session.name||''),out),
+  h('header',{class:'top'},h('h1',{},'Управление сайтом'),h('a',{href:'/',target:'_blank',rel:'noopener'},'Открыть сайт'),h('span',{class:'sp'}),stateEl,saveBtn,h('span',{class:'who'},session.name||''),out),
   h('div',{class:'mobtabs'},h('button',{class:'btn sm',type:'button',onclick:()=>{$('.adm').dataset.m='ed'}},'Редактор'),h('button',{class:'btn sm',type:'button',onclick:()=>{$('.adm').dataset.m='pv';fitFrame()}},'Предпросмотр')),
   h('div',{class:'body'},ed,pvs)));
  addEventListener('resize',fitFrame);
@@ -172,12 +172,12 @@ function fitFrame(){
  frame.style.width=pv.w+'px';frame.style.height=pv.h+'px';frame.style.transform='scale('+sc+')';
  wIn.value=pv.w;hIn.value=pv.h;rng.value=Math.min(1920,Math.max(320,pv.w));info.textContent=pv.w+'×'+pv.h+' · '+Math.round(sc*100)+'%';
  devBtns.forEach(b=>b.classList.toggle('on',b.dataset.n===pv.name))}
-function routes(){const c=settings.content;return [['/v2','Главная'],['/v2/projects','Проекты'],...c.projects.filter(p=>p.visible!==false&&p.name).map(p=>['/v2/projects/'+slug(p),'Проект: '+p.name]),['/v2/news','Блог'],...posts.filter(p=>p.status==='published').slice(0,10).map(p=>['/v2/news/'+p.id,'Запись: '+p.title])]}
+function routes(){const c=settings.content;return [['/','Главная'],['/projects','Проекты'],...c.projects.filter(p=>p.visible!==false&&p.name).map(p=>['/projects/'+slug(p),'Проект: '+p.name]),['/news','Блог'],...posts.filter(p=>p.status==='published').slice(0,10).map(p=>['/news/'+p.id,'Запись: '+p.title])]}
 // адрес проекта строится из названия так же, как на сервере (projectSlug в server/content.mjs)
 const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 const slug=p=>String(p.name||'').toLowerCase().split('').map(c=>TR[c]??c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';
 function loadPreview(){
- routeSel.replaceChildren(...routes().map(([v,t])=>h('option',{value:v},t)));if(![...routeSel.options].some(o=>o.value===pv.route))pv.route='/v2';routeSel.value=pv.route;
+ routeSel.replaceChildren(...routes().map(([v,t])=>h('option',{value:v},t)));if(![...routeSel.options].some(o=>o.value===pv.route))pv.route='/';routeSel.value=pv.route;
  frame.src=pv.route+(pv.en?'?lang=en':'');fitFrame()}
 function reloadPreview(){const r=routes();routeSel.replaceChildren(...r.map(([v,t])=>h('option',{value:v},t)));routeSel.value=pv.route;try{frame.contentWindow.location.reload()}catch{frame.src=frame.src}}
 

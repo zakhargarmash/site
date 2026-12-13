@@ -568,3 +568,9 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
 .art .chips{margin-top:8px}
 @media (min-width:1150px) and (min-height:640px){.view.art{flex:1 1 0;min-height:0;overflow-y:auto;padding-right:8px}}
 .view.art .ttl p.meta{display:block}
+.lgs{display:flex;align-items:center;margin-right:6px;font:400 12px/1 'JetBrains Mono',monospace}
+.lgs a{display:grid;place-items:center;min-width:28px;height:32px;padding:0 4px;color:var(--mu);border-radius:6px}
+.lgs a:hover{color:var(--tx)}.lgs a:focus-visible{outline:2px solid #e8833f;outline-offset:1px}
+.lgs a.cur{color:#e8833f}
+@media (max-width:440px){.lh{gap:6px;grid-template-columns:auto 1fr auto}.lh .soc2{gap:3px}.lh .ib{width:28px;height:28px}.lgs{margin-right:0}.lgs a{min-width:24px;padding:0 2px}.ddb{padding:0 10px 0 12px;gap:6px}}
+@media (max-width:380px){.lh{grid-template-columns:auto 1fr;height:auto;row-gap:8px}.lh .dd{justify-self:end}.lh .soc2{grid-column:1/-1;justify-self:start}}

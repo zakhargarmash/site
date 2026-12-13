@@ -1,18 +1,18 @@
-// Сайт v2 («Главная v2», макет design/mock-v2): серверный рендер, адреса /v2, /v2/projects, /v2/projects/<проект>, /v2/news.
+// Сайт («Главная v2», макет design/mock-v2): серверный рендер, адреса /, /projects, /projects/<проект>, /news, /news/<запись>, /admin.
 // Все экраны лежат в одном HTML, нужный открыт сразу (классом и hidden): ничего не мелькает, пока грузится v2.js.
-// Пока идёт перенос, страница закрыта от поисковиков (noindex); после переключения «/» на v2 префикс BASE уберём.
+// Старые адреса /v2/… перенаправляются в pages.mjs.
 import {readContent,publicContent} from './content.mjs';
 import {ICONS} from './v2-icons.mjs';
 
-export const BASE='/v2';
-export const V2_PATHS=['/v2','/v2/*','/v2.css','/v2.js','/v2-admin.css','/v2-admin.js'];
+export const BASE='';
+export const V2_PATHS=['/v2.css','/v2.js','/v2-admin.css','/v2-admin.js'];
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 const GORNICA={src:'assets/izba-gornica-0abbe43056.webp',w:1672,h:940};
 
 // Подписи интерфейса. Тексты проектов, профиля и записей приходят из контента сайта уже на нужном языке
 const T={
  ru:{site:'Захар Гармаш',home:'Главная',homeSub:'кто я и что делаю',projects:'Проекты',projectsSub:'все приложения и игры',blog:'Блог',blogSub:'записи и рисунки',
-  toHome:'Захар Гармаш, на главную',allInv:'весь инвентарь →',all:'все →',inv:'Инвентарь',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Наведи или нажми — справа описание.',
+  langLabel:'Язык',toHome:'Захар Гармаш, на главную',allInv:'весь инвентарь →',all:'все →',inv:'Инвентарь',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Наведи или нажми — справа описание.',
   blogLead:'Ведёт Виктор Корнеплод.',empty:'пусто',emptyTile:'скоро тут будет новый проект',soon:'скоро',post:'весть',noPosts:'Записей пока нет.',
   app:'приложение',game:'игра',gameSite:'игра · на сайте',platAndroid:'Android',platBrowser:'Браузер',platPc:'ПК',
   status:'Статус',progress:'Прогресс',release:'Выйдет',ready:'ГОТОВНОСТЬ',ads:'РЕКЛАМА',noAds:'нет и не будет',
@@ -21,7 +21,7 @@ const T={
   about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
   scene:'Горница: печь, свеча, Виктор Корнеплод у окна',write:'Написать',menu:'Разделы сайта',rights:'© '+new Date().getFullYear()+' Захар Гармаш'},
  en:{site:'Zakhar Garmash',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
-  toHome:'Zakhar Garmash, home',allInv:'all items →',all:'all →',inv:'Inventory',invLead:n=>n+(n===1?' item':' items')+'. Hover or tap — the description is on the right.',
+  langLabel:'Language',toHome:'Zakhar Garmash, home',allInv:'all items →',all:'all →',inv:'Inventory',invLead:n=>n+(n===1?' item':' items')+'. Hover or tap — the description is on the right.',
   blogLead:'Written by Viktor Korneplod.',empty:'empty',emptyTile:'a new project will be here soon',soon:'soon',post:'post',noPosts:'No posts yet.',
   app:'app',game:'game',gameSite:'game · on the site',platAndroid:'Android',platBrowser:'Browser',platPc:'PC',
   status:'Status',progress:'Progress',release:'Release',ready:'READINESS',ads:'ADS',noAds:'none, ever',
@@ -50,12 +50,12 @@ const clip=(s,n)=>{s=String(s||'').replace(/\s+/g,' ').trim();return s.length>n?
 
 export function v2Route(pathname){
  const p=pathname.replace(/\/+$/,'')||'/';
- if(p===BASE)return {view:'home'};
- if(p===BASE+'/projects')return {view:'inv'};
- if(p===BASE+'/news')return {view:'news'};
- if(p===BASE+'/admin')return {view:'admin'};
- const n=p.match(/^\/v2\/news\/([a-f0-9-]{36})$/);if(n)return {view:'post',id:n[1]};
- const m=p.match(/^\/v2\/projects\/([a-z0-9-]+)$/);if(m)return {view:'p',slug:m[1]};
+ if(p==='/')return {view:'home'};
+ if(p==='/projects')return {view:'inv'};
+ if(p==='/news')return {view:'news'};
+ if(p==='/admin')return {view:'admin'};
+ const n=p.match(/^\/news\/([a-f0-9-]{36})$/);if(n)return {view:'post',id:n[1]};
+ const m=p.match(/^\/projects\/([a-z0-9-]+)$/);if(m)return {view:'p',slug:m[1]};
  return null;
 }
 
@@ -79,7 +79,7 @@ function adminPage(){
 export async function v2Page({url,route,db,opts={}}){
  if(route.view==='admin')return adminPage();
  const lang=url.searchParams.get('lang')==='en'?'en':'ru',t=T[lang],q=lang==='en'?'?lang=en':'';
- const U=path=>BASE+path+q,U0=path=>BASE+path;
+ const U=path=>(BASE+path||'/')+q,U0=path=>BASE+path||'/';
  const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);
  // тексты проекта на английском лежат рядом, в полях <поле>_en: их публичный контент сам не подставляет
  const loc=p=>{if(lang!=='en')return p;const o={...p};for(const k of ['name','description','status','release','traits','tags','about','features','specs','reviews','languages','joke','short'])if(p[k+'_en'])o[k]=p[k+'_en'];return o};
@@ -89,6 +89,7 @@ export async function v2Page({url,route,db,opts={}}){
  else try{posts=(await db.prepare("SELECT p.id,p.title,p.body,p.created_at,COALESCE(m.title_en,'') AS title_en,COALESCE(m.body_en,'') AS body_en,COALESCE(m.tags,'') AS tags,COALESCE(m.tags_en,'') AS tags_en FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 40").bind().all()).results||[]}catch{try{posts=(await db.prepare("SELECT id,title,body,created_at FROM posts WHERE status='published' ORDER BY created_at DESC LIMIT 40").bind().all()).results||[]}catch{}}
  if(lang==='en')posts=posts.map(x=>({...x,title:x.title_en||x.title,body:x.body_en||x.body,tags:x.tags_en||x.tags}));
  if(route.view==='post'&&!posts.some(x=>x.id===route.id))return new Response(null,{status:302,headers:{Location:U0('/news')+q}});
+ if(route.view==='p'&&!projects.some(p=>p.slug===route.slug))return new Response(null,{status:302,headers:{Location:U0('/projects')+q}});
  const M=projects.map(p=>model(p,lang,t));
  const cur=route.view==='p'?'inv':route.view==='post'?'news':route.view;
  const curLabel={home:t.home,inv:t.projects,news:t.blog}[cur];
@@ -102,7 +103,7 @@ export async function v2Page({url,route,db,opts={}}){
  const chev='<svg class="chev" viewBox="0 0 7 4" width="14" height="8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">'+[[0,0],[1,1],[2,2],[3,3],[4,2],[5,1],[6,0]].map(([a,b])=>'<rect x="'+a+'" y="'+b+'" width="1" height="1"/>').join('')+'</svg>';
  const header=`<header class="lh"><a class="zgl2" href="${U('')}" data-nav aria-label="${esc(t.toHome)}">${logo}</a><div class="dd"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false"><span class="ddv">${esc(curLabel)}</span>${chev}</button><div class="ddm" role="menu" hidden>`+
   [['home',U(''),t.home,t.homeSub],['inv',U('/projects'),t.projects,t.projectsSub],['news',U('/news'),t.blog,t.blogSub]].map(([k,h,a,b])=>`<a role="menuitem" href="${h}" data-nav data-k="${k}"${k===cur?' class="cur"':''}><b>${esc(a)}</b><small>${esc(b)}</small></a>`).join('')+
-  `</div></div><span class="soc2">`+SOCIAL.map(([k,h,n])=>`<a class="ib" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n[lang])}" title="${esc(n[lang])}">${ICONS[k]}</a>`).join('')+`</span></header>`;
+  `</div></div><span class="soc2"><span class="lgs" role="group" aria-label="${esc(t.langLabel)}"><a href="${esc(url.pathname)}" hreflang="ru" lang="ru"${lang==='ru'?' class="cur" aria-current="true"':''}>RU</a><a href="${esc(url.pathname+'?lang=en')}" hreflang="en" lang="en"${lang==='en'?' class="cur" aria-current="true"':''}>EN</a></span>`+SOCIAL.map(([k,h,n])=>`<a class="ib" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n[lang])}" title="${esc(n[lang])}">${ICONS[k]}</a>`).join('')+`</span></header>`;
 
  // плитки главной и пустые клетки до шести
  const homeM=M.slice(0,6);
@@ -170,6 +171,6 @@ ${articles}<footer class="sfoot"><span>${esc(t.rights)}</span><span>zakhargarmas
 <main class="stage"><canvas id="scene" data-img="/${GORNICA.src}" data-w="${GORNICA.w}" data-h="${GORNICA.h}" aria-label="${esc(t.scene)}"></canvas>${hs}<div class="pops">${pops}</div><div class="inv-panel"${cur==='inv'?'':' hidden'}>${details}</div></main></div>
 ${pages}<script src="/v2.js" defer></script></body>`;
  const title=(route.view==='post'?(posts.find(x=>x.id===route.id)?.title||t.site)+' · ':route.view==='p'?(M.find(m=>m.slug===route.slug)?.p.name||t.site)+' · ':route.view==='inv'?t.projects+' · ':route.view==='news'?t.blog+' · ':'')+t.site;
- const html=`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><meta name="description" content="${esc(clip(meBio,160))}"><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/png" sizes="32x32" href="/assets/photo-logo-32-565ae3de25.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/photo-logo-180-e62b32b9be.png"><link rel="preload" as="image" href="/${GORNICA.src}" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="/assets/v2-onest-cyr-400.woff2" crossorigin><link rel="stylesheet" href="/v2.css"></head>${body}</html>`;
+ const html=`<!DOCTYPE html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="alternate" hreflang="ru" href="${esc(url.pathname)}"><link rel="alternate" hreflang="en" href="${esc(url.pathname+'?lang=en')}"><title>${esc(title)}</title><meta name="description" content="${esc(clip(meBio,160))}"><meta name="theme-color" content="#0a0a0b"><link rel="icon" type="image/png" sizes="32x32" href="/assets/photo-logo-32-565ae3de25.png"><link rel="apple-touch-icon" sizes="180x180" href="/assets/photo-logo-180-e62b32b9be.png"><link rel="preload" as="image" href="/${GORNICA.src}" fetchpriority="high"><link rel="preload" as="font" type="font/woff2" href="/assets/v2-onest-cyr-400.woff2" crossorigin><link rel="stylesheet" href="/v2.css"></head>${body}</html>`;
  return new Response(html,{status:200,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache'}});
 }
