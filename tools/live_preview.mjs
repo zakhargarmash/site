@@ -14,16 +14,16 @@ const root=path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const [port,ruFile,enFile]=process.argv.slice(2);
 const pub={ru:JSON.parse(await readFile(ruFile,'utf8')).content,en:JSON.parse(await readFile(enFile||ruFile,'utf8')).content};
 // база-заглушка: отдаёт живой контент вместо локального; записей в «Вестях» нет
-let latestPost=null;try{latestPost=JSON.parse(await readFile('/tmp/live-api-posts.json','utf8')).posts[0]||null}catch{}
+let latestPost=null,allPosts=[];try{allPosts=JSON.parse(await readFile('/tmp/live-api-posts.json','utf8')).posts||[];latestPost=allPosts[0]||null}catch{}
 const fakeDb=lang=>({prepare:()=>({bind:()=>({first:async()=>({revision:1,body:JSON.stringify(pub[lang])}),all:async()=>({results:[]})}),all:async()=>({results:[]})})});
 
 http.createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,'http://localhost');const lang=url.searchParams.get('lang')==='en'?'en':'ru';
-  let response=await pageResponse(url,fakeDb(lang),async l=>prerender(await readFile(path.join(root,'index.html'),'utf8'),l),{publicContent:l=>pub[l],latestPost});
+  let response=await pageResponse(url,fakeDb(lang),async l=>prerender(await readFile(path.join(root,'index.html'),'utf8'),l),{publicContent:l=>pub[l],latestPost,posts:allPosts});
   if(!response){
    const p=url.pathname;
-   if(/^\/(style\.css|i18n\.js|app\.js|cms\.js|cms-admin\.js)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
+   if(/^\/(style\.css|i18n\.js|app\.js|cms\.js|cms-admin\.js|v2\.css|v2\.js)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
    else if(p.startsWith('/api/')){
     // GET /api/comments и /api/posts — настоящие ответы домена, если audit_check их скачал; иначе пусто
     let body=JSON.stringify({posts:[],comments:[],items:[]});
