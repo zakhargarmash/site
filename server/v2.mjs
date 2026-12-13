@@ -13,21 +13,21 @@ const ROOM={src:'assets/room-window-v1.png',w:248,h:232};
 // Подписи интерфейса. Тексты проектов, профиля и записей приходят из контента сайта уже на нужном языке
 const T={
  ru:{site:'Захар Гармаш',home:'Главная',homeSub:'кто я и что делаю',projects:'Проекты',projectsSub:'все приложения и игры',blog:'Блог',blogSub:'записи и рисунки',
-  langSwitch:'Сменить язык на английский',toHome:'Захар Гармаш, на главную',window:'Окно',close:'Закрыть',allInv:'Все →',all:'Все →',inv:'Инвентарь',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Нажми на предмет — откроется описание.',
+  langSwitch:'Сменить язык на английский',toHome:'Захар Гармаш, на главную',window:'Окно',close:'Закрыть',allInv:'Все →',all:'Все →',inv:'Проекты',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Нажми на предмет — откроется описание.',
   blogLead:'Ведёт Виктор Корнеплод.',empty:'пусто',emptyTile:'скоро тут будет новый проект',soon:'скоро',post:'весть',noPosts:'Записей пока нет.',
   app:'приложение',game:'игра',gameSite:'игра · на сайте',platAndroid:'Android',platBrowser:'Браузер',platPc:'ПК',
   status:'Статус',progress:'Прогресс',release:'Выйдет',ready:'ГОТОВНОСТЬ',ads:'РЕКЛАМА',noAds:'нет и не будет',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
-  hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,
+  hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,follow:'Следить в блоге →',latest:'Свежее из блога',platRow:'Платформа',langRow:'Язык',prevShot:'Предыдущий кадр',nextShot:'Следующий кадр',
   about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
   scene:'Горница: печь, свеча, Виктор Корнеплод у окна',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',rights:'© {Y} Захар Гармаш · Все права защищены'},
  en:{site:'Zakhar Garmash',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
-  langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',window:'Window',close:'Close',allInv:'All →',all:'All →',inv:'Inventory',invLead:n=>n+(n===1?' item':' items')+'. Tap one to open its description.',
+  langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',window:'Window',close:'Close',allInv:'All →',all:'All →',inv:'Projects',invLead:n=>n+(n===1?' item':' items')+'. Tap one to open its description.',
   blogLead:'Written by Viktor Korneplod.',empty:'empty',emptyTile:'a new project will be here soon',soon:'soon',post:'post',noPosts:'No posts yet.',
   app:'app',game:'game',gameSite:'game · on the site',platAndroid:'Android',platBrowser:'Browser',platPc:'PC',
   status:'Status',progress:'Progress',release:'Release',ready:'READINESS',ads:'ADS',noAds:'none, ever',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
-  hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,
+  hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,follow:'Follow on the blog →',latest:'Latest from the blog',platRow:'Platform',langRow:'Language',prevShot:'Previous shot',nextShot:'Next shot',
   about:'About',aboutApp:'About the app',aboutGame:'About the game',langs:'Languages',features:'What it does',specs:'Specs',reviews:'Reviews from the guests',reviewsTab:'Reviews',
   scene:'The attic room: stove, candle, Viktor Korneplod by the window',write:'Write',talk:'Talk',menu:'Site sections',rights:'© {Y} Zakhar Garmash · All rights reserved'}
 };
@@ -119,8 +119,6 @@ export async function v2Page({url,route,db,opts={}}){
   const one=(href,name,soon)=>href?`<a class="st st-main" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`:`<span class="st st-off" aria-disabled="true">${esc(soon)}</span>`;
   return one(p.gplay,t.gp,t.gpSoon)+one(p.rustore,t.rs,t.rsSoon);
  };
- const phone=(src,cls)=>`<div class="phn ${cls}"><img src="${esc(src)}" alt="" loading="lazy"></div>`;
- const monitor=(src,cls)=>`<div class="mon ${cls}"><div class="scr"><img src="${esc(src)}" alt="" loading="lazy"></div><i class="stand"></i></div>`;
  const fl=(m,n)=>{const f=lines(m.p.features).slice(0,n);return f.length?'<ul class="fl2">'+f.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':lines(m.p.about).slice(0,2).map(x=>`<p class="ab2">${esc(x)}</p>`).join('')};
  const head3=m=>`<div class="ph3"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small>${esc(m.kind)} · ${esc(m.plat)}</small></div></div>`;
 
@@ -131,27 +129,31 @@ export async function v2Page({url,route,db,opts={}}){
  const slots=M.map((m,i)=>`<a class="slot" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}"><img src="${esc(m.p.icon)}" alt=""><span>${esc(m.p.name)}</span></a>`).join('')+Array.from({length:Math.max(0,12-M.length)},()=>`<div class="slot empty"><span>${esc(t.empty)}</span></div>`).join('');
  const details=M.map((m,i)=>`<div class="det${i?'':' on'}" data-i="${i}"><div class="dh"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small class="mono">${esc(m.kind)}</small></div></div><p>${esc(m.p.description)}</p><dl class="mono">${m.prog==null?'':`<dt>${esc(t.ready)}</dt><dd><span class="bar"><s class="pw${m.prog}"></s></span> ${m.prog}%</dd>`}<dt>${esc(t.ads)}</dt><dd>${esc(t.noAds)}</dd><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="dsh">${m.shots.slice(0,2).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</div><a class="btn btn-w" href="${U('/projects/'+m.slug)}" data-nav>${esc(m.p.page==='zaperto'?t.play:t.openPage)}</a></div>`).join('');
 
- // страницы проектов
+ // страницы проектов: кадр с соседями и линией, «паспорт» справа
+ const LC={'рус':'RU','rus':'RU','анг':'EN','eng':'EN','исп':'ES','spa':'ES','нем':'DE','ger':'DE','фра':'FR','fre':'FR'};
+ const langCode=x=>{const n=x.split('|')[0].trim(),k=n.slice(0,3).toLowerCase();return LC[k]||n};
  const pages=M.map((m,i)=>{
-  const p=m.p,sh=m.shots,about=lines(p.about).map(x=>`<p>${esc(x)}</p>`).join('');
-  const langsH=lines(p.languages).map(x=>`<span class="chip">${esc(x.split('|')[0])}</span>`).join('');
-  const feats=lines(p.features).map(x=>`<li>${esc(x)}</li>`).join('');
-  const specs=lines(p.specs).map(x=>{const k=x.indexOf(':');return k<0?`<dt>${esc(x)}</dt><dd></dd>`:`<dt>${esc(x.slice(0,k))}</dt><dd>${esc(x.slice(k+1).trim())}</dd>`}).join('');
-  const revs=lines(p.reviews).slice(0,3).map(x=>{x=x.replace(/^[-+]/,'');const k=x.indexOf(':');return `<figure class="rv"><blockquote>${esc(k<0?x:x.slice(k+1).trim())}</blockquote><figcaption>${esc(k<0?'':x.slice(0,k).trim())}</figcaption></figure>`}).join('');
-  const tp=[[t.about,`<h2>${esc(m.pc?t.aboutGame:t.aboutApp)}</h2>${about}${langsH?`<h2>${esc(t.langs)}</h2><div class="chips">${langsH}</div>`:''}`]];
-  if(feats)tp.push([t.features,`<h2>${esc(t.features)}</h2><ul class="fl">${feats}</ul>`]);
-  if(specs)tp.push([t.specs,`<h2>${esc(t.specs)}</h2><dl class="facts">${specs}</dl>`]);
-  if(revs)tp.push([t.reviewsTab,`<h2>${esc(t.reviews)}</h2>${revs}`]);
-  const tabs='<div class="tabs" role="tablist">'+tp.map(([a],k)=>`<button class="tb${k?'':' on'}" type="button" role="tab" data-t="${k}">${esc(a)}</button>`).join('')+'</div>'+tp.map(([,b],k)=>`<div class="tp${k?'':' on'}" data-t="${k}" role="tabpanel">${b}</div>`).join('');
-  const show=m.pc?monitor(sh[0],'big'):phone(sh[1]||sh[0],'p1')+phone(sh[0],'p0')+phone(sh[2]||sh[0],'p2');
-  const cta=p.page==='zaperto'?`<a class="bt bt-p" href="/projects/zaperto">${esc(t.play)}</a>`:p.gplay?`<a class="bt bt-p" href="${esc(p.gplay)}" target="_blank" rel="noopener noreferrer">${esc(t.gp)}</a>`:`<span class="soon">${esc(t.release)}: ${esc(String(p.release||t.soon).toLowerCase())}</span>`;
+  const p=m.p,sh=m.shots,n=sh.length;
+  const fs=lines(p.features).map(x=>{const k=x.indexOf(':');return k>0&&k<=48?[x.slice(0,k).trim(),x.slice(k+1).trim().replace(/\.$/,'')]:[clip(x,44),'']});
+  const cap=k=>fs[k]||[t.shot(k+1),''];
+  const imgs=sh.map((s,k)=>`<img class="cf" src="${esc(s)}" alt="${esc(cap(k)[0])}"${k?' loading="lazy"':''}>`).join('');
+  const segs=n>1?`<div class="crl">${sh.map((s,k)=>`<button class="cs${k?'':' on'}" type="button" data-k="${k}"><i><s></s></i><b>${esc(cap(k)[0])}</b><small>${esc(cap(k)[1])}</small></button>`).join('')}</div>`:'';
+  const arrows=n>1?`<button class="ca ca-p" type="button" aria-label="${esc(t.prevShot)}">‹</button><button class="ca ca-n" type="button" aria-label="${esc(t.nextShot)}">›</button>`:'';
+  const about=lines(p.about).slice(0,2).map(x=>`<p>${esc(x)}</p>`).join('');
+  const store=(href,name,soon)=>href?`<a class="bt bt-s" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`:`<span class="bt bt-s off" aria-disabled="true">${esc(soon)}</span>`;
+  const acts=p.page==='zaperto'?`<a class="bt bt-p" href="/projects/zaperto">${esc(t.play)}</a>`
+   :p.kind==='game'?`<a class="bt bt-p" href="${U('/news')}" data-nav>${esc(t.follow)}</a><span class="bt bt-s off" aria-disabled="true">${esc(t.pcSoon)}</span>`
+   :(p.gplay?store(p.gplay,t.gp,t.gpSoon).replace('bt-s','bt-p'):`<a class="bt bt-p" href="${U('/news')}" data-nav>${esc(t.follow)}</a>`+store('',t.gp,t.gpSoon))+store(p.rustore,t.rs,t.rsSoon);
+  const langs=lines(p.languages).map(langCode).join(' · ');
+  const mine=posts.filter(x=>csv(x.tags).some(c=>[m.slug,String(p.name).toLowerCase()].includes(c.toLowerCase())));
+  const bl=(mine.length?mine:posts).slice(0,2).map(x=>`<a class="nr" href="${U('/news/'+x.id)}" data-nav><time class="mono">${esc(dateOf(x.created_at))}</time><b>${esc(x.title)}</b></a>`).join('');
   const open=route.view==='p'&&route.slug===m.slug;
-  return `<section class="prj t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}" data-slug="${esc(m.slug)}"${open?'':' hidden'}><div class="prl"><div class="plh">${header}</div><a class="back" href="${U('/projects')}" data-nav>${esc(t.back)}</a>${head3(m).replace(/<b>([^<]*)<\/b>/,'<h1>$1</h1>')}<p class="lead">${esc(p.description)}</p><div class="acts">${cta}</div><div class="chips">${csv(p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div><dl class="facts"><dt>${esc(t.status)}</dt><dd>${esc(p.status)}</dd>${m.prog==null?'':`<dt>${esc(t.progress)}</dt><dd>${seg(m.prog)}</dd>`}<dt>${esc(t.release)}</dt><dd>${esc(p.release||'—')}</dd></dl>${tabs}<div class="tags">${csv(p.tags).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div></div><div class="prr"><div class="show">${show}</div><div class="ths">${sh.map((s,k)=>`<button class="th${k?'':' on'}" type="button" data-src="${esc(s)}"><img src="${esc(s)}" alt="${esc(t.shot(k+1))}" loading="lazy"></button>`).join('')}</div>${m.joke?`<p class="joke2">${esc(m.joke)}</p>`:''}</div></section>`;
+  return `<section class="prj ${m.pc?'is-pc':'is-mob'}" data-i="${i}" data-slug="${esc(m.slug)}"${open?'':' hidden'}><div class="pnl"><a class="pclose2" href="${U('/projects')}" data-nav aria-label="${esc(t.close)}">×</a><div class="pl"><div class="cr" data-n="${n}"><div class="crs">${imgs}${arrows}</div>${segs}</div>${about?`<div class="ab"><h2 class="mono">${esc(m.pc?t.aboutGame:t.aboutApp)}</h2>${about}</div>`:''}</div><div class="ppt">${head3(m).replace(/<b>([^<]*)<\/b>/,'<h1>$1</h1>').replace(/<small>[^<]*<\/small>/,`<small>${esc(m.kind)} · ${esc(m.plat)}</small>`)}<p class="lead">${esc(p.description)}</p><div class="acts">${acts}</div><dl class="facts"><dt>${esc(t.status)}</dt><dd>${esc(p.status)}${m.prog==null?'':' · '+m.prog+'%'}</dd><dt>${esc(t.platRow)}</dt><dd>${esc(m.plat)}</dd>${langs?`<dt>${esc(t.langRow)}</dt><dd>${esc(langs)}</dd>`:''}</dl><div class="chips">${csv(p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${bl?`<div class="bl"><h2 class="mono">${esc(t.latest)}</h2>${bl}</div>`:''}</div></div></section>`;
  }).join('');
 
  const hsRow=(sc,k,h,r,n,extra='')=>{const vis=cur===(sc==='room'?'inv':'x')||(sc==='gor'&&cur!=='inv')?'':' hidden',lb=`<span class="lb mono">${esc(k==='win'&&cur==='news'?t.home:n)}</span>`;return k==='vik'?`<button type="button" class="hs" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}>${lb}</button>`:`<a class="hs" data-sc="${sc}" data-hs="${k}" href="${esc(k==='win'&&cur==='news'?U(''):h)}"${h.startsWith('/')?' data-nav':''} data-r="${r.join(',')}"${vis}${extra}>${lb}</a>`};
- const hs=[['polka',U('/projects'),[.675,.33,.83,.43],t.projects],['win',U('/news'),[.855,.28,.965,.49],t.blog,` data-alt-href="${U('')}" data-alt-label="${esc(t.home)}"`],['vik','#',[.86,.5,.995,.97],t.talk],['stol','mailto:zakhargarmash@gmail.com',[.6,.5,.78,.65],t.write]].map(([k,h,r,n,x])=>hsRow('gor',k,h,r,n,x||'')).join('')
- +[['rhome',U(''),[.15,.26,.50,.57],t.home],['rblog',U('/news'),[.17,.69,.41,.87],t.blog],['rmail','mailto:zakhargarmash@gmail.com',[.50,.63,.94,.88],t.write]].map(([k,h,r,n])=>hsRow('room',k,h,r,n)).join('')
+ const hs=[['polka',U('/projects'),[.675,.33,.83,.43],t.projects],['win',U('/news'),[.855,.28,.965,.49],t.blog,` data-alt-href="${U('')}" data-alt-label="${esc(t.home)}"`],['vik','#',[.86,.5,.995,.97],t.talk]].map(([k,h,r,n,x])=>hsRow('gor',k,h,r,n,x||'')).join('')
+ +[['rhome',U(''),[.15,.26,.50,.57],t.home],['rblog',U('/news'),[.17,.69,.41,.87],t.blog]].map(([k,h,r,n])=>hsRow('room',k,h,r,n)).join('')
  +`<button class="hs rl-win-hit" type="button" data-sc="room" data-hs="rwin" data-r=".58,.20,.92,.64" aria-label="${esc(t.window)}"${cur==='inv'?'':' hidden'}><span class="lb mono">${esc(t.window.toUpperCase())}</span></button>`;
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
@@ -169,9 +171,9 @@ export async function v2Page({url,route,db,opts={}}){
 ${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof.name||t.site))}" width="80" height="80"><div><h1>${esc(nm(prof.name||t.site))}</h1><p>${esc(meBio)}</p></div></div>
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.projects.toUpperCase())}</span><a href="${U('/projects')}" data-nav class="mono">${esc(t.allInv)}</a></div><div class="sqs">${sqs}</div></div>
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.blog.toUpperCase())}</span><a href="${U('/news')}" data-nav class="mono">${esc(t.all)}</a></div>${last}</div></section>
-${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1>${esc(t.inv)}</h1><p>${esc(t.invLead(M.length))}</p></div><div class="grid">${slots}</div></section>
+${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1>${esc(t.inv)}</h1></div><div class="grid">${slots}</div></section>
 ${sec('news')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.blog.toUpperCase())}</span><h1>${esc(t.blog)}</h1><p>${esc(t.blogLead)}</p></div><div class="blk">${nrows}</div></section>
-${articles}<footer class="sfoot"><span>${esc(t.rights)}</span><a href="mailto:zakhargarmash@gmail.com">zakhargarmash@gmail.com</a></footer></aside>
+${articles}<footer class="sfoot"><span>${esc(t.rights)}</span></footer></aside>
 <main class="stage"><canvas id="scene" data-img="/${(cur==='inv'?ROOM:GORNICA).src}" data-w="${(cur==='inv'?ROOM:GORNICA).w}" data-h="${(cur==='inv'?ROOM:GORNICA).h}" data-sc="${cur==='inv'?'room':'gor'}" data-sc-gor="/${GORNICA.src}|${GORNICA.w}|${GORNICA.h}" data-sc-room="/${ROOM.src}|${ROOM.w}|${ROOM.h}" aria-label="${esc(t.scene)}"></canvas>${hs}<div class="pops">${pops}</div><div class="inv-panel" hidden><button class="pclose" type="button" aria-label="${esc(t.close)}">×</button>${details}</div></main></div>
 ${pages}<dialog id="vk-view" class="vk-view" aria-label="Виктор Корнеплод"><div class="vk-frame"><div class="vk-shot" role="img" aria-label="Виктор Корнеплод"><i class="vk-pbg"></i><i class="vk-pbody"></i><i class="vk-phead"></i><i class="vk-plight"></i><b class="vk-zz" aria-hidden="true">z z</b></div></div><div class="vk-talk"><p class="vk-line" aria-live="polite"><b>Виктор Корнеплод</b><span></span></p><div class="vk-choices"></div></div><p class="vk-hint">${lang==='en'?'Click outside or press Esc to step away':'Кликни мимо или нажми Esc, чтобы отойти'}</p></dialog><dialog id="oak-view" class="oak-view" aria-label="Окно"><div class="oak-frame"><div class="oak-scene"><img loading="lazy" class="oak-bg" src="assets/oak-scene-ccce5fe4e7.webp" alt="" width="1672" height="941" decoding="async"><i class="oak-moon"></i><i class="oak-cloud"></i><i class="oak-star"></i><canvas class="oak-snow oak-snow-back"></canvas><div class="oak-tree" role="img" aria-label="Мудрый дуб"><i></i></div><canvas class="oak-snow oak-snow-front"></canvas><img loading="lazy" class="oak-glass" src="assets/oak-front-81f0bf5905.webp" alt="" width="1672" height="941" decoding="async"><i class="oak-fog"></i></div></div><div class="oak-talk"><p class="oak-line" aria-live="polite"><b>Мудрый дуб</b><span></span></p><button class="primary peep-choice oak-more" type="button">Ещё мудрость</button></div><p class="peep-hint oak-hint">Кликни мимо или нажми Esc, чтобы отойти от окна</p></dialog><script src="/v2.js" defer></script></body>`;
  const title=(route.view==='post'?(posts.find(x=>x.id===route.id)?.title||t.site)+' · ':route.view==='p'?(M.find(m=>m.slug===route.slug)?.p.name||t.site)+' · ':route.view==='inv'?t.projects+' · ':route.view==='news'?t.blog+' · ':'')+t.site;

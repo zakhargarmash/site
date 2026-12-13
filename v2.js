@@ -18,7 +18,7 @@ function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H)
  if(k<1.2){cx.fillStyle='#0a0a0b';const bs=B*(devicePixelRatio||1);for(const b of blocks)if(b[2]>k)cx.fillRect(b[0],b[1],bs+1,bs+1)}
  const ps=SC==='gor'?Math.max(2,Math.round(s*3)):3;
  if(SC==='gor'){
- const [cx1,cy1]=G2S(.695,.57),f=.75+.25*Math.sin(t/140)*Math.sin(t/57),R=GH*s*.22*f,g=cx.createRadialGradient(cx1,cy1,0,cx1,cy1,R);g.addColorStop(0,'rgba(255,190,100,.35)');g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(cx1-R,cy1-R,R*2,R*2);
+ const [cx1,cy1]=G2S(.695,.57),f=.93+.07*Math.sin(t/900)*Math.sin(t/370),R=GH*s*.22*f,g=cx.createRadialGradient(cx1,cy1,0,cx1,cy1,R);g.addColorStop(0,'rgba(255,190,100,.22)');g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(cx1-R,cy1-R,R*2,R*2);
  }
  requestAnimationFrame(frame)}
 // подписи-точки на сцене стоят там, где предмет, при любом размере окна
@@ -37,7 +37,7 @@ let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=docum
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;
  $$('.view').forEach(v=>v.hidden=r.view==='post'?!(v.dataset.view==='post'&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'room':'gor');{const v=$('.hs[data-hs=win]');if(v){v.dataset.h0=v.dataset.h0||v.getAttribute('href');v.dataset.l0=v.dataset.l0||$('.lb',v).textContent;const n=cur==='news';v.setAttribute('href',n?v.dataset.altHref:v.dataset.h0);$('.lb',v).textContent=n?v.dataset.altLabel.toUpperCase():v.dataset.l0}}
- $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');
+ $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
@@ -98,10 +98,17 @@ $$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i;
  t.addEventListener('focus',()=>{clearTimeout(closeT);clearTimeout(intentT);popShow(i)});t.addEventListener('blur',hideSoon);
  t.addEventListener('click',hideNow)});
 
-// ---- страница проекта: скриншоты и вкладки
-$$('.prj').forEach(pp=>$$('.th',pp).forEach(b=>b.addEventListener('click',()=>{const im=$('.show .p0 img, .show .big img',pp);im.src=b.dataset.src;$$('.th',pp).forEach(x=>x.classList.toggle('on',x===b))})));
-document.addEventListener('click',ev=>{const b=ev.target.closest('.tb');if(!b)return;const p=b.closest('.prl');$$('.tb',p).forEach(x=>x.classList.toggle('on',x===b));$$('.tp',p).forEach(x=>x.classList.toggle('on',x.dataset.t===b.dataset.t))});
-
+// ---- страница проекта: кадр с соседями, полоса заполняется 6 с и переключает кадр; один круг, потом стоп на первом
+$$('.cr').forEach(cr=>{
+ const n=+cr.dataset.n,im=$$('.cf',cr),sg=$$('.cs',cr);let a=0,steps=n,auto=n>1;
+ const set=k=>{a=(k+n)%n;im.forEach((x,j)=>{const d=(j-a+n)%n;x.className='cf'+(j===a?' is-c':n>1&&d===1?' is-n':n>2&&d===n-1?' is-p':'')});
+  sg.forEach((s,j)=>{s.classList.toggle('on',j===a);s.classList.toggle('done',auto&&j<a);const f=$('s',s);f.style.animation='none';void f.offsetWidth;f.style.animation=''});cr.classList.toggle('stop',!auto)};
+ cr.reset=()=>{steps=n;auto=n>1;set(0)};
+ sg.forEach((s,j)=>s.addEventListener('click',()=>{steps=n;set(j)}));
+ const go=d=>()=>{steps=n;set(a+d)};
+ $('.ca-p',cr)&&$('.ca-p',cr).addEventListener('click',go(-1));$('.ca-n',cr)&&$('.ca-n',cr).addEventListener('click',go(1));
+ cr.addEventListener('animationend',ev=>{if(!auto||!ev.target.closest('.cs.on'))return;if(--steps>0)set(a+1);else{auto=false;set(0)}});
+ cr.reset()});
 // ---- выпадающий список страниц (есть и в шапке страниц проектов)
 function ddset(dd,o){$('.ddm',dd).hidden=!o;$('.ddb',dd).setAttribute('aria-expanded',o);dd.classList.toggle('open',o)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('.ddb');$$('.dd').forEach(dd=>{if(b&&dd.contains(b))ddset(dd,$('.ddm',dd).hidden);else if(!dd.contains(ev.target)||ev.target.closest('.ddm a'))ddset(dd,false)})});
