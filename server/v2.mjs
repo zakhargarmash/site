@@ -156,7 +156,7 @@ export async function v2Page({url,route,db,opts={}}){
  // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
  const HS=[['door','chest',U('/projects'),[.155,.676,.477,.829],t.projects],['door','lantern',U('/news'),[.028,.598,.132,.709],t.blog],
   ['win','towel',U(''),[.066,.315,.213,.570],t.home],['win','herbs',U('/news'),[.766,.159,.963,.454],t.blog],['win','rwin',null,[.255,.167,.749,.523],t.window],
-  ['desk','shelf',U('/projects'),[.055,.110,.380,.290],t.projects],['desk','dwin',U(''),[.475,.110,.965,.470],t.home],['desk','vik',null,[.630,.310,.978,.572],t.talk]];
+  ['desk','shelf',U('/projects'),[.055,.110,.380,.290],t.projects],['desk','dwin',U(''),[.475,.110,.965,.470],t.home],['desk','vik',null,[.370,.527,.717,.897],t.talk]];
  const hs=HS.map(([sc,k,h,r,n])=>{const vis=sceneOf(cur)===sc?'':' hidden',lb=`<span class="lb mono">${esc(n)}</span>`,a=`class="hs${k==='rwin'?' rl-win-hit':''}" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}`;return h===null?`<button type="button" ${a}${k==='rwin'?` aria-label="${esc(t.window)}"`:''}>${lb}</button>`:`<a ${a} href="${esc(h)}"${h.startsWith('/')?' data-nav':''}>${lb}</a>`}).join('')
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
