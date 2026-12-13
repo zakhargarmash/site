@@ -9,7 +9,7 @@ export const BASE='';
 export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/v2-admin.css','/v2-admin.js'];
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 // три сцены, по одной на раздел: дверь (главная), окно (проекты), стол со свечой (блог)
-const SCENES={door:{src:'assets/scene-door-3721601319.webp',w:1002,h:1569},win:{src:'assets/scene-win-718d5aa631.webp',w:1002,h:1569},desk:{src:'assets/scene-desk-7a32d02d10.webp',w:1002,h:1569}};
+const SCENES={door:{src:'assets/scene-door-1066718342.webp',w:920,h:1460},win:{src:'assets/scene-win-c6ecc936e6.webp',w:920,h:1460},desk:{src:'assets/scene-desk-74e8a2b18c.webp',w:920,h:1460}};
 const sceneOf=v=>v==='inv'?'win':v==='news'?'desk':'door';
 
 // Подписи интерфейса. Тексты проектов, профиля и записей приходят из контента сайта уже на нужном языке
@@ -156,7 +156,7 @@ export async function v2Page({url,route,db,opts={}}){
  // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
  const HS=[['door','chest',U('/projects'),[.155,.676,.477,.829],t.projects],['door','lantern',U('/news'),[.028,.598,.132,.709],t.blog],
   ['win','towel',U(''),[.066,.315,.213,.570],t.home],['win','herbs',U('/news'),[.766,.159,.963,.454],t.blog],['win','rwin',null,[.255,.167,.749,.523],t.window],
-  ['desk','shelf',U('/projects'),[.060,.115,.384,.287],t.projects],['desk','dwin',U(''),[.469,.112,.968,.472],t.home],['desk','vik',null,[.155,.468,.544,.637],t.talk]];
+  ['desk','shelf',U('/projects'),[.055,.110,.380,.290],t.projects],['desk','dwin',U(''),[.475,.110,.965,.470],t.home],['desk','vik',null,[.630,.310,.978,.572],t.talk]];
  const hs=HS.map(([sc,k,h,r,n])=>{const vis=sceneOf(cur)===sc?'':' hidden',lb=`<span class="lb mono">${esc(n)}</span>`,a=`class="hs${k==='rwin'?' rl-win-hit':''}" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}`;return h===null?`<button type="button" ${a}${k==='rwin'?` aria-label="${esc(t.window)}"`:''}>${lb}</button>`:`<a ${a} href="${esc(h)}"${h.startsWith('/')?' data-nav':''}>${lb}</a>`}).join('')
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
