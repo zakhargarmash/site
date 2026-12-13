@@ -6,7 +6,7 @@ const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.quer
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
 let W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
-function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.max(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.8;cx.imageSmoothingEnabled=false;
+function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.max(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.8;if(SC==='room'){const sd=$('.side'),vl=sd?Math.max(0,sd.getBoundingClientRect().right-r.left)*dpr:0;s=Math.min((W-vl)/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.5}cx.imageSmoothingEnabled=false;
  blocks=[];const nx=Math.ceil(W/(B*dpr)),ny=Math.ceil(H/(B*dpr));for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)blocks.push([x*B*dpr,y*B*dpr,Math.random()*0.9+(1-y/ny)*0.25])}
 const G2S=(x,y)=>[ox+x*GW*s,oy+y*GH*s];
 function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);
