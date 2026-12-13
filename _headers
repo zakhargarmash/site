@@ -20,3 +20,7 @@
   Cache-Control: no-cache
 /oak.js
   Cache-Control: no-cache
+/viktor.css
+  Cache-Control: no-cache
+/viktor.js
+  Cache-Control: no-cache
