@@ -7,7 +7,7 @@ const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.quer
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
 let W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
 // Виктор: кадры диалога ведёт viktor.js через VK.vk.dataset.f / VK.fl.dataset.f (в сцене его больше не рисуем)
-const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image();vkImg.src='/assets/vk-seat-73f5268657.png';
+const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image();vkImg.src='/assets/vk-seat-30e0d37cb9.png';
 let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/viktor.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/viktor.js';document.body.appendChild(e)}
 
 function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.min(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.5;cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
