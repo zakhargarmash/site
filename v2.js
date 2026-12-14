@@ -7,7 +7,7 @@ const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.quer
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
 let W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
 // Виктор: кадры диалога ведёт viktor.js через VK.vk.dataset.f / VK.fl.dataset.f (в сцене его больше не рисуем)
-const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image();vkImg.src='/assets/vk-seat-30e0d37cb9.png';
+const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image();vkImg.src='/assets/vk-seat-9ff634d942.png';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dlg-x');if(b)b.closest('dialog').close()});
 const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShadow(k){const u=(window.GST_SHADOWS||{})[k];if(!u)return;const i=new Image();i.src=u;GST.shadow=i}},peepImg=new Image();peepImg.src='/assets/peep-dark-3329fe1242.png';
 let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/guests.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/guests.js';document.body.appendChild(e)}
@@ -21,7 +21,7 @@ function drawGuest(){const a=GW/184,u=a*s;
  if(GST.hit){const dx=(GST.hit===1?0:GST.hit===2?.35:.7)*u;if(dx)cx.drawImage(img,87*a,60*a,97*a,190*a,ox+87*u+dx,oy+60*u,97*u,190*u);cx.fillStyle='rgba(0,0,0,'+.07*GST.hit+')';cx.fillRect(ox,oy,GW*s,GH*s)}
  if(GST.fo>0&&GST.shadow&&GST.shadow.complete&&GST.shadow.naturalWidth){const rx=ox+99*u,ry=oy+232.5*u,rw=66*u,rh=30.2*u;cx.save();cx.beginPath();cx.rect(rx,ry,rw,rh);cx.clip();cx.globalAlpha=GST.fo;cx.drawImage(GST.shadow,rx+GST.fx/13.882*rw,ry,rw,rh);cx.restore()}
  if(GST.peeking&&peepImg.complete)cx.drawImage(peepImg,ox+130*u,oy+122*u,7*u,6.4*u)}
-function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);if(SC==='desk'&&vkImg.complete&&vkImg.naturalWidth){const u=GW/184*s;cx.drawImage(vkImg,0,0,59,104,ox+70*u,oy+158*u,59*u,104*u)}if(SC==='door')drawGuest();{const fw=Math.min(GW*s*.25,160*(devicePixelRatio||1)),g=cx.createLinearGradient(ox,0,ox+fw,0);g.addColorStop(0,'#050505');g.addColorStop(1,'rgba(5,5,5,0)');cx.fillStyle=g;cx.fillRect(ox-1,oy,fw+1,GH*s)}
+function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);if(SC==='desk'&&vkImg.complete&&vkImg.naturalWidth){const u=GW/184*s,m=.65,w=107*m*u,hh=189*m*u;cx.drawImage(vkImg,ox+99.5*u-w/2,oy+262*u-hh,w,hh)}if(SC==='door')drawGuest();{const fw=Math.min(GW*s*.25,160*(devicePixelRatio||1)),g=cx.createLinearGradient(ox,0,ox+fw,0);g.addColorStop(0,'#050505');g.addColorStop(1,'rgba(5,5,5,0)');cx.fillStyle=g;cx.fillRect(ox-1,oy,fw+1,GH*s)}
  if(k<1.2){cx.fillStyle='#0a0a0b';const bs=B*(devicePixelRatio||1);for(const b of blocks)if(b[2]>k)cx.fillRect(b[0],b[1],bs+1,bs+1)}
  requestAnimationFrame(frame)}
 // подписи-точки на сцене стоят там, где предмет, при любом размере окна
