@@ -49,6 +49,7 @@ function pick(i){$$('.slot[data-i]').forEach(s=>s.classList.toggle('on',+s.datas
 const panel=$('.inv-panel');
 function openPanel(i){pick(i);panel.hidden=false;document.body.classList.add('pn-open');$('.pclose',panel).focus({preventScroll:true})}
 function closePanel(){if(panel.hidden)return;panel.hidden=true;document.body.classList.remove('pn-open');$$('.slot.on').forEach(s=>s.classList.remove('on'))}
+$$('.fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;$$('.fc').forEach(x=>x.classList.toggle('on',x===b));$$('.bn').forEach(s=>{s.hidden=f!=='all'&&s.dataset.kind!==f});$$('.slot.empty').forEach(s=>{s.hidden=f!=='all'})}));
 $$('.slot[data-i]').forEach(s=>s.addEventListener('click',ev=>{if(ev.button||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;ev.preventDefault();openPanel(+s.dataset.i)}));
 panel.addEventListener('click',ev=>{if(ev.target===panel||ev.target.closest('.pclose'))closePanel()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden)closePanel()});
