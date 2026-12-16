@@ -5,7 +5,7 @@ const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.quer
 
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
-let W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
+let XO=0,W,H,s,ox,oy,start=0,blocks=[],snow=[],sparks=[];const B=12;
 // Виктор: кадры диалога ведёт viktor.js через VK.vk.dataset.f / VK.fl.dataset.f (в сцене его больше не рисуем)
 const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image();vkImg.src='/assets/vk-seat-9ff634d942.png';
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dlg-x');if(b)b.closest('dialog').close()});
@@ -13,19 +13,19 @@ const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShado
 let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/guests.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/guests.js';document.body.appendChild(e)}
 let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/viktor.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/viktor.js';document.body.appendChild(e)}
 
-function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.min(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.5;document.documentElement.style.setProperty('--iw',(GW*s/dpr)+'px');cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
+function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=Math.min(W/GW,H/GH);ox=W-GW*s;oy=(H-GH*s)*.5;document.documentElement.style.setProperty('--iw',(184*GH/292*s/dpr)+'px');cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
  blocks=[];const nx=Math.ceil(W/(B*dpr)),ny=Math.ceil(H/(B*dpr));for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)blocks.push([x*B*dpr,y*B*dpr,Math.random()*0.9+(1-y/ny)*0.25])}
 const G2S=(x,y)=>[ox+x*GW*s,oy+y*GH*s];
 // гость за дверью: тень ног в полосе света, стук (дверь вздрагивает), тёмный глаз в глазке; координаты в пикселях картинки 184×292
-function drawGuest(){const a=GW/184,u=a*s;
- if(GST.hit){const dx=(GST.hit===1?0:GST.hit===2?.35:.7)*u;if(dx)cx.drawImage(img,87*a,60*a,97*a,190*a,ox+87*u+dx,oy+60*u,97*u,190*u);cx.fillStyle='rgba(0,0,0,'+.07*GST.hit+')';cx.fillRect(ox,oy,GW*s,GH*s)}
- if(GST.fo>0&&GST.shadow&&GST.shadow.complete&&GST.shadow.naturalWidth){const rx=ox+99*u,ry=oy+232.5*u,rw=66*u,rh=30.2*u;cx.save();cx.beginPath();cx.rect(rx,ry,rw,rh);cx.clip();cx.globalAlpha=GST.fo;cx.drawImage(GST.shadow,rx+GST.fx/13.882*rw,ry,rw,rh);cx.restore()}
- if(GST.peeking&&peepImg.complete)cx.drawImage(peepImg,ox+130*u,oy+122*u,7*u,6.4*u)}
-function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);if(SC==='desk'&&vkImg.complete&&vkImg.naturalWidth){const u=GW/184*s,m=.65,w=107*m*u,hh=189*m*u;cx.drawImage(vkImg,ox+99.5*u-w/2,oy+262*u-hh,w,hh)}if(SC==='door')drawGuest();{const fw=Math.min(GW*s*.25,160*(devicePixelRatio||1)),g=cx.createLinearGradient(ox,0,ox+fw,0);g.addColorStop(0,'#050505');g.addColorStop(1,'rgba(5,5,5,0)');cx.fillStyle=g;cx.fillRect(ox-1,oy,fw+1,GH*s)}
+function drawGuest(){const a=GH/292,u=a*s,X=ox+XO*u;
+ if(GST.hit){const dx=(GST.hit===1?0:GST.hit===2?.35:.7)*u;if(dx)cx.drawImage(img,(87+XO)*a,60*a,97*a,190*a,X+87*u+dx,oy+60*u,97*u,190*u);cx.fillStyle='rgba(0,0,0,'+.07*GST.hit+')';cx.fillRect(ox,oy,GW*s,GH*s)}
+ if(GST.fo>0&&GST.shadow&&GST.shadow.complete&&GST.shadow.naturalWidth){const rx=X+99*u,ry=oy+232.5*u,rw=66*u,rh=30.2*u;cx.save();cx.beginPath();cx.rect(rx,ry,rw,rh);cx.clip();cx.globalAlpha=GST.fo;cx.drawImage(GST.shadow,rx+GST.fx/13.882*rw,ry,rw,rh);cx.restore()}
+ if(GST.peeking&&peepImg.complete)cx.drawImage(peepImg,X+130*u,oy+122*u,7*u,6.4*u)}
+function frame(t){if(!start)start=t;const k=(t-start)/1400;cx.clearRect(0,0,W,H);cx.imageSmoothingEnabled=false;cx.drawImage(img,ox,oy,GW*s,GH*s);if(SC==='desk'&&vkImg.complete&&vkImg.naturalWidth){const u=GH/292*s,m=.65,w=107*m*u,hh=189*m*u;cx.drawImage(vkImg,ox+(99.5+XO)*u-w/2,oy+262*u-hh,w,hh)}if(SC==='door')drawGuest();{const fw=Math.min(GW*s*.25,160*(devicePixelRatio||1)),g=cx.createLinearGradient(ox,0,ox+fw,0);g.addColorStop(0,'#050505');g.addColorStop(1,'rgba(5,5,5,0)');cx.fillStyle=g;cx.fillRect(ox-1,oy,fw+1,GH*s)}
  if(k<1.2){cx.fillStyle='#0a0a0b';const bs=B*(devicePixelRatio||1);for(const b of blocks)if(b[2]>k)cx.fillRect(b[0],b[1],bs+1,bs+1)}
  requestAnimationFrame(frame)}
 // подписи-точки на сцене стоят там, где предмет, при любом размере окна
-function tags(){const dpr=devicePixelRatio||1;$$('.hs').forEach(t=>{const r=t.dataset.r.split(',').map(Number),[x0,y0]=G2S(r[0],r[1]),[x1,y1]=G2S(r[2],r[3]);Object.assign(t.style,{left:x0/dpr+'px',top:y0/dpr+'px',width:(x1-x0)/dpr+'px',height:(y1-y0)/dpr+'px'})})}
+function tags(){const dpr=devicePixelRatio||1;$$('.hs').forEach(t=>{const r=t.dataset.r.split(',').map(Number),AW=184+XO,f=x=>(x*184+XO)/AW,[x0,y0]=G2S(f(r[0]),r[1]),[x1,y1]=G2S(f(r[2]),r[3]);Object.assign(t.style,{left:x0/dpr+'px',top:y0/dpr+'px',width:(x1-x0)/dpr+'px',height:(y1-y0)/dpr+'px'})})}
 $$('[data-hs]').forEach(el=>{el.addEventListener('mouseenter',()=>$$('[data-hs='+el.dataset.hs+']').forEach(x=>x.classList.add('lit')));el.addEventListener('mouseleave',()=>$$('.lit').forEach(x=>x.classList.remove('lit')))});
 const ready=()=>{fit();tags();requestAnimationFrame(frame);(window.requestIdleCallback||setTimeout)(loadVk,{timeout:1500});(window.requestIdleCallback||setTimeout)(loadGuests,{timeout:2500});if(SC==='win')setTimeout(loadOak,600)};img.complete&&img.naturalWidth?ready():img.onload=ready;
 addEventListener('resize',()=>{fit();tags()});
@@ -35,7 +35,11 @@ const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BAS
  return n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
 
 // сцена зависит от экрана: «Проекты» — комната с окном, остальные — горница; подсказки-точки показываются только своей сцены
-function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
+let VI=0;const SVS=JSON.parse(cv.dataset.sv||'{}');
+function sceneSrc(sc){const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),v=VI&&SVS[sc]&&SVS[sc][VI-1];return v?['/'+v,1420,1460,100]:[d[0],+d[1],+d[2],0]}
+function setScene(sc,force){if(sc===SC&&!force)return;const d=sceneSrc(sc),n=new Image();n.onload=()=>{img=n;GW=d[1];GH=d[2];XO=d[3];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
+// тест: кнопка ?scenes переключает варианты сцен (оригинал, А 250, Б 450, В 650)
+(()=>{let on=0;try{if(/[?&]scenes\b/.test(location.search))localStorage.setItem('scenes-test','1');on=localStorage.getItem('scenes-test')==='1'}catch(e){}if(!on)return;const N=['оригинал','А · 250','Б · 450','В · 650'],b=document.createElement('button');b.type='button';b.className='sv-btn';b.textContent='Сцена: '+N[0];b.addEventListener('click',()=>{VI=(VI+1)%4;b.textContent='Сцена: '+N[VI];setScene(SC,true)});document.body.appendChild(b)})();
 let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/oak.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/oak.js';document.body.appendChild(e)}
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;
