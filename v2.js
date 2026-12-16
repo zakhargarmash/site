@@ -38,8 +38,8 @@ const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BAS
 let VI=0;const SVS=JSON.parse(cv.dataset.sv||'{}');
 function sceneSrc(sc){const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),v=VI&&SVS[sc]&&SVS[sc][VI-1];return v?['/'+v,1420,1460,100]:[d[0],+d[1],+d[2],0]}
 function setScene(sc,force){if(sc===SC&&!force)return;const d=sceneSrc(sc),n=new Image();n.onload=()=>{img=n;GW=d[1];GH=d[2];XO=d[3];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
-// тест: кнопка ?scenes переключает варианты сцен (оригинал, А 250, Б 450, В 650)
-(()=>{let on=0;try{if(/[?&]scenes\b/.test(location.search))localStorage.setItem('scenes-test','1');on=localStorage.getItem('scenes-test')==='1'}catch(e){}if(!on)return;const N=['оригинал','А · 250','Б · 450','В · 650'],b=document.createElement('button');b.type='button';b.className='sv-btn';b.textContent='Сцена: '+N[0];b.addEventListener('click',()=>{VI=(VI+1)%4;b.textContent='Сцена: '+N[VI];setScene(SC,true)});document.body.appendChild(b)})();
+// тест: кнопка ?scenes переключает сцены (оригинал / новая комната)
+(()=>{let on=0;try{if(/[?&]scenes\b/.test(location.search))localStorage.setItem('scenes-test','1');on=localStorage.getItem('scenes-test')==='1'}catch(e){}if(!on)return;const N=['оригинал','новая комната'],b=document.createElement('button');b.type='button';b.className='sv-btn';b.textContent='Сцена: '+N[0];b.addEventListener('click',()=>{VI=(VI+1)%N.length;b.textContent='Сцена: '+N[VI];setScene(SC,true)});document.body.appendChild(b)})();
 let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/oak.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/oak.js';document.body.appendChild(e)}
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;

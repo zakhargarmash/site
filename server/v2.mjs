@@ -10,7 +10,7 @@ export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/v
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 // три сцены, по одной на раздел: дверь (главная), окно (проекты), стол со свечой (блог)
 const SCENES={door:{src:'assets/scene-door-1066718342.webp',w:920,h:1460},win:{src:'assets/scene-win-c6ecc936e6.webp',w:920,h:1460},desk:{src:'assets/scene-desk-74e8a2b18c.webp',w:920,h:1460}};
-const SV={"door": ["assets/scene-door-w250-dea6e74fa1.webp", "assets/scene-door-w450-0e219d2c30.webp", "assets/scene-door-w650-7430d76b16.webp"], "win": ["assets/scene-win-w250-3d127ea9f3.webp", "assets/scene-win-w450-37ceadc3f0.webp", "assets/scene-win-w650-2e55a291a9.webp"], "desk": ["assets/scene-desk-w250-0e4b3b8ab7.webp", "assets/scene-desk-w450-b84c4d81fb.webp", "assets/scene-desk-w650-eb1f184516.webp"]};
+const SV={"door": ["assets/scene-door-wide-fa712bffbf.webp"], "win": ["assets/scene-win-wide-87941df9b8.webp"], "desk": ["assets/scene-desk-wide-b43477f652.webp"]};
 const sceneOf=v=>v==='inv'?'win':v==='news'?'desk':'door';
 
 // Подписи интерфейса. Тексты проектов, профиля и записей приходят из контента сайта уже на нужном языке
