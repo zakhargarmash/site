@@ -9,8 +9,8 @@ export const BASE='';
 export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/guests.css','/guests.js','/v2-admin.css','/v2-admin.js'];
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 // три сцены, по одной на раздел: дверь (главная), окно (проекты), стол со свечой (блог)
-const SCENES={desk:{src:'assets/scene-desk-9266c8e04c.webp',w:2016,h:1134,aw:336,ah:189},door:{src:'assets/scene-door-3faf983b72.webp',w:2016,h:1134,aw:336,ah:189},win:{src:'assets/scene-win-3bc48c9180.webp',w:2016,h:1134,aw:336,ah:189}};
-const SCN={"door": {"L0": 196, "b": 1, "peep": [287.5, 81.2, 6.3, 6], "strip": [267, 138, 45, 14], "knock": [261, 53, 56, 96], "door": [264, 54, 314, 147]}, "desk": {"L0": 170, "b": 0.5, "vk": [203, 158, 56], "cd": [254, 114]}, "win": {"L0": 240, "b": 0.5}};
+const SCENES={desk:{src:'assets/scene-desk-5ca6aef0f1.webp',w:2016,h:1134,aw:336,ah:189},door:{src:'assets/scene-door-3faf983b72.webp',w:2016,h:1134,aw:336,ah:189},win:{src:'assets/scene-win-3bc48c9180.webp',w:2016,h:1134,aw:336,ah:189}};
+const SCN={"door": {"L0": 196, "b": 1, "peep": [287.5, 81.2, 6.3, 6], "strip": [267, 138, 45, 14], "knock": [261, 53, 56, 96], "door": [264, 54, 314, 147]}, "desk": {"L0": 163, "b": 0.5, "vk": [190, 160, 56], "cd": [247.5, 112]}, "win": {"L0": 240, "b": 0.5}};
 const FR=(sc,r)=>[r[0]/SCENES[sc].aw,r[1]/SCENES[sc].ah,r[2]/SCENES[sc].aw,r[3]/SCENES[sc].ah].map(v=>+v.toFixed(4));
 const sceneOf=v=>v==='inv'?'win':v==='news'?'desk':'door';
 
@@ -160,7 +160,7 @@ export async function v2Page({url,route,db,opts={}}){
  // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
  const HS=[['door','chest',U('/projects'),FR('door',[205,120,250,152]),t.projects],['door','peep',null,FR('door',[284,78,291,85]),lang==='en'?'Peephole':'Глазок'],['door','lantern',U('/news'),FR('door',[235,17,260,44]),t.blog],
   ['win','towel',U(''),FR('win',[212,58,232,110]),t.home],['win','herbs',U('/news'),FR('win',[305,30,325,86]),t.blog],['win','rwin',null,FR('win',[251,37,290,96]),t.window],
-  ['desk','shelf',U('/projects'),FR('desk',[107,40,171,160]),t.projects],['desk','dwin',U(''),FR('desk',[275,31,330,94]),t.home],['desk','vik',null,FR('desk',[187,100,219,160]),t.talk]];
+  ['desk','shelf',U('/projects'),FR('desk',[107,40,171,160]),t.projects],['desk','dwin',U(''),FR('desk',[275,31,330,94]),t.home],['desk','vik',null,FR('desk',[174,104,206,162]),t.talk]];
  const hs=HS.map(([sc,k,h,r,n])=>{const vis=sceneOf(cur)===sc?'':' hidden',lb=`<span class="lb mono">${esc(n)}</span>`,a=`class="hs${k==='rwin'?' rl-win-hit':''}" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}`;return h===null?`<button type="button" ${a}${k==='rwin'?` aria-label="${esc(t.window)}"`:''}>${lb}</button>`:`<a ${a} href="${esc(h)}"${h.startsWith('/')?' data-nav':''}>${lb}</a>`}).join('')
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
