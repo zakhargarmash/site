@@ -99,7 +99,7 @@ function projectsPane(){
    h('button',{class:'btn sm bad',type:'button',onclick:()=>{if(confirm('Убрать проект «'+p.name+'» с сайта? Сохранённые версии можно вернуть, но проект исчезнет из списка.')){ps.splice(cur,1);markDirty();draw()}}},'Удалить')),
   sw('Показывать на сайте',p,'visible'),
   T('Название','name'),
-  h('div',{class:'row'},fld('Вид',p,'kind',{type:'select',options:[['app','Приложение'],['game','Игра']]}),fld('Готовность, %',p,'progress',{type:'number',min:0,max:100,hint:'Полоса на плитке и на странице проекта. Пусто — не показывать.'})),
+  h('div',{class:'row'},fld('Вид',p,'kind',{type:'select',options:[['app','Приложение'],['game','Игра']]})),
   h('div',{class:'row'},(()=>{const sz=h('select',{});for(const [v,l] of [['','По умолчанию'],['1x1','1×1'],['2x1','2×1, широкая'],['2x2','2×2, со скриншотами']])sz.append(h('option',{value:v},l));sz.value=p.w&&p.h?p.w+'x'+p.h:'';sz.onchange=()=>{p.w=sz.value?+sz.value[0]:0;p.h=sz.value?+sz.value[2]:0;markDirty()};return h('label',{class:'f'},'Размер плитки на «Проектах»',sz)})(),sw('Рамка-акцент',p,'accent')),
   T('Короткая строка для плитки','short',{hint:'Одна строка под названием на главной.'}),
   T('Описание','description',{area:true,rows:3}),
@@ -145,7 +145,7 @@ async function save(){
  saveBtn.disabled=true;setState('Сохранение…');
  try{
   const c=structuredClone(settings.content);
-  for(const p of c.projects){delete p._shots;if(p.progress===''||p.progress===undefined)p.progress=null}
+  for(const p of c.projects){delete p._shots;delete p.progress}
   await api('/admin/settings','PATCH',{revision:settings.revision,content:c});
   settings=await api('/admin/settings');dirty=false;setState('Сохранено на сайте','ok');draw(true);reloadPreview();
  }catch(e){saveBtn.disabled=false;setState('Не сохранилось: '+e.message,'err')}}
