@@ -591,8 +591,3 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .tg,.chip,.lgl,.pclose2,.ca,.pnl,.crs,.cf,.sq img,.bn .bhd img,.bn .bsh img,.pnl img[class]{border-radius:0!important;clip-path:var(--notch)}
 .sq img,.bn .bhd img,.chip,.tg,.lgl{--n:3px}
 .tg{border-width:2px}
-
-/* тест: переключатель вариантов сцены (только с ?scenes) */
-.sv-btn{position:fixed;right:14px;bottom:14px;z-index:60;min-height:40px;padding:0 14px;background:#0b0b0c;color:#e8833f;border:2px solid #e8833f;font:13px/1 'Tiny5',monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.sv-btn:hover{background:#e8833f;color:#0b0b0c}
-.sv-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
