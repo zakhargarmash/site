@@ -20,30 +20,30 @@ const T={
   langSwitch:'Сменить язык на английский',toHome:'Захар Гармаш, на главную',window:'Окно',close:'Закрыть',allInv:'Все →',all:'Все →',inv:'Проекты',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Нажми на предмет — откроется описание.',
   blogLead:'Ведёт Виктор Корнеплод.',empty:'пусто',fAll:'Все',fApp:'Приложения',fGame:'Игры',emptyTile:'скоро тут будет новый проект',soon:'скоро',post:'весть',noPosts:'Записей пока нет.',
   app:'приложение',game:'игра',gameSite:'игра · на сайте',platAndroid:'Android',platBrowser:'Браузер',platPc:'ПК',
-  status:'Статус',progress:'Прогресс',release:'Выйдет',ready:'ГОТОВНОСТЬ',ads:'РЕКЛАМА',noAds:'нет и не будет',
+  status:'Статус',release:'Выйдет',ads:'РЕКЛАМА',noAds:'нет и не будет',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
   hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,follow:'Следить в блоге →',latest:'Свежее из блога',platRow:'Платформа',langRow:'Язык',prevShot:'Предыдущий кадр',nextShot:'Следующий кадр',
   about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
-  scene:'Изба изнутри: дверь, окно, стол со свечой',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',rights:'© {Y} Захар Гармаш · Все права защищены'},
+  scene:'Изба изнутри: дверь, окно, стол со свечой',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',crumbs:'Вы здесь',rights:'© {Y} Захар Гармаш'},
  en:{site:'Zakhar Garmash',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
   langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',window:'Window',close:'Close',allInv:'All →',all:'All →',inv:'Projects',invLead:n=>n+(n===1?' item':' items')+'. Tap one to open its description.',
   blogLead:'Written by Viktor Korneplod.',empty:'empty',fAll:'All',fApp:'Apps',fGame:'Games',emptyTile:'a new project will be here soon',soon:'soon',post:'post',noPosts:'No posts yet.',
   app:'app',game:'game',gameSite:'game · on the site',platAndroid:'Android',platBrowser:'Browser',platPc:'PC',
-  status:'Status',progress:'Progress',release:'Release',ready:'READINESS',ads:'ADS',noAds:'none, ever',
+  status:'Status',release:'Release',ads:'ADS',noAds:'none, ever',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
   hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,follow:'Follow on the blog →',latest:'Latest from the blog',platRow:'Platform',langRow:'Language',prevShot:'Previous shot',nextShot:'Next shot',
   about:'About',aboutApp:'About the app',aboutGame:'About the game',langs:'Languages',features:'What it does',specs:'Specs',reviews:'Reviews from the guests',reviewsTab:'Reviews',
-  scene:'Inside the hut: door, window, desk with a candle',write:'Write',talk:'Talk',menu:'Site sections',rights:'© {Y} Zakhar Garmash · All rights reserved'}
+  scene:'Inside the hut: door, window, desk with a candle',write:'Write',talk:'Talk',menu:'Site sections',crumbs:'You are here',rights:'© {Y} Zakhar Garmash'}
 };
 
 // Запасные значения: цвет окна по полю page проекта; готовность, короткая строка плитки и шутка берутся из данных проекта (админка), а если там пусто — отсюда.
 // Ключ — поле page проекта. Без записи проект получает нейтральное оформление
 const X={
- prichal:{t:'pier',prog:72,short:{ru:'Приложение для телефона: лимиты на приложения и сайты',en:'Phone app: limits for apps and sites'},joke:{ru:'Телефон отложен — рыба клюёт.',en:'Phone down — the fish are biting.'}},
- dalshe:{t:'dal',prog:60,short:{ru:'Приложение для телефона: английский и испанский, 10 000 слов',en:'Phone app: English and Spanish, 10,000 words'},joke:{ru:'Десять тысяч слов. По одному в день — всего 27 лет.',en:'Ten thousand words. One a day — only 27 years.'}},
- plait:{t:'pla',prog:45,short:{ru:'Приложение для телефона: дела, встречи и привычки в одном дне',en:'Phone app: tasks, events and habits in one day'},joke:{ru:'Дела, встречи и привычки — одной лентой дня.',en:'Tasks, events and habits — one ribbon of the day.'}},
- zaperto:{t:'zap',prog:85,short:{ru:'Хоррор-игра про избу. Играется прямо на сайте',en:'A horror game about a hut. Playable right on the site'},joke:{ru:'Кто-то стучит. Ты точно закрыл дверь?',en:'Someone is knocking. Did you lock the door?'},shots:['assets/izba-night2-0fb18003f1.webp','assets/izba-gornica-0abbe43056.webp']},
- g2:{t:'sm',prog:20,short:{ru:'Пиксельная хоррор-игра про подопытного',en:'A pixel horror game about a test subject'},joke:{ru:'Стерильная лаборатория. Подопытный — ты.',en:'A sterile lab. The test subject is you.'}}
+ prichal:{t:'pier',short:{ru:'Приложение для телефона: лимиты на приложения и сайты',en:'Phone app: limits for apps and sites'},joke:{ru:'Телефон отложен — рыба клюёт.',en:'Phone down — the fish are biting.'}},
+ dalshe:{t:'dal',short:{ru:'Приложение для телефона: английский и испанский, 10 000 слов',en:'Phone app: English and Spanish, 10,000 words'},joke:{ru:'Десять тысяч слов. По одному в день — всего 27 лет.',en:'Ten thousand words. One a day — only 27 years.'}},
+ plait:{t:'pla',short:{ru:'Приложение для телефона: дела, встречи и привычки в одном дне',en:'Phone app: tasks, events and habits in one day'},joke:{ru:'Дела, встречи и привычки — одной лентой дня.',en:'Tasks, events and habits — one ribbon of the day.'}},
+ zaperto:{t:'zap',short:{ru:'Хоррор-игра про избу. Играется прямо на сайте',en:'A horror game about a hut. Playable right on the site'},joke:{ru:'Кто-то стучит. Ты точно закрыл дверь?',en:'Someone is knocking. Did you lock the door?'},shots:['assets/izba-night2-0fb18003f1.webp','assets/izba-gornica-0abbe43056.webp']},
+ g2:{t:'sm',short:{ru:'Пиксельная хоррор-игра про подопытного',en:'A pixel horror game about a test subject'},joke:{ru:'Стерильная лаборатория. Подопытный — ты.',en:'A sterile lab. The test subject is you.'}}
 };
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -70,11 +70,10 @@ function model(p,lang,t){
  const plat=p.page==='zaperto'?t.platBrowser:p.kind==='game'?t.platPc:t.platAndroid;
  const kind=p.page==='zaperto'?t.gameSite:p.kind==='game'?t.game:t.app;
  const shots=(x.shots||['shot','shot2','shot3','shot4','shotLeft','shotRight'].map(k=>p[k]).filter(Boolean)).slice(0,p.kind==='game'?4:5);
- const pr=Number.isFinite(p.progress)?p.progress:x.prog,prog=Number.isFinite(pr)?Math.max(0,Math.min(100,Math.round(pr))):null;
- return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),prog,theme:x.t||'def',
+ 
+ return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),theme:x.t||'def',
   video:abs((lines(p.videos)[0]||'').split('|')[0]),short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
 }
-const seg=(prog)=>prog==null?'':'<span class="seg">'+Array.from({length:10},(_,k)=>'<i'+(k<Math.floor(prog/10)?' class="on"':'')+'></i>').join('')+'</span>'+prog+'%';
 
 // Страница управления: пустой каркас, всё остальное рисует v2-admin.js (нужен вход)
 function adminPage(){
@@ -127,14 +126,14 @@ export async function v2Page({url,route,db,opts={}}){
  const head3=m=>`<div class="ph3"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small>${esc(m.kind)} · ${esc(m.plat)}</small></div></div>`;
 
  // окна при наведении на плитку
- const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}<div class="gt">${m.shots.map((s,k)=>`<button class="g2${k?'':' on'}" type="button" data-src="${esc(s)}" aria-label="${esc(t.shot(k+1))}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div><div class="pb">${head3(m)}<p class="sd">${esc(m.p.description)}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}<div class="chips">${csv(m.p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd>${m.prog==null?'':`<dt>${esc(t.progress)}</dt><dd>${seg(m.prog)}</dd>`}</dl><div class="stores">${stores(m)}</div><p class="hint">${esc(t.hint)}</p></div></div>`).join('');
+ const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}<div class="gt">${m.shots.map((s,k)=>`<button class="g2${k?'':' on'}" type="button" data-src="${esc(s)}" aria-label="${esc(t.shot(k+1))}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div><div class="pb">${head3(m)}<p class="sd">${esc(m.p.description)}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}<div class="chips">${csv(m.p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="stores">${stores(m)}</div><p class="hint">${esc(t.hint)}</p></div></div>`).join('');
 
  // «Проекты»: сетка предметов и описание справа
  const tsz=(m,i)=>{const w=[1,2,3].includes(m.p.w)?m.p.w:0,h=[1,2,3].includes(m.p.h)?m.p.h:0;return w&&h?[Math.min(w,2),Math.min(h,2)]:i?[1,1]:[2,2]};
  const slots=M.map((m,i)=>{const [w,h]=tsz(m,i),big=w===2&&h===2,tags=csv(m.p.traits).slice(0,3),pr=m.prog==null?'':`<span class="bpr"><span class="bar"><s class="pw${m.prog}"></s></span><b>${m.prog}%</b></span>`;
   return `<a class="slot bn bn-${w}x${h}${m.p.accent?' acc':''}" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}" data-kind="${m.pc?'game':'app'}">${big&&m.shots.length?`<span class="bsh">${m.shots.slice(0,3).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</span>`:''}<span class="bhd"><img src="${esc(m.p.icon)}" alt=""><span class="bnm"><b>${esc(m.p.name)}</b><em>${esc(m.p.status)}</em></span></span><span class="bds">${esc(m.p.description)}</span>${w>1&&tags.length?`<span class="btg">${tags.map(c=>`<i>${esc(c)}</i>`).join('')}</span>`:''}</a>`}).join('')+(()=>{const area=M.reduce((n,m,i)=>{const [w,h]=tsz(m,i);return n+w*h},0);return Array.from({length:Math.max(0,9-area)},()=>`<div class="slot empty"><span>${esc(t.empty)}</span></div>`).join('')})();
  const nApp=M.filter(m=>!m.pc).length,nGame=M.length-nApp,chips=`<div class="fchips" role="group">${[['all',t.fAll,M.length],['app',t.fApp,nApp],['game',t.fGame,nGame]].filter(([k,,n])=>k==='all'||n).map(([k,l,n],x)=>`<button type="button" class="fc${x?'':' on'}" data-f="${k}">${esc(l)}<span>${n}</span></button>`).join('')}</div>`;
- const details=M.map((m,i)=>`<div class="det${i?'':' on'}" data-i="${i}"><div class="dh"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small class="mono">${esc(m.kind)}</small></div></div><p>${esc(m.p.description)}</p><dl class="mono">${m.prog==null?'':`<dt>${esc(t.ready)}</dt><dd><span class="bar"><s class="pw${m.prog}"></s></span> ${m.prog}%</dd>`}<dt>${esc(t.ads)}</dt><dd>${esc(t.noAds)}</dd><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="dsh">${m.shots.slice(0,2).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</div><a class="btn btn-w" href="${U('/projects/'+m.slug)}" data-nav>${esc(m.p.page==='zaperto'?t.play:t.openPage)}</a></div>`).join('');
+ const details=M.map((m,i)=>`<div class="det${i?'':' on'}" data-i="${i}"><div class="dh"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small class="mono">${esc(m.kind)}</small></div></div><p>${esc(m.p.description)}</p><dl class="mono"><dt>${esc(t.ads)}</dt><dd>${esc(t.noAds)}</dd><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="dsh">${m.shots.slice(0,2).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</div><a class="btn btn-w" href="${U('/projects/'+m.slug)}" data-nav>${esc(m.p.page==='zaperto'?t.play:t.openPage)}</a></div>`).join('');
 
  // страницы проектов: кадр с соседями и линией, «паспорт» справа
  const LC={'рус':'RU','rus':'RU','анг':'EN','eng':'EN','исп':'ES','spa':'ES','нем':'DE','ger':'DE','фра':'FR','fre':'FR'};
@@ -155,7 +154,7 @@ export async function v2Page({url,route,db,opts={}}){
   const mine=posts.filter(x=>csv(x.tags).some(c=>[m.slug,String(p.name).toLowerCase()].includes(c.toLowerCase())));
   const bl=(mine.length?mine:posts).slice(0,2).map(x=>`<a class="nr" href="${U('/news/'+x.id)}" data-nav><time class="mono">${esc(dateOf(x.created_at))}</time><b>${esc(x.title)}</b></a>`).join('');
   const open=route.view==='p'&&route.slug===m.slug;
-  return `<section class="prj ${m.pc?'is-pc':'is-mob'}" data-i="${i}" data-slug="${esc(m.slug)}"${open?'':' hidden'}><div class="pnl"><a class="pclose2" href="${U('/projects')}" data-nav aria-label="${esc(t.close)}">×</a><div class="pl"><div class="cr" data-n="${n}"><div class="crs">${imgs}${arrows}</div>${segs}</div>${about?`<div class="ab"><h2 class="mono">${esc(m.pc?t.aboutGame:t.aboutApp)}</h2>${about}</div>`:''}</div><div class="ppt">${head3(m).replace(/<b>([^<]*)<\/b>/,'<h1>$1</h1>').replace(/<small>[^<]*<\/small>/,`<small>${esc(m.kind)} · ${esc(m.plat)}</small>`)}<p class="lead">${esc(p.description)}</p><div class="acts">${acts}</div><dl class="facts"><dt>${esc(t.status)}</dt><dd>${esc(p.status)}${m.prog==null?'':' · '+m.prog+'%'}</dd><dt>${esc(t.platRow)}</dt><dd>${esc(m.plat)}</dd>${langs?`<dt>${esc(t.langRow)}</dt><dd>${esc(langs)}</dd>`:''}</dl><div class="chips">${csv(p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${bl?`<div class="bl"><h2 class="mono">${esc(t.latest)}</h2>${bl}</div>`:''}</div></div></section>`;
+  return `<section class="prj ${m.pc?'is-pc':'is-mob'}" data-i="${i}" data-slug="${esc(m.slug)}"${open?'':' hidden'}><div class="pnl"><a class="pclose2" href="${U('/projects')}" data-nav aria-label="${esc(t.close)}">×</a><div class="pl"><div class="cr" data-n="${n}"><div class="crs">${imgs}${arrows}</div>${segs}</div>${about?`<div class="ab"><h2 class="mono">${esc(m.pc?t.aboutGame:t.aboutApp)}</h2>${about}</div>`:''}</div><div class="ppt"><nav class="bc" aria-label="${esc(t.crumbs)}"><a href="${U('/projects')}" data-nav>${esc(t.projects)}</a><span aria-hidden="true">›</span><b aria-current="page">${esc(p.name)}</b></nav>${head3(m).replace(/<b>([^<]*)<\/b>/,'<h1>$1</h1>').replace(/<small>[^<]*<\/small>/,`<small>${esc(m.kind)} · ${esc(m.plat)}</small>`)}<p class="lead">${esc(p.description)}</p><div class="acts">${acts}</div><dl class="facts"><dt>${esc(t.status)}</dt><dd>${esc(p.status)}</dd><dt>${esc(t.platRow)}</dt><dd>${esc(m.plat)}</dd>${langs?`<dt>${esc(t.langRow)}</dt><dd>${esc(langs)}</dd>`:''}</dl><div class="chips">${csv(p.traits).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>${bl?`<div class="bl"><h2 class="mono">${esc(t.latest)}</h2>${bl}</div>`:''}</div></div></section>`;
  }).join('');
 
  // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
@@ -172,7 +171,7 @@ export async function v2Page({url,route,db,opts={}}){
   const words=String(x.body||'').split(/\s+/).filter(Boolean).length,min=Math.max(1,Math.round(words/180));
   const tags=csv(x.tags).map(c=>'<span class="chip">#'+esc(c)+'</span>').join('');
   const open=route.view==='post'&&route.id===x.id;
-  return `<section class="view art" data-view="post" data-id="${esc(x.id)}"${open?'':' hidden'}><div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › <a href="${U('/news')}" data-nav>${esc(t.blog.toUpperCase())}</a></span><h1>${esc(x.title)}</h1><p class="meta mono">${esc(dfull(x.created_at))} · ≈ ${min} ${lang==='en'?'min':'мин'}</p></div><div class="artb">${html}</div>${tags?`<div class="chips">${tags}</div>`:''}</section>`}).join('');
+  return `<section class="view art" data-view="post" data-id="${esc(x.id)}"${open?'':' hidden'}><div class="ttl"><nav class="bc" aria-label="${esc(t.crumbs)}"><a href="${U('/news')}" data-nav>${esc(t.blog)}</a><span aria-hidden="true">›</span><b aria-current="page">${esc(x.title)}</b></nav><h1>${esc(x.title)}</h1><p class="meta mono">${esc(dfull(x.created_at))} · ≈ ${min} ${lang==='en'?'min':'мин'}</p></div><div class="artb">${html}</div>${tags?`<div class="chips">${tags}</div>`:''}</section>`}).join('');
  const sec=(v,extra='')=>`<section class="view${extra}" data-view="${v}"${cur===v&&route.view!=='post'?'':' hidden'}>`;
  const meBio=nm(prof.description||'');
  const body=`<body${route.view==='p'?' class="pp-open"':''}><div class="app"><aside class="side">${header}
