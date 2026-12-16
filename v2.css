@@ -580,3 +580,14 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 @media (min-width:1150px) and (min-height:640px){.bento{grid-auto-rows:clamp(110px,calc((100vh - 335px) / 3 / var(--z)),186px)}}
 @media (max-width:1149px){.bento{grid-auto-rows:minmax(150px,auto)}}
 @media (max-width:560px){.bento{grid-template-columns:1fr 1fr}.bn-2x1,.bn-2x2{grid-column:span 2}}
+
+/* Вариант В «пиксельный каркас»: срезанные углы 4 px и рамка 2 px у карточек, кнопок, фильтров, фото; Tiny5 только в коротких метках; текст остаётся Onest */
+:root{--n:4px;--notch:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n))) }
+.sq,.slot.bn,.slot.empty,.fc,.bt,.ib,.ph,.ph img,.dd,.btn{border-radius:0!important;clip-path:var(--notch)}
+.sq,.slot.bn,.fc,.ib,.btn{border-width:2px!important}
+.slot.empty{border:2px solid #25252b!important}
+.k,.fc,.bn .bnm em,.bh .k,.tg{font-family:'Tiny5',monospace!important;letter-spacing:.06em;text-transform:uppercase;font-size:13px!important}
+.fc.on{border-color:#e8833f!important}
+.tg,.chip,.lgl,.pclose2,.ca,.pnl,.crs,.cf,.sq img,.bn .bhd img,.bn .bsh img,.pnl img[class]{border-radius:0!important;clip-path:var(--notch)}
+.sq img,.bn .bhd img,.chip,.tg,.lgl{--n:3px}
+.tg{border-width:2px}
