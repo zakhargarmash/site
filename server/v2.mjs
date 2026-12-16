@@ -9,8 +9,8 @@ export const BASE='';
 export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/guests.css','/guests.js','/v2-admin.css','/v2-admin.js'];
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 // три сцены, по одной на раздел: дверь (главная), окно (проекты), стол со свечой (блог)
-const SCENES={desk:{src:'assets/scene-desk-8863063ee5.webp',w:1500,h:930,aw:250,ah:155},door:{src:'assets/scene-door-0b24938e2d.webp',w:1956,h:1236,aw:326,ah:206},win:{src:'assets/scene-win-806773fb5d.webp',w:1380,h:1044,aw:230,ah:174}};
-const SCN={"door": {"L0": 195, "b": 1, "peep": [292.8, 91, 6.3, 5.8], "strip": [270, 154.5, 46.5, 21.3], "knock": [258, 54, 68, 116], "door": [263, 56, 323, 166]}, "desk": {"L0": 100, "b": 0.5, "vk": [141, 135.5, 56]}, "win": {"L0": 126, "b": 0.5}};
+const SCENES={desk:{src:'assets/scene-desk-9266c8e04c.webp',w:2016,h:1134,aw:336,ah:189},door:{src:'assets/scene-door-3faf983b72.webp',w:2016,h:1134,aw:336,ah:189},win:{src:'assets/scene-win-3bc48c9180.webp',w:2016,h:1134,aw:336,ah:189}};
+const SCN={"door": {"L0": 196, "b": 1, "peep": [287.5, 81.2, 6.3, 6], "strip": [267, 138, 45, 14], "knock": [261, 53, 56, 96], "door": [264, 54, 314, 147]}, "desk": {"L0": 170, "b": 0.5, "vk": [203, 158, 56], "cd": [254, 114]}, "win": {"L0": 240, "b": 0.5}};
 const FR=(sc,r)=>[r[0]/SCENES[sc].aw,r[1]/SCENES[sc].ah,r[2]/SCENES[sc].aw,r[3]/SCENES[sc].ah].map(v=>+v.toFixed(4));
 const sceneOf=v=>v==='inv'?'win':v==='news'?'desk':'door';
 
@@ -18,7 +18,7 @@ const sceneOf=v=>v==='inv'?'win':v==='news'?'desk':'door';
 const T={
  ru:{site:'Захар Гармаш',home:'Главная',homeSub:'кто я и что делаю',projects:'Проекты',projectsSub:'все приложения и игры',blog:'Блог',blogSub:'записи и рисунки',
   langSwitch:'Сменить язык на английский',toHome:'Захар Гармаш, на главную',window:'Окно',close:'Закрыть',allInv:'Все →',all:'Все →',inv:'Проекты',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Нажми на предмет — откроется описание.',
-  blogLead:'Ведёт Виктор Корнеплод.',empty:'пусто',fAll:'Все',fApp:'Приложения',fGame:'Игры',emptyTile:'скоро тут будет новый проект',soon:'скоро',post:'весть',noPosts:'Записей пока нет.',
+  blogLead:'Ведёт Виктор Корнеплод.',empty:'пусто',fAll:'Все',fApp:'Приложения',fGame:'Игры',emptyTile:'скоро тут будет новый проект',soon:'скоро',post:'релиз',noPosts:'Записей пока нет.',
   app:'приложение',game:'игра',gameSite:'игра · на сайте',platAndroid:'Android',platBrowser:'Браузер',platPc:'ПК',
   status:'Статус',release:'Выйдет',ads:'РЕКЛАМА',noAds:'нет и не будет',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
@@ -27,7 +27,7 @@ const T={
   scene:'Изба изнутри: дверь, окно, стол со свечой',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',crumbs:'Вы здесь',rights:'© {Y} Захар Гармаш'},
  en:{site:'Zakhar Garmash',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
   langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',window:'Window',close:'Close',allInv:'All →',all:'All →',inv:'Projects',invLead:n=>n+(n===1?' item':' items')+'. Tap one to open its description.',
-  blogLead:'Written by Viktor Korneplod.',empty:'empty',fAll:'All',fApp:'Apps',fGame:'Games',emptyTile:'a new project will be here soon',soon:'soon',post:'post',noPosts:'No posts yet.',
+  blogLead:'Written by Viktor Korneplod.',empty:'empty',fAll:'All',fApp:'Apps',fGame:'Games',emptyTile:'a new project will be here soon',soon:'soon',post:'release',noPosts:'No posts yet.',
   app:'app',game:'game',gameSite:'game · on the site',platAndroid:'Android',platBrowser:'Browser',platPc:'PC',
   status:'Status',release:'Release',ads:'ADS',noAds:'none, ever',
   gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
@@ -158,9 +158,9 @@ export async function v2Page({url,route,db,opts={}}){
  }).join('');
 
  // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
- const HS=[['door','chest',U('/projects'),FR('door',[225,135,264,166]),t.projects],['door','peep',null,FR('door',[285,84,300,98]),lang==='en'?'Peephole':'Глазок'],['door','lantern',U('/news'),FR('door',[206,118,224,144]),t.blog],
-  ['win','towel',U(''),FR('win',[102,43,122,99]),t.home],['win','herbs',U('/news'),FR('win',[197,16,224,74]),t.blog],['win','rwin',null,FR('win',[129,17,194,91]),t.window],
-  ['desk','shelf',U('/projects'),FR('desk',[58,42,94,110]),t.projects],['desk','dwin',U(''),FR('desk',[110,42,152,83]),t.home],['desk','vik',null,FR('desk',[125,76,157,137]),t.talk]];
+ const HS=[['door','chest',U('/projects'),FR('door',[205,120,250,152]),t.projects],['door','peep',null,FR('door',[284,78,291,85]),lang==='en'?'Peephole':'Глазок'],['door','lantern',U('/news'),FR('door',[235,17,260,44]),t.blog],
+  ['win','towel',U(''),FR('win',[212,58,232,110]),t.home],['win','herbs',U('/news'),FR('win',[305,30,325,86]),t.blog],['win','rwin',null,FR('win',[251,37,290,96]),t.window],
+  ['desk','shelf',U('/projects'),FR('desk',[107,40,171,160]),t.projects],['desk','dwin',U(''),FR('desk',[275,31,330,94]),t.home],['desk','vik',null,FR('desk',[187,100,219,160]),t.talk]];
  const hs=HS.map(([sc,k,h,r,n])=>{const vis=sceneOf(cur)===sc?'':' hidden',lb=`<span class="lb mono">${esc(n)}</span>`,a=`class="hs${k==='rwin'?' rl-win-hit':''}" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}`;return h===null?`<button type="button" ${a}${k==='rwin'?` aria-label="${esc(t.window)}"`:''}>${lb}</button>`:`<a ${a} href="${esc(h)}"${h.startsWith('/')?' data-nav':''}>${lb}</a>`}).join('')
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
