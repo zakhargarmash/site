@@ -479,7 +479,7 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 .slot.on::after{display:none}
 /* v33: колонка до стола (стол начинается на ~61vh от правого края), содержимое крупнее пропорционально; сцена не двигается — колонка лежит поверх */
 @media (min-width:1150px) and (min-height:640px){
- :root{--cw:min(920px,calc(100vw - 61vh - 24px));--z:1}
+ :root{--cw:min(680px,calc(100vw - 61vh - 24px));--z:1}
  .side{width:calc(var(--cw) / var(--z));zoom:var(--z);position:relative;z-index:3;background:var(--bg)}
  .pxt{width:var(--cw)}
  .slot{aspect-ratio:auto;height:clamp(84px,calc((100vh - 360px) / 3 / var(--z)),170px)}
@@ -577,7 +577,7 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .bn .btg{display:flex;gap:6px;flex-wrap:wrap;max-height:26px;overflow:hidden;margin-top:auto}.bn .btg i{font-style:normal;font-size:12px;line-height:18px;padding:3px 8px;border:1px solid var(--line2);border-radius:6px;color:var(--mu);white-space:nowrap}
 .bn .bsh{display:flex;justify-content:center;gap:12px;margin:-16px -16px 0;padding:14px 16px 0;height:46%;background:#17171c;overflow:hidden;flex:none}
 .bn .bsh img{width:26%;max-width:96px;height:auto;aspect-ratio:9/20;object-fit:cover;object-position:top;border-radius:10px;box-shadow:0 8px 24px #0008}.bn .bsh img:nth-child(2){margin-top:22px}
-@media (min-width:1150px) and (min-height:640px){.bento{grid-auto-rows:clamp(110px,calc((100vh - 335px) / 3 / var(--z)),186px)}}
+@media (min-width:1150px) and (min-height:640px){.bento{grid-auto-rows:minmax(clamp(110px,calc((100vh - 335px) / 3 / var(--z)),186px),auto)}}
 @media (max-width:1149px){.bento{grid-auto-rows:minmax(150px,auto)}}
 @media (max-width:560px){.bento{grid-template-columns:1fr}.bn-2x1,.bn-2x2{grid-column:auto}.bn-2x2{grid-row:auto}}
 
@@ -592,3 +592,6 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .bc{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 12px;font:14px/1.4 Onest,sans-serif;color:var(--mu)}
 .bc a{color:var(--mu);text-decoration:none;white-space:nowrap;padding:4px 0}.bc a:hover,.bc a:focus-visible{color:#e8833f;text-decoration:underline;text-underline-offset:3px}
 .bc b{font-weight:600;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.bc span{flex:none}
+/* узкая плитка: значок сверху, имя и статус под ним во всю ширину — статус не обрезается */
+.slot.bn{container-type:inline-size}
+@container (max-width:250px){.bn .bhd{flex-direction:column;align-items:flex-start;gap:10px}.bnm em{font-size:12px!important;letter-spacing:.04em}}
