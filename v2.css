@@ -662,3 +662,30 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
  body .vk-talk{position:relative;z-index:1;max-width:560px}
  body .vk-view .vk-hint,body .vk-view .dlg-x{z-index:1}
 }
+
+/* окно проекта v2 (19 дек, доска 27б): без тегов и подсказки, статус под названием, значки магазинов, «Страница проекта» */
+body .pop2 .hint,body .pop2 .chips{display:none!important}
+body .pop2.is-mob{container-type:size;padding:24px;column-gap:24px;row-gap:0;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto auto 1fr auto auto}
+body .pop2.is-mob .gal{grid-column:1;grid-row:1/-1;align-self:start;display:flex;gap:8px;min-height:0}
+body .pop2.is-mob .gm{max-height:none;height:min(calc(100cqh - 48px),calc(46cqw * 2.224));width:auto;aspect-ratio:232/516;align-self:start}
+body .pop2.is-mob .gt{display:flex!important;flex-direction:column;width:38px;gap:6px}
+body .pop2.is-mob .g2{flex:0 0 auto;width:38px;height:auto;aspect-ratio:232/516;max-height:none}
+body .pop2.is-mob .pb>*{grid-column:2}
+body .pop2.is-mob .ph3{grid-row:1}
+body .pop2.is-mob dl{grid-row:2;margin:8px 0 0;align-self:start}
+body .pop2.is-mob .sd{grid-row:3;margin-top:16px}
+body .pop2.is-mob .joke{display:block!important;grid-row:4;margin:12px 0 0}
+body .pop2.is-mob .fl2{grid-row:5;align-self:start;border:0;margin:18px 0 0;padding:0 0 0 18px;columns:1}
+body .pop2.is-mob .fl2 li{display:block;-webkit-line-clamp:unset;overflow:visible;max-height:none;margin-bottom:8px}
+body .pop2.is-mob .fl2 li:nth-child(n+4){display:none}
+
+body .pop2 .stores{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:12px;margin:0}
+body .pop2.is-mob .stores{grid-row:6;align-self:end}
+body .pop2 .stores .st.bdg{display:block;width:auto;height:auto;padding:0;border-radius:8px;background:none;line-height:0}
+body .pop2 .stores .st.bdg.is-soon{cursor:default}
+body .pop2 .stores a.st.bdg:focus-visible{outline:2px solid var(--wa);outline-offset:3px}
+body .pop2 .stores .st.bdg img{height:52px;width:auto;display:block}
+body .pop2 .more{grid-row:7;margin-top:24px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;border:1px solid color-mix(in srgb,var(--wm) 45%,transparent);color:var(--wi);font-size:15px;text-decoration:none;font-weight:500}
+body .pop2.is-pc .more{margin-top:16px;width:max-content;padding:0 18px}
+body .pop2.is-pc .stores{margin-top:18px}
+body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
