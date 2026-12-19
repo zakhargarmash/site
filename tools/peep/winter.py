@@ -40,7 +40,7 @@ def caps(img):
         for x in range(12,100):
             if av(x,y)<15 and av(x,y-1)>=15 and av(x,y-2)>=15 and h(x,y)%3==0:out.append((x,y))
     return out
-C=caps(bg)
+C=[]  # снег на дальних деревьях не виден — не рисуем
 def finish(img,c):
     p=img.load()
     for y in range(img.height):
