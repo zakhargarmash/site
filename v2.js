@@ -40,10 +40,10 @@ const FXD={
  desk:{lights:[{x:246.5,y:109,r:70,a:.14,c:1}],flames:[{x:245,y:112,f:'cd',c:1,patch:[244,104,249,112]}],panes:[[287,42,302,62],[305,42,320,62],[287,65,302,87],[305,65,320,87]],
   hov:[],clk:[],big:['vk']},
  win:{lights:[{x:185.5,y:101,r:48,a:.12,c:1}],flames:[{x:184,y:103,f:'cd',c:1,patch:[183,96,188,103]}],panes:[[252,44,270,65],[273,44,289,65],[252,68,270,92],[273,68,289,92]],
-  steam:[137,79],hov:[],clk:[],big:[[236,32,302,98]]}};
+  steam:[137,79],wheel:[34.5,140.5,11.5],post:[32,35],hov:[],clk:[],big:[[236,32,302,98]]}};
 const FXS=window.FXS={out:{},an:[],hx:-1,hy:-1,ca:0,cb:null,lay:null,lk:'',nf:0,f:1,sn:{},sm:[],st:[],spin:0,spv:0};
 const FL={cd:[[' o ',' Y ','oYo','YWY','YWY'],[' o ','oY ','YWo','YWY','YWY'],['  o',' Yo','YWY','YWY',' W '],['   ',' o ','oYo','YWY','YWY']],lamp:[[' o ','oYo','YWY'],[' Y ','YWo','YWY'],[' o ','YYo','WWY']]},FC={W:'#fff3c4',Y:'#ffc94a',o:'#e8722a'};
-function fxLayers(){const k=SC+img.src;if(FXS.lk===k)return;FXS.lk=k;const D=FXD[SC]||{},w=336,h=189,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,w,h);const a=g.getImageData(0,0,w,h),warm=new ImageData(w,h),blue=new ImageData(w,h),glass=new ImageData(w,h);
+function fxLayers(){sprLoad();const k=SC+img.src;if(FXS.lk===k)return;FXS.lk=k;const D=FXD[SC]||{},w=336,h=189,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,w,h);const a=g.getImageData(0,0,w,h),warm=new ImageData(w,h),blue=new ImageData(w,h),glass=new ImageData(w,h);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4,r=a.data[p],gg=a.data[p+1],b=a.data[p+2];let wv=0;for(const L of D.lights||[]){const d=Math.hypot(x-L.x,y-L.y);if(d<L.r)wv=Math.max(wv,(1-d/L.r)**1.6)}
   if(wv&&r>b){warm.data[p]=r;warm.data[p+1]=gg*.8;warm.data[p+2]=b*.5;warm.data[p+3]=255*wv}
   if(b>r+28&&b>70){blue.data[p]=r*.6;blue.data[p+1]=gg*.85;blue.data[p+2]=b;blue.data[p+3]=255}if(b>r+30&&b>45)glass.data[p+3]=255}
@@ -55,6 +55,11 @@ function region(r,dx,dy,u){const[x0,y0,x1,y1]=r;cx.drawImage(img,x0*K,y0*K,(x1-x
 function sway(r,amp,u){const[x0,y0,x1,y1]=r,hgt=y1-y0;for(let y=y0;y<y1;y++){const dx=Math.round(amp*(y-y0)/hgt);if(dx)cx.drawImage(img,x0*K,y*K,(x1-x0)*K,K,ox+(x0+dx)*u,oy+y*u,(x1-x0)*u,u)}}
 function corners(r,a,u){if(a<=0)return;const[x0,y0,x1,y1]=r,L=5*u,T=Math.max(1,Math.round(u*.6)),X0=ox+(x0-2)*u,Y0=oy+(y0-2)*u,X1=ox+(x1+2)*u,Y1=oy+(y1+2)*u;cx.fillStyle='rgba(245,225,200,'+(.42*a)+')';
  for(const[X,Y,sx,sy]of[[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]]){cx.fillRect(sx>0?X:X-L,sy>0?Y:Y-T,L,T);cx.fillRect(sx>0?X:X-T,sy>0?Y:Y-L,T,L)}}
+const SPR={"door": [{"box": [128, 61, 155, 116], "pv": [141, 64], "s": "/assets/spr-towel-d-904293d9f0.png", "u": "/assets/spr-towel-d-u-54facbf936.png"}], "desk": [{"box": [172, 40, 190, 69], "pv": [180, 42], "s": "/assets/spr-herbs-d1-77dbb94990.png", "u": "/assets/spr-herbs-d1-u-a14d515b6b.png"}, {"box": [172, 69, 190, 91], "pv": [180, 71], "s": "/assets/spr-herbs-d2-d9a3e35783.png", "u": "/assets/spr-herbs-d2-u-c5ebdea36d.png"}, {"box": [254, 38, 274, 74], "pv": [263, 40], "s": "/assets/spr-herbs-d3-dda08aac4a.png", "u": "/assets/spr-herbs-d3-u-04097d97b4.png"}], "win": [{"box": [58, 74, 83, 106], "pv": [70, 76], "s": "/assets/spr-herbs-w1-43b35275c9.png", "u": "/assets/spr-herbs-w1-u-1f649fa81f.png"}]},SW=[0,-6,4.4,-2.8,1.6,-.8,.3,0];for(const k in SPR)for(const o of SPR[k]){o.si=new Image();o.ui=new Image();o.t0=-1e9}
+function sprLoad(){for(const o of SPR[SC]||[])if(!o.si.src){o.si.src=o.s;o.ui.src=o.u}}
+function sprDraw(u){const now=performance.now();for(const o of SPR[SC]||[]){const k=(now-o.t0)/1700;if(k>=1||!o.si.complete||!o.ui.complete)continue;const[x0,y0,x1,y1]=o.box,w=x1-x0,h=y1-y0,f=k*(SW.length-1),i=Math.floor(f),e=f-i,ee=e*e*(3-2*e),ang=(SW[i]+(SW[i+1]-SW[i])*ee)*Math.PI/180,px=ox+o.pv[0]*u,py=oy+o.pv[1]*u;
+ cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(o.ui,ox+x0*u,oy+y0*u,w*u,h*u);cx.translate(px,py);cx.rotate(ang);cx.drawImage(o.si,ox+x0*u-px,oy+y0*u-py,w*u,h*u);cx.restore()}}
+function wheelDraw(u){const D=FXD[SC];if(!D||!D.wheel||FXS.spv<.002)return;FXS.spin+=FXS.spv;FXS.spv*=.982;const[wx,wy,wr]=D.wheel,X=ox+wx*u,Y=oy+wy*u;cx.save();cx.imageSmoothingEnabled=false;cx.beginPath();cx.arc(X,Y,wr*u,0,7);cx.clip();cx.translate(X,Y);cx.rotate(FXS.spin);cx.drawImage(img,(wx-wr)*K,(wy-wr)*K,2*wr*K,2*wr*K,-wr*u,-wr*u,2*wr*u,2*wr*u);cx.restore();const[a,b]=D.post;cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(img,a*K,(wy-wr)*K,(b-a)*K,2*wr*K,ox+a*u,oy+(wy-wr)*u,(b-a)*u,2*wr*u);cx.restore()}
 function izFx(t){const D=FXD[SC];if(!D||!FXS.lay)return;const u=K*s,lay=FXS.lay,now=performance.now();
  if(t>FXS.nf){FXS.nf=t+80+Math.random()*160;FXS.f=.7+Math.random()*.3;FXS.fr=Math.random()*4|0}
  const out=!!FXS.out[SC];cx.save();cx.imageSmoothingEnabled=false;
@@ -72,10 +77,11 @@ function izFx(t){const D=FXD[SC];if(!D||!FXS.lay)return;const u=K*s,lay=FXS.lay,
  // пар над самоваром
  if(D.steam){if(Math.random()<.04)FXS.st.push({t:now,p:Math.random()*6});FXS.st=FXS.st.filter(p=>now-p.t<3200);for(const p of FXS.st){const k=(now-p.t)/3200;cx.fillStyle='rgba(205,200,195,'+(.35*(1-k))+')';cx.fillRect(ox+Math.round(D.steam[0]+Math.sin(k*5+p.p)*1.5)*u,oy+Math.round(D.steam[1]-k*16)*u,u,u)}}
  // прялка: колесо крутится и замедляется
- if(D.wheel&&(FXS.spv>.001)){FXS.spin+=FXS.spv;FXS.spv*=.985;const[wx,wy,wr]=D.wheel,X=ox+wx*u,Y=oy+wy*u;cx.save();cx.beginPath();cx.arc(X,Y,wr*u,0,7);cx.clip();cx.translate(X,Y);cx.rotate(FXS.spin);cx.drawImage(img,(wx-wr)*K,(wy-wr)*K,2*wr*K,2*wr*K,-wr*u,-wr*u,2*wr*u,2*wr*u);cx.restore()}
+ 
  // отклик предметов: наведение и клик
  for(const o of D.hov||[]){const on=FXS.hx>=o.r[0]&&FXS.hx<=o.r[2]&&FXS.hy>=o.r[1]&&FXS.hy<=o.r[3];if(o.t==='sway'&&on)sway(o.r,Math.round(Math.sin(now/260)*1.4),u);if(o.t==='lift'&&on)region(o.r,0,-1,u)}
  FXS.an=FXS.an.filter(a=>now-a.t0<700);for(const a of FXS.an){const k=(now-a.t0)/700,o=a.o,e=Math.sin(k*Math.PI*5)*(1-k);if(o.t==='sway')sway(o.r,Math.round(e*2),u);else if(o.t==='shake')region(o.r,Math.round(e*1.4)*.5,0,u);else if(o.t==='jump')region(o.r,0,-Math.round(Math.abs(Math.sin(k*Math.PI*2))*(1-k)*3),u);else if(o.t==='roll')region(o.r,Math.round(Math.sin(k*Math.PI)*4),0,u)}
+ sprDraw(u);wheelDraw(u);
  // пиксельные уголки у больших предметов
  let big=null;for(const b of D.big||[]){const r=b==='vk'?vkRect():b;if(r&&FXS.hx>=r[0]&&FXS.hx<=r[2]&&FXS.hy>=r[1]&&FXS.hy<=r[3])big=r}if(big)FXS.cb=big;FXS.ca+=((big?1:0)-FXS.ca)*.18;if(FXS.cb)corners(FXS.cb,FXS.ca,u)}
 function vkRect(){const c=SCN.desk&&SCN.desk.vk;if(!c)return null;const w=c[2]*107/189;return[c[0]-w/2,c[1]-c[2],c[0]+w/2,c[1]]}
@@ -85,11 +91,11 @@ function izSpill(){const D=FXD.door,S=D.spill;if(SC!=='door'||!FXS.lay)return;co
  if(GST.fo>0&&GST.shadow&&GST.shadow.complete&&GST.shadow.naturalWidth){g.globalCompositeOperation='destination-out';g.globalAlpha=GST.fo;const rw=S.x1-S.x0;g.drawImage(GST.shadow,S.x0+GST.fx/13.882*rw,S.y-1,rw,S.h+3);g.globalAlpha=1}
  cx.save();cx.imageSmoothingEnabled=false;cx.globalCompositeOperation='lighter';cx.globalAlpha=.85+.15*Math.sin(now/1900);cx.drawImage(c,ox,oy,336*u,189*u);cx.restore()}
 {const st=$('.stage');const pos=e=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1,u=K*s;return[((e.clientX-r.left)*d-ox)/u,((e.clientY-r.top)*d-oy)/u]},inR=(r,x,y)=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3];
- if(st){st.addEventListener('mousemove',e=>{[FXS.hx,FXS.hy]=pos(e);const D=FXD[SC]||{},x=FXS.hx,y=FXS.hy;let p=(D.clk||[]).some(o=>inR(o.r,x,y))||(D.flames||[]).some(F=>F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y));cv.style.cursor=p?'pointer':''});
+ if(st){st.addEventListener('mousemove',e=>{[FXS.hx,FXS.hy]=pos(e);const D=FXD[SC]||{},x=FXS.hx,y=FXS.hy;let p=(SPR[SC]||[]).some(o=>inR(o.box,x,y))||(D.wheel&&Math.hypot(x-D.wheel[0],y-D.wheel[1])<D.wheel[2])||(D.flames||[]).some(F=>F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y));cv.style.cursor=p?'pointer':''});
   st.addEventListener('mouseleave',()=>{FXS.hx=FXS.hy=-1});
   st.addEventListener('click',e=>{if(e.target.closest('a,button,.hs,dialog'))return;const[x,y]=pos(e),D=FXD[SC]||{};
    for(const F of D.flames||[])if(F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y)){const o=FXS.out[SC]=!FXS.out[SC];if(o)for(let i=0;i<6;i++)FXS.sm.push({t:performance.now()+i*180,x:F.x+1,y:F.y-5,p:i});if(SC==='desk')VKS.nf=0;return}
-   for(const o of D.clk||[])if(inR(o.r,x,y)){if(o.t==='spin')FXS.spv=.22;else aStart(o);return}})}}
+   for(const o of SPR[SC]||[])if(inR(o.box,x,y)){o.t0=performance.now();return}if(D.wheel&&Math.hypot(x-D.wheel[0],y-D.wheel[1])<D.wheel[2]){FXS.spv=.2;return}})}}
 
 const ready=()=>{fit();tags();requestAnimationFrame(frame);(window.requestIdleCallback||setTimeout)(loadVk,{timeout:1500});(window.requestIdleCallback||setTimeout)(loadGuests,{timeout:2500});if(SC==='win')setTimeout(loadOak,600)};img.complete&&img.naturalWidth?ready():img.onload=ready;
 addEventListener('resize',()=>{fit();tags()});
