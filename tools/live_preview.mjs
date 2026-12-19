@@ -22,7 +22,7 @@ http.createServer(async(req,res)=>{
   let response=await pageResponse(url,fakeDb(lang),{publicContent:l=>pub[l],latestPost,posts:allPosts});
   if(!response){
    const p=url.pathname;
-   if(/^\/(v2\.css|v2\.js|oak\.css|oak\.js|viktor\.css|viktor\.js|guests\.css|guests\.js|v2-admin\.css|v2-admin\.js)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
+   if(/^\/(v2\.css|v2\.js|oak\.css|oak\.js|viktor\.css|viktor\.js|guests\.css|guests\.js|zaperto\.css|zaperto\.js|v2-admin\.css|v2-admin\.js)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
    else if(p.startsWith('/api/')){
     // GET /api/comments и /api/posts — настоящие ответы домена, если audit_check их скачал; иначе пусто
     let body=JSON.stringify({posts:[],comments:[],items:[]});

@@ -6,7 +6,7 @@ import {ICONS} from './v2-icons.mjs';
 import {LOGO} from './v2-logo.mjs';
 
 export const BASE='';
-export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/guests.css','/guests.js','/v2-admin.css','/v2-admin.js'];
+export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/guests.css','/guests.js','/zaperto.css','/zaperto.js','/v2-admin.css','/v2-admin.js'];
 // картинка-шапка для большой плитки (вариант Д)
 const HERO={pier:'assets/pier-hero-ea5ad84b75.webp'};
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
@@ -23,7 +23,7 @@ const T={
   blogLead:'Ведёт Виктор Корнеплод.',empty:'пусто',fAll:'Все',fApp:'Приложения',fGame:'Игры',emptyTile:'скоро тут будет новый проект',soon:'скоро',post:'релиз',noPosts:'Записей пока нет.',
   app:'приложение',game:'игра',gameSite:'игра · на сайте',platAndroid:'Android',platBrowser:'Браузер',platPc:'ПК',
   status:'Статус',release:'Выйдет',ads:'РЕКЛАМА',noAds:'нет и не будет',
-  pageLink:'Страница проекта →',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
+  pageLink:'Страница проекта →',zdGuest:'Гость за дверью',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
   hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,follow:'Следить в блоге →',latest:'Свежее из блога',platRow:'Платформа',langRow:'Язык',prevShot:'Предыдущий кадр',nextShot:'Следующий кадр',
   about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
   scene:'Изба изнутри: дверь, окно, стол со свечой',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',crumbs:'Вы здесь',rights:'© {Y} Захар Гармаш'},
@@ -32,7 +32,7 @@ const T={
   blogLead:'Written by Viktor Korneplod.',empty:'empty',fAll:'All',fApp:'Apps',fGame:'Games',emptyTile:'a new project will be here soon',soon:'soon',post:'release',noPosts:'No posts yet.',
   app:'app',game:'game',gameSite:'game · on the site',platAndroid:'Android',platBrowser:'Browser',platPc:'PC',
   status:'Status',release:'Release',ads:'ADS',noAds:'none, ever',
-  pageLink:'Project page →',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
+  pageLink:'Project page →',zdGuest:'A guest behind the door',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
   hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,follow:'Follow on the blog →',latest:'Latest from the blog',platRow:'Platform',langRow:'Language',prevShot:'Previous shot',nextShot:'Next shot',
   about:'About',aboutApp:'About the app',aboutGame:'About the game',langs:'Languages',features:'What it does',specs:'Specs',reviews:'Reviews from the guests',reviewsTab:'Reviews',
   scene:'Inside the hut: door, window, desk with a candle',write:'Write',talk:'Talk',menu:'Site sections',crumbs:'You are here',rights:'© {Y} Zakhar Garmash'}
@@ -119,7 +119,7 @@ export async function v2Page({url,route,db,opts={}}){
  const last=posts.slice(0,3).map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
  const stores=m=>{
-  const p=m.p;if(p.page==='zaperto')return `<a class="st st-main" href="/projects/zaperto">${esc(t.playWeb)}</a>`;
+  const p=m.p;if(p.page==='zaperto')return `<a class="st st-main" href="${U('/projects/zaperto')}" data-nav>${esc(t.playWeb)}</a>`;
   if(p.kind==='game')return `<span class="st st-off" aria-disabled="true">${esc(t.pcSoon)}</span>`;
   // значки магазинов по образцу официальных: «Доступно в» со ссылкой, «Скоро в» без ссылки
   const BD={'gp-ru-soon':'badge-gp-ru-soon-24890ce1d9.svg','gp-ru-on':'badge-gp-ru-on-138e12e174.svg','rs-ru-soon':'badge-rs-ru-soon-758fe34861.svg','rs-ru-on':'badge-rs-ru-on-fba6c561e6.svg','gp-en-soon':'badge-gp-en-soon-1f802cf1b6.svg','gp-en-on':'badge-gp-en-on-ebaf5c0f3c.svg','rs-en-soon':'badge-rs-en-soon-2936f61401.svg','rs-en-on':'badge-rs-en-on-a4af9662b8.svg'},img=(k,on,name)=>`<img src="/assets/${BD[k+'-'+lang+'-'+(on?'on':'soon')]}" alt="${esc(name)}" width="180" height="54">`;
@@ -151,14 +151,14 @@ export async function v2Page({url,route,db,opts={}}){
   const arrows=n>1?`<button class="ca ca-p" type="button" aria-label="${esc(t.prevShot)}">‹</button><button class="ca ca-n" type="button" aria-label="${esc(t.nextShot)}">›</button>`:'';
   const about=lines(p.about).slice(0,2).map(x=>`<p>${esc(x)}</p>`).join('');
   const store=(href,name,soon)=>href?`<a class="bt bt-s" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>`:`<span class="bt bt-s off" aria-disabled="true">${esc(soon)}</span>`;
-  const acts=p.page==='zaperto'?`<a class="bt bt-p" href="/projects/zaperto">${esc(t.play)}</a>`
+  const acts=p.page==='zaperto'?`<a class="bt bt-p" href="#zdemo">${esc(t.play)}</a>`
    :p.kind==='game'?`<a class="bt bt-p" href="${U('/news')}" data-nav>${esc(t.follow)}</a><span class="bt bt-s off" aria-disabled="true">${esc(t.pcSoon)}</span>`
    :(p.gplay?store(p.gplay,t.gp,t.gpSoon).replace('bt-s','bt-p'):`<a class="bt bt-p" href="${U('/news')}" data-nav>${esc(t.follow)}</a>`+store('',t.gp,t.gpSoon))+store(p.rustore,t.rs,t.rsSoon);
   const langs=lines(p.languages).map(langCode).join(' · ');
   const mine=posts.filter(x=>csv(x.tags).some(c=>[m.slug,String(p.name).toLowerCase()].includes(c.toLowerCase())));
   const bl=(mine.length?mine:posts).slice(0,2).map(x=>`<a class="nr" href="${U('/news/'+x.id)}" data-nav><time class="mono">${esc(dateOf(x.created_at))}</time><b>${esc(x.title)}</b></a>`).join('');
   const open=route.view==='p'&&route.slug===m.slug;
-  return `<section class="prj ${m.pc?'is-pc':'is-mob'}" data-i="${i}" data-slug="${esc(m.slug)}"${open?'':' hidden'}><div class="pnl"><a class="pclose2" href="${U('/projects')}" data-nav aria-label="${esc(t.close)}">×</a><div class="pl"><div class="cr" data-n="${n}"><div class="crs">${imgs}${arrows}</div>${segs}</div>${about?`<div class="ab"><h2 class="mono">${esc(m.pc?t.aboutGame:t.aboutApp)}</h2>${about}</div>`:''}</div><div class="ppt"><nav class="bc" aria-label="${esc(t.crumbs)}"><a href="${U('/projects')}" data-nav>${esc(t.projects)}</a><span aria-hidden="true">›</span><b aria-current="page">${esc(p.name)}</b></nav>${head3(m).replace(/<b>([^<]*)<\/b>/,'<h1>$1</h1>').replace(/<small>[^<]*<\/small>/,`<small>${esc(m.kind)} · ${esc(m.plat)}</small>`)}<p class="lead">${esc(p.description)}</p><div class="acts">${acts}</div><dl class="facts"><dt>${esc(t.status)}</dt><dd>${esc(p.status)}</dd><dt>${esc(t.platRow)}</dt><dd>${esc(m.plat)}</dd>${langs?`<dt>${esc(t.langRow)}</dt><dd>${esc(langs)}</dd>`:''}</dl>${bl?`<div class="bl"><h2 class="mono">${esc(t.latest)}</h2>${bl}</div>`:''}</div></div></section>`;
+  return `<section class="prj ${m.pc?'is-pc':'is-mob'}" data-i="${i}" data-slug="${esc(m.slug)}"${open?'':' hidden'}><div class="pnl"><a class="pclose2" href="${U('/projects')}" data-nav aria-label="${esc(t.close)}">×</a><div class="pl">${p.page==='zaperto'?`<div class="zdemo" id="zdemo"><canvas class="zd-cv" width="112" height="112" aria-label="${esc(t.zdGuest)}"></canvas><div class="zd-talk" aria-live="polite"><p class="zd-lead"></p><p class="peep-line zd-line" hidden></p><div class="zd-choices"></div></div></div>`:`<div class="cr" data-n="${n}"><div class="crs">${imgs}${arrows}</div>${segs}</div>`}${about?`<div class="ab"><h2 class="mono">${esc(m.pc?t.aboutGame:t.aboutApp)}</h2>${about}</div>`:''}</div><div class="ppt"><nav class="bc" aria-label="${esc(t.crumbs)}"><a href="${U('/projects')}" data-nav>${esc(t.projects)}</a><span aria-hidden="true">›</span><b aria-current="page">${esc(p.name)}</b></nav>${head3(m).replace(/<b>([^<]*)<\/b>/,'<h1>$1</h1>').replace(/<small>[^<]*<\/small>/,`<small>${esc(m.kind)} · ${esc(m.plat)}</small>`)}<p class="lead">${esc(p.description)}</p><div class="acts">${acts}</div><dl class="facts"><dt>${esc(t.status)}</dt><dd>${esc(p.status)}</dd><dt>${esc(t.platRow)}</dt><dd>${esc(m.plat)}</dd>${langs?`<dt>${esc(t.langRow)}</dt><dd>${esc(langs)}</dd>`:''}</dl>${bl?`<div class="bl"><h2 class="mono">${esc(t.latest)}</h2>${bl}</div>`:''}</div></div></section>`;
  }).join('');
 
  // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
