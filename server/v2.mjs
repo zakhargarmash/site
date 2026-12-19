@@ -106,7 +106,7 @@ export async function v2Page({url,route,db,opts={}}){
  const logoBig='<span class="zg4">'+'<i></i>'.repeat(31)+'</span>';
  const chev='<svg class="chev" viewBox="0 0 7 4" width="14" height="8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">'+[[0,0],[1,1],[2,2],[3,3],[4,2],[5,1],[6,0]].map(([a,b])=>'<rect x="'+a+'" y="'+b+'" width="1" height="1"/>').join('')+'</svg>';
  const header=`<header class="lh"><a class="zgl2" href="${U('')}" data-nav aria-label="${esc(t.toHome)}">${logo}</a><div class="dd"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false"><span class="ddv">${esc(curLabel)}</span>${chev}</button><div class="ddm" role="menu" hidden>`+
-  [['home',U(''),t.home,t.homeSub],['inv',U('/projects'),t.projects,t.projectsSub],['news',U('/news'),t.blog,t.blogSub]].map(([k,h,a,b])=>`<a role="menuitem" href="${h}" data-nav data-k="${k}"${k===cur?' class="cur"':''}><b>${esc(a)}</b><small>${esc(b)}</small></a>`).join('')+
+  [['home',U(''),t.home,t.homeSub],['inv',U('/projects'),t.projects,t.projectsSub],['news',U('/news'),t.blog,t.blogSub]].map(([k,h,a,b])=>`<a role="menuitem" href="${h}" data-nav data-k="${k}"${k===cur?' class="cur"':''}><b>${esc(a)}</b></a>`).join('')+
   `</div></div><span class="soc2">`+SOCIAL.map(([k,h,n])=>`<a class="ib" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n[lang])}" title="${esc(n[lang])}">${ICONS[k]}</a>`).join('')+`<a class="lgl" href="${esc(url.pathname+(lang==='ru'?'?lang=en':''))}" data-to="${lang==='ru'?'en':'ru'}" hreflang="${lang==='ru'?'en':'ru'}" lang="${lang==='ru'?'en':'ru'}" aria-label="${esc(t.langSwitch)}">${lang.toUpperCase()}</a></span></header>`;
 
  // плитки главной и пустые клетки до шести

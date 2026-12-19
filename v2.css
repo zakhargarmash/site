@@ -582,7 +582,7 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 @media (max-width:560px){.bento{grid-template-columns:1fr}.bn-2x1,.bn-2x2{grid-column:auto}.bn-2x2{grid-row:auto}}
 
 /* Вариант В «пиксельный каркас»: срезанные углы 4 px и рамка 2 px у плиток, кнопок и панелей; Tiny5 в коротких метках. Без пиксельного эффекта: иконки, скриншоты, аватар, соцсети, фильтры, метка «Весть» */
-:root{--n:4px;--notch:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n))) }
+:root{--n:2px;--notch:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n))) }
 .sq,.slot.bn,.slot.empty,.bt,.btn{border-radius:0!important;clip-path:var(--notch)}
 .sq,.slot.bn,.btn{border-width:2px!important}
 .slot.empty{border:2px solid #25252b!important}
@@ -595,3 +595,20 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 /* узкая плитка: значок сверху, имя и статус под ним во всю ширину — статус не обрезается */
 .slot.bn{container-type:inline-size}
 @container (max-width:250px){.bn .bhd{flex-direction:column;align-items:flex-start;gap:10px}.bnm em{font-size:12px!important;letter-spacing:.04em}}
+
+/* пиксельная рамка без разрывов: фон = цвет рамки, внутренняя подложка со срезанными углами */
+.slot.bn,.slot.empty{border:0!important;background:var(--line2)!important;position:relative;isolation:isolate}
+.slot.empty{background:#25252b!important}
+.slot.bn::before,.slot.empty::before{content:"";position:absolute;inset:2px;z-index:-1;background:#111114;clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));pointer-events:none}
+.slot.empty::before{background:#0b0b0c}
+.slot.bn.acc,.slot.bn:hover,.slot.bn.on,.slot.bn:focus-visible{background:#e8833f!important}
+/* меню отдельно от соцсетей */
+.lh .dd{margin-right:20px}
+.lh .soc2{position:relative;padding-left:20px}
+.lh .soc2::before{content:"";position:absolute;left:0;top:50%;width:1px;height:20px;translate:0 -50%;background:var(--line2)}
+.ddm{width:auto;min-width:170px}
+.ddm a{padding:9px 14px 9px 34px}
+.ddm a.cur::before{top:12px}
+/* последняя запись без лишней линии над подвалом */
+.nr:last-child{border-bottom:0}
+.slot.bn,.slot.empty{clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))!important}
