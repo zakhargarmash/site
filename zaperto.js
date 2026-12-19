@@ -49,17 +49,15 @@ const KILKA_EN={"Давно здесь не было новых лиц. Ты к�
   if(emo.length)act(emo);
   if(words)await say(words,hold);if(rest.length)await act(rest);
   return run(kids)}
- function end(){window.__spmQuiet=false;skip=null;try{localStorage.setItem('spm-demo-done','1')}catch{}
+ function end(){skip=null;try{localStorage.setItem('spm-demo-done','1')}catch{}
   lead.hidden=false;lead.textContent=gone?UI('Гость ушёл.','The guest has left.'):pose==='S'?UI('Гость отвернулся.','The guest turned away.'):UI('Гость снова смотрит в пол.','The guest is staring at the floor again.');if(gone)show('');
   if(!gone&&pose==='F')play([E.down],true);
   buttons([[gone?UI('Позвать обратно','Call them back'):UI('Поговорить ещё раз','Talk again'),restart,1]])}
  async function restart(){choices.replaceChildren();show('');gone=false;pose='F';lead.hidden=true;acting=true;await play(SEQ.intro,false);await play([E.down],true);acting=false;await wait(1500);begin()}
- async function begin(){window.__spmQuiet=true;lead.hidden=true;acting=true;await play([E.down,E.half,E.neutral],false);still();acting=false;await wait(400);run([KILKA_TREE.start])}
+ async function begin(){lead.hidden=true;acting=true;await play([E.down,E.half,E.neutral],false);still();acting=false;await wait(400);run([KILKA_TREE.start])}
  lead.hidden=false;lead.textContent=UI('Кто-то стоит за дверью…','Someone is standing behind the door…');play([E.down],true);
  const go=()=>{if(started)return;started=true;io.disconnect();setTimeout(begin,1800)};
  // первый взгляд: пару секунд смотрит в пол, потом поднимает глаза на тебя
  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&e.intersectionRatio>.5))go()},{threshold:[.5,.8]});io.observe(cv);
  // «Сыграть» на странице: сразу начинает, если ещё не начали
- document.addEventListener('click',e=>{if(e.target.closest('a[href="#zdemo"]')){e.preventDefault();box.scrollIntoView({block:'nearest',behavior:'smooth'});if(started){choices.querySelector('button')?.focus()}else{started=true;io.disconnect();begin()}}});
- // ушёл со страницы игры посреди разговора — гости в избе снова могут стучать
- addEventListener('sitenav',()=>{if(box.closest('[hidden]'))window.__spmQuiet=false})})();
+ document.addEventListener('click',e=>{if(e.target.closest('a[href="#zdemo"]')){e.preventDefault();box.scrollIntoView({block:'nearest',behavior:'smooth'});if(started){choices.querySelector('button')?.focus()}else{started=true;io.disconnect();begin()}}});})();
