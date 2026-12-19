@@ -617,3 +617,26 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .bn .bhero{display:block;margin:-16px -16px 0;flex:none;background:#fff;overflow:hidden}
 .bn .bhero img{display:block;width:100%;height:auto;aspect-ratio:540/240;object-fit:cover}
 .bn .bhero,.bn .bsh{margin:-14px -14px 0}
+/* v36: колонка всегда ровно в высоту окна; плитки делят оставшееся место, лишний текст прячется по высоте плитки, а не обрезается */
+@media (min-width:1150px) and (min-height:600px){
+ .side{height:calc(100dvh / var(--z));overflow:hidden}
+ .view{flex:1 1 0;min-height:0;overflow:hidden}
+ .view>.blk:has(.sqs){flex:1 1 0;min-height:0}
+ .sqs{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
+ .sq{height:auto!important;min-height:0!important;container-type:size;overflow:hidden}
+ .bento{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)!important}
+ .slot.bn,.slot.empty{height:auto!important;min-height:0!important;container-type:size}
+ .bn .bhero,.bn .bsh{flex:1 1 auto;min-height:0;max-height:52%}
+ .bn .bhero img{height:100%;aspect-ratio:auto}
+}
+@container (max-height:150px){.bn .bds{-webkit-line-clamp:1}.bn .btg{display:none}}
+@container (max-height:118px){.bn .bds{display:none}}
+@container (max-height:300px){.bn-2x2 .btg{display:none}}
+@container (max-height:96px){.sq span{display:none}}
+@container (max-height:120px){.sq span{-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}}
+/* глазок: на всю видимую часть сцены, линза крупнее, внизу место под диалог */
+@media (min-width:1150px) and (min-height:600px){
+ body .peep-view{width:calc(100vw - var(--cw));--vh:max(240px,min(calc(100vw - var(--cw) - 96px),calc(100dvh - 330px),760px))}
+ body .peep-view[open]{padding-top:clamp(20px,4dvh,48px)}
+ body .peep-talk{max-width:min(640px,92%)}
+}
