@@ -54,12 +54,15 @@ function fxLayers(){sprLoad();const k=SC+img.src;if(FXS.lk===k)return;FXS.lk=k;c
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4,r=a.data[p],gg=a.data[p+1],b=a.data[p+2];let wv=0;for(const L of D.lights||[]){const d=Math.hypot(x-L.x,y-L.y);if(d<L.r)wv=Math.max(wv,(1-d/L.r)**2)}
   if(wv&&r>b){warm.data[p]=r;warm.data[p+1]=gg*.75;warm.data[p+2]=b*.45;warm.data[p+3]=255*wv}
   if(b>r+28&&b>70){blue.data[p]=r*.6;blue.data[p+1]=gg*.85;blue.data[p+2]=b;blue.data[p+3]=255}if(b>r+30&&b>45)glass.data[p+3]=255}
- if(D.floor&&D.panes){const F=D.floor,[x0,y0,x1,y1]=F.r,fd=new ImageData(w,h),inP=(X,Y)=>D.panes.some(p=>X>=p[0]&&X<p[2]&&Y>=p[1]&&Y<p[3]);
-  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=(y*w+x)*4,r=a.data[p],gg=a.data[p+1],b=a.data[p+2];let R=r,G=gg,B=b;if(b>r+20){const l=(r*.3+gg*.5+b*.2);R=l*.62;G=l*.36;B=l*.22}
-   let lit=0;for(let sy=0;sy<5;sy++)for(let sx=0;sx<5;sx++){const fy=y+(sy-1.5)/2.2,fx=x+(sx-1.5)/2.2,dy=fy-F.f0;if(dy<0)continue;const wy=F.y0-dy/F.k,wx=F.c+(fx-F.c-dy*F.sk)/(1+F.per*dy);if(inP(wx,wy))lit++}
-   lit/=25;const fade=Math.max(0,1-(y-F.f0)/55),L=Math.min(1,lit*(.5+.7*fade));
+ if(D.floor&&D.panes){const F=D.floor,[x0,y0,x1,y1]=F.r,fd=new ImageData(w,h),inP=(X,Y)=>D.panes.some(p=>X>=p[0]&&X<p[2]&&Y>=p[1]&&Y<p[3]),RW=x1-x0,RH=y1-y0,LF=new Float32Array(RW*RH);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){let lit=0;for(let sy=0;sy<4;sy++)for(let sx=0;sx<4;sx++){const fy=y+(sy+.5)/4,fx=x+(sx+.5)/4,dy=fy-F.f0;if(dy<0)continue;const wy=F.y0-dy/F.k,wx=F.c+(fx-F.c-dy*F.sk)/(1+F.per*dy);if(inP(wx,wy))lit++}LF[(y-y0)*RW+x-x0]=lit/16}
+  // полутень: чем дальше от окна, тем шире размытие края (как у настоящего света)
+  const bl=(src,r)=>{const t=new Float32Array(src.length),o2=new Float32Array(src.length);for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){let a=0,n=0;for(let q=-r;q<=r;q++){const xx=x+q;if(xx>=0&&xx<RW){a+=src[y*RW+xx];n++}}t[y*RW+x]=a/n}for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){let a=0,n=0;for(let q=-r;q<=r;q++){const yy=y+q;if(yy>=0&&yy<RH){a+=t[yy*RW+x];n++}}o2[y*RW+x]=a/n}return o2};
+  const B1=bl(LF,1),B2=bl(bl(LF,3),3),B3=bl(bl(LF,6),5);
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const p=(y*w+x)*4,q=(y-y0)*RW+x-x0,r=a.data[p],gg=a.data[p+1],b=a.data[p+2];let R=r,G=gg,B=b;if(b>r+20){const l=(r*.3+gg*.5+b*.2);R=l*.62;G=l*.36;B=l*.22}
+   const dy=Math.max(0,y-F.f0),m=Math.min(1,dy/26),lit=dy<1?B1[q]:(m<.5?B1[q]*(1-m*2)+B2[q]*m*2:B2[q]*(2-m*2)+B3[q]*(m*2-1)),fade=Math.max(0,1-dy/60),glow=B3[q]*.18,L=Math.min(1,lit*(.42+.6*fade)+glow);
    R=R*(1+.15*L)+4*L;G=G*(1+.85*L)+30*L;B=B*(1+2.2*L)+78*L;fd.data[p]=Math.min(255,R);fd.data[p+1]=Math.min(255,G);fd.data[p+2]=Math.min(255,B);fd.data[p+3]=255;
-   glass.data[p+3]=L>.12?255:0;blue.data[p+3]=0;if(L>.12){blue.data[p]=fd.data[p]*.6;blue.data[p+1]=fd.data[p+1]*.85;blue.data[p+2]=fd.data[p+2];blue.data[p+3]=255}}
+   glass.data[p+3]=Math.round(255*Math.min(1,L*2.2));blue.data[p+3]=0;if(L>.08){blue.data[p]=fd.data[p]*.6;blue.data[p+1]=fd.data[p+1]*.85;blue.data[p+2]=fd.data[p+2];blue.data[p+3]=Math.round(255*Math.min(1,L*2))}}
   FXS.floorD=fd}else FXS.floorD=null;
  const mk=d=>{const q=document.createElement('canvas');q.width=w;q.height=h;q.getContext('2d').putImageData(d,0,0);return q};FXS.lay={floor:FXS.floorD?mk(FXS.floorD):null,warm:mk(warm),blue:mk(blue),glass:mk(glass),sp:document.createElement('canvas'),sn:document.createElement('canvas')};FXS.lay.sp.width=FXS.lay.sn.width=w;FXS.lay.sp.height=FXS.lay.sn.height=h;FXS.lay.patch=(D.flames||[]).map(F=>{if(!F.patch)return null;const[x0,y0,x1,y1]=F.patch,q=document.createElement('canvas');q.width=w;q.height=h;const qd=new ImageData(w,h);for(let y=y0;y<y1;y++){const pl=(y*w+x0-1)*4,pr=(y*w+x1)*4,c=[0,1,2].map(k=>Math.min(a.data[pl+k],a.data[pr+k]));for(let x=x0;x<x1;x++){const o=(y*w+x)*4;qd.data[o]=c[0];qd.data[o+1]=c[1];qd.data[o+2]=c[2];qd.data[o+3]=255}}q.getContext('2d').putImageData(qd,0,0);return q});
  FXS.sn={};(D.panes||[]).forEach((p,i)=>{for(let j=0;j<4;j++)(FXS.sn[i]=FXS.sn[i]||[]).push(flake(p,1))})}
@@ -105,7 +108,7 @@ function vkShadow(x,yb,w,hh,u){const L=FXS.lay;if(!L||!L.glass)return;const F=FX
  g.save();g.translate(pad,up);g.transform(1,0,sh,1,0,0);g.translate(0,dn);g.scale(1,-dn/hh);g.drawImage(VKS.px,0,0,w,hh);g.restore();
  g.globalCompositeOperation='source-in';const fd=g.createLinearGradient(0,up,0,up+dn);fd.addColorStop(0,'rgba(3,5,12,.95)');fd.addColorStop(1,'rgba(3,5,12,.35)');g.fillStyle=fd;g.fillRect(0,0,T.width,up+dn);
  g.globalCompositeOperation='destination-in';const ax=(x-pad-ox)/u,ay=(yb-up-oy)/u;g.drawImage(L.glass,ax,ay,T.width/u,T.height/u,0,0,T.width,T.height);g.globalCompositeOperation='source-over';
- cx.save();cx.drawImage(T,x-pad,yb-up);
+ cx.save();{const T2=VKS.sh2||(VKS.sh2=document.createElement('canvas'));T2.width=T.width;T2.height=T.height;const h2=T2.getContext('2d');h2.clearRect(0,0,T2.width,T2.height);h2.filter='blur('+(u*1.6).toFixed(1)+'px)';h2.drawImage(T,0,0);h2.filter='none';const mg=h2.createLinearGradient(0,up,0,up+dn*.5);mg.addColorStop(0,'rgba(0,0,0,0)');mg.addColorStop(1,'rgba(0,0,0,1)');h2.globalCompositeOperation='destination-in';h2.fillStyle=mg;h2.fillRect(0,0,T2.width,T2.height);h2.globalCompositeOperation='source-over';const fg=g.createLinearGradient(0,up,0,up+dn*.5);fg.addColorStop(0,'rgba(0,0,0,1)');fg.addColorStop(1,'rgba(0,0,0,0)');g.globalCompositeOperation='destination-in';g.fillStyle=fg;g.fillRect(0,up,T.width,dn);g.globalCompositeOperation='source-over';cx.drawImage(T,x-pad,yb-up);cx.drawImage(T2,x-pad,yb-up)}
  cx.fillStyle='rgba(0,0,0,.62)';for(const[a,b,bot]of vkFeet()){const cxp=x+(a+b)/2*k,by=yb-(188-bot)*k,rw=(b-a)*k*.7+u*.6;cx.beginPath();cx.ellipse(cxp,by,rw,u*1.1,0,0,7);cx.fill()}cx.restore()}
 function vkRect(){const c=SCN.desk&&SCN.desk.vk;if(!c)return null;const w=c[2]*107/189;return[c[0]-w/2,c[1]-c[2],c[0]+w/2,c[1]]}
 // свет из-под двери и тени гостей в нём
