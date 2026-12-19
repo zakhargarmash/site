@@ -37,3 +37,6 @@
 .vk-view .peep-choice{animation:peep-rise .35s ease-out backwards}
 .vk-hint{color:#8a96b0;font:13px/1.4 'JetBrains Mono',monospace;text-align:center;margin:0}
 .ghost-stack{display:grid!important}.ghost-stack>*{grid-area:1/1!important}.ghost-line{visibility:hidden}
+
+.vk-fig{position:absolute;inset:0;display:block;transition:opacity .2s}
+.vk-shot.is-wait .vk-fig{opacity:0}
