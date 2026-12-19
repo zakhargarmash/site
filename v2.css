@@ -612,3 +612,8 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 /* последняя запись без лишней линии над подвалом */
 .nr:last-child{border-bottom:0}
 .slot.bn,.slot.empty{clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))!important}
+
+/* большая плитка: светлый экран приложения сверху во всю ширину */
+.bn .bhero{display:block;margin:-16px -16px 0;flex:none;background:#fff;overflow:hidden}
+.bn .bhero img{display:block;width:100%;height:auto;aspect-ratio:540/240;object-fit:cover}
+.bn .bhero,.bn .bsh{margin:-14px -14px 0}
