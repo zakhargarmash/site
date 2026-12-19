@@ -1,4 +1,3 @@
-// Мудрый дуб (из app.js сайта v1, строки 523–589). Нужны: разметка #oak-view и .rl-win-hit, oak-viktor.css, картинки из assets/.
 // «Проекты»: окно нажимается — камера прижимается к стеклу, за ним стоит Мудрый дуб: дышит, моргает, говорит, стряхивает снег
 function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElement('span');g.className='ghost-line';g.setAttribute('aria-hidden','true');if(lead)g.append(lead.cloneNode(true),' ');g.append(t);return g})}
 (()=>{const hit=document.querySelector('.rl-win-hit'),dlg=document.getElementById('oak-view');if(!hit||!dlg)return;const EN=typeof SITE_LANG!=='undefined'&&SITE_LANG==='en';
@@ -12,8 +11,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  const blink=()=>{if(!dlg.open)return;if(!talking&&!busy){const seq=[[1,55],[2,95],[1,55],[0,0]];if(Math.random()<.18)seq.splice(3,0,[0,120],[1,55],[2,85],[1,55]);let t=0;for(const[f,d]of seq){later(()=>{if(!talking)setF(f)},t);t+=d}}later(blink,2200+Math.random()*3800)};
  // речь: текст печатается, рот ходит по трём кадрам, на знаках препинания пауза
  const vis=document.createTextNode(''),rest=document.createElement('i');{const flow=document.createElement('span');flow.append(vis,rest);txt.replaceChildren(flow,...ghostLines(W));txt.classList.add('ghost-stack')}const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
- // плашка сразу высотой с самую длинную мудрость: при смене реплик ничего не прыгает
- const reserve=()=>{};/* высоту держат невидимые копии всех реплик (ghost-stack в style.css) — без замеров */
+ // плашка сразу высотой с самую длинную мудрость: невидимые копии всех реплик (ghost-stack) — без замеров
  const say=line=>{full=line;talking=true;busy=false;show(0);let k=0,mouth=0;
   const mt=()=>{if(!talking){setF(0);return}const r=Math.random();mouth=mouth?(r<.45?0:r<.75?3:4):(r<.5?4:3);setF(mouth);later(mt,80+Math.random()*70)};mt();
   const step=()=>{if(k>=line.length){talking=false;setF(0);return}const ch=line[k++];show(k);later(step,/[.,!?…—]/.test(ch)?(ch===','?110:200):20)};step();
@@ -56,7 +54,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  const breathe=e=>{const r=frame.getBoundingClientRect();fog.style.left=((e.clientX-r.left)/r.width*100)+'%';fog.style.top=((e.clientY-r.top)/r.height*100)+'%';fog.classList.remove('is-on');void fog.offsetWidth;fog.classList.add('is-on')};
  // наезд из окошка в комнате к стеклу и обратно
  const fromWin=()=>{const a=hit.getBoundingClientRect(),b=frame.getBoundingClientRect();return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,a.height/b.height)})`};
- const open=()=>{if(dlg.open)return;show(0);dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();reserve();setF(0);
+ const open=()=>{if(dlg.open)return;show(0);dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();setF(0);
   frame.animate([{transform:fromWin(),opacity:.4,borderRadius:'4px'},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
   last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(blink,3200);later(idle,9000)};
  const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;busy=false;gust=0;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
@@ -65,5 +63,5 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('oak-hint'))close();else if(frame.contains(e.target)){breathe(e);next()}});
  $('.oak-more').addEventListener('click',e=>{e.stopPropagation();next()});
- addEventListener('resize',()=>{if(dlg.open){fit();reserve()}});addEventListener('sitenav',close)})();
+ addEventListener('resize',()=>{if(dlg.open)fit()});addEventListener('sitenav',close)})();
 

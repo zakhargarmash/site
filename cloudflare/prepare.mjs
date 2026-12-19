@@ -6,7 +6,7 @@ const root=fileURLToPath(new URL('../',import.meta.url));
 const databaseId=process.argv[2];
 if(!databaseId||! /^[a-f0-9-]{36}$/i.test(databaseId))throw new Error('Передайте настоящий database_id, полученный после создания D1.');
 await mkdir(path.join(root,'dist'),{recursive:true});
-for(const file of ['v2.css','v2.js','oak.css','oak.js','viktor.css','viktor.js','guests.css','guests.js','v2-admin.css','v2-admin.js','_headers'])await cp(path.join(root,file),path.join(root,'dist',file));
+for(const file of ['v2.css','v2.js','oak.css','oak.js','viktor.css','viktor.js','guests.css','guests.js','zaperto.css','zaperto.js','v2-admin.css','v2-admin.js','_headers'])await cp(path.join(root,file),path.join(root,'dist',file));
 // неизвестный адрес: Cloudflare отдаёт 404.html с кодом 404, а сама страница показывает «Такой избы нет»
 await writeFile(path.join(root,'dist','404.html'),notFoundHtml());
 await cp(path.join(root,'assets'),path.join(root,'dist/assets'),{recursive:true});

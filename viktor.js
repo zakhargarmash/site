@@ -1,15 +1,7 @@
-// Виктор Корнеплод (из app.js сайта v1, строки 590–666): дыхание, борода, моргание, взгляд на свечу, разговор. Нужны: .gl-vk/.gl-hit/#vk-view, oak-viktor.css, картинки из assets/.
 // Виктор Корнеплод в горнице «Записок»: дышит, качает бородой, моргает, косится на свечу; нажатие — разговор
-(()=>{const vk=window.VK.vk,fl=window.VK.fl,hit=document.querySelector('.hs[data-hs=vik]'),dlg=document.getElementById('vk-view');if(!vk||!hit||!dlg)return;
+(()=>{const hit=document.querySelector('.hs[data-hs=vik]'),dlg=document.getElementById('vk-view');if(!hit||!dlg)return;
  const ghostLines=(lines,lead)=>lines.map(t=>{const g=document.createElement('span');g.className='ghost-line';g.setAttribute('aria-hidden','true');if(lead)g.append(lead.cloneNode(true),' ');g.append(t);return g});
  const EN=window.SITE_LANG==='en',shot=dlg.querySelector('.vk-shot'),line=dlg.querySelector('.vk-line span'),box=dlg.querySelector('.vk-choices');
- const T=[[0,2200],[11,90],[2,110],[11,90],[0,1800],[3,1300],[0,1600],[4,1300],[0,1400],[6,900],[7,1100],[6,700],[0,1800],[8,1200],[0,1500],[5,1000]];
- let k=0,look=0,lt=0;const setF=f=>{vk.dataset.f=f};
- // пока с ним говорят — чуть поворачивает голову и смотрит на зрителя, изредка моргает
- const step=()=>{if(look){setTimeout(step,200);return}const[f,ms]=T[k];setF(f);k=(k+1)%T.length;setTimeout(step,ms)};step();
- const gaze=()=>{if(!look)return;setF(2);lt=setTimeout(()=>{if(look)setF(9);lt=setTimeout(gaze,2500+Math.random()*2500)},110)};
- const turn=on=>{clearTimeout(lt);look=on?1:0;setF(11);lt=setTimeout(()=>{if(on){setF(9);lt=setTimeout(gaze,2500)}else{k=0;setF(0)}},140)};
- if(fl){const fs=[0,1,0,2,0,3,1,0];let n=0;const flick=()=>{fl.dataset.f=fs[n=(n+1)%fs.length];setTimeout(flick,90+Math.random()*160)};flick()}
  const L=EN?{
   hi:"Be well, youth. Sit, since thou camest: standing in a hut brings a draught into the head. Ask while the candle burns.",
   q:[["What's where here, grandpa?","Hearken. On the main page — the master himself. In “Projects” — what he made with his hands. In “Blog” — what he made but finished not, and what he drew when words failed him. Lost? Come to me. I have not left this place in a long while."],
@@ -76,16 +68,15 @@
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===1?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()},true),btn(L.bye,()=>{say(L.byeT);after='bye';box.replaceChildren();setTimeout(close,L.byeT.length*30+1600)}))};
  /* плашка высотой с самую длинную реплику: невидимые копии всех реплик в той же ячейке сетки (ghost-stack), без замеров */
  {const p=line.parentElement,flow=document.createElement('span'),nm=p.querySelector('b');flow.append(...p.childNodes);p.replaceChildren(flow,...ghostLines([L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W],nm));p.classList.add('ghost-stack')}
- const reserve=()=>{};
- /* портрет из трёх слоёв (фон, тело, голова): грузим их заранее, а показываем только все вместе — иначе тело появлялось без головы */
+  /* портрет из трёх слоёв (фон, тело, голова): грузим их заранее, а показываем только все вместе — иначе тело появлялось без головы */
  const layers=[...shot.querySelectorAll('.vk-pbg,.vk-pbody,.vk-phead')].map(i=>(getComputedStyle(i).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1]).filter(Boolean);
  let ready=null;const warm=()=>ready||(ready=Promise.all(layers.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{})})));
  hit.addEventListener('pointerenter',warm,{once:true});hit.addEventListener('focus',warm,{once:true});
- const open=()=>{if(dlg.open)return;shot.classList.add('is-wait');warm().then(()=>shot.classList.remove('is-wait'));turn(1);dlg.showModal();por.start();por.act('greet');menu();reserve();line.textContent='';clearTimeout(typing);typing=setTimeout(()=>{if(dlg.open)say(L.hi)},420);box.querySelector('button')?.focus()};
- const close=()=>{clearTimeout(typing);por.stop();if(dlg.open)dlg.close();turn(0);hit.focus({preventScroll:true})};
+ const open=()=>{if(dlg.open)return;shot.classList.add('is-wait');warm().then(()=>shot.classList.remove('is-wait'));dlg.showModal();por.start();por.act('greet');menu();line.textContent='';clearTimeout(typing);typing=setTimeout(()=>{if(dlg.open)say(L.hi)},420);box.querySelector('button')?.focus()};
+ const close=()=>{clearTimeout(typing);por.stop();if(dlg.open)dlg.close();hit.focus({preventScroll:true})};
  hit.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});
  const vkStep=e=>{e.stopPropagation();if(!dlg.open)return;if(busyT){clearTimeout(typing);busyT=false;line.textContent=cur;por.talk(false);if(after){const a=after;after='';setTimeout(()=>por.act(a),250)}}else{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()}};
- dlg.querySelector('.vk-frame').addEventListener('click',vkStep);dlg.querySelector('.vk-line').addEventListener('click',vkStep);dlg.addEventListener('close',()=>{if(look)turn(0)});
- addEventListener('sitenav',()=>{if(dlg.open)close()});addEventListener('resize',()=>{if(dlg.open){const t=line.textContent;reserve();line.textContent=t}})})();
+ dlg.querySelector('.vk-frame').addEventListener('click',vkStep);dlg.querySelector('.vk-line').addEventListener('click',vkStep);
+ addEventListener('sitenav',()=>{if(dlg.open)close()});})();
 

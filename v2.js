@@ -6,8 +6,8 @@ const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.quer
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
 const SCN=JSON.parse(cv.dataset.scn||'{}'),K=6;let W,H,s,ox,oy=0,VL=0,start=0,blocks=[],snow=[],sparks=[];const B=12;
-// Виктор: кадры диалога ведёт viktor.js через VK.vk.dataset.f / VK.fl.dataset.f (в сцене его больше не рисуем)
-const VK=window.VK={vk:{dataset:{f:0}},fl:{dataset:{f:0}}},vkImg=new Image(),VKS={lx:33,ly:29,ready:0,fl:1,br:0,bl:0,nf:0,nb:3000,did:0};
+// Виктор: разговор и его анимации ведёт viktor.js
+const vkImg=new Image(),VKS={lx:33,ly:29,ready:0,fl:1,br:0,bl:0,nf:0,nb:3000,did:0};
 // Виктор в сцене: свет от свечи слева (подсветка + мерцание), дыхание, моргание, тень под табуреткой
 vkImg.onload=()=>{const c=document.createElement('canvas');c.width=107;c.height=189;const g=c.getContext('2d');g.drawImage(vkImg,0,0);VKS.o=g.getImageData(0,0,107,189);const b=new ImageData(new Uint8ClampedArray(VKS.o.data),107,189);[[46,23,7,4],[56,23,8,4]].forEach(([x,y,w,h])=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=((y+j)*107+x+i)*4,l=j===2;b.data[p]=l?70:223;b.data[p+1]=l?38:151;b.data[p+2]=l?28:108}});VKS.b=b;VKS.px=document.createElement('canvas');{const h=2*Math.round((SCN.desk&&SCN.desk.vk||[0,0,56])[2]);VKS.px.height=h;VKS.px.width=Math.round(h*107/189)}VKS.lit=document.createElement('canvas');VKS.lit.width=107;VKS.lit.height=189;VKS.ready=1};
 {const c=SCN.desk;if(c&&c.vk&&c.cd){const k=189/c.vk[2];VKS.lx=53.5-Math.abs(c.cd[0]-c.vk[0])*k;VKS.ly=189-(c.vk[1]-c.cd[1])*k}}vkImg.src='/assets/vk-seat-074dd7b1db.png';
@@ -23,7 +23,7 @@ function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(M
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dlg-x');if(b)b.closest('dialog').close()});
 const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShadow(k){const u=(window.GST_SHADOWS||{})[k];if(!u)return;const i=new Image();i.src=u;GST.shadow=i}},peepImg=new Image();peepImg.src='/assets/peep-dark-3329fe1242.png';
-let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/guests.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/guests.js';document.body.appendChild(e)}
+let zdLoaded=0;function loadZd(){if(zdLoaded||!document.getElementById('zdemo'))return;zdLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/zaperto.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/zaperto.js';document.body.appendChild(e)}(window.requestIdleCallback||setTimeout)(loadZd,{timeout:3000});let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/guests.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/guests.js';document.body.appendChild(e)}
 let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/viktor.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/viktor.js';document.body.appendChild(e)}
 
 function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=H/GH;const sd=$('.side'),vl=Math.max(0,Math.min(W,((sd?sd.getBoundingClientRect().right:0)-r.left)*dpr)),vw=W-vl,c=SCN[SC]||{},wv=vw/s,L=Math.max(0,Math.min(GW-wv,(c.L0||0)*K-(c.b==null?1:c.b)*(wv-.63*GH)));ox=wv>=GW?vl+(vw-GW*s)/2:vl-L*s;oy=0;VL=vl;document.documentElement.style.setProperty('--iw',(Math.min(vw,.63*H)/dpr)+'px');cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
@@ -43,12 +43,12 @@ $$('[data-hs]').forEach(el=>{el.addEventListener('mouseenter',()=>$$('[data-hs='
 // ---- жизнь избы: огонь, свет, снег, тени под дверью, отклик предметов (координаты в пикселях арта 336×189)
 const FXD={
  door:{lights:[{x:247,y:31,r:150,a:.18}],flames:[{x:246,y:34,f:'lamp'}],spill:{x0:266,x1:313,y:146,h:26},
-  hov:[],clk:[],big:[]},
+  big:[]},
  desk:{lights:[{x:246.5,y:109,r:120,a:.14,c:1}],flames:[{x:245,y:112,f:'cd',c:1,patch:[243,102,251,112]}],panes:[[287,42,302,62],[305,42,320,62],[287,65,302,87],[305,65,320,87]],
-  moon:{base:'/assets/moon-desk-base-74e76d3e2a.png',light:'/assets/moon-desk-light-e9ab7372be.png'},noBlue:[270,150,336,189],hov:[],clk:[],big:['vk']},
+  moon:{base:'/assets/moon-desk-base-74e76d3e2a.png',light:'/assets/moon-desk-light-e9ab7372be.png'},noBlue:[270,150,336,189],big:['vk']},
  win:{lights:[{x:185.5,y:101,r:130,a:.16,c:1}],flames:[{x:184,y:103,f:'cd',c:1,patch:[182,95,190,103]}],panes:[[252,44,270,65],[273,44,289,65],[252,68,270,92],[273,68,289,92]],
-  steam:[137,79],wheel:[34.5,140.5,11.5],post:[32,35],hov:[],clk:[],big:[]}};
-const FXS=window.FXS={out:{},an:[],hx:-1,hy:-1,ca:0,cb:null,lay:null,lk:'',nf:0,f:1,sn:{},sm:[],st:[],spin:0,spv:0};
+  steam:[137,79],wheel:[34.5,140.5,11.5],post:[32,35],big:[]}};
+const FXS=window.FXS={out:{},hx:-1,hy:-1,ca:0,cb:null,lay:null,lk:'',nf:0,f:1,sn:{},sm:[],st:[],spin:0,spv:0};
 const FL={cd:[[' o ',' Y ','oYo','YWY','YWY'],[' o ','oY ','YWo','YWY','YWY'],['  o',' Yo','YWY','YWY',' W '],['   ',' o ','oYo','YWY','YWY']],lamp:[[' o ','oYo','YWY'],[' Y ','YWo','YWY'],[' o ','YYo','WWY']]},FC={W:'#fff3c4',Y:'#ffc94a',o:'#e8722a'};
 function fxLayers(){sprLoad();const k=SC+img.src;if(FXS.lk===k)return;FXS.lk=k;const D=FXD[SC]||{},w=336,h=189,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(img,0,0,w,h);const a=g.getImageData(0,0,w,h),warm=new ImageData(w,h),blue=new ImageData(w,h),glass=new ImageData(w,h);
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4,r=a.data[p],gg=a.data[p+1],b=a.data[p+2];let wv=0;for(const L of D.lights||[]){const d=Math.hypot(x-L.x,y-L.y);if(d<L.r)wv=Math.max(wv,(1-d/L.r)**2)}
@@ -59,9 +59,6 @@ function fxLayers(){sprLoad();const k=SC+img.src;if(FXS.lk===k)return;FXS.lk=k;c
  const mk=d=>{const q=document.createElement('canvas');q.width=w;q.height=h;q.getContext('2d').putImageData(d,0,0);return q};FXS.lay={warm:mk(warm),blue:mk(blue),glass:mk(glass),sp:document.createElement('canvas'),sn:document.createElement('canvas')};FXS.lay.sp.width=FXS.lay.sn.width=w;FXS.lay.sp.height=FXS.lay.sn.height=h;FXS.lay.patch=(D.flames||[]).map(F=>{if(!F.patch)return null;const[x0,y0,x1,y1]=F.patch,q=document.createElement('canvas');q.width=w;q.height=h;const qd=new ImageData(w,h);for(let y=y0;y<y1;y++){const pl=(y*w+x0-1)*4,pr=(y*w+x1)*4,c=[0,1,2].map(k=>Math.min(a.data[pl+k],a.data[pr+k]));for(let x=x0;x<x1;x++){const o=(y*w+x)*4;qd.data[o]=c[0];qd.data[o+1]=c[1];qd.data[o+2]=c[2];qd.data[o+3]=255}}q.getContext('2d').putImageData(qd,0,0);return q});
  FXS.sn={};(D.panes||[]).forEach((p,i)=>{for(let j=0;j<4;j++)(FXS.sn[i]=FXS.sn[i]||[]).push(flake(p,1))})}
 function flake(p,any){return{x:p[0]+Math.floor(Math.random()*(p[2]-p[0])),y:any?p[1]+Math.random()*(p[3]-p[1]):p[1]-1-Math.random()*6,v:.8+Math.random()*1.4,c:['#1d3a78','#27498f','#3a62b4','#5a86d6'][Math.random()*4|0],s:Math.random()<.12?2:1}}
-function aStart(o){FXS.an=FXS.an.filter(a=>a.o!==o);FXS.an.push({o,t0:performance.now()})}
-function region(r,dx,dy,u){const[x0,y0,x1,y1]=r;cx.drawImage(img,x0*K,y0*K,(x1-x0)*K,(y1-y0)*K,ox+(x0+dx)*u,oy+(y0+dy)*u,(x1-x0)*u,(y1-y0)*u)}
-function sway(r,amp,u){const[x0,y0,x1,y1]=r,hgt=y1-y0;for(let y=y0;y<y1;y++){const dx=Math.round(amp*(y-y0)/hgt);if(dx)cx.drawImage(img,x0*K,y*K,(x1-x0)*K,K,ox+(x0+dx)*u,oy+y*u,(x1-x0)*u,u)}}
 function corners(r,a,u){if(a<=0)return;const[x0,y0,x1,y1]=r,L=5*u,T=Math.max(1,Math.round(u*.6)),X0=ox+(x0-2)*u,Y0=oy+(y0-2)*u,X1=ox+(x1+2)*u,Y1=oy+(y1+2)*u;cx.fillStyle='rgba(245,225,200,'+(.42*a)+')';
  for(const[X,Y,sx,sy]of[[X0,Y0,1,1],[X1,Y0,-1,1],[X0,Y1,1,-1],[X1,Y1,-1,-1]]){cx.fillRect(sx>0?X:X-L,sy>0?Y:Y-T,L,T);cx.fillRect(sx>0?X:X-T,sy>0?Y:Y-L,T,L)}}
 const SPR={"door": [{"box": [128, 61, 155, 116], "pv": [141, 64], "s": "/assets/spr-towel-d-904293d9f0.png", "u": "/assets/spr-towel-d-u-54facbf936.png"}], "desk": [{"box": [172, 40, 190, 69], "pv": [180, 42], "s": "/assets/spr-herbs-d1-77dbb94990.png", "u": "/assets/spr-herbs-d1-u-a14d515b6b.png"}, {"box": [172, 69, 190, 91], "pv": [180, 71], "s": "/assets/spr-herbs-d2-d9a3e35783.png", "u": "/assets/spr-herbs-d2-u-c5ebdea36d.png"}, {"box": [254, 38, 274, 74], "pv": [263, 40], "s": "/assets/spr-herbs-d3-dda08aac4a.png", "u": "/assets/spr-herbs-d3-u-04097d97b4.png"}], "win": [{"box": [58, 74, 83, 106], "pv": [70, 76], "s": "/assets/spr-herbs-w1-43b35275c9.png", "u": "/assets/spr-herbs-w1-u-1f649fa81f.png"}]},SW=[0,-6,4.4,-2.8,1.6,-.8,.3,0];for(const k in SPR)for(const o of SPR[k]){o.si=new Image();o.ui=new Image();o.t0=-1e9}
@@ -85,11 +82,6 @@ function izFx(t){const D=FXD[SC];if(!D||!FXS.lay)return;const u=K*s,lay=FXS.lay,
  FXS.sm=FXS.sm.filter(p=>now-p.t<2600);for(const p of FXS.sm){const k=(now-p.t)/2600;cx.fillStyle='rgba(150,140,135,'+(.55*(1-k))+')';cx.fillRect(ox+Math.round(p.x+Math.sin(k*6+p.p)*1.2)*u,oy+Math.round(p.y-k*14)*u,u,u)}
  // пар над самоваром
  if(D.steam){if(Math.random()<.04)FXS.st.push({t:now,p:Math.random()*6});FXS.st=FXS.st.filter(p=>now-p.t<3200);for(const p of FXS.st){const k=(now-p.t)/3200;cx.fillStyle='rgba(205,200,195,'+(.35*(1-k))+')';cx.fillRect(ox+Math.round(D.steam[0]+Math.sin(k*5+p.p)*1.5)*u,oy+Math.round(D.steam[1]-k*16)*u,u,u)}}
- // прялка: колесо крутится и замедляется
- 
- // отклик предметов: наведение и клик
- for(const o of D.hov||[]){const on=FXS.hx>=o.r[0]&&FXS.hx<=o.r[2]&&FXS.hy>=o.r[1]&&FXS.hy<=o.r[3];if(o.t==='sway'&&on)sway(o.r,Math.round(Math.sin(now/260)*1.4),u);if(o.t==='lift'&&on)region(o.r,0,-1,u)}
- FXS.an=FXS.an.filter(a=>now-a.t0<700);for(const a of FXS.an){const k=(now-a.t0)/700,o=a.o,e=Math.sin(k*Math.PI*5)*(1-k);if(o.t==='sway')sway(o.r,Math.round(e*2),u);else if(o.t==='shake')region(o.r,Math.round(e*1.4)*.5,0,u);else if(o.t==='jump')region(o.r,0,-Math.round(Math.abs(Math.sin(k*Math.PI*2))*(1-k)*3),u);else if(o.t==='roll')region(o.r,Math.round(Math.sin(k*Math.PI)*4),0,u)}
  sprDraw(u);wheelDraw(u);
  // пиксельные уголки у больших предметов
  let big=null;for(const b of D.big||[]){const r=b==='vk'?vkRect():b;if(r&&FXS.hx>=r[0]&&FXS.hx<=r[2]&&FXS.hy>=r[1]&&FXS.hy<=r[3])big=r}if(big)FXS.cb=big;FXS.ca+=((big?1:0)-FXS.ca)*.18;if(FXS.cb)corners(FXS.cb,FXS.ca,u)}

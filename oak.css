@@ -1,4 +1,4 @@
-/* Мудрый дуб: окно по клику на «Проектах» (из сайта v1). Грузится лениво. */
+/* Мудрый дуб: окно по клику на «Проектах». Грузится лениво. */
 .oak-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#02040b;display:none;cursor:pointer;overflow:hidden}
 .oak-view[open]{display:grid;align-content:center;justify-items:center;gap:18px}
 .oak-view::backdrop{background:#02040b}
