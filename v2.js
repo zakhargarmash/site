@@ -19,7 +19,7 @@ function vkLight(fl,closed){const out=window.FXS&&FXS.out.desk;const a=(closed?V
  const E=VKS.edg;for(let y=0;y<189;y++)for(let x=0;x<107;x++){const p=(y*107+x)*4;if(!a[p+3])continue;const q=y*107+x,f=out?0:fl*E.S[q],W=f*(.38+.9*E.L[q]),B=E.R[q],amb=.18;
   o[p]=Math.min(255,a[p]*(amb+1.05*W)+18*B);o[p+1]=Math.min(255,a[p+1]*(amb*.92+.7*W)+40*B);o[p+2]=Math.min(255,a[p+2]*(amb*1.1+.3*W)+85*B);o[p+3]=a[p+3]}
  VKS.lit.getContext('2d').putImageData(d,0,0);const g=VKS.px.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.clearRect(0,0,VKS.px.width,VKS.px.height);g.drawImage(VKS.lit,0,0,VKS.px.width,VKS.px.height)}
-function vkTick(t){let ch=0;if(t>VKS.nf){VKS.nf=t+90+Math.random()*170;VKS.fl=window.FXS&&FXS.out.desk?1:FXS.f*1.15;ch=1}const bl=t>VKS.nb&&t<VKS.nb+130?1:0;if(t>=VKS.nb+130)VKS.nb=t+2600+Math.random()*4200;if(bl!==VKS.bl){VKS.bl=bl;ch=1}VKS.br=Math.sin(t/1900)>.5?1:0;if(ch||!VKS.did){VKS.did=1;vkLight(VKS.fl,VKS.bl)}}
+function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(Math.abs(nf-VKS.fl)>.012){VKS.fl=nf;ch=1}}const bl=t>VKS.nb&&t<VKS.nb+130?1:0;if(t>=VKS.nb+130)VKS.nb=t+2600+Math.random()*4200;if(bl!==VKS.bl){VKS.bl=bl;ch=1}VKS.br=Math.sin(t/1900)>.5?1:0;if(ch||!VKS.did){VKS.did=1;vkLight(VKS.fl,VKS.bl)}}
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dlg-x');if(b)b.closest('dialog').close()});
 const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShadow(k){const u=(window.GST_SHADOWS||{})[k];if(!u)return;const i=new Image();i.src=u;GST.shadow=i}},peepImg=new Image();peepImg.src='/assets/peep-dark-3329fe1242.png';
@@ -42,11 +42,11 @@ function tags(){const dpr=devicePixelRatio||1;$$('.hs').forEach(t=>{const r=t.da
 $$('[data-hs]').forEach(el=>{el.addEventListener('mouseenter',()=>$$('[data-hs='+el.dataset.hs+']').forEach(x=>x.classList.add('lit')));el.addEventListener('mouseleave',()=>$$('.lit').forEach(x=>x.classList.remove('lit')))});
 // ---- жизнь избы: огонь, свет, снег, тени под дверью, отклик предметов (координаты в пикселях арта 336×189)
 const FXD={
- door:{lights:[{x:247,y:31,r:140,a:.26}],flames:[{x:246,y:34,f:'lamp'}],spill:{x0:266,x1:313,y:146,h:26},
+ door:{lights:[{x:247,y:31,r:150,a:.18}],flames:[{x:246,y:34,f:'lamp'}],spill:{x0:266,x1:313,y:146,h:26},
   hov:[],clk:[],big:[]},
  desk:{lights:[{x:246.5,y:109,r:120,a:.14,c:1}],flames:[{x:245,y:112,f:'cd',c:1,patch:[243,102,251,112]}],panes:[[287,42,302,62],[305,42,320,62],[287,65,302,87],[305,65,320,87]],
   hov:[],clk:[],big:['vk']},
- win:{lights:[{x:185.5,y:101,r:130,a:.28,c:1}],flames:[{x:184,y:103,f:'cd',c:1,patch:[182,95,190,103]}],panes:[[252,44,270,65],[273,44,289,65],[252,68,270,92],[273,68,289,92]],
+ win:{lights:[{x:185.5,y:101,r:130,a:.16,c:1}],flames:[{x:184,y:103,f:'cd',c:1,patch:[182,95,190,103]}],panes:[[252,44,270,65],[273,44,289,65],[252,68,270,92],[273,68,289,92]],
   steam:[137,79],wheel:[34.5,140.5,11.5],post:[32,35],hov:[],clk:[],big:[]}};
 const FXS=window.FXS={out:{},an:[],hx:-1,hy:-1,ca:0,cb:null,lay:null,lk:'',nf:0,f:1,sn:{},sm:[],st:[],spin:0,spv:0};
 const FL={cd:[[' o ',' Y ','oYo','YWY','YWY'],[' o ','oY ','YWo','YWY','YWY'],['  o',' Yo','YWY','YWY',' W '],['   ',' o ','oYo','YWY','YWY']],lamp:[[' o ','oYo','YWY'],[' Y ','YWo','YWY'],[' o ','YYo','WWY']]},FC={W:'#fff3c4',Y:'#ffc94a',o:'#e8722a'};
@@ -68,10 +68,10 @@ function sprDraw(u){const now=performance.now();for(const o of SPR[SC]||[]){cons
  cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(o.ui,ox+x0*u,oy+y0*u,w*u,h*u);cx.translate(px,py);cx.rotate(ang);cx.drawImage(o.si,ox+x0*u-px,oy+y0*u-py,w*u,h*u);cx.restore()}}
 function wheelDraw(u){const D=FXD[SC];if(!D||!D.wheel||FXS.spv<.002)return;FXS.spin+=FXS.spv;FXS.spv*=.982;const[wx,wy,wr]=D.wheel,X=ox+wx*u,Y=oy+wy*u;cx.save();cx.imageSmoothingEnabled=false;cx.beginPath();cx.arc(X,Y,wr*u,0,7);cx.clip();cx.translate(X,Y);cx.rotate(FXS.spin);cx.drawImage(img,(wx-wr)*K,(wy-wr)*K,2*wr*K,2*wr*K,-wr*u,-wr*u,2*wr*u,2*wr*u);cx.restore();const[a,b]=D.post;cx.save();cx.imageSmoothingEnabled=false;cx.drawImage(img,a*K,(wy-wr)*K,(b-a)*K,2*wr*K,ox+a*u,oy+(wy-wr)*u,(b-a)*u,2*wr*u);cx.restore()}
 function izFx(t){const D=FXD[SC];if(!D||!FXS.lay)return;const u=K*s,lay=FXS.lay,now=performance.now();
- if(t>FXS.nf){FXS.nf=t+80+Math.random()*160;FXS.f=.62+Math.random()*.38;FXS.fr=Math.random()*4|0}
+ if(t>FXS.nf){FXS.nf=t+140+Math.random()*260;FXS.ft=.88+Math.random()*.12;FXS.fr=Math.random()*4|0}FXS.f+=((FXS.ft||1)-FXS.f)*.06;
  const out=!!FXS.out[SC];cx.save();cx.imageSmoothingEnabled=false;
  // тёплый свет дышит вместе с огнём; погашенная свеча — темнее
- if(!out){cx.globalCompositeOperation='lighter';cx.globalAlpha=(D.lights[0].a)*(FXS.f-.62)/.38;cx.drawImage(lay.warm,ox,oy,336*u,189*u)}
+ if(!out){cx.globalCompositeOperation='lighter';cx.globalAlpha=(D.lights[0].a)*(.7+.3*(FXS.f-.88)/.12);cx.drawImage(lay.warm,ox,oy,336*u,189*u)}
  else{if(lay.patch)for(const q of lay.patch)if(q)cx.drawImage(q,ox,oy,336*u,189*u);for(const L of D.lights){const X=ox+L.x*u,Y=oy+L.y*u,R=L.r*u,g=cx.createRadialGradient(X,Y,0,X,Y,R);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(1,'rgba(0,0,0,0)');cx.globalCompositeOperation='source-over';cx.globalAlpha=1;cx.fillStyle=g;cx.fillRect(X-R,Y-R,2*R,2*R)}}
  // лунный свет медленно дышит
  cx.globalCompositeOperation='lighter';cx.globalAlpha=.07+.06*Math.sin(now/2300)+.02*Math.sin(now/530);cx.drawImage(lay.blue,ox,oy,336*u,189*u);cx.restore();
