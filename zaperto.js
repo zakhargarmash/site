@@ -26,14 +26,12 @@ const KILKA_EN={"Давно здесь не было новых лиц. Ты к�
   for(let i=1;i<=text.length;i++){if(fast){show(text);break}show(text.slice(0,i));await wait(/[.,!?…—]/.test(text[i-1])?260:55)}
   skip=null;if(pose==='S'||mouth&&!acting&&cur.f===SEQ.talkF)still();if(!hold)return;
   await new Promise(go=>{const done=()=>{skip=null;go()};skip=done;buttons([[UI('Дальше ▸','Next ▸'),done,1]])});choices.replaceChildren()}
- // грамоты демо остаются в браузере (как на старом сайте), без всплывающих плашек
- const grant=t=>{try{const got=JSON.parse(localStorage.getItem('spm-ach')||'[]');if(!got.includes(t))localStorage.setItem('spm-ach',JSON.stringify([...got,t]))}catch{}};
  let gone=false,started=false;
  const tags=text=>[...text.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1].trim());
  async function act(list){for(const raw of list){const x=raw.toLowerCase();
   if(EMO[x]){emote(x);continue}
-  if(x.startsWith('грамота:'))grant(raw.split(':').slice(1).join(':').trim());
-  else if(x.includes('долгая пауза'))await wait(2600);else if(x.includes('пауза'))await wait(1300);
+  if(x.startsWith('грамота:'))continue;// метка грамоты из сценария: грамот на сайте нет
+  if(x.includes('долгая пауза'))await wait(2600);else if(x.includes('пауза'))await wait(1300);
   else if(x.includes('поворачивается')){acting=true;await play(SEQ.turn,false);pose='S';still();acting=false}
   else if(x.includes('отворачивается')||x.includes('в пол')){if(pose==='F'){acting=true;await play([E.down],false);await wait(1800);still();acting=false}}
   else if(x.includes('уходит')){show('');acting=true;await play(pose==='S'?SEQ.leave:SEQ.leaveF,false);gone=true;acting=false}}}
@@ -49,7 +47,7 @@ const KILKA_EN={"Давно здесь не было новых лиц. Ты к�
   if(emo.length)act(emo);
   if(words)await say(words,hold);if(rest.length)await act(rest);
   return run(kids)}
- function end(){skip=null;try{localStorage.setItem('spm-demo-done','1')}catch{}
+ function end(){skip=null;
   lead.hidden=false;lead.textContent=gone?UI('Гость ушёл.','The guest has left.'):pose==='S'?UI('Гость отвернулся.','The guest turned away.'):UI('Гость снова смотрит в пол.','The guest is staring at the floor again.');if(gone)show('');
   if(!gone&&pose==='F')play([E.down],true);
   buttons([[gone?UI('Позвать обратно','Call them back'):UI('Поговорить ещё раз','Talk again'),restart,1]])}

@@ -1,4 +1,4 @@
-/* Виктор Корнеплод: разговор (перенесён из сайта v1) */
+/* Виктор Корнеплод: разговор */
 @font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(/assets/izba-a256a233b8.woff2) format('woff2')}
 @keyframes peep-rise{from{opacity:0;transform:translateY(8px)}}
 .vk-view{--iz-acc:#e8833f}

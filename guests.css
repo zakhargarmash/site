@@ -1,4 +1,4 @@
-/* Глазок: диалог с гостем (из style.css сайта v1) */
+/* Глазок: диалог с гостем */
 @font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(/assets/izba-a256a233b8.woff2) format('woff2')}
 @keyframes peep-rise{from{opacity:0;transform:translateY(8px)}}
 .peep-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle,#0b0705 0,#000 70%);display:none;place-items:center;cursor:pointer}
