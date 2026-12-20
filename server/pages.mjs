@@ -19,6 +19,7 @@ export async function sitemapXml(db){
  try{posts=(await db.prepare("SELECT id,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC").all()).results||[]}catch{}
  const day=v=>/^\d{4}-\d{2}-\d{2}/.test(v||'')?String(v).slice(0,10):'';
  const urls=[['/'],['/projects'],['/news'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
+ try{for(const d of (await db.prepare('SELECT slug,kind,updated_at FROM legal').bind().all()).results||[])urls.push(['/'+d.kind+'/'+d.slug,day(d.updated_at)])}catch{}
  const seen=new Set(),out=[];
  for(const [path,mod] of urls){if(seen.has(path))continue;seen.add(path);
   const loc=ORIGIN+path,en=loc+'?lang=en';

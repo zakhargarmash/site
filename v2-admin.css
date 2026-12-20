@@ -52,3 +52,4 @@ h2.sec{margin:8px 0 0;font-size:13px;letter-spacing:.06em;text-transform:upperca
 @media (max-width:1149px){.body{grid-template-columns:minmax(0,1fr)}.mobtabs{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid var(--line)}.ed,.pv{display:none}.adm[data-m=ed] .ed,.adm[data-m=pv] .pv{display:flex}.adm[data-m=pv] .pv{min-height:70vh}.row{grid-template-columns:1fr}.top{flex-wrap:wrap}}
 .row{align-items:start}
 .hero{width:200px;height:auto;max-height:120px;border-radius:8px;border:1px solid var(--line2);object-fit:cover}
+.legal-doc{display:flex;flex-direction:column;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
