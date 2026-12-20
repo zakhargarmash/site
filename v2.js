@@ -115,11 +115,18 @@ function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
- pops.forEach(p=>p.classList.remove('on'));$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
+ pops.forEach(p=>p.classList.remove('on'));hbar();heads();$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
+const SITE=document.title.split(' · ').pop();
+function hbar(){const h=$('.lh');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;document.documentElement.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom+(innerWidth>=1150?18*z:0))+'px')}
+addEventListener('resize',hbar);hbar();
+function heads(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');let main=null;
+ $$('.hx').forEach(e=>{const want=act&&act.contains(e)?'H1':'H2';if(want==='H1')main=e;if(e.tagName===want)return;const n=document.createElement(want);for(const a of e.attributes)n.setAttribute(a.name,a.value);n.append(...e.childNodes);e.replaceWith(n);if(want==='H1')main=n});
+ const home=act&&act.dataset.view==='home';document.title=main&&!home?main.textContent.trim()+' · '+SITE:SITE}
+heads();
+$('.skip')&&$('.skip').addEventListener('click',e=>{e.preventDefault();const h=$('h1.hx');h&&(h.tabIndex=-1,h.focus())});
 function pick(i){$$('.slot[data-i]').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));$$('.det').forEach(d=>d.classList.toggle('on',+d.dataset.i===i))}
 // описание проекта: закрыто, пока не нажали на предмет; открывается поверх экрана, закрывается нажатием мимо, крестиком или Esc
 const panel=$('.inv-panel');
-function openPanel(i){pick(i);panel.hidden=false;document.body.classList.add('pn-open');$('.pclose',panel).focus({preventScroll:true})}
 function closePanel(){if(panel.hidden)return;panel.hidden=true;document.body.classList.remove('pn-open');$$('.slot.on').forEach(s=>s.classList.remove('on'))}
 $$('.fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;$$('.fc').forEach(x=>x.classList.toggle('on',x===b));$$('.bn').forEach(s=>{s.hidden=f!=='all'&&s.dataset.kind!==f});$$('.slot.empty').forEach(s=>{s.hidden=f!=='all'})}));
 panel.addEventListener('click',ev=>{if(ev.target===panel||ev.target.closest('.pclose'))closePanel()});
@@ -181,6 +188,7 @@ pops.forEach(pp=>{const v=$('.gv',pp);if(!v)return;const g=$('.gal',pp),m=$('.gm
 $$('.cr').forEach(cr=>{
  const n=+cr.dataset.n,im=$$('.cf',cr),sg=$$('.cs',cr);let a=0,steps=n,auto=n>1;
  const set=k=>{a=(k+n)%n;im.forEach((x,j)=>{const d=(j-a+n)%n;x.className='cf'+(j===a?' is-c':n>1&&d===1?' is-n':n>2&&d===n-1?' is-p':'')});
+  const cc=$('.crcap',cr);if(cc){const s0=sg[a];cc.replaceChildren();if(s0&&!s0.classList.contains('nc')){cc.append(Object.assign(document.createElement('b'),{textContent:$('b',s0).textContent}),Object.assign(document.createElement('small'),{textContent:$('small',s0).textContent}))}}
   sg.forEach((s,j)=>{s.classList.toggle('on',j===a);s.classList.toggle('done',auto&&j<a);const f=$('s',s);f.style.animation='none';void f.offsetWidth;f.style.animation=''});cr.classList.toggle('stop',!auto)};
  cr.reset=()=>{steps=n;auto=n>1;set(0)};
  sg.forEach((s,j)=>s.addEventListener('click',()=>{steps=n;set(j)}));
