@@ -43,7 +43,8 @@ export async function pageResponse(url,db,opts={}){
  const route=v2Route(pth);
  if(!route){// неизвестная запись или проект ведут в свой раздел, остальное — не страница сайта
   const sec=pth.match(/^\/(projects|news)\//);
-  return sec?new Response(null,{status:302,headers:{Location:'/'+sec[1]+url.search}}):null}
+  // файл с расширением — дело статики; остальное — своя страница 404 со знаком I AM
+  return sec?new Response(null,{status:302,headers:{Location:'/'+sec[1]+url.search}}):/\.[a-z0-9]+$/i.test(pth)||pth.startsWith('/api/')?null:v2Page({url,route:{view:'nf'},db,opts})}
  if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname+url.search}});
  if(url.pathname.length>1&&url.pathname.endsWith('/'))return new Response(null,{status:301,headers:{Location:pth+url.search}});
  return v2Page({url,route,db,opts});

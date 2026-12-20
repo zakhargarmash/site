@@ -53,3 +53,5 @@ h2.sec{margin:8px 0 0;font-size:13px;letter-spacing:.06em;text-transform:upperca
 .row{align-items:start}
 .hero{width:200px;height:auto;max-height:120px;border-radius:8px;border:1px solid var(--line2);object-fit:cover}
 .legal-doc{display:flex;flex-direction:column;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
+.iam-s{display:inline-block;flex:0 0 auto;width:18px;height:24px;vertical-align:middle;margin-right:-2px}
+.iam-s[hidden]{display:none}
