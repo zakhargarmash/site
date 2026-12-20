@@ -103,15 +103,15 @@ const ready=()=>{fit();tags();requestAnimationFrame(frame);(window.requestIdleCa
 addEventListener('resize',()=>{fit();tags()});
 
 // ---- адреса: /, /projects, /projects/<проект>, /news, /news/<запись>; сервер отдаёт нужный экран открытым, здесь только переключение
-const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BASE.length);const m=r.match(/^\/projects\/([a-z0-9-]+)$/),n=r.match(/^\/news\/([a-f0-9-]{36})$/);
- return n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
+const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BASE.length);const m=r.match(/^\/projects\/([a-z0-9-]+)$/),n=r.match(/^\/news\/([a-f0-9-]{36})$/),d=r.match(/^\/(privacy|terms)\/([a-z0-9-]+)$/);
+ return d?{view:'legal',id:d[1]+'-'+d[2]}:n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
 
 // сцена зависит от экрана: «Проекты» — комната с окном, остальные — горница; подсказки-точки показываются только своей сцены
 function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
 let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/oak.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/oak.js';document.body.appendChild(e)}
 window.SITE_LANG=document.documentElement.lang;
-function show(){const r=parse(),cur=r.view==='p'?'inv':r.view==='post'?'news':r.view;
- $$('.view').forEach(v=>v.hidden=r.view==='post'?!(v.dataset.view==='post'&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'win':cur==='news'?'desk':'door');
+function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view==='post'?'news':r.view;
+ $$('.view').forEach(v=>v.hidden=r.view==='post'||r.view==='legal'?!(v.dataset.view===r.view&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'win':cur==='news'?'desk':'door');
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});

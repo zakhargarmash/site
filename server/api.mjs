@@ -1,5 +1,5 @@
 import {friendCard} from './friend-cards.mjs';
-import {readContent,publicContent,validateContent,saveContent} from './content.mjs';
+import {readContent,publicContent,validateContent,saveContent,projectSlug} from './content.mjs';
 const encoder=new TextEncoder();
 const hex=bytes=>Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
 // Кривотолки юродивых на стене главной: лежат в коде, а не в базе; новые от гостей ложатся сверху и сдвигают их вниз.
@@ -32,7 +32,7 @@ const now=()=>new Date().toISOString();
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers}});
 class HttpError extends Error{constructor(status,message){super(message);this.status=status}}
 function field(data,key,min,max){const value=data[key];if(typeof value!=='string'||value.trim().length<min||value.trim().length>max)throw new HttpError(400,`Проверьте поле «${key}» (${min}–${max} символов).`);return value.trim()}
-async function body(request){if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'Ожидается JSON.');const text=await request.text();const p=new URL(request.url).pathname;if(encoder.encode(text).length>(p==='/api/admin/media'?750000:p==='/api/admin/settings'||p==='/api/admin/preview'?128000:p.startsWith('/api/admin/posts')?64000:24000))throw new HttpError(413,'Слишком большой запрос.');try{const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error();return data}catch{throw new HttpError(400,'Некорректный запрос.')}}
+async function body(request){if(!request.headers.get('content-type')?.startsWith('application/json'))throw new HttpError(415,'Ожидается JSON.');const text=await request.text();const p=new URL(request.url).pathname;if(encoder.encode(text).length>(p==='/api/admin/media'?750000:p==='/api/admin/settings'||p==='/api/admin/preview'?128000:p.startsWith('/api/admin/posts')?64000:p.startsWith('/api/admin/legal/')?96000:24000))throw new HttpError(413,'Слишком большой запрос.');try{const data=JSON.parse(text);if(!data||typeof data!=='object'||Array.isArray(data))throw new Error();return data}catch{throw new HttpError(400,'Некорректный запрос.')}}
 function sameOrigin(request){if(request.headers.get('origin')!==new URL(request.url).origin||request.headers.get('X-SPM-Request')!=='1')throw new HttpError(403,'Запрос должен быть отправлен с этого сайта.')}
 // Логово управляет сайтом с сервера по закрытому ключу (секрет LOGOVO_TOKEN). Ключ сравниваем по хешу.
 async function logovo(request,env){const header=request.headers.get('authorization')||'';if(!env.LOGOVO_TOKEN||env.LOGOVO_TOKEN.length<32||!header.startsWith('Bearer '))return false;return await digest(header.slice(7))===await digest(env.LOGOVO_TOKEN)}
@@ -175,6 +175,14 @@ export async function handleApi(request,env){
   if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
   await query('DELETE FROM posts WHERE id=?',postMatch[1]).run();try{await query('DELETE FROM post_meta WHERE post_id=?',postMatch[1]).run()}catch{}return json({ok:true});
  }
+ // документы проекта: политика конфиденциальности и условия — свои страницы на сайте (/privacy/…, /terms/…), отдельная таблица, чтобы не раздувать настройки
+ const ensureLegal=async()=>{await query("CREATE TABLE IF NOT EXISTS legal(slug TEXT NOT NULL,kind TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',body_en TEXT NOT NULL DEFAULT '',updated_at TEXT,PRIMARY KEY(slug,kind))").run()};
+ if(method==='GET'&&path==='/api/admin/legal'){await ensureLegal();const c=(await readContent(db)).content||{};return json({slugs:(c.projects||[]).map(p=>projectSlug(p.name)),docs:(await query('SELECT slug,kind,body,body_en,updated_at FROM legal').all()).results||[]})}
+ const legalMatch=path.match(/^\/api\/admin\/legal\/([a-z0-9-]{1,80})\/(privacy|terms)$/);
+ if(legalMatch&&method==='PUT'){await ensureLegal();const data=await body(request);const b=typeof data.body==='string'?data.body:'',e=typeof data.body_en==='string'?data.body_en:'';if(b.length>20000||e.length>20000)throw new HttpError(400,'Текст документа длиннее 20 000 знаков.');
+  if(!b.trim()&&!e.trim())await query('DELETE FROM legal WHERE slug=? AND kind=?',legalMatch[1],legalMatch[2]).run();
+  else await query("INSERT INTO legal(slug,kind,body,body_en,updated_at) VALUES(?,?,?,?,?) ON CONFLICT(slug,kind) DO UPDATE SET body=excluded.body,body_en=excluded.body_en,updated_at=excluded.updated_at",legalMatch[1],legalMatch[2],b,e,now()).run();
+  return json({ok:true})}
  const trMatch=path.match(/^\/api\/admin\/posts\/([a-f0-9-]{36})\/translate$/);
  if(trMatch&&method==='POST'){await ensureMeta();return json({translated:await translatePost(trMatch[1],true)});
  }

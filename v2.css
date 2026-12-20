@@ -742,3 +742,8 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 .artb figure img{display:block;max-width:100%;height:auto;border-radius:8px}
 .artb figcaption{margin-top:6px;font-size:13px;color:#a0a0a8}
 .artb a{color:#e8833f;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}
+/* политика и условия под характеристиками проекта */
+.prj .legal{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px}
+.prj .legal a{color:#a0a0a8;text-decoration:underline;text-underline-offset:2px}
+.prj .legal a:hover{color:#ededef}
+.prj .legal a:focus-visible{outline:2px solid #e8833f;outline-offset:2px;border-radius:2px}

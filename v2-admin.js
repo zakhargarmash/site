@@ -9,7 +9,7 @@ async function api(path,method='GET',data){
  let j;try{j=await r.json()}catch{throw new Error('Сервер вернул неожиданный ответ.')}
  if(!r.ok){const e=new Error(j.error||'Запрос не выполнен.');e.status=r.status;throw e}return j}
 const root=$('#adm-root');
-let settings=null,posts=[],dirty=false,tab='projects',lang='ru',cur=0,curPost=null,mobile='ed',session=null;
+let legalDocs=null,legalSlugs=[],settings=null,posts=[],dirty=false,tab='projects',lang='ru',cur=0,curPost=null,mobile='ed',session=null;
 const L=k=>lang==='en'?k+'_en':k;           // поле на выбранном языке
 let stateEl,saveBtn,pane,frame,pv={w:1445,h:876,name:'1445',route:'/',en:false,phone:false};
 
@@ -119,7 +119,26 @@ function projectsPane(){
   T('Что умеет','features',{area:true,rows:5,hint:'Одна строка — один пункт и подпись к скриншоту по порядку: до двоеточия — заголовок, после — пояснение. В окне проекта видны первые три.'}),
   T('Языки','languages',{area:true,rows:3,hint:'Один язык — одна строка: Русский, Английский…'}),
   h('div',{class:'row'},fld('Google Play',p,'gplay',{ph:'https://play.google.com/…'}),fld('RuStore',p,'rustore',{ph:'https://www.rustore.ru/…'})),
+  legalPane(p),
   h('p',{class:'note'},'Записи блога попадают в «Свежее из блога» на странице проекта, если у записи есть тег с названием проекта.')))}
+
+// ---------- документы проекта: свои страницы /privacy/… и /terms/… или внешние ссылки
+function legalPane(p){
+ const box=h('div',{},h('h2',{class:'sec'},'Документы'));
+ if(legalDocs===null){api('/admin/legal').then(r=>{legalDocs=r.docs||[];legalSlugs=r.slugs||[];draw(true)}).catch(e=>{legalDocs=[];setState('Документы не загрузились: '+e.message,'err')});box.append(h('p',{class:'note'},'Загрузка…'));return box}
+ const slug=legalSlugs[settings.content.projects.indexOf(p)];
+ if(!slug){box.append(h('p',{class:'note'},'Сначала сохраните проект — тогда у него появится адрес для документов.'));return box}
+ const msg=h('p',{class:'state',role:'status'});
+ for(const [kind,label,ext] of [['privacy','Политика конфиденциальности','privacy'],['terms','Условия использования','terms']]){
+  let d=legalDocs.find(x=>x.slug===slug&&x.kind===kind);if(!d){d={slug,kind,body:'',body_en:''};legalDocs.push(d)}
+  const key=lang==='en'?'body_en':'body',ta=h('textarea',{rows:8,placeholder:'Текст документа. Абзацы — через пустую строку, «## Заголовок» — подзаголовок.'});ta.value=d[key]||'';ta.oninput=()=>{d[key]=ta.value;d._dirty=true};
+  const addr='/'+kind+'/'+slug;
+  box.append(h('div',{class:'legal-doc'},
+   fld(label+' — внешняя ссылка',p,ext,{ph:'https://…',hint:'Если заполнено, на сайте ведёт сюда, а текст ниже не используется.'}),
+   h('label',{class:'f'},label+' — текст для страницы на сайте'+(lang==='en'?' (EN)':''),ta,h('small',{},'Страница: ',h('a',{href:addr+(lang==='en'?'?lang=en':''),target:'_blank',rel:'noopener'},addr),'. Пустой текст на обоих языках — страницы нет, ссылки тоже.'))))}
+ const go=async()=>{msg.className='state';msg.textContent='Сохранение…';try{for(const d of legalDocs.filter(x=>x.slug===slug&&x._dirty)){await api('/admin/legal/'+slug+'/'+d.kind,'PUT',{body:d.body||'',body_en:d.body_en||''});delete d._dirty}msg.className='state ok';msg.textContent='Документы сохранены.';reloadPreview()}catch(e){msg.className='state err';msg.textContent=e.message}};
+ box.append(h('div',{class:'bar'},h('button',{class:'btn pri',type:'button',onclick:go},'Сохранить документы'),msg),h('small',{class:'note'},'Тексты документов сохраняются этой кнопкой, ссылки — общей «Сохранить» вверху.'));
+ return box}
 
 function profilePane(){
  const p=settings.content.profile;
