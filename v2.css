@@ -127,7 +127,6 @@ a{color:inherit;text-decoration:none}img{display:block}.px{image-rendering:pixel
 body,button,input{font-family:var(--f),system-ui,sans-serif}
 .me2 :is(h1,h2.hx),.ttl :is(h1,h2.hx){font-family:var(--f);font-weight:600}
 .lh{display:flex;align-items:center;justify-content:space-between;height:42px}
-.zgl2{display:block}.zgi{display:block;width:32px;height:32px;border-radius:4px;overflow:hidden}@keyframes zgin{from{visibility:hidden}to{visibility:visible}}.zgi path{animation:zgin 1ms both}.zgi .b0{animation-delay:150ms}.zgi .b1{animation-delay:290ms}.zgi .b2{animation-delay:430ms}.zgi .b3{animation-delay:570ms}.zgi .b4{animation-delay:710ms}.zgi .b5{animation-delay:850ms}.zgi .b6{animation-delay:990ms}.zgi .b7{animation-delay:1130ms}.zgi .b8{animation-delay:1270ms}.zgi .b9{animation-delay:1410ms}
 
 .zgl2:focus-visible{outline:2px solid #e8833f;outline-offset:6px}
 /* фото: без прыжка, при наведении пиксельная версия */
@@ -747,3 +746,16 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 .prj .legal a{color:#a0a0a8;text-decoration:underline;text-underline-offset:2px}
 .prj .legal a:hover{color:#ededef}
 .prj .legal a:focus-visible{outline:2px solid #e8833f;outline-offset:2px;border-radius:2px}
+
+/* знак I AM в шапке: лист кадров «Спокойный взгляд» (tools/iam/build.py); кадры двигает v2.js */
+.zgl2 .iam{display:block;width:42.5px;height:46px;margin:-7px 0 -7px -4px;background:url(/assets/iam-quiet-fd6b5e8576.png) 0 0/680.0px 276.0px no-repeat}
+.iam-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#0a0a0b);color:#8b8b93;font-size:13px;z-index:5}
+.iam-load .iam-a{display:block;width:46px;height:64px}
+.nf{display:flex;flex-direction:column;align-items:flex-start;padding-top:18px}
+.nf .iam-a{display:block;width:101px;height:140px;margin-bottom:24px;background:url(/assets/iam-e404-115682b25e.png) 0 0/1622px 700px no-repeat}
+.nf h1,.nf h2.hx{margin:0 0 10px;font-size:28px;line-height:1.2;color:#ededef}
+.nf p{margin:0 0 24px;color:#a4a4ad;font-size:15px}
+.nf nav{display:flex;flex-wrap:wrap;gap:10px}
+.nf nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line2,#2a2a30);color:#ededef;text-decoration:none;font-size:14px}
+.nf nav a:first-child{background:#e8833f;border-color:#e8833f;color:#0a0a0b;font-weight:600}
+.nf nav a:focus-visible{outline:2px solid #e8833f;outline-offset:3px}
