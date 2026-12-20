@@ -73,7 +73,7 @@ function model(p,lang,t){
  const kind=p.page==='zaperto'?t.gameSite:p.kind==='game'?t.game:t.app;
  const shots=(x.shots||['shot','shot2','shot3','shot4','shotLeft','shotRight'].map(k=>p[k]).filter(Boolean)).slice(0,p.kind==='game'?4:5);
  
- return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),theme:x.t||'def',
+ return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),theme:p.theme||x.t||'def',
   video:abs((lines(p.videos)[0]||'').split('|')[0]),short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
 }
 
@@ -109,7 +109,7 @@ export async function v2Page({url,route,db,opts={}}){
  const chev='<svg class="chev" viewBox="0 0 7 4" width="14" height="8" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">'+[[0,0],[1,1],[2,2],[3,3],[4,2],[5,1],[6,0]].map(([a,b])=>'<rect x="'+a+'" y="'+b+'" width="1" height="1"/>').join('')+'</svg>';
  const header=`<header class="lh"><a class="zgl2" href="${U('')}" data-nav aria-label="${esc(t.toHome)}">${logo}</a><div class="dd"><button class="ddb" type="button" aria-haspopup="true" aria-expanded="false"><span class="ddv">${esc(curLabel)}</span>${chev}</button><div class="ddm" role="menu" hidden>`+
   [['home',U(''),t.home,t.homeSub],['inv',U('/projects'),t.projects,t.projectsSub],['news',U('/news'),t.blog,t.blogSub]].map(([k,h,a,b])=>`<a role="menuitem" href="${h}" data-nav data-k="${k}"${k===cur?' class="cur"':''}><b>${esc(a)}</b></a>`).join('')+
-  `</div></div><span class="soc2">`+SOCIAL.map(([k,h,n])=>`<a class="ib" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n[lang])}" title="${esc(n[lang])}">${ICONS[k]}</a>`).join('')+`<a class="lgl" href="${esc(url.pathname+(lang==='ru'?'?lang=en':''))}" data-to="${lang==='ru'?'en':'ru'}" hreflang="${lang==='ru'?'en':'ru'}" lang="${lang==='ru'?'en':'ru'}" aria-label="${esc(t.langSwitch)}">${lang==='ru'?'EN':'RU'}</a></span></header>`;
+  `</div></div><span class="soc2">`+SOCIAL.map(([k,h,n])=>{const v=(prof.socials||{})[k];return [k,v?(k==='mail'?'mailto:'+v:v):h,n]}).map(([k,h,n])=>`<a class="ib" href="${esc(h)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(n[lang])}" title="${esc(n[lang])}">${ICONS[k]}</a>`).join('')+`<a class="lgl" href="${esc(url.pathname+(lang==='ru'?'?lang=en':''))}" data-to="${lang==='ru'?'en':'ru'}" hreflang="${lang==='ru'?'en':'ru'}" lang="${lang==='ru'?'en':'ru'}" aria-label="${esc(t.langSwitch)}">${lang==='ru'?'EN':'RU'}</a></span></header>`;
 
  // плитки главной и пустые клетки до шести
  const homeM=M.slice(0,6);
@@ -136,7 +136,7 @@ export async function v2Page({url,route,db,opts={}}){
  const tsz=(m,i)=>{const w=[1,2,3].includes(m.p.w)?m.p.w:0,h=[1,2,3].includes(m.p.h)?m.p.h:0;return w&&h?[Math.min(w,2),Math.min(h,2)]:i?[1,1]:[2,2]};
  const oneStatus=new Set(M.map(m=>m.p.status)).size<2;
  const slots=M.map((m,i)=>{const [w,h]=tsz(m,i),big=w===2&&h===2;
-  return `<a class="slot bn bn-${w}x${h}${m.p.accent?' acc':''}" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}" data-kind="${m.pc?'game':'app'}">${big&&HERO[m.slug]?`<span class="bhero"><img src="/${HERO[m.slug]}" alt="" loading="lazy"></span>`:big&&m.shots.length?`<span class="bsh">${m.shots.slice(0,3).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</span>`:''}<span class="bhd"><img src="${esc(m.p.icon)}" alt=""><span class="bnm"><b>${esc(m.p.name)}</b>${oneStatus?'':`<em>${esc(m.p.status)}</em>`}</span></span><span class="bds">${esc(m.p.description)}</span></a>`}).join('')+(()=>{const area=M.reduce((n,m,i)=>{const [w,h]=tsz(m,i);return n+w*h},0);return Array.from({length:Math.max(0,9-area)},()=>`<div class="slot empty"><span>${esc(t.empty)}</span></div>`).join('')})();
+  return `<a class="slot bn bn-${w}x${h}${m.p.accent?' acc':''}" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}" data-kind="${m.pc?'game':'app'}">${big&&(m.p.hero||HERO[m.slug])?`<span class="bhero"><img src="/${String(m.p.hero||HERO[m.slug]).replace(/^\//,'')}" alt="" loading="lazy"></span>`:big&&m.shots.length?`<span class="bsh">${m.shots.slice(0,3).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</span>`:''}<span class="bhd"><img src="${esc(m.p.icon)}" alt=""><span class="bnm"><b>${esc(m.p.name)}</b>${oneStatus?'':`<em>${esc(m.p.status)}</em>`}</span></span><span class="bds">${esc(m.p.description)}</span></a>`}).join('')+(()=>{const area=M.reduce((n,m,i)=>{const [w,h]=tsz(m,i);return n+w*h},0);return Array.from({length:Math.max(0,9-area)},()=>`<div class="slot empty"><span>${esc(t.empty)}</span></div>`).join('')})();
  const nApp=M.filter(m=>!m.pc).length,nGame=M.length-nApp,chips=`<div class="fchips" role="group">${[['all',t.fAll,M.length],['app',t.fApp,nApp],['game',t.fGame,nGame]].filter(([k,,n])=>k==='all'||n).map(([k,l,n],x)=>`<button type="button" class="fc${x?'':' on'}" data-f="${k}">${esc(l)}<span>${n}</span></button>`).join('')}</div>`;
  const details=M.map((m,i)=>`<div class="det${i?'':' on'}" data-i="${i}"><div class="dh"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small class="mono">${esc(m.kind)}</small></div></div><p>${esc(m.p.description)}</p><dl class="mono"><dt>${esc(t.ads)}</dt><dd>${esc(t.noAds)}</dd><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="dsh">${m.shots.slice(0,2).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</div><a class="btn btn-w" href="${U('/projects/'+m.slug)}" data-nav>${esc(m.p.page==='zaperto'?t.play:t.openPage)}</a></div>`).join('');
 
@@ -171,13 +171,14 @@ export async function v2Page({url,route,db,opts={}}){
  const dfull=v=>{try{return new Date(v).toLocaleDateString(lang==='en'?'en-GB':'ru-RU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})}catch{return ''}};
  const articles=posts.map(x=>{
   const blocks=String(x.body||'').replace(/\r/g,'').split(/\n{2,}/);let html='';
-  for(const b of blocks){let para=[];const flush=()=>{if(para.length){html+='<p>'+para.map(esc).join('<br>')+'</p>';para=[]}};for(const line of b.split('\n')){const m=line.match(/^#{2,3}\s+(.+)$/);if(m){flush();html+='<h2>'+esc(m[1].trim())+'</h2>'}else para.push(line)}flush()}
+ const inl=v=>esc(v).replace(/https?:\/\/[^\s<]+[^\s<.,:;!?)»]/g,u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');
+  for(const b of blocks){let para=[];const flush=()=>{if(para.length){html+='<p>'+para.map(inl).join('<br>')+'</p>';para=[]}};for(const line of b.split('\n')){const m=line.match(/^#{2,3}\s+(.+)$/),im=line.trim().match(/^!\[([^\]]*)\]\((\/?(?:assets\/[a-z0-9-]+\.(?:webp|png|jpe?g)|api\/media\/[a-f0-9-]{36}))\)$/);if(m){flush();html+='<h2>'+esc(m[1].trim())+'</h2>'}else if(im){flush();html+='<figure><img src="/'+im[2].replace(/^\//,'')+'" alt="'+esc(im[1])+'" loading="lazy">'+(im[1]?'<figcaption>'+esc(im[1])+'</figcaption>':'')+'</figure>'}else para.push(line)}flush()}
   const words=String(x.body||'').split(/\s+/).filter(Boolean).length,min=Math.max(1,Math.round(words/180));
   const tags=csv(x.tags).map(c=>'<span class="chip">#'+esc(c)+'</span>').join('');
   const open=route.view==='post'&&route.id===x.id;
   return `<section class="view art" data-view="post" data-id="${esc(x.id)}"${open?'':' hidden'}><div class="ttl"><nav class="bc" aria-label="${esc(t.crumbs)}"><a href="${U('/news')}" data-nav>${esc(t.blog)}</a><span aria-hidden="true">›</span><b aria-current="page">${esc(x.title)}</b></nav><h1 class="hx">${esc(x.title)}</h1><p class="meta mono">${esc(dfull(x.created_at))} · ≈ ${min} ${lang==='en'?'min':'мин'}</p></div><div class="artb">${html}</div>${tags?`<div class="chips">${tags}</div>`:''}</section>`}).join('');
  const sec=(v,extra='')=>`<section class="view${extra}" data-view="${v}"${cur===v&&route.view!=='post'?'':' hidden'}>`;
- const meBio=nm(prof.description||'');
+ const meBio=nm((lang==='en'&&prof.description_en)||prof.description||'');
  const body=`<body${route.view==='p'?' class="pp-open"':''}><a class="skip" href="#content">${esc(t.skip)}</a><div class="app"><main class="side" id="content" tabindex="-1">${header}
 ${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof.name||t.site))}" width="80" height="80"><div><h1 class="hx">${esc(nm(prof.name||t.site))}</h1><p>${esc(meBio)}</p></div></div>
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.projects.toUpperCase())}</span><a href="${U('/projects')}" data-nav class="mono">${esc(t.allInv)}</a></div><div class="sqs">${sqs}</div></div>

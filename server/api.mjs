@@ -171,6 +171,10 @@ export async function handleApi(request,env){
   if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
   await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();await saveTags(postMatch[1],data.tags);const translated=await translatePost(postMatch[1]);return json({ok:true,translated});
  }
+ if(postMatch&&method==='DELETE'){
+  if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
+  await query('DELETE FROM posts WHERE id=?',postMatch[1]).run();try{await query('DELETE FROM post_meta WHERE post_id=?',postMatch[1]).run()}catch{}return json({ok:true});
+ }
  const trMatch=path.match(/^\/api\/admin\/posts\/([a-f0-9-]{36})\/translate$/);
  if(trMatch&&method==='POST'){await ensureMeta();return json({translated:await translatePost(trMatch[1],true)});
  }

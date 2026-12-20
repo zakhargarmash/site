@@ -737,3 +737,8 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 .skip:focus{transform:none;outline:2px solid #ededef;outline-offset:2px}
 .side:focus{outline:none}
 .prj .crl{align-items:flex-start}
+/* картинки и ссылки в записях блога */
+.artb figure{margin:18px 0}
+.artb figure img{display:block;max-width:100%;height:auto;border-radius:8px}
+.artb figcaption{margin-top:6px;font-size:13px;color:#a0a0a8}
+.artb a{color:#e8833f;text-decoration:underline;text-underline-offset:2px;overflow-wrap:anywhere}

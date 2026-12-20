@@ -36,7 +36,7 @@ function shell(){
  const out=h('button',{class:'btn sm',type:'button',onclick:async()=>{await api('/logout','POST',{});location.reload()}},'Выйти');
  pane=h('div',{class:'pane'});
  const tabs=h('div',{class:'tabs',role:'tablist'},...[['projects','Проекты'],['profile','Профиль'],['posts','Записи']].map(([k,t])=>h('button',{type:'button',role:'tab','data-t':k,class:k===tab?'on':'',onclick:()=>{tab=k;draw()}},t)),
-  h('span',{class:'lang',role:'group','aria-label':'Язык полей'},...['ru','en'].map(l=>h('button',{type:'button','data-l':l,class:l===lang?'on':'',onclick:()=>{lang=l;draw()}},l.toUpperCase()))));
+  h('span',{class:'lang',role:'group','aria-label':'Язык полей'},...['ru','en'].map(l=>h('button',{type:'button','data-l':l,class:l===lang?'on':'',onclick:()=>{lang=l;draw();if(pv.en!==(l==='en')){pv.en=l==='en';const sel=root.querySelector('.pvt select[aria-label="Язык сайта"]');if(sel)sel.value=l;loadPreview()}}},l.toUpperCase()))));
  frame=h('iframe',{title:'Предпросмотр сайта'});
  const ed=h('section',{class:'ed'},tabs,pane);
  const pvs=h('section',{class:'pv'},previewBar(),devicesBar(),h('div',{class:'stage'},h('div',{class:'frame',id:'frame'},frame)));
@@ -68,7 +68,7 @@ async function pickImage(file,{square=false,max=1600}={}){
  const res=await api('/admin/media','POST',{name:file.name.replace(/[^\w.-]+/g,'-').slice(0,100)||'image.webp',mime:'image/webp',data});return '/api/media/'+res.id}
 function upload(label,onDone,o){const inp=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp',hidden:true});
  const b=h('button',{class:'btn sm',type:'button',onclick:()=>inp.click()},label);
- inp.onchange=async()=>{const f=inp.files[0];if(!f)return;b.disabled=true;try{onDone(await pickImage(f,o));markDirty()}catch(e){setState(e.message,'err')}finally{b.disabled=false;inp.value=''}};
+ inp.onchange=async()=>{const f=inp.files[0];if(!f)return;b.disabled=true;try{onDone(await pickImage(f,o));if(!o.noDirty)markDirty()}catch(e){setState(e.message,'err')}finally{b.disabled=false;inp.value=''}};
  return h('span',{},b,inp)}
 
 // ---------- вкладки
@@ -85,12 +85,15 @@ function projectsPane(){
  if(!p)return h('div',{},chips,h('p',{class:'note'},'Проектов пока нет.'));
  // скриншоты: общий список; старые поля shot…shotRight читаются по порядку и пишутся обратно только после правки
  if(!p._shots)p._shots=SHOT_KEYS.map(k=>p[k]).filter(Boolean);
+ // языки раньше писались «Русский|1|0» — показываем просто названия
+ for(const k of ['languages','languages_en'])if(/\|/.test(p[k]||''))p[k]=String(p[k]).split('\n').map(l=>l.split('|')[0].trim()).filter(Boolean).join('\n');
+ const maxShots=p.kind==='game'?4:5;
  const syncShots=()=>{SHOT_KEYS.forEach((k,i)=>p[k]=p._shots[i]||'');markDirty();draw(true)};
  const shots=h('div',{class:'shots'},...p._shots.map((u,i)=>h('div',{class:'shot'},h('img',{src:abs(u),alt:'Скриншот '+(i+1)}),h('div',{class:'bar'},
   h('button',{class:'btn',type:'button','aria-label':'Левее',disabled:i===0,onclick:()=>{[p._shots[i-1],p._shots[i]]=[p._shots[i],p._shots[i-1]];syncShots()}},'←'),
   h('button',{class:'btn',type:'button','aria-label':'Убрать',onclick:()=>{p._shots.splice(i,1);syncShots()}},'✕'),
   h('button',{class:'btn',type:'button','aria-label':'Правее',disabled:i===p._shots.length-1,onclick:()=>{[p._shots[i+1],p._shots[i]]=[p._shots[i],p._shots[i+1]];syncShots()}},'→')))));
- const add=p._shots.length<SHOT_KEYS.length?upload('+ Скриншот',u=>{p._shots.push(u);syncShots()},{max:1600}):h('small',{class:'note'},'Больше шести скриншотов не бывает.');
+ const add=p._shots.length<maxShots?upload('+ Скриншот',u=>{p._shots.push(u);syncShots()},{max:1600}):h('small',{class:'note'},p.kind==='game'?'У игры на сайте показываются 4 скриншота.':'У приложения на сайте показываются 5 скриншотов.');
  const move=d=>{const j=cur+d;if(j<0||j>=ps.length)return;[ps[cur],ps[j]]=[ps[j],ps[cur]];cur=j;markDirty();draw()};
  const T=(label,key,o)=>fld(label+(lang==='en'&&!o?.noTag?' (EN)':''),p,L(key),o);
  return h('div',{},chips,h('div',{class:'form'},
@@ -101,19 +104,22 @@ function projectsPane(){
   T('Название','name'),
   h('div',{class:'row'},fld('Вид',p,'kind',{type:'select',options:[['app','Приложение'],['game','Игра']]})),
   h('div',{class:'row'},(()=>{const sz=h('select',{});for(const [v,l] of [['','По умолчанию'],['1x1','1×1'],['2x1','2×1, широкая'],['2x2','2×2, со скриншотами']])sz.append(h('option',{value:v},l));sz.value=p.w&&p.h?p.w+'x'+p.h:'';sz.onchange=()=>{p.w=sz.value?+sz.value[0]:0;p.h=sz.value?+sz.value[2]:0;markDirty()};return h('label',{class:'f'},'Размер плитки на «Проектах»',sz)})(),sw('Рамка-акцент',p,'accent')),
-  T('Короткая строка для плитки','short',{hint:'Одна строка под названием на главной.'}),
+  T('Короткая строка для плитки','short',{hint:'Под названием в плитке на главной. Пусто — на сайте стоит запасная строка из кода или начало описания.'}),
   T('Описание','description',{area:true,rows:3}),
-  T('Шутка','joke',{hint:'Короткая подпись под скриншотами.'}),
-  h('div',{class:'row'},T('Статус','status'),T('Когда выйдет','release')),
+  T('Шутка','joke',{hint:'Цветная строка в окне проекта на главной. Пусто — запасная из кода.'}),
+  T('Статус','status'),
+  h('div',{class:'row'},fld('Цвет окна проекта',p,'theme',{type:'select',options:[['','Как раньше (по проекту)'],['pier','Pier — светлый, зелёный'],['dal','Дальше'],['pla','Plait'],['zap','Заперто'],['sm','Soft Meat'],['def','Нейтральный светлый']]})),
   h('h2',{class:'sec'},'Скриншоты'),shots,add,
+  h('h2',{class:'sec'},'Картинка для большой плитки'),
+  h('div',{class:'bar'},h('img',{class:'hero',src:abs(p.hero),alt:'',hidden:!p.hero}),upload(p.hero?'Заменить':'Выбрать картинку',u=>{p.hero=u;draw(true)},{max:1600}),p.hero&&h('button',{class:'btn sm',type:'button',onclick:()=>{p.hero='';markDirty();draw(true)}},'Убрать')),
+  h('small',{class:'note'},'Показывается полосой сверху, когда плитка на «Проектах» 2×2. Без неё — скриншоты.'),
+  fld('Видео в окне проекта',p,'videos',{area:true,rows:2,ph:'assets/имя-видео.mp4',hint:'Играет при наведении на окно проекта. Только файл из папки assets; одна строка — одно видео.'}),
   h('h2',{class:'sec'},'Страница проекта'),
   T('О проекте','about',{area:true,rows:5,hint:'Абзацы — по строкам.'}),
-  T('Что умеет','features',{area:true,rows:5,hint:'Один пункт — одна строка.'}),
-  T('Характеристики','specs',{area:true,rows:4,hint:'Одна строка: «Название: значение».'}),
-  T('Отзывы','reviews',{area:true,rows:5,hint:'Одна строка: «Кто · подпись: текст».'}),
-  T('Особенности (через запятую)','traits'),T('Теги (через запятую)','tags'),T('Языки','languages',{area:true,rows:3,hint:'Одна строка: «Русский|1|0».'}),
+  T('Что умеет','features',{area:true,rows:5,hint:'Одна строка — один пункт и подпись к скриншоту по порядку: до двоеточия — заголовок, после — пояснение. В окне проекта видны первые три.'}),
+  T('Языки','languages',{area:true,rows:3,hint:'Один язык — одна строка: Русский, Английский…'}),
   h('div',{class:'row'},fld('Google Play',p,'gplay',{ph:'https://play.google.com/…'}),fld('RuStore',p,'rustore',{ph:'https://www.rustore.ru/…'})),
-  h('p',{class:'note'},'Цвет окна проекта на сайте пока выбирается по его внутреннему имени (Pier, Дальше, Plait, Заперто, Soft Meat); у остальных проектов окно светлое нейтральное.')))}
+  h('p',{class:'note'},'Записи блога попадают в «Свежее из блога» на странице проекта, если у записи есть тег с названием проекта.')))}
 
 function profilePane(){
  const p=settings.content.profile;
@@ -121,7 +127,10 @@ function profilePane(){
   h('div',{class:'bar'},h('img',{class:'ico',src:abs(p.avatar)||'/assets/profile-photo.webp',alt:''}),upload('Другое фото',u=>{p.avatar=u;draw(true)},{square:true,max:512})),
   fld('Имя',p,'name'),
   fld('О себе'+(lang==='en'?' (EN)':''),p,L('description'),{area:true,rows:6,hint:'Этот текст стоит рядом с фото на главной.'}),
-  h('p',{class:'note'},'Остальные настройки старого сайта (друзья, гости, цитаты, фон, значки) остались в данных нетронутыми, но в новой админке для них пока нет форм.'))}
+  h('h2',{class:'sec'},'Соцсети в шапке'),
+  ...(()=>{p.socials=p.socials||{};return [['telegram','Телеграм','https://t.me/…'],['github','GitHub','https://github.com/…'],['instagram','Инстаграм','https://www.instagram.com/…'],['x','X','https://x.com/…'],['mail','Почта','name@example.com']].map(([k,l,ph])=>fld(l,p.socials,k,{ph,type:k==='mail'?'email':'url'}))})(),
+  h('small',{class:'note'},'Пустое поле — остаётся ссылка, которая стоит сейчас.'),
+  h('p',{class:'note'},'Гости у двери, их реплики и разговоры Виктора и дуба пока задаются в коде, форм для них нет.'))}
 
 function postsPane(){
  const list=h('div',{class:'chips'},...posts.map(x=>h('button',{class:'chip'+(curPost===x.id?' on':'')+(x.status!=='published'?' off':''),type:'button',onclick:()=>{curPost=x.id;draw()}},(x.status==='published'?'':'черновик · ')+x.title)),
@@ -130,14 +139,17 @@ function postsPane(){
  const isNew=curPost==='new',x=isNew?(posts._new||(posts._new={title:'',body:'',tags:'',status:'draft'})):posts.find(p=>p.id===curPost);
  if(!x){curPost=null;return draw()}
  const msg=h('p',{class:'state',role:'status'});
- const f={title:fld('Заголовок',x,'title'),tags:fld('Теги (через запятую)',x,'tags'),status:fld('Статус',x,'status',{type:'select',options:[['draft','Черновик'],['published','Опубликовано']]}),body:fld('Текст',x,'body',{area:true,rows:18,hint:'Абзацы — через пустую строку, «## Заголовок» — подзаголовок. Английский перевод делается сам при сохранении.'})};
+ let bodyArea;const f={title:fld('Заголовок',x,'title'),tags:fld('Теги (через запятую)',x,'tags'),status:fld('Статус',x,'status',{type:'select',options:[['draft','Черновик'],['published','Опубликовано']]}),body:fld('Текст',x,'body',{area:true,rows:18,hint:'Абзацы — через пустую строку, «## Заголовок» — подзаголовок, «![подпись](assets/…)» — картинка. Английский перевод делается сам при сохранении.'})};
+ bodyArea=f.body.querySelector('textarea');
+ const addPic=upload('+ Картинка в текст',u=>{const t=bodyArea,pos=t.selectionStart??t.value.length,line='\n\n![Подпись](' + u + ')\n\n';t.value=t.value.slice(0,pos)+line+t.value.slice(pos);x.body=t.value;t.focus()},{max:1600,noDirty:true});
+ const del=!isNew&&h('button',{class:'btn sm bad',type:'button',onclick:async()=>{if(!confirm('Удалить запись «'+x.title+'» навсегда? Вернуть её будет нельзя.'))return;try{await api('/admin/posts/'+x.id,'DELETE');posts=(await api('/admin/content')).posts||[];curPost=null;draw();setState('Запись удалена.','ok');reloadPreview()}catch(e){msg.className='state err';msg.textContent=e.message}}},'Удалить запись');
  const go=async()=>{msg.className='state';msg.textContent='Сохранение…';try{
    const data={title:x.title,body:x.body,tags:x.tags||'',status:x.status};
    const r=isNew?await api('/admin/posts','POST',data):await api('/admin/posts/'+x.id,'PATCH',data);
    posts=(await api('/admin/content')).posts||[];delete posts._new;curPost=isNew?r.id:x.id;
    const tr={ok:'Перевод обновлён.',same:'Перевод актуален.','no-key':'Перевод не сделан: на сервере нет ключа.'}[r.translated]||(r.translated?'Перевод не удался ('+r.translated+').':'');
    draw();setState('Запись сохранена. '+tr,'ok');reloadPreview()}catch(e){msg.className='state err';msg.textContent=e.message}};
- return h('div',{},list,h('div',{class:'form'},f.title,h('div',{class:'row'},f.status,f.tags),f.body,h('div',{class:'bar'},h('button',{class:'btn pri',type:'button',onclick:go},'Сохранить запись'),msg),
+ return h('div',{},list,h('div',{class:'form'},f.title,h('div',{class:'row'},f.status,f.tags),f.body,h('div',{class:'bar'},addPic,h('small',{class:'note'},'Ссылки в тексте становятся кликабельными сами.')),h('div',{class:'bar'},h('button',{class:'btn pri',type:'button',onclick:go},'Сохранить запись'),msg,h('span',{class:'sp'}),del),
   h('p',{class:'note'},'Записи сохраняются сразу, отдельно от кнопки «Сохранить» вверху.')))}
 
 // ---------- сохранение проектов и профиля
@@ -164,7 +176,7 @@ function previewBar(){
  return h('div',{class:'pvt'},routeSel,lg,rng,wIn,'×',hIn,rot,reload,info)}
 function devicesBar(){
  return h('div',{class:'devs'},...DEV.map(([g,items])=>h('span',{class:'grp'},h('b',{},g),...items.map(([n,w,hh])=>{const b=h('button',{class:'dev',type:'button','data-n':n,onclick:()=>setSize(w,hh,n,g!=='Компьютер')},n);devBtns.push(b);return b}))),
-  h('span',{class:'grp'},h('b',{},'Fold 7'),h('span',{class:'note'},'размеры уточню; пока введи свои в поля ширины и высоты')))}
+  h('span',{class:'grp'},h('b',{},'Fold 7'),...[['раскрытый',984,1092],['сложенный',412,960]].map(([n,w,hh])=>{const b=h('button',{class:'dev',type:'button','data-n':'Fold '+n,onclick:()=>setSize(w,hh,'Fold '+n,true)},n);devBtns.push(b);return b})))}
 function setSize(w,hh,name,phone){pv.w=Math.max(300,Math.min(2560,Math.round(w)));pv.h=Math.max(300,Math.min(2560,Math.round(hh)));if(name!==undefined)pv.name=name;if(phone!==undefined)pv.phone=phone;fitFrame()}
 function fitFrame(){
  const box=$('#frame');if(!box)return;const st=box.parentElement,aw=st.clientWidth-32,ah=st.clientHeight-32;if(aw<=0||ah<=0)return;
