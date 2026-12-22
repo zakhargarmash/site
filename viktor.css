@@ -1,7 +1,7 @@
 /* Виктор Корнеплод: разговор */
 @font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(/assets/izba-a256a233b8.woff2) format('woff2')}
 @keyframes peep-rise{from{opacity:0;transform:translateY(8px)}}
-.vk-view{--iz-acc:#e8833f}
+.vk-view{--iz-acc:var(--a)}
 .vk-view{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#070405;display:none;cursor:pointer;overflow:hidden}
 .vk-view[open]{display:grid;align-content:center;justify-items:center;gap:16px}
 .vk-view::backdrop{background:#070405}
@@ -33,7 +33,7 @@
 .vk-line,.vk-line b,.vk-choices button{font-family:'Izba','Russo',Arial,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:0}
 .vk-line{font-size:16px;line-height:1.5}.vk-line b{font-size:16px}
 .peep-choice{font:inherit;font-size:16px;color:#ededef;border-radius:8px;cursor:pointer;padding:0 14px}
-.peep-choice.primary{background:#e8833f;color:#1a0f08;border:0}.peep-choice.primary:hover{background:#f0954f}
+.peep-choice.primary{background:var(--a);color:#1a0f08;border:0}.peep-choice.primary:hover{background:var(--a2)}
 .vk-view .peep-choice{animation:peep-rise .35s ease-out backwards}
 .vk-hint{color:#8a96b0;font:13px/1.4 'JetBrains Mono',monospace;text-align:center;margin:0}
 .ghost-stack{display:grid!important}.ghost-stack>*{grid-area:1/1!important}.ghost-line{visibility:hidden}

@@ -37,6 +37,6 @@
 @font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(assets/izba-a256a233b8.woff2) format('woff2')}
 .oak-line,.oak-line b,.oak-more{font-family:'Izba',Arial,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:0}
 .oak-line{font-size:16px;line-height:1.5}.oak-line b{font-size:16px}
-.oak-more{font-size:16px;padding:0 18px;border:0;border-radius:8px;background:#e8833f;color:#1a0f08;cursor:pointer}.oak-more:hover{background:#f0954f}
+.oak-more{font-size:16px;padding:0 18px;border:0;border-radius:8px;background:var(--a);color:#1a0f08;cursor:pointer}.oak-more:hover{background:var(--a2)}
 .oak-hint{color:#8a96b0;font:13px/1.4 'JetBrains Mono',monospace;text-align:center}
 .ghost-stack{display:grid!important}.ghost-stack>*{grid-area:1/1!important}.ghost-line{visibility:hidden}

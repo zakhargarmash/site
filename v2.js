@@ -1,3 +1,4 @@
+const acc=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 // Сайт v2: сцена-изба, пиксельный переход, окна проектов, вкладки. Разметку и данные отдаёт сервер (server/v2.mjs).
 // Скрипт только переключает экраны и рисует; inline-стили запрещены CSP, поэтому позиции задаются через CSSOM (el.style.x=).
 (()=>{
@@ -118,6 +119,11 @@ function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view=
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 const SITE=document.title.split(' · ').pop();
+// акцент: два варианта на выбор, кнопка у знака; вместе с цветом меняется телевизор во вкладке
+const FAV={"a":{"16":"/assets/tv-a-16-f9d3376ac5.png","32":"/assets/tv-a-32-f9ac8a2354.png","48":"/assets/tv-a-48-a963f61bf2.png"},"b":{"16":"/assets/tv-b-16-4fa1cd9e00.png","32":"/assets/tv-b-32-741265acd2.png","48":"/assets/tv-b-48-466ad80fa5.png"}};
+function setAc(k){document.documentElement.dataset.ac=k;$$('link[rel=icon]').forEach(l=>{const n=l.cloneNode();n.href=FAV[k][parseInt(l.sizes.value||l.getAttribute('sizes'))];l.replaceWith(n)})}
+try{if(localStorage.getItem('ac')==='b')setAc('b')}catch{}
+$$('.acb').forEach(b=>b.addEventListener('click',()=>{const k=document.documentElement.dataset.ac==='b'?'a':'b';setAc(k);try{localStorage.setItem('ac',k)}catch{}}));
 // знак I AM: листы кадров и тайминги из assets/iam-*.json (tools/iam/build.py); кадр меняется по таймингу набора
 const IAM={d:null,p:null,img:{}};
 const iamData=()=>IAM.p||(IAM.p=fetch(document.documentElement.dataset.iam).then(r=>r.json()).then(d=>IAM.d=d).catch(()=>null));
@@ -159,7 +165,7 @@ addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden)closePanel()
 // ---- пиксельный переход: только над левой колонкой (размер холста задаёт CSS), на малых экранах — над всей страницей
 const tv=document.createElement('canvas');tv.className='pxt';document.body.appendChild(tv);const tx=tv.getContext('2d');let busy=false;
 function pxt(swap){if(busy){swap();return}busy=true;const dpr=devicePixelRatio||1,C=10*dpr;tv.classList.add('on');const rc=tv.getBoundingClientRect();tv.width=Math.round(rc.width*dpr);tv.height=Math.round(rc.height*dpr);
- const nx=Math.ceil(tv.width/C),ny=Math.ceil(tv.height/C),cells=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)cells.push([x*C,y*C,Math.random()<.07?'#e8833f':'#0a0a0b']);
+ const nx=Math.ceil(tv.width/C),ny=Math.ceil(tv.height/C),cells=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)cells.push([x*C,y*C,Math.random()<.07?acc('--a'):'#0a0a0b']);
  const ord=a=>a.map(c=>[Math.random(),c]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);let A=ord(cells),t0=0;const D=70;
  function inn(t){if(!t0)t0=t;const k=Math.min(1,(t-t0)/D),n=Math.floor(k*A.length);tx.clearRect(0,0,tv.width,tv.height);for(let i=0;i<n;i++){tx.fillStyle=A[i][2];tx.fillRect(A[i][0],A[i][1],C,C)}
   if(k<1)requestAnimationFrame(inn);else{swap();scrollTo(0,0);A=ord(cells).map(c=>[c[0],c[1],'#0a0a0b']);t0=0;requestAnimationFrame(out)}}
@@ -193,7 +199,7 @@ $$('.gal').forEach(g=>$$('.g2',g).forEach(b=>b.addEventListener('click',()=>{$('
 function pxfill(t,on){let c=$('canvas.pf',t);if(!c){c=document.createElement('canvas');c.className='pf';t.prepend(c)}const r=t.getBoundingClientRect(),dpr=devicePixelRatio||1,S=8*dpr;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');
  const nx=Math.ceil(c.width/S),ny=Math.ceil(c.height/S);if(!t._o||t._nx!==nx||t._ny!==ny){t._nx=nx;t._ny=ny;t._o=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)t._o.push([x,y,Math.random(),Math.random()])}
  cancelAnimationFrame(t._raf);const t0=performance.now(),from=t._k||0,D=260;
- (function step(n){const k=Math.min(1,(n-t0)/D);t._k=from+(on-from)*k;g.clearRect(0,0,c.width,c.height);for(const q of t._o)if(q[2]<t._k){g.fillStyle='rgba(232,131,63,'+(.07+q[3]*.13)+')';g.fillRect(q[0]*S,q[1]*S,S-dpr,S-dpr)}if(k<1)t._raf=requestAnimationFrame(step)})(t0)}
+ (function step(n){const k=Math.min(1,(n-t0)/D);t._k=from+(on-from)*k;g.clearRect(0,0,c.width,c.height);for(const q of t._o)if(q[2]<t._k){g.fillStyle=acc('--a')+Math.round((.07+q[3]*.13)*255).toString(16).padStart(2,'0');g.fillRect(q[0]*S,q[1]*S,S-dpr,S-dpr)}if(k<1)t._raf=requestAnimationFrame(step)})(t0)}
 $$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i;
  t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);closeT=0;clearTimeout(intentT);
   if(openI===i)return;
