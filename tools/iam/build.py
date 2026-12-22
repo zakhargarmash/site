@@ -3,7 +3,7 @@
 import sys,os,io,json,hashlib,colorsys
 from PIL import Image
 KIT,SITE=sys.argv[1],sys.argv[2];A=SITE+'/assets/'
-SRC=(244,130,56);DST=(232,131,63)   # оранжевый набора → оранжевый сайта
+SRC=(244,130,56);DST=(244,197,66)   # оранжевый набора → жёлтый сайта
 def recolor(im):
     px=im.load()
     for y in range(im.height):
@@ -38,20 +38,11 @@ for key,n,box,h in JOBS:
 j=json.dumps(out,separators=(',',':')).encode();jn=f'iam-{hashlib.sha256(j).hexdigest()[:10]}.json'
 for old in [x for x in os.listdir(A) if x.startswith('iam-') and x.endswith('.json')]:os.remove(A+old)
 open(A+jn,'wb').write(j);print(jn,len(j))
-# статичный знак: свой оранжевый; иконка вкладки — на тёмной плашке
-svg=open(f'{KIT}/I-AM.svg',encoding='utf8').read().replace('#F48238','#E8833F').replace('#f48238','#E8833F')
-fav=svg.replace('viewBox="-1 -14 116 116">','viewBox="-1 -14 116 116"><rect x="-1" y="-14" width="116" height="116" rx="22" fill="#0A0A0B"/>',1)
-assert fav!=svg
-for nm,data in [('iam-mark',svg),('iam-fav',fav)]:
+# статичный знак: свой оранжевый (иконку вкладки рисует tv.py)
+svg=open(f'{KIT}/I-AM.svg',encoding='utf8').read().replace('#F48238','#F4C542').replace('#f48238','#F4C542')
+for nm,data in [('iam-mark',svg)]:
     dd=data.encode();fn=f'{nm}-{hashlib.sha256(dd).hexdigest()[:10]}.svg'
     for old in [x for x in os.listdir(A) if x.startswith(nm+'-') and x.endswith('.svg')]:os.remove(A+old)
     open(A+fn,'wb').write(dd);print(fn)
 mk=recolor(Image.open(f'{KIT}/I-AM.png').convert('RGBA'));bb=mk.getbbox();mk=mk.crop(bb)
-from PIL import ImageDraw
-for sz in (32,180):
-    t=Image.new('RGBA',(sz,sz),(0,0,0,0));ImageDraw.Draw(t).rounded_rectangle((0,0,sz-1,sz-1),radius=round(sz*.19),fill=(10,10,11,255))
-    m=mk.resize((round(mk.width*sz*.8/mk.height),round(sz*.8)),Image.LANCZOS);t.alpha_composite(m,((sz-m.width)//2,(sz-m.height)//2))
-    b=io.BytesIO();t.save(b,'PNG');dd=b.getvalue();fn=f'iam-fav-{sz}-{hashlib.sha256(dd).hexdigest()[:10]}.png'
-    for old in [x for x in os.listdir(A) if x.startswith(f'iam-fav-{sz}-')]:os.remove(A+old)
-    open(A+fn,'wb').write(dd);print(fn)
 mk.save('/tmp/iam-mark-big.png')
