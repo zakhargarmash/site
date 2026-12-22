@@ -131,14 +131,6 @@ const iamSheet=src=>IAM.img[src]||(IAM.img[src]=new Promise(ok=>{const i=new Ima
 function iamPlay(el,key,loop){const a=IAM.d&&IAM.d[key];if(!a)return Promise.resolve();clearTimeout(el._iamT);const tok=el._iamTok=(el._iamTok||0)+1;
  return iamSheet(a.src).then(()=>new Promise(done=>{if(el._iamTok!==tok)return done();const s=el.clientHeight/a.h;el.style.backgroundImage='url('+a.src+')';el.style.backgroundSize=(a.cols*a.w*s)+'px '+(a.rows*a.h*s)+'px';let i=0;
   const step=()=>{if(el._iamTok!==tok)return done();const [f,d]=a.seq[i];el.style.backgroundPosition=(-(f%a.cols)*a.w*s)+'px '+(-Math.floor(f/a.cols)*a.h*s)+'px';if(++i>=a.seq.length){if(loop)i=0;else{el._iamT=setTimeout(done,d);return}}el._iamT=setTimeout(step,d)};step()}))}
-// шапка: знак спокойно смотрит; двойной клик или долгое нажатие — пасхалка, потом снова спокойный взгляд
-iamData().then(()=>{$$('.zgl2 .iam').forEach(el=>{iamPlay(el,'quiet',true);const a=el.closest('a');let busy=false,lp=0,lpDone=false;
- const egg=()=>{if(busy)return;busy=true;const k=['confession','terminal','heart','dot','glance'][Math.floor(Math.random()*5)];iamPlay(el,k,false).then(()=>{busy=false;iamPlay(el,'quiet',true)})};
- a.addEventListener('dblclick',e=>{e.preventDefault();egg()});
- a.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;lpDone=false;lp=setTimeout(()=>{lpDone=true;egg()},600)});
- ['pointerup','pointercancel','pointerleave'].forEach(t=>a.addEventListener(t,()=>clearTimeout(lp)));
- a.addEventListener('click',e=>{if(lpDone){e.preventDefault();e.stopImmediatePropagation();lpDone=false}},true);
- a.addEventListener('contextmenu',e=>{if(lpDone)e.preventDefault()})})});
 // загрузка: если у открытого раздела картинки грузятся дольше 0,4 с — знак «Загрузка» поверх колонки
 function waitView(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');if(!act)return;const imgs=[...act.querySelectorAll('img')].filter(i=>!i.complete&&i.loading!=='lazy');if(!imgs.length)return;
  const t=setTimeout(()=>{if(imgs.every(i=>i.complete))return;const box=document.createElement('div');box.className='iam-load';box.setAttribute('role','status');const an=document.createElement('span');an.className='iam-a';const tx=document.createElement('small');tx.textContent=document.documentElement.lang==='en'?'Loading…':'Загружаю…';box.append(an,tx);
