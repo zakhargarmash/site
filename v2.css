@@ -749,8 +749,9 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 .prj .legal a:hover{color:#ededef}
 .prj .legal a:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:2px}
 
-/* знак I AM в шапке: лист кадров «Спокойный взгляд» (tools/iam/build.py); кадры двигает v2.js */
-.zgl2 .iam{display:block;width:42.5px;height:46px;margin:-7px 0 -7px -4px;background:url(/assets/iam-quiet-37ef6aba8b.png) 0 0/680.0px 276.0px no-repeat}
+/* логотип в шапке — телевизор AM (tools/iam/tv.py), цвет меняется вместе с акцентом */
+.zgl2 .iam{display:block;width:48px;height:48px;margin:-4px 0;background:url(/assets/tv-a-48-a963f61bf2.png) 0 0/48px 48px no-repeat;image-rendering:pixelated}
+html[data-ac="b"] .zgl2 .iam{background-image:url(/assets/tv-b-48-466ad80fa5.png)}
 .iam-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#0a0a0b);color:#8b8b93;font-size:13px;z-index:5}
 .iam-load .iam-a{display:block;width:46px;height:64px}
 .nf{display:flex;flex-direction:column;align-items:flex-start;padding-top:18px}
@@ -769,6 +770,6 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 .acb:hover{border-color:var(--a)}
 .acb:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 @media (max-width:440px){.lh .zw{gap:2px}.acb{width:28px;height:28px}}
-html[data-ac="b"] .iam,html[data-ac="b"] .iam-a{filter:hue-rotate(128deg)}
+html[data-ac="b"] .iam-a{filter:hue-rotate(128deg)}
 @media (max-width:500px){.lh .soc2{margin-left:0;padding-left:0;border-left:0;gap:2px}.lh .soc2::before{display:none}.lh{gap:4px}.lh .ddb{padding:0 8px;gap:4px}.lh .lgl{padding-left:4px;padding-right:0;margin-left:0}}
 @media (max-width:405px){.lh .ib{width:26px;height:26px}.acb{width:24px;height:24px}.lh .lgl{width:auto;min-width:0;padding:0 0 0 5px}.lh .soc2{padding-right:0;margin-right:0}}
