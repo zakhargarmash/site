@@ -119,26 +119,42 @@ function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view=
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 const SITE=document.title.split(' · ').pop();
-// акцент: два варианта на выбор, кнопка у знака; вместе с цветом меняется телевизор во вкладке
-const FAV={"a":{"16":"/assets/tv-a-16-f9d3376ac5.png","32":"/assets/tv-a-32-f9ac8a2354.png","48":"/assets/tv-a-48-a963f61bf2.png"},"b":{"16":"/assets/tv-b-16-4fa1cd9e00.png","32":"/assets/tv-b-32-741265acd2.png","48":"/assets/tv-b-48-466ad80fa5.png"}};
-function setAc(k){document.documentElement.dataset.ac=k;$$('link[rel=icon]').forEach(l=>{const n=l.cloneNode();n.href=FAV[k][parseInt(l.sizes.value||l.getAttribute('sizes'))];l.replaceWith(n)})}
-try{if(localStorage.getItem('ac')==='b')setAc('b')}catch{}
-$$('.acb').forEach(b=>b.addEventListener('click',()=>{const k=document.documentElement.dataset.ac==='b'?'a':'b';setAc(k);try{localStorage.setItem('ac',k)}catch{}}));
-// знак I AM: листы кадров и тайминги из assets/iam-*.json (tools/iam/build.py); кадр меняется по таймингу набора
-const IAM={d:null,p:null,img:{}};
-const iamData=()=>IAM.p||(IAM.p=fetch(document.documentElement.dataset.iam).then(r=>r.json()).then(d=>IAM.d=d).catch(()=>null));
-const iamSheet=src=>IAM.img[src]||(IAM.img[src]=new Promise(ok=>{const i=new Image();i.onload=i.onerror=()=>ok();i.src=src}));
-function iamPlay(el,key,loop){const a=IAM.d&&IAM.d[key];if(!a)return Promise.resolve();clearTimeout(el._iamT);const tok=el._iamTok=(el._iamTok||0)+1;
- return iamSheet(a.src).then(()=>new Promise(done=>{if(el._iamTok!==tok)return done();const s=el.clientHeight/a.h;el.style.backgroundImage='url('+a.src+')';el.style.backgroundSize=(a.cols*a.w*s)+'px '+(a.rows*a.h*s)+'px';let i=0;
-  const step=()=>{if(el._iamTok!==tok)return done();const [f,d]=a.seq[i];el.style.backgroundPosition=(-(f%a.cols)*a.w*s)+'px '+(-Math.floor(f/a.cols)*a.h*s)+'px';if(++i>=a.seq.length){if(loop)i=0;else{el._iamT=setTimeout(done,d);return}}el._iamT=setTimeout(step,d)};step()}))}
-// загрузка: если у открытого раздела картинки грузятся дольше 0,4 с — знак «Загрузка» поверх колонки
+// телевизор-логотип: кадры и тайминги в assets/tv-data-*.json (tools/tv/tv.py), один лист картинок на все места
+const TV={d:null,p:null};
+const tvData=()=>TV.p||(TV.p=fetch(document.documentElement.dataset.tv).then(r=>r.json()).then(d=>new Promise(ok=>{const i=new Image();i.onload=()=>{TV.d=d;ok(d)};i.onerror=()=>ok(null);i.src=d.src})).catch(()=>null));
+function tvShow(el,f){const D=TV.d;if(!D||el._f===f)return;const w=el.clientWidth;if(!w)return;if(el._w!==w){el._w=w;el.style.backgroundImage='url('+D.src+')';el.style.backgroundSize=D.cols*w+'px '+D.rows*w+'px'}el._f=f;el.style.backgroundPosition=-(f%D.cols)*w+'px '+-Math.floor(f/D.cols)*w+'px'}
+function tvLoop(el,key){let i=0,on=true;tvData().then(D=>{if(!D)return;const q=D.seq[key];(function step(){if(!on)return;tvShow(el,q[i][0]);const d=q[i][1];i=(i+1)%q.length;setTimeout(step,d)})()});return()=>{on=false}}
+// шапка: сам моргает и смотрит по сторонам, следит за близким курсором, раз в полминуты показывает AM;
+// двойной клик — сердце, долгое нажатие — злится, обычный клик — на главную
+tvData().then(D=>{const el=$('.zgl2 .tvl');if(!D||!el)return;const a=el.closest('a'),R=200,rnd=(p,q)=>p+Math.random()*(q-p),lim=n=>Math.max(-1,Math.min(1,n));
+ let mx=null,my=0,x=0,y=0,gx=0,gy=0,q=null,i=0,left=0,last=Date.now(),blink=last+1500,look=last+2500,am=last+rnd(25e3,35e3),held=false,hold=0,keep=false;
+ const run=(s)=>{q=s;i=0;left=q[0][1];tvShow(el,q[0][0])},play=(k,skip)=>{keep=false;run(D.seq[k].slice(skip||0))};
+ addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY},{passive:true});
+ document.documentElement.addEventListener('pointerleave',()=>{mx=null});
+ setInterval(()=>{const now=Date.now(),dt=now-last;last=now;if(document.hidden)return;
+  if(q){left-=dt;while(left<=0){if(++i>=q.length){q=null;break}left+=q[i][1]}if(q){tvShow(el,q[i][0]);return}if(!keep)x=y=0;keep=false}
+  let p=null;if(mx!==null){const r=el.getBoundingClientRect(),dx=mx-r.left-r.width*.4,dy=my-r.top-r.height*.48;if(Math.hypot(dx,dy)<R+r.width/2)p={dx,dy,w:r.width}}
+  if(p){look=now+1200;if(Math.abs(p.dx)<p.w*.2&&Math.abs(p.dy)<p.w*.3){x=y=gx=gy=0;tvShow(el,D.cross[p.dy<-p.w*.1?0:p.dy>p.w*.1?2:1]);return}
+   gx=Math.round(3*lim(p.dx/(p.w*.5+30)));gy=Math.round(4*lim(p.dy/(p.w*.5+30)))}
+  else if(now>look){[gx,gy]=[[0,0],[-3,0],[3,1],[0,0],[2,-2],[-2,2]][Math.floor(Math.random()*6)];look=now+rnd(1200,3400)}
+  x+=Math.sign(gx-x);y+=Math.sign(gy-y);tvShow(el,D.gaze[y+4][x+3]);
+  if(now>blink&&x===gx&&y===gy){const gz=D.gaze[y+4][x+3],b=D.seq.idle.slice(1,4);run(x||y?[b[1],[gz,40]]:b);keep=true;blink=now+rnd(2200,5700)}
+  else if(now>am){if(!p)play('am',4);am=now+rnd(25e3,35e3)}},33);
+ a.addEventListener('dblclick',e=>{e.preventDefault();play('heart',2)});
+ a.addEventListener('pointerdown',e=>{if(e.button)return;held=false;hold=setTimeout(()=>{held=true;play('poke',1)},550)});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>a.addEventListener(t,()=>clearTimeout(hold)));
+ a.addEventListener('click',e=>{if(held){e.preventDefault();e.stopImmediatePropagation();held=false}},true);
+ a.addEventListener('contextmenu',e=>{if(held)e.preventDefault()});a.addEventListener('dragstart',e=>e.preventDefault());
+ addEventListener('sitenav',()=>play('chan',1));addEventListener('popstate',()=>play('chan',1));addEventListener('peepopen',()=>play('door',1));
+ let first=false;try{first=!sessionStorage.getItem('tv');sessionStorage.setItem('tv','1')}catch{}if(first)play('on',1)});
+// загрузка: если у открытого раздела картинки грузятся дольше 0,4 с — телевизор с точками поверх колонки
 function waitView(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');if(!act)return;const imgs=[...act.querySelectorAll('img')].filter(i=>!i.complete&&i.loading!=='lazy');if(!imgs.length)return;
- const t=setTimeout(()=>{if(imgs.every(i=>i.complete))return;const box=document.createElement('div');box.className='iam-load';box.setAttribute('role','status');const an=document.createElement('span');an.className='iam-a';const tx=document.createElement('small');tx.textContent=document.documentElement.lang==='en'?'Loading…':'Загружаю…';box.append(an,tx);
-  const host=act.matches('.prj')?act.querySelector('.pnl')||act:act;if(getComputedStyle(host).position==='static')host.style.position='relative';host.append(box);iamData().then(()=>iamPlay(an,'loading',true));
-  const end=()=>{clearTimeout(cap);an._iamTok++;box.remove()};const cap=setTimeout(end,6000);Promise.all(imgs.map(i=>i.complete?0:new Promise(ok=>{i.addEventListener('load',ok,{once:true});i.addEventListener('error',ok,{once:true})}))).then(end)},400);
+ const t=setTimeout(()=>{if(imgs.every(i=>i.complete))return;const box=document.createElement('div');box.className='tv-load';box.setAttribute('role','status');const an=document.createElement('span');an.className='tva';const tx=document.createElement('small');tx.textContent=document.documentElement.lang==='en'?'Loading…':'Загружаю…';box.append(an,tx);
+  const host=act.matches('.prj')?act.querySelector('.pnl')||act:act;if(getComputedStyle(host).position==='static')host.style.position='relative';host.append(box);const stop=tvLoop(an,'load');
+  const end=()=>{clearTimeout(cap);stop();box.remove()};const cap=setTimeout(end,6000);Promise.all(imgs.map(i=>i.complete?0:new Promise(ok=>{i.addEventListener('load',ok,{once:true});i.addEventListener('error',ok,{once:true})}))).then(end)},400);
  Promise.all(imgs.map(i=>new Promise(ok=>{i.addEventListener('load',ok,{once:true});i.addEventListener('error',ok,{once:true})}))).then(()=>clearTimeout(t))}
-// 404: знак показывает «404»
-const nfA=$('.nf .iam-a');if(nfA)iamData().then(()=>iamPlay(nfA,'e404',true));
+// 404: телевизор ищет страницу и показывает «404»
+const nfA=$('.nf .tva');if(nfA)tvLoop(nfA,'e404');
 function hbar(){const h=$('.lh');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;document.documentElement.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom+(innerWidth>=1150?18*z:0))+'px')}
 addEventListener('resize',hbar);hbar();
 function heads(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');let main=null;

@@ -9,9 +9,8 @@
 @font-face{font-family:'Tiny5';font-style:normal;font-weight:400;font-display:swap;src:url(assets/v2-tiny5-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/v2-mono-cyr.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(assets/v2-mono-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-/* акцент: --a — то, что нажимают, --b — где ты сейчас. Два варианта, переключает кнопка у знака (data-ac на html) */
-:root{--a:#2ec4b0;--a2:#62dccb;--a0:#14786b;--b:#f4c542}
-html[data-ac="b"]{--b:#2ec4b0}
+/* акцент: --a — то, что нажимают, --b — где ты сейчас; сейчас один и тот же бирюзовый */
+:root{--a:#2ec4b0;--a2:#62dccb;--a0:#14786b;--b:#2ec4b0}
 :root{--bg:#0a0a0b;--bg2:#111113;--line:#1f1f23;--line2:#2a2a30;--tx:#ededef;--mu:#8b8b93;--mu2:#5c5c66}
 *{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Onest,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
 a{color:inherit;text-decoration:none}img{display:block}.px{image-rendering:pixelated}.mono{font-family:'JetBrains Mono',monospace}
@@ -749,13 +748,13 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 .prj .legal a:hover{color:#ededef}
 .prj .legal a:focus-visible{outline:2px solid var(--a);outline-offset:2px;border-radius:2px}
 
-/* логотип в шапке — телевизор AM (tools/iam/tv.py), цвет меняется вместе с акцентом */
-.zgl2 .iam{display:block;width:48px;height:48px;margin:-4px 0;background:url(/assets/tv-a-48-a963f61bf2.png) 0 0/48px 48px no-repeat;image-rendering:pixelated}
-html[data-ac="b"] .zgl2 .iam{background-image:url(/assets/tv-b-48-466ad80fa5.png)}
-.iam-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#0a0a0b);color:#8b8b93;font-size:13px;z-index:5}
-.iam-load .iam-a{display:block;width:46px;height:64px}
+/* логотип в шапке — телевизор с глазами (tools/tv/tv.py); до загрузки листа кадров стоит первый кадр */
+.zgl2 .tvl{display:block;width:48px;height:48px;margin:-4px 0;background:url(/assets/tv-48-0d7ea5be01.png) 0 0/48px 48px no-repeat;image-rendering:pixelated}
+.zgl2{-webkit-touch-callout:none;user-select:none}
+.tv-load{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--bg,#0a0a0b);color:#8b8b93;font-size:13px;z-index:5}
+.tv-load .tva{display:block;width:96px;height:96px;image-rendering:pixelated}
 .nf{display:flex;flex-direction:column;align-items:flex-start;padding-top:18px}
-.nf .iam-a{display:block;width:101px;height:140px;margin-bottom:24px;background:url(/assets/iam-e404-e54a9bcdc2.png) 0 0/1622px 700px no-repeat}
+.nf .tva{display:block;width:144px;height:144px;margin-bottom:24px;background:url(/assets/tv-48-0d7ea5be01.png) 0 0/144px 144px no-repeat;image-rendering:pixelated}
 .nf h1,.nf h2.hx{margin:0 0 10px;font-size:28px;line-height:1.2;color:#ededef}
 .nf p{margin:0 0 24px;color:#a4a4ad;font-size:15px}
 .nf nav{display:flex;flex-wrap:wrap;gap:10px}
@@ -763,13 +762,5 @@ html[data-ac="b"] .zgl2 .iam{background-image:url(/assets/tv-b-48-466ad80fa5.png
 .nf nav a:first-child{background:var(--a);border-color:var(--a);color:#0a0a0b;font-weight:600}
 .nf nav a:focus-visible{outline:2px solid var(--a);outline-offset:3px}
 
-/* кнопка смены акцента справа от знака (временная, для выбора варианта) */
-.lh .zw{display:flex;align-items:center;gap:8px}
-.acb{display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line2,#2a2a30);border-radius:8px;background:none;cursor:pointer}
-.acb::before{content:"";width:14px;height:14px;background:linear-gradient(90deg,var(--a) 50%,var(--b) 50%)}
-.acb:hover{border-color:var(--a)}
-.acb:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-@media (max-width:440px){.lh .zw{gap:2px}.acb{width:28px;height:28px}}
-html[data-ac="b"] .iam-a{filter:hue-rotate(128deg)}
 @media (max-width:500px){.lh .soc2{margin-left:0;padding-left:0;border-left:0;gap:2px}.lh .soc2::before{display:none}.lh{gap:4px}.lh .ddb{padding:0 8px;gap:4px}.lh .lgl{padding-left:4px;padding-right:0;margin-left:0}}
-@media (max-width:405px){.lh .ib{width:26px;height:26px}.acb{width:24px;height:24px}.lh .lgl{width:auto;min-width:0;padding:0 0 0 5px}.lh .soc2{padding-right:0;margin-right:0}}
+@media (max-width:405px){.lh .ib{width:26px;height:26px}.lh .lgl{width:auto;min-width:0;padding:0 0 0 5px}.lh .soc2{padding-right:0;margin-right:0}}

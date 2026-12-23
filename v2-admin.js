@@ -47,14 +47,14 @@ function shell(){
  addEventListener('resize',fitFrame);
  addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})}
 function setState(t,cls){stateEl.textContent=t;stateEl.className='state '+(cls||'')}
-// знак I AM у строк состояния: «Загрузка» пока сохраняется, «Готово» после, «Ошибка» если не вышло
-const IAM={d:null,p:null,img:{}};
-const iamData=()=>IAM.p||(IAM.p=fetch(document.documentElement.dataset.iam).then(r=>r.json()).then(d=>IAM.d=d).catch(()=>null));
-function iamPlay(el,key,loop){const a=IAM.d&&IAM.d[key];if(!a)return;clearTimeout(el._t);const tok=el._k=(el._k||0)+1;const img=IAM.img[a.src]||(IAM.img[a.src]=new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=a.src}));
- img.then(()=>{if(el._k!==tok)return;const s=el.clientHeight/a.h;el.style.backgroundImage='url('+a.src+')';el.style.backgroundSize=(a.cols*a.w*s)+'px '+(a.rows*a.h*s)+'px';let i=0;
-  const step=()=>{if(el._k!==tok)return;const [f,d]=a.seq[i];el.style.backgroundPosition=(-(f%a.cols)*a.w*s)+'px '+(-Math.floor(f/a.cols)*a.h*s)+'px';if(++i>=a.seq.length){if(!loop)return;i=0}el._t=setTimeout(step,d)};step()})}
-function stIcon(st){if(st._ic)return;const ic=document.createElement('span');ic.className='iam-s';ic.hidden=true;ic.setAttribute('aria-hidden','true');st.before(ic);st._ic=ic;let last='';
- const upd=()=>{const t=st.textContent.trim(),k=/\berr\b/.test(st.className)?'error':/\bok\b/.test(st.className)?'done':/…$/.test(t)?'loading':'';if(k===last)return;last=k;if(!k){ic.hidden=true;ic._k=(ic._k||0)+1;return}ic.hidden=false;iamData().then(()=>iamPlay(ic,k,k==='loading'))};
+// телевизор у строк состояния: «Загрузка» пока сохраняется, «Готово» после, «Ошибка» если не вышло
+const TV={d:null,p:null,img:null};
+const tvData=()=>TV.p||(TV.p=fetch(document.documentElement.dataset.tv).then(r=>r.json()).then(d=>TV.d=d).catch(()=>null));
+function tvPlay(el,key,loop){const D=TV.d,q=D&&D.seq[key];if(!q)return;clearTimeout(el._t);const tok=el._k=(el._k||0)+1;
+ (TV.img||(TV.img=new Promise(ok=>{const i=new Image();i.onload=i.onerror=ok;i.src=D.src}))).then(()=>{if(el._k!==tok)return;const w=el.clientWidth;el.style.backgroundImage='url('+D.src+')';el.style.backgroundSize=D.cols*w+'px '+D.rows*w+'px';let i=0;
+  const step=()=>{if(el._k!==tok)return;const [f,d]=q[i];el.style.backgroundPosition=-(f%D.cols)*w+'px '+-Math.floor(f/D.cols)*w+'px';if(++i>=q.length){if(!loop)return;i=0}el._t=setTimeout(step,d)};step()})}
+function stIcon(st){if(st._ic)return;const ic=document.createElement('span');ic.className='tv-s';ic.hidden=true;ic.setAttribute('aria-hidden','true');st.before(ic);st._ic=ic;let last='';
+ const upd=()=>{const t=st.textContent.trim(),k=/\berr\b/.test(st.className)?'no':/\bok\b/.test(st.className)?'ok':/…$/.test(t)?'load':'';if(k===last)return;last=k;if(!k){ic.hidden=true;ic._k=(ic._k||0)+1;return}ic.hidden=false;tvData().then(()=>tvPlay(ic,k,k==='load'))};
  new MutationObserver(upd).observe(st,{attributes:true,attributeFilter:['class'],childList:true,characterData:true,subtree:true});upd()}
 new MutationObserver(()=>document.querySelectorAll('p.state,span.state,.state').forEach(stIcon)).observe(document.documentElement,{childList:true,subtree:true});document.querySelectorAll('.state').forEach(stIcon);
 function markDirty(){if(!dirty){dirty=true;saveBtn.disabled=false;setState('Есть несохранённые изменения','dirty')}}
