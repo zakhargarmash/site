@@ -764,3 +764,116 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 
 @media (max-width:500px){.lh .soc2{margin-left:0;padding-left:0;border-left:0;gap:2px}.lh .soc2::before{display:none}.lh{gap:4px}.lh .ddb{padding:0 8px;gap:4px}.lh .lgl{padding-left:4px;padding-right:0;margin-left:0}}
 @media (max-width:405px){.lh .ib{width:26px;height:26px}.lh .lgl{width:auto;min-width:0;padding:0 0 0 5px}.lh .soc2{padding-right:0;margin-right:0}}
+
+/* v40: один масштаб на все экраны. Образец — окно 1380×840: колонка 618 px содержимого × --z. Всё внутри блока (шапка, плитки, текст, подписи избы,
+   окна проектов, диалоги) растёт вместе с блоком, а не само по себе. Ступени --z — чистый CSS, без замеров в JS */
+:root{--z:1;--pz:1}
+@media (min-width:1150px) and (min-height:800px){:root{--z:1.1}}
+@media (min-width:1274px) and (min-height:880px){:root{--z:1.152}}
+@media (min-width:1330px) and (min-height:920px){:root{--z:1.205}}
+@media (min-width:1387px) and (min-height:960px){:root{--z:1.257}}
+@media (min-width:1444px) and (min-height:1000px){:root{--z:1.310}}
+@media (min-width:1501px) and (min-height:1040px){:root{--z:1.362}}
+@media (min-width:1558px) and (min-height:1080px){:root{--z:1.414}}
+@media (min-width:1614px) and (min-height:1120px){:root{--z:1.467}}
+@media (min-width:1671px) and (min-height:1160px){:root{--z:1.519}}
+@media (min-width:1728px) and (min-height:1200px){:root{--z:1.571}}
+@media (min-width:1785px) and (min-height:1240px){:root{--z:1.624}}
+@media (min-width:1842px) and (min-height:1280px){:root{--z:1.676}}
+@media (min-width:1898px) and (min-height:1320px){:root{--z:1.729}}
+@media (min-width:1955px) and (min-height:1360px){:root{--z:1.781}}
+@media (min-width:2012px) and (min-height:1400px){:root{--z:1.833}}
+@media (min-width:2069px) and (min-height:1440px){:root{--z:1.886}}
+@media (min-width:2126px) and (min-height:1480px){:root{--z:1.938}}
+@media (min-width:2154px) and (min-height:1500px){:root{--z:1.964}}
+@media (min-width:2268px) and (min-height:1580px){:root{--z:2.069}}
+@media (min-width:2381px) and (min-height:1660px){:root{--z:2.174}}
+@media (min-width:2495px) and (min-height:1740px){:root{--z:2.279}}
+@media (min-width:2608px) and (min-height:1820px){:root{--z:2.383}}
+@media (min-width:2722px) and (min-height:1900px){:root{--z:2.488}}
+@media (min-width:2836px) and (min-height:1980px){:root{--z:2.593}}
+@media (min-width:2949px) and (min-height:2060px){:root{--z:2.698}}
+@media (min-width:3063px) and (min-height:2140px){:root{--z:2.802}}
+@media (min-width:3176px) and (min-height:2220px){:root{--z:2.907}}
+@media (min-width:1150px) and (min-height:840px){
+ :root{--pz:calc(var(--z) / 1.1);--cw:min(calc(618.2px * var(--z)),calc(100vw - 61vh - 24px))}
+ .side{padding-top:28px;padding-bottom:12px}
+}
+@media (min-width:1150px) and (min-height:640px){
+ .hs .lb{zoom:var(--pz)}
+ .pops{zoom:var(--pz);left:calc((var(--cw) - 640px) / var(--pz) + 24px)}
+ .prj .pnl{zoom:var(--pz);max-width:1520px;margin-inline:auto}
+ .crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 360px),620px)}
+ body .peep-talk,body .vk-talk,body .oak-talk,body .peep-hint,body .vk-hint,body .oak-view .oak-hint,.dlg-x{zoom:var(--pz)}
+ body .peep-view{--vh:max(240px,min(calc(100vw - var(--cw) - 96px),calc(100dvh - 330px * var(--pz)),calc(760px * var(--pz))))}
+ body .oak-view{width:min(calc(520px * var(--pz)),calc(100vw - var(--cw)));--vh:clamp(240px,47dvh,calc(400px * var(--pz)))}
+ body .vk-view[open]{padding-bottom:calc(46px * var(--pz))}
+}
+/* окна проектов: картинка уступает место тексту и кнопкам, ничего не режется; на узкой избе — без превью и списка */
+body .pop2.is-pc .gm{max-height:max(120px,calc(100cqh - 524px))}
+body .pop2.is-mob .gm{transform-origin:0 50%}body .pop2.is-mob .gal{gap:16px}
+@container pv (max-width:540px){
+ body .pop2.is-mob{padding:20px;column-gap:20px}
+ body .pop2.is-mob .gt,body .pop2.is-mob .fl2{display:none!important}
+ body .pop2.is-mob .gm{height:min(calc(100cqh - 40px),calc(42cqw * 2.224))}
+ body .pop2.is-mob dl{grid-template-columns:1fr;gap:2px}
+ body .pop2.is-mob .stores{align-self:start;margin-top:20px}body .pop2 .stores .st.bdg img{height:auto;width:100%;max-width:174px}
+}
+/* меню разделов поверх открытой страницы проекта: раньше срезалось её верхним краем */
+body:has(.prj:not([hidden])) .side:has(.dd.open){position:relative;z-index:45;border-color:transparent;background:linear-gradient(var(--bg) calc(var(--hb,0px) / var(--z)),transparent 0)}
+body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
+/* планшеты и узкие окна: та же колонка, что на ноутбуке, по центру; плитки делят оставшуюся высоту, но не выше своей ширины */
+@media (max-width:1149px),(max-height:639px){
+ .app{min-height:100dvh}
+ .side{zoom:var(--z);width:100%;max-width:760px;margin-inline:auto;min-height:calc(100dvh / var(--z))}
+ .prj .pnl{zoom:var(--z);max-width:760px;margin-inline:auto}
+ .crs{height:min(112vw / var(--z),420px,max(240px,calc((100dvh - var(--hb,0px)) / var(--z) - 32px)))}
+ .sq{height:auto;min-height:0}
+ /* горизонтальные кадры игр: рамка по пропорции кадра, без обрезки до квадрата */
+ .is-pc .crs{height:auto;aspect-ratio:16/9.6}.is-pc .cf{top:4%;height:92%}.is-pc .cf.is-n,.is-pc .cf.is-p{top:8%}
+ .prj .crcap{min-height:0}.prj .crcap:not(:has(:not(:empty))){margin:0}
+}
+@media (min-width:630px) and (max-width:1149px) and (min-height:777px){:root{--z:1.05}}
+@media (min-width:660px) and (max-width:1149px) and (min-height:814px){:root{--z:1.10}}
+@media (min-width:690px) and (max-width:1149px) and (min-height:851px){:root{--z:1.15}}
+@media (min-width:720px) and (max-width:1149px) and (min-height:888px){:root{--z:1.20}}
+@media (min-width:750px) and (max-width:1149px) and (min-height:925px){:root{--z:1.25}}
+@media (min-width:780px) and (max-width:1149px) and (min-height:962px){:root{--z:1.30}}
+@media (min-width:810px) and (max-width:1149px) and (min-height:999px){:root{--z:1.35}}
+@media (min-width:840px) and (max-width:1149px) and (min-height:1036px){:root{--z:1.40}}
+@media (min-width:870px) and (max-width:1149px) and (min-height:1073px){:root{--z:1.45}}
+@media (min-width:900px) and (max-width:1149px) and (min-height:1110px){:root{--z:1.50}}
+@media (min-width:561px) and (max-width:1149px),(min-width:561px) and (max-height:639px){
+ :root{--tw:calc((min(100vw / var(--z),760px) - 68px) / 3)}
+ .side{padding:24px 24px 14px}.prj .pnl{padding:18px 24px 32px}
+ .lh .dd{justify-self:end}
+ /* 2 ряда по умолчанию, 3 — если плиток больше шести */
+ .sqs,.bento{--rows:2;flex:1 0 auto;grid-auto-rows:minmax(150px,1fr);max-height:calc(var(--tw) * var(--rows) + 24px)}
+ .sqs{grid-template-columns:repeat(3,1fr)}.sqs:has(.sq:nth-child(7)),.bento{--rows:3}.bento{max-height:calc(var(--tw) * 2.3 + 24px)}
+ .view[data-view=home]>.blk:has(.sqs){flex:1 0 auto;max-height:calc(var(--tw) * 2 + 60px)}
+ .view[data-view=home]>.blk:has(.sq:nth-child(7)){max-height:calc(var(--tw) * 3 + 72px)}
+ .bn .bhero{position:relative;flex:1 1 150px}.bn .bhero img{position:absolute;inset:0;height:100%;aspect-ratio:auto}
+}
+/* телефоны: шапка — сетка из пяти колонок, всё одного роста с логотипом */
+@media (min-width:424px) and (max-width:560px){:root{--z:1.06}}
+@media (min-width:440px) and (max-width:560px){:root{--z:1.10}}
+@media (min-width:460px) and (max-width:560px){:root{--z:1.15}}
+@media (min-width:480px) and (max-width:560px){:root{--z:1.20}}
+@media (min-width:500px) and (max-width:560px){:root{--z:1.25}}
+@media (min-width:520px) and (max-width:560px){:root{--z:1.30}}
+@media (min-width:540px) and (max-width:560px){:root{--z:1.35}}
+@media (max-width:560px){
+ :root{--tw:calc((100vw / var(--z) - 42px) / 2)}
+ .lh{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;height:auto;align-items:stretch}
+ .lh .zgl2{justify-self:start}.zgl2 .tvl{margin:0}
+ .lh .dd{grid-column:2/5;justify-self:stretch;margin:0;display:grid}
+ .lh .ddb{height:48px;width:100%;justify-content:space-between;padding:0 16px;font-size:16px}
+ .lh .ddm{width:100%;left:0;translate:none}
+ .lh .soc2{display:contents}
+ .lh .soc2 .ib,.lh .soc2 .lgl{width:auto;min-width:0;height:48px;margin:0;padding:0;border:1px solid var(--line2);border-radius:8px;clip-path:none}
+ .lh .ib{border-radius:8px}.lh .soc2 .lgl{grid-row:1;grid-column:5;border-radius:8px!important;font-size:14px}
+ .lh .soc2 .ib svg{width:22px;height:22px}
+ .sqs{grid-auto-rows:minmax(var(--tw),auto)}
+ .prj .bdgs{flex-wrap:nowrap}.prj .bdgs .st.bdg{flex:0 1 auto;min-width:0}.prj .bdgs .st.bdg img{width:100%;height:auto;max-height:52px}
+ .bento{grid-auto-rows:auto}.bento .slot.empty{min-height:72px}
+}

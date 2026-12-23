@@ -155,7 +155,7 @@ function waitView(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');
  Promise.all(imgs.map(i=>new Promise(ok=>{i.addEventListener('load',ok,{once:true});i.addEventListener('error',ok,{once:true})}))).then(()=>clearTimeout(t))}
 // 404: телевизор ищет страницу и показывает «404»
 const nfA=$('.nf .tva');if(nfA)tvLoop(nfA,'e404');
-function hbar(){const h=$('.lh');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;document.documentElement.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom+(innerWidth>=1150?18*z:0))+'px')}
+function hbar(){const h=$('.lh');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;document.documentElement.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom+(innerWidth>=1150?18:10)*z)+'px')}
 addEventListener('resize',hbar);hbar();
 function heads(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');let main=null;
  $$('.hx').forEach(e=>{const want=act&&act.contains(e)?'H1':'H2';if(want==='H1')main=e;if(e.tagName===want)return;const n=document.createElement(want);for(const a of e.attributes)n.setAttribute(a.name,a.value);n.append(...e.childNodes);e.replaceWith(n);if(want==='H1')main=n});
