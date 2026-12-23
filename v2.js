@@ -127,9 +127,9 @@ const tvData=()=>TV.p||(TV.p=fetch(document.documentElement.dataset.tv).then(r=>
 function tvShow(el,f){const D=TV.d;if(!D||el._f===f)return;const w=el.clientWidth;if(!w)return;if(el._w!==w){el._w=w;el.style.backgroundImage='url('+D.src+')';el.style.backgroundSize=D.cols*w+'px '+D.rows*w+'px'}el._f=f;el.style.backgroundPosition=-(f%D.cols)*w+'px '+-Math.floor(f/D.cols)*w+'px'}
 function tvLoop(el,key){let i=0,on=true;tvData().then(D=>{if(!D)return;const q=D.seq[key];(function step(){if(!on)return;tvShow(el,q[i][0]);const d=q[i][1];i=(i+1)%q.length;setTimeout(step,d)})()});return()=>{on=false}}
 // шапка: сам моргает и смотрит по сторонам, следит за близким курсором, раз в полминуты показывает AM;
-// двойной клик — сердце, долгое нажатие — злится, обычный клик — на главную
+// двойной клик — сердце, долгое нажатие — говорит, как любит щитпост, обычный клик — на главную
 tvData().then(D=>{const el=$('.zgl2 .tvl');if(!D||!el)return;const a=el.closest('a'),R=200,rnd=(p,q)=>p+Math.random()*(q-p),lim=n=>Math.max(-1,Math.min(1,n));
- let mx=null,my=0,x=0,y=0,gx=0,gy=0,q=null,i=0,left=0,last=Date.now(),blink=last+1500,look=last+2500,am=last+rnd(25e3,35e3),held=false,hold=0,keep=false;
+ let mx=null,my=0,x=0,y=0,gx=0,gy=0,q=null,i=0,left=0,last=Date.now(),blink=last+1500,look=last+2500,am=last+rnd(25e3,35e3),held=false,touch=false,hold=0,keep=false;
  const run=(s)=>{q=s;i=0;left=q[0][1];tvShow(el,q[0][0])},play=(k,skip)=>{keep=false;run(D.seq[k].slice(skip||0))};
  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;mx=e.clientX;my=e.clientY},{passive:true});
  document.documentElement.addEventListener('pointerleave',()=>{mx=null});
@@ -143,10 +143,10 @@ tvData().then(D=>{const el=$('.zgl2 .tvl');if(!D||!el)return;const a=el.closest(
   if(now>blink&&x===gx&&y===gy){const gz=D.gaze[y+4][x+3],b=D.seq.idle.slice(1,4);run(x||y?[b[1],[gz,40]]:b);keep=true;blink=now+rnd(2200,5700)}
   else if(now>am){if(!p)play('am',4);am=now+rnd(25e3,35e3)}},33);
  a.addEventListener('dblclick',e=>{e.preventDefault();play('heart',2)});
- a.addEventListener('pointerdown',e=>{if(e.button)return;held=false;hold=setTimeout(()=>{held=true;play('poke',1)},550)});
+ a.addEventListener('pointerdown',e=>{if(e.button)return;held=false;touch=e.pointerType==='touch';hold=setTimeout(()=>{held=true;play('talk')},480)});
  ['pointerup','pointercancel','pointerleave'].forEach(t=>a.addEventListener(t,()=>clearTimeout(hold)));
  a.addEventListener('click',e=>{if(held){e.preventDefault();e.stopImmediatePropagation();held=false}},true);
- a.addEventListener('contextmenu',e=>{if(held)e.preventDefault()});a.addEventListener('dragstart',e=>e.preventDefault());
+ a.addEventListener('contextmenu',e=>{if(held||touch)e.preventDefault()});a.addEventListener('dragstart',e=>e.preventDefault());
  addEventListener('sitenav',()=>play('chan',1));addEventListener('popstate',()=>play('chan',1));addEventListener('peepopen',()=>play('door',1));
  let first=false;try{first=!sessionStorage.getItem('tv');sessionStorage.setItem('tv','1')}catch{}if(first)play('on',1)});
 // загрузка: если у открытого раздела картинки грузятся дольше 0,4 с — телевизор с точками поверх колонки
