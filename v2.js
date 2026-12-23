@@ -5,13 +5,15 @@ const acc=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
-const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;img.src=cv.dataset.img;
+const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;
+// избы нет на телефонах и планшетах — там её картинки и персонажей не грузим; появится место — загрузим
+const ST=matchMedia('(min-width:1150px) and (min-height:640px)'),whenStage=f=>ST.matches?f():ST.addEventListener('change',f,{once:true});whenStage(()=>{img.src=cv.dataset.img});
 const SCN=JSON.parse(cv.dataset.scn||'{}'),K=6;let W,H,s,ox,oy=0,VL=0,start=0,blocks=[],snow=[],sparks=[];const B=12;
 // Виктор: разговор и его анимации ведёт viktor.js
 const vkImg=new Image(),VKS={lx:33,ly:29,ready:0,fl:1,br:0,bl:0,nf:0,nb:3000,did:0};
 // Виктор в сцене: свет от свечи слева (подсветка + мерцание), дыхание, моргание, тень под табуреткой
 vkImg.onload=()=>{const c=document.createElement('canvas');c.width=107;c.height=189;const g=c.getContext('2d');g.drawImage(vkImg,0,0);VKS.o=g.getImageData(0,0,107,189);const b=new ImageData(new Uint8ClampedArray(VKS.o.data),107,189);[[46,23,7,4],[56,23,8,4]].forEach(([x,y,w,h])=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=((y+j)*107+x+i)*4,l=j===2;b.data[p]=l?70:223;b.data[p+1]=l?38:151;b.data[p+2]=l?28:108}});VKS.b=b;VKS.px=document.createElement('canvas');{const h=2*Math.round((SCN.desk&&SCN.desk.vk||[0,0,56])[2]);VKS.px.height=h;VKS.px.width=Math.round(h*107/189)}VKS.lit=document.createElement('canvas');VKS.lit.width=107;VKS.lit.height=189;VKS.ready=1};
-{const c=SCN.desk;if(c&&c.vk&&c.cd){const k=189/c.vk[2];VKS.lx=53.5-Math.abs(c.cd[0]-c.vk[0])*k;VKS.ly=189-(c.vk[1]-c.cd[1])*k}}vkImg.src='/assets/vk-seat-074dd7b1db.png';
+{const c=SCN.desk;if(c&&c.vk&&c.cd){const k=189/c.vk[2];VKS.lx=53.5-Math.abs(c.cd[0]-c.vk[0])*k;VKS.ly=189-(c.vk[1]-c.cd[1])*k}}whenStage(()=>{vkImg.src='/assets/vk-seat-074dd7b1db.png'});
 function vkBlur(f,r){const W=107,H=189,t=new Float32Array(W*H);for(let y=0;y<H;y++){let a=0;for(let x=-r;x<=r;x++)a+=f[y*W+Math.min(W-1,Math.max(0,x))];for(let x=0;x<W;x++){t[y*W+x]=a/(2*r+1);a+=f[y*W+Math.min(W-1,x+r+1)]-f[y*W+Math.max(0,x-r)]}}for(let x=0;x<W;x++){let a=0;for(let y=-r;y<=r;y++)a+=t[Math.min(H-1,Math.max(0,y))*W+x];for(let y=0;y<H;y++){f[y*W+x]=a/(2*r+1);a+=t[Math.min(H-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x]}}}
 function vkLight(fl,closed){const out=window.FXS&&FXS.out.desk;const a=(closed?VKS.b:VKS.o).data,d=new ImageData(107,189),o=d.data,c=SCN.desk.vk,cd=SCN.desk.cd,k=c[2]/189,X0=c[0]-c[2]*107/189/2,Y0=c[1]-c[2];
  if(!VKS.edg){const A=(x,y)=>x<0||y<0||x>=107||y>=189?0:VKS.o.data[(y*107+x)*4+3];const L=new Float32Array(107*189),R=new Float32Array(107*189),S=new Float32Array(107*189);for(let y=0;y<189;y++)for(let x=0;x<107;x++){if(!A(x,y))continue;let l=0,r=0;for(let q=1;q<=10;q++){const w=1-(q-1)/10,ww=w*w*(3-2*w);if(!A(x-q,y)||!A(x-q,y-(q>>1)))l=Math.max(l,ww);if(!A(x+q,y)||!A(x,y-q)||!A(x+q,y-(q>>1)))r=Math.max(r,ww)}L[y*107+x]=l;R[y*107+x]=r*Math.max(.15,1-y/150)}
@@ -23,8 +25,8 @@ function vkLight(fl,closed){const out=window.FXS&&FXS.out.desk;const a=(closed?V
 function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(Math.abs(nf-VKS.fl)>.012){VKS.fl=nf;ch=1}}const bl=t>VKS.nb&&t<VKS.nb+130?1:0;if(t>=VKS.nb+130)VKS.nb=t+2600+Math.random()*4200;if(bl!==VKS.bl){VKS.bl=bl;ch=1}VKS.br=Math.sin(t/1900)>.5?1:0;if(ch||!VKS.did){VKS.did=1;vkLight(VKS.fl,VKS.bl)}}
 
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dlg-x');if(b)b.closest('dialog').close()});
-const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShadow(k){const u=(window.GST_SHADOWS||{})[k];if(!u)return;const i=new Image();i.src=u;GST.shadow=i}},peepImg=new Image();peepImg.src='/assets/peep-dark-3329fe1242.png';
-let zdLoaded=0;function loadZd(){if(zdLoaded||!document.getElementById('zdemo'))return;zdLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/zaperto.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/zaperto.js';document.body.appendChild(e)}(window.requestIdleCallback||setTimeout)(loadZd,{timeout:3000});let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/guests.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/guests.js';document.body.appendChild(e)}
+const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShadow(k){const u=(window.GST_SHADOWS||{})[k];if(!u)return;const i=new Image();i.src=u;GST.shadow=i}},peepImg=new Image();whenStage(()=>{peepImg.src='/assets/peep-dark-3329fe1242.png'});
+let zdLoaded=0;function loadZd(){if(zdLoaded||!document.getElementById('zdemo'))return;zdLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/zaperto.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/zaperto.js';document.body.appendChild(e)}whenStage(()=>(window.requestIdleCallback||setTimeout)(loadZd,{timeout:3000}));let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/guests.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/guests.js';document.body.appendChild(e)}
 let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/viktor.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/viktor.js';document.body.appendChild(e)}
 
 function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=H/GH;const sd=$('.side'),vl=Math.max(0,Math.min(W,((sd?sd.getBoundingClientRect().right:0)-r.left)*dpr)),vw=W-vl,c=SCN[SC]||{},wv=vw/s,L=Math.max(0,Math.min(GW-wv,(c.L0||0)*K-(c.b==null?1:c.b)*(wv-.63*GH)));ox=wv>=GW?vl+(vw-GW*s)/2:vl-L*s;oy=0;VL=vl;document.documentElement.style.setProperty('--iw',(Math.min(vw,.63*H)/dpr)+'px');cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
@@ -109,7 +111,7 @@ const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BAS
  return d?{view:'legal',id:d[1]+'-'+d[2]}:n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
 
 // сцена зависит от экрана: «Проекты» — комната с окном, остальные — горница; подсказки-точки показываются только своей сцены
-function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|'),n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
+function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|');if(!ST.matches){SC=sc;GW=+d[1];GH=+d[2];cv.dataset.img=d[0];$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);return}const n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
 let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/oak.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/oak.js';document.body.appendChild(e)}
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view==='post'?'news':r.view;
@@ -118,7 +120,7 @@ function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view=
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
-const SITE=document.title.split(' · ').pop();
+const SITE=document.documentElement.dataset.site,HT=document.documentElement.dataset.ht;
 // телевизор-логотип: кадры и тайминги в assets/tv-data-*.json (tools/tv/tv.py), один лист картинок на все места
 const TV={d:null,p:null};
 const tvData=()=>TV.p||(TV.p=fetch(document.documentElement.dataset.tv).then(r=>r.json()).then(d=>new Promise(ok=>{const i=new Image();i.onload=()=>{TV.d=d;ok(d)};i.onerror=()=>ok(null);i.src=d.src})).catch(()=>null));
@@ -155,18 +157,20 @@ function waitView(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');
  Promise.all(imgs.map(i=>new Promise(ok=>{i.addEventListener('load',ok,{once:true});i.addEventListener('error',ok,{once:true})}))).then(()=>clearTimeout(t))}
 // 404: телевизор ищет страницу и показывает «404»
 const nfA=$('.nf .tva');if(nfA)tvLoop(nfA,'e404');
-function hbar(){const h=$('.lh');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;document.documentElement.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom+(innerWidth>=1150?18*z:0))+'px')}
+function hbar(){const h=$('.lh');if(!h)return;const z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1;document.documentElement.style.setProperty('--hb',Math.round(h.getBoundingClientRect().bottom+(innerWidth>=1150?18:10)*z)+'px')}
 addEventListener('resize',hbar);hbar();
 function heads(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');let main=null;
  $$('.hx').forEach(e=>{const want=act&&act.contains(e)?'H1':'H2';if(want==='H1')main=e;if(e.tagName===want)return;const n=document.createElement(want);for(const a of e.attributes)n.setAttribute(a.name,a.value);n.append(...e.childNodes);e.replaceWith(n);if(want==='H1')main=n});
- const home=act&&act.dataset.view==='home';document.title=main&&!home?main.textContent.trim()+' · '+SITE:SITE}
+ const home=act&&act.dataset.view==='home';document.title=main&&!home?main.textContent.trim()+' · '+SITE:HT;
+ // под открытой страницей проекта ничего не ловит клавиатуру
+ const pj=$('.prj:not([hidden])');$$('.view,.sfoot,.stage').forEach(e=>{e.inert=!!pj});if(pj&&pj.dataset.slug==='zaperto')loadZd()}
 heads();
 $('.skip')&&$('.skip').addEventListener('click',e=>{e.preventDefault();const h=$('h1.hx');h&&(h.tabIndex=-1,h.focus())});
 function pick(i){$$('.slot[data-i]').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));$$('.det').forEach(d=>d.classList.toggle('on',+d.dataset.i===i))}
 // описание проекта: закрыто, пока не нажали на предмет; открывается поверх экрана, закрывается нажатием мимо, крестиком или Esc
 const panel=$('.inv-panel');
 function closePanel(){if(panel.hidden)return;panel.hidden=true;document.body.classList.remove('pn-open');$$('.slot.on').forEach(s=>s.classList.remove('on'))}
-$$('.fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;$$('.fc').forEach(x=>x.classList.toggle('on',x===b));$$('.bn').forEach(s=>{s.hidden=f!=='all'&&s.dataset.kind!==f});$$('.slot.empty').forEach(s=>{s.hidden=f!=='all'})}));
+$$('.fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;$$('.fc').forEach(x=>x.classList.toggle('on',x===b));$$('.bn').forEach(s=>{s.hidden=f!=='all'&&s.dataset.kind!==f})}));
 panel.addEventListener('click',ev=>{if(ev.target===panel||ev.target.closest('.pclose'))closePanel()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden)closePanel()});
 
