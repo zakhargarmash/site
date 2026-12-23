@@ -917,3 +917,16 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* при фильтре плитки остаются своего роста, а не тянутся до подвала */
 @media (min-width:1150px) and (min-height:600px){.bento{grid-template-rows:repeat(3,minmax(0,1fr))}}
 @media (min-width:561px) and (max-width:1149px){.bento{grid-template-rows:repeat(3,minmax(150px,1fr))}}
+/* верх главной на телефоне (доска 40): от 385 px — фото слева, имя и текст справа; уже — имя рядом с фото, текст ниже во всю ширину */
+@media (min-width:385px) and (max-width:560px){
+ .me2{flex-direction:row;gap:14px}
+ .me2 .ph{width:92px;height:92px}
+ .me2 :is(h1,h2.hx){font-size:28px;margin:0 0 6px}
+ .me2 p{font-size:14px;line-height:1.45}
+}
+@media (max-width:384px){
+ .me2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 16px;align-items:center}
+ .me2>div{display:contents}
+ .me2 :is(h1,h2.hx){margin:0;font-size:40px;line-height:1.02}
+ .me2 p{grid-column:1/-1}
+}
