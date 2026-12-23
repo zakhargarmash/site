@@ -37,12 +37,13 @@ export async function collect(from){
 
 // ---- Вход в Яндекс без ключей: GitHub выдаёт заданию подписанный пропуск, Яндекс меняет его на временный токен
 // сервисного аккаунта. Яндекс верит только ветке main этого репозитория.
-const SERVICE_ACCOUNT=''; // идентификатор сервисного аккаунта site-mirror, не секрет
+const SERVICE_ACCOUNT='ajennoj60at2gmjkm2sb'; // идентификатор сервисного аккаунта site-mirror, не секрет
 async function yandexToken(){
  const {ACTIONS_ID_TOKEN_REQUEST_URL:u,ACTIONS_ID_TOKEN_REQUEST_TOKEN:t}=process.env;if(!u||!t)throw new Error('Заливка работает только из GitHub Actions');
  const g=await fetch(u,{headers:{Authorization:'Bearer '+t}});if(!g.ok)throw new Error('GitHub не выдал пропуск: '+g.status);
- const r=await fetch('https://auth.yandex.cloud/oauth/token',{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:token-exchange',requested_token_type:'urn:ietf:params:oauth:token-type:access_token',audience:SERVICE_ACCOUNT,subject_token:(await g.json()).value,subject_token_type:'urn:ietf:params:oauth:token-type:id_token'})});
- if(!r.ok)throw new Error('Яндекс не принял пропуск: '+r.status+' '+(await r.text()).slice(0,300));return (await r.json()).access_token}
+ const jwt=(await g.json()).value;
+ const r=await fetch('https://auth.yandex.cloud/oauth/token',{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:token-exchange',requested_token_type:'urn:ietf:params:oauth:token-type:access_token',audience:SERVICE_ACCOUNT,subject_token:jwt,subject_token_type:'urn:ietf:params:oauth:token-type:id_token'})});
+ if(!r.ok)throw new Error('Яндекс не принял пропуск: '+r.status+' '+(await r.text()).slice(0,300)+'\nВ пропуске: '+JSON.parse(Buffer.from(jwt.split('.')[1],'base64url')).sub);return (await r.json()).access_token}
 const md5=v=>createHash('md5').update(v).digest('hex'),enc=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 
 async function push(files,bucket='ru.zakhargarmash.com'){
