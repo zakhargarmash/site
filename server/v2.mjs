@@ -2,12 +2,13 @@
 // Все экраны лежат в одном HTML, нужный открыт сразу (классом и hidden): ничего не мелькает, пока грузится v2.js.
 // Старые адреса /v2/… перенаправляются в pages.mjs.
 import {readContent,publicContent} from './content.mjs';
+import {withLegal} from './legal.mjs';
 import {ICONS} from './v2-icons.mjs';
 
 export const BASE='';
 export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/guests.css','/guests.js','/zaperto.css','/zaperto.js','/v2-admin.css','/v2-admin.js'];
 // картинка-шапка для большой плитки (вариант Д)
-const HERO={pier:'assets/pier-hero-ea5ad84b75.webp'};
+const HERO={pier:'assets/pier-hero-31fc5ce9fd.webp'};
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 // три сцены, по одной на раздел: дверь (главная), окно (проекты), стол со свечой (блог)
 const SCENES={desk:{src:'assets/scene-desk-5ca6aef0f1.webp',w:2016,h:1134,aw:336,ah:189},door:{src:'assets/scene-door-3faf983b72.webp',w:2016,h:1134,aw:336,ah:189},win:{src:'assets/scene-win-3bc48c9180.webp',w:2016,h:1134,aw:336,ah:189}};
@@ -96,7 +97,8 @@ export async function v2Page({url,route,db,opts={}}){
  if(lang==='en')posts=posts.map(x=>({...x,title:x.title_en||x.title,body:x.body_en||x.body,tags:x.tags_en||x.tags}));
  if(route.view==='post'&&!posts.some(x=>x.id===route.id))return new Response(null,{status:302,headers:{Location:U0('/news')+q}});
  if(route.view==='p'&&!projects.some(p=>p.slug===route.slug))return new Response(null,{status:302,headers:{Location:U0('/projects')+q}});
- let legal=[];try{legal=((await db.prepare('SELECT slug,kind,body,body_en,updated_at FROM legal').bind().all()).results||[]).map(d=>({...d,text:lang==='en'?(d.body_en||d.body):(d.body||d.body_en)})).filter(d=>String(d.text).trim()&&projects.some(p=>p.slug===d.slug))}catch{}
+ let legal=[];try{legal=(await db.prepare('SELECT slug,kind,body,body_en,updated_at FROM legal').bind().all()).results||[]}catch{}
+ legal=withLegal(legal).map(d=>({...d,text:lang==='en'?(d.body_en||d.body):(d.body||d.body_en)})).filter(d=>String(d.text).trim()&&projects.some(p=>p.slug===d.slug));
  const doc=(slug,kind)=>legal.find(d=>d.slug===slug&&d.kind===kind);
  if(route.view==='legal'&&!doc(route.slug,route.kind))return new Response(null,{status:302,headers:{Location:U0(projects.some(p=>p.slug===route.slug)?'/projects/'+route.slug:'/projects')+q}});
  const M=projects.map(p=>model(p,lang,t));

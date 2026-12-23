@@ -1,3 +1,4 @@
+import {withLegal} from './legal.mjs';
 import {friendCard} from './friend-cards.mjs';
 import {readContent,publicContent,validateContent,saveContent,projectSlug} from './content.mjs';
 const encoder=new TextEncoder();
@@ -177,7 +178,7 @@ export async function handleApi(request,env){
  }
  // документы проекта: политика конфиденциальности и условия — свои страницы на сайте (/privacy/…, /terms/…), отдельная таблица, чтобы не раздувать настройки
  const ensureLegal=async()=>{await query("CREATE TABLE IF NOT EXISTS legal(slug TEXT NOT NULL,kind TEXT NOT NULL,body TEXT NOT NULL DEFAULT '',body_en TEXT NOT NULL DEFAULT '',updated_at TEXT,PRIMARY KEY(slug,kind))").run()};
- if(method==='GET'&&path==='/api/admin/legal'){await ensureLegal();const c=(await readContent(db)).content||{};return json({slugs:(c.projects||[]).map(p=>projectSlug(p.name)),docs:(await query('SELECT slug,kind,body,body_en,updated_at FROM legal').all()).results||[]})}
+ if(method==='GET'&&path==='/api/admin/legal'){await ensureLegal();const c=(await readContent(db)).content||{};return json({slugs:(c.projects||[]).map(p=>projectSlug(p.name)),docs:withLegal((await query('SELECT slug,kind,body,body_en,updated_at FROM legal').all()).results||[])})}
  const legalMatch=path.match(/^\/api\/admin\/legal\/([a-z0-9-]{1,80})\/(privacy|terms)$/);
  if(legalMatch&&method==='PUT'){await ensureLegal();const data=await body(request);const b=typeof data.body==='string'?data.body:'',e=typeof data.body_en==='string'?data.body_en:'';if(b.length>20000||e.length>20000)throw new HttpError(400,'Текст документа длиннее 20 000 знаков.');
   if(!b.trim()&&!e.trim())await query('DELETE FROM legal WHERE slug=? AND kind=?',legalMatch[1],legalMatch[2]).run();

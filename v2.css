@@ -728,7 +728,7 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
  .prj .ppt{display:contents}
  .prj .pl{display:contents}
  .prj .pnl>.pclose2{order:0}.prj .bc{order:1}.prj .ph3{order:2}.prj .cr,.prj .zdemo{order:3;margin-top:24px}
- .prj .lead{order:4;margin-top:24px}.prj .acts{order:5}.prj .ab{order:6;margin-top:28px}.prj .facts{order:7}.prj .bl{order:8}
+ .prj .lead{order:4;margin-top:24px}.prj .acts{order:5}.prj .ab{order:6;margin-top:28px}.prj .facts,.prj .legal{order:7}.prj .bl{order:8}
  .prj .bdgs{gap:8px}
 }
 /* С6: «Перейти к содержанию» — видна только с клавиатуры */

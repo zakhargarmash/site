@@ -217,7 +217,7 @@ function fitFrame(){
 function routes(){const c=settings.content;return [['/','Главная'],['/projects','Проекты'],...c.projects.filter(p=>p.visible!==false&&p.name).map(p=>['/projects/'+slug(p),'Проект: '+p.name]),['/news','Блог'],...posts.filter(p=>p.status==='published').slice(0,10).map(p=>['/news/'+p.id,'Запись: '+p.title])]}
 // адрес проекта строится из названия так же, как на сервере (projectSlug в server/content.mjs)
 const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
-const slug=p=>String(p.name||'').toLowerCase().split('').map(c=>TR[c]??c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';
+const slug=p=>p.name?.trim()==='Причал'?'pier':String(p.name||'').toLowerCase().split('').map(c=>TR[c]??c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';
 function loadPreview(){
  routeSel.replaceChildren(...routes().map(([v,t])=>h('option',{value:v},t)));if(![...routeSel.options].some(o=>o.value===pv.route))pv.route='/';routeSel.value=pv.route;
  frame.src=pv.route+(pv.en?'?lang=en':'');fitFrame()}
