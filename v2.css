@@ -899,9 +899,9 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* телефон: шапка в одну строку, соцсети — в подвале */
 .fsoc{display:none}
 @media (max-width:560px){
- .lh{display:flex;align-items:center;gap:8px;height:44px}
- .lh .dd{margin:0 0 0 auto;display:block}.lh .ddb{width:auto;height:44px;gap:12px;padding:0 14px 0 16px}
- .lh .ddm{width:auto;min-width:180px;left:auto;right:0}
+ .lh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;height:44px}
+ .lh .dd{grid-column:2;justify-self:center;margin:0;display:block}.lh .soc2{display:flex;grid-column:3;justify-self:end;margin:0;padding:0}.lh .ddb{width:auto;height:44px;gap:12px;padding:0 14px 0 16px}
+ .lh .ddm{width:auto;min-width:180px;left:50%;right:auto;translate:-50% 0}
  .lh .soc2 .ib{display:none}.lh .soc2 .lgl{width:44px;height:44px}
  .zgl2 .tvl{width:44px;height:44px;background-size:44px 44px}
  .fsoc{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;margin:8px 0 6px}
