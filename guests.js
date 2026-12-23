@@ -109,7 +109,7 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
     if(!dlg.started){dlg.started=true;talking=true;dlg.pose=TALKS[GUEST.talk]?.pose||'F';play('intro',false,async()=>{play(idleClip(),true);const st=TALKS[GUEST.talk]?.start,first=st?.say;if(st?.pre){dlg.busy=true;showTalk();await play(st.pre,false);play(idleClip(),true)}if(first){dlg.busy=true;showTalk();await say(first)}dlg.busy=false;showTalk()})}
     else{if(!clip||!clip[2]&&!dlg.busy)play(idleClip(),true);showTalk()}}
    else{f=0;clip=null;let dir=1;const last=GUEST.frames-1,loop=GUEST.loop;draw();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}}
-  lens?.classList.add('is-wait');warmPeep().then(()=>lens?.classList.remove('is-wait'));view.showModal()};
+  lens?.classList.add('is-wait');warmPeep().then(()=>lens?.classList.remove('is-wait'));view.showModal();dispatchEvent(new Event('peepopen'))};
  view.addEventListener('click',e=>{if(!e.composedPath().some(n=>n.classList?.contains('peep-talk')))view.close()});/* вышел из глазка — гость уходит всегда: договорили — сразу, не договорили — ждёт 5 с, вдруг вернёшься */
  let goT=0;view.addEventListener('close',()=>{clearInterval(timer);if(!dlg.busy)talking=false;clearTimeout(goT);if(state==='off'||gone||!GUEST)return;
   goT=setTimeout(()=>{if(view.open)return;gone=true;talking=false},dlg.over?0:5000)});
