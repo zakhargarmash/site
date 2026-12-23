@@ -1,0 +1,33 @@
+# Копия сайта для России на Яндексе: раз в час и после каждого обновления сайта.
+# Нужны секреты репозитория YC_KEY_ID и YC_SECRET; пока их нет, ничего не делает.
+name: Копия для России
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mirror-ru
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YC_KEY_ID: ${{ secrets.YC_KEY_ID }}
+      YC_SECRET: ${{ secrets.YC_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.YC_KEY_ID != ''
+      - uses: actions/setup-node@v4
+        if: env.YC_KEY_ID != ''
+        with:
+          node-version: 24
+      - name: Подождать, пока сайт обновится на Cloudflare
+        if: env.YC_KEY_ID != '' && github.event_name == 'push'
+        run: sleep 180
+      - name: Обновить копию
+        if: env.YC_KEY_ID != ''
+        run: node tools/mirror.mjs push

@@ -2,7 +2,8 @@ const acc=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 // Сайт v2: сцена-изба, пиксельный переход, окна проектов, вкладки. Разметку и данные отдаёт сервер (server/v2.mjs).
 // Скрипт только переключает экраны и рисует; inline-стили запрещены CSP, поэтому позиции задаются через CSSOM (el.style.x=).
 (()=>{
-const BASE='',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+// data-mirror — копия для России на Яндексе: там английские страницы лежат в /en/…, а не за ?lang=en
+const MIR='mirror' in document.documentElement.dataset,BASE=MIR&&document.documentElement.lang==='en'?'/en':'',$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;
@@ -121,7 +122,7 @@ function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view=
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
  if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
- pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
+ pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=MIR?a.dataset.to==='en'?'/en'+(location.pathname==='/'?'':location.pathname):location.pathname.slice(3)||'/':location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 const SITE=document.documentElement.dataset.site,HT=document.documentElement.dataset.ht;
 // телевизор-логотип: кадры и тайминги в assets/tv-data-*.json (tools/tv/tv.py), один лист картинок на все места
 const TV={d:null,p:null};
