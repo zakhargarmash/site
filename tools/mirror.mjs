@@ -1,10 +1,10 @@
 // Копия сайта для России: готовые страницы и файлы в Яндекс Object Storage (ru.zakhargarmash.com).
 // Зачем: российские провайдеры пропускают с Cloudflare только первые 16 КБ, а с Яндекса файлы идут целиком.
 //   node tools/mirror.mjs build dist-ru   — собрать копию в папку
-//   node tools/mirror.mjs push dist-ru    — собрать и залить изменившееся (нужны YC_KEY_ID и YC_SECRET)
+//   node tools/mirror.mjs push dist-ru    — собрать и залить изменившееся (из GitHub Actions)
 // Адрес на Яндексе = имя файла: /projects/pier лежит под именем projects/pier. Английские страницы — в /en/…
 import {mkdir,readFile,readdir,writeFile} from 'node:fs/promises';
-import {createHash,createHmac} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
@@ -35,22 +35,19 @@ export async function collect(from){
  return files;
 }
 
-// ---- Яндекс Object Storage говорит на языке S3: подпись запроса AWS Signature V4
-const sha=v=>createHash('sha256').update(v).digest('hex'),hm=(k,v)=>createHmac('sha256',k).update(v).digest();
-const enc=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
-export function sign({method,host,key='',query={},headers={},body='',id,secret,region='ru-central1',date=new Date()}){
- const stamp=date.toISOString().replace(/[-:]|\.\d{3}/g,''),day=stamp.slice(0,8),hash=sha(body);
- const h=Object.fromEntries(Object.entries({...headers,host,'x-amz-content-sha256':hash,'x-amz-date':stamp}).map(([k,v])=>[k.toLowerCase(),String(v).trim()])),names=Object.keys(h).sort();
- const uri='/'+key.split('/').map(enc).join('/'),qs=Object.keys(query).sort().map(k=>enc(k)+'='+enc(query[k])).join('&');
- const canon=[method,uri,qs,...names.map(n=>n+':'+h[n]),'',names.join(';'),hash].join('\n'),scope=`${day}/${region}/s3/aws4_request`;
- const k=['s3','aws4_request'].reduce((a,v)=>hm(a,v),hm(hm('AWS4'+secret,day),region));
- h.authorization=`AWS4-HMAC-SHA256 Credential=${id}/${scope}, SignedHeaders=${names.join(';')}, Signature=${createHmac('sha256',k).update(['AWS4-HMAC-SHA256',stamp,scope,sha(canon)].join('\n')).digest('hex')}`;
- delete h.host;return {url:`https://${host}${uri}${qs?'?'+qs:''}`,headers:h};
-}
+// ---- Вход в Яндекс без ключей: GitHub выдаёт заданию подписанный пропуск, Яндекс меняет его на временный токен
+// сервисного аккаунта. Яндекс верит только ветке main этого репозитория.
+const SERVICE_ACCOUNT=''; // идентификатор сервисного аккаунта site-mirror, не секрет
+async function yandexToken(){
+ const {ACTIONS_ID_TOKEN_REQUEST_URL:u,ACTIONS_ID_TOKEN_REQUEST_TOKEN:t}=process.env;if(!u||!t)throw new Error('Заливка работает только из GitHub Actions');
+ const g=await fetch(u,{headers:{Authorization:'Bearer '+t}});if(!g.ok)throw new Error('GitHub не выдал пропуск: '+g.status);
+ const r=await fetch('https://auth.yandex.cloud/oauth/token',{method:'POST',body:new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:token-exchange',requested_token_type:'urn:ietf:params:oauth:token-type:access_token',audience:SERVICE_ACCOUNT,subject_token:(await g.json()).value,subject_token_type:'urn:ietf:params:oauth:token-type:id_token'})});
+ if(!r.ok)throw new Error('Яндекс не принял пропуск: '+r.status+' '+(await r.text()).slice(0,300));return (await r.json()).access_token}
+const md5=v=>createHash('md5').update(v).digest('hex'),enc=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 
-async function push(files,{id,secret,bucket}){
- const host='storage.yandexcloud.net';
- const call=async(method,key,o={})=>{const s=sign({method,host,key:bucket+(key?'/'+key:''),id,secret,...o});const r=await fetch(s.url,{method,headers:s.headers,body:o.body,signal:AbortSignal.timeout(120000)});const t=await r.text();if(!r.ok)throw new Error(`${method} ${key}: ${r.status} ${t.slice(0,300)}`);return t};
+async function push(files,bucket='ru.zakhargarmash.com'){
+ const auth='Bearer '+await yandexToken();
+ const call=async(method,key,{query,headers,body}={})=>{const r=await fetch('https://storage.yandexcloud.net/'+bucket+(key?'/'+key.split('/').map(enc).join('/'):'')+(query?'?'+new URLSearchParams(query):''),{method,headers:{...headers,Authorization:auth},body,signal:AbortSignal.timeout(120000)});const t=await r.text();if(!r.ok)throw new Error(`${method} ${key}: ${r.status} ${t.slice(0,300)}`);return t};
  const have=new Map();
  for(let token='';;){const x=await call('GET','',{query:{'list-type':'2',...(token?{'continuation-token':token}:{})}});
   for(const m of x.matchAll(/<Contents>[\s\S]*?<\/Contents>/g))have.set(m[0].match(/<Key>([^<]*)/)[1],m[0].match(/<ETag>(?:&quot;|&#34;|")?([a-f0-9]+)/i)?.[1]);
@@ -58,16 +55,18 @@ async function push(files,{id,secret,bucket}){
  // сначала картинки и скрипты, потом страницы: страница никогда не ссылается на то, чего ещё нет
  let n=0;for(const [key,f] of [...files].sort((a,b)=>(a[1].type===TYPES.html)-(b[1].type===TYPES.html))){
   const zip=/^(text\/|application\/json|image\/svg)/.test(f.type),body=zip?gzipSync(f.body,{level:9}):f.body;
-  if(have.get(key)===createHash('md5').update(body).digest('hex'))continue;
+  if(have.get(key)===md5(body))continue;
   await call('PUT',key,{body,headers:{'content-type':f.type,'cache-control':f.cache,...(zip?{'content-encoding':'gzip'}:{})}});n++}
  // снятые с сайта страницы убираем и из копии; картинки не трогаем
  let d=0;for(const key of have.keys())if(!files.has(key)&&/^(en\/)?(projects|news|privacy|terms)\//.test(key)){await call('DELETE',key);d++}
  console.log(`Копия обновлена: залито ${n}, убрано ${d}, без изменений ${files.size-n}.`);
 }
 
-if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
- const [,,mode,dir='dist-ru']=process.argv,files=await collect(process.env.MIRROR_FROM||'https://zakhargarmash.com');
- if(mode==='push'){const {YC_KEY_ID:id,YC_SECRET:secret,YC_BUCKET:bucket='ru.zakhargarmash.com'}=process.env;if(!id||!secret)throw new Error('Нет ключей YC_KEY_ID и YC_SECRET');await push(files,{id,secret,bucket})}
+if(import.meta.url.split('?')[0]===pathToFileURL(process.argv[1]||'').href){
+ const [,,mode,dir='dist-ru']=process.argv;
+ if(mode==='push'&&!SERVICE_ACCOUNT){console.log('Сервисный аккаунт ещё не указан, копию не трогаю.');process.exit()}
+ const files=await collect(process.env.MIRROR_FROM||'https://zakhargarmash.com');
+ if(mode==='push')await push(files);
  else{// в папке /projects и /projects/pier не ужились бы рядом, поэтому страницы кладём с окончанием .html
   for(const [key,f] of files){const p=path.join(dir,f.type===TYPES.html&&!key.endsWith('.html')?key+'.html':key);await mkdir(path.dirname(p),{recursive:true});await writeFile(p,f.body)}
   console.log(`Собрано файлов: ${files.size}, ${Math.round([...files.values()].reduce((a,f)=>a+f.body.length,0)/1048576)} МБ → ${dir}`)}
