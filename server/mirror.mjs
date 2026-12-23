@@ -1,6 +1,6 @@
 // Посетителей из России отправляем на копию сайта: с Cloudflare к ним доходят только первые 16 КБ.
-// Адрес копии. Пусто — переадресация выключена. Включать, когда копия на Яндексе открывается.
-export const RU_MIRROR='';
+// Адрес копии. Пусто — переадресация выключена. Если копия сломается, очистить: все снова пойдут на основной сайт.
+export const RU_MIRROR='https://ru.zakhargarmash.com';
 const PAGES=/^\/(?:$|projects(?:\/|$)|news(?:\/|$)|privacy\/|terms\/)/;
 export function toMirror(request,mirror=RU_MIRROR){
  if(!mirror||!['GET','HEAD'].includes(request.method)||request.cf?.country!=='RU')return null;
