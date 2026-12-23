@@ -1,6 +1,7 @@
 // Страницы сайта: /, /projects, /projects/<проект>, /news, /news/<запись>, /admin — рисует server/v2.mjs.
 // Здесь: адрес сайта, переадресации со старых адресов, robots.txt, sitemap.xml и ответ на адрес страницы.
 import {readContent,projectSlug} from './content.mjs';
+import {withLegal} from './legal.mjs';
 import {v2Route,v2Page} from './v2.mjs';
 
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -8,7 +9,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 export const ORIGIN='https://zakhargarmash.com';
 const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
 // пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
-export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/drawings','/robots.txt','/sitemap.xml','/admin','/v2','/v2/*'];
+export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/privacy/*','/terms/*','/drawings','/robots.txt','/sitemap.xml','/admin','/v2','/v2/*'];
 
 // robots.txt и sitemap.xml — чтобы поисковики нашли все страницы на своём домене.
 // Карта собирается из базы: проекты и опубликованные вести появляются в ней сами, без правки файлов.
@@ -19,7 +20,8 @@ export async function sitemapXml(db){
  try{posts=(await db.prepare("SELECT id,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC").all()).results||[]}catch{}
  const day=v=>/^\d{4}-\d{2}-\d{2}/.test(v||'')?String(v).slice(0,10):'';
  const urls=[['/'],['/projects'],['/news'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
- try{for(const d of (await db.prepare('SELECT slug,kind,updated_at FROM legal').bind().all()).results||[])urls.push(['/'+d.kind+'/'+d.slug,day(d.updated_at)])}catch{}
+ let legal=[];try{legal=(await db.prepare('SELECT slug,kind,updated_at FROM legal').bind().all()).results||[]}catch{}
+ for(const d of withLegal(legal))if(projects.some(p=>p.visible!==false&&projectSlug(p.name)===d.slug))urls.push(['/'+d.kind+'/'+d.slug,day(d.updated_at)]);
  const seen=new Set(),out=[];
  for(const [path,mod] of urls){if(seen.has(path))continue;seen.add(path);
   const loc=ORIGIN+path,en=loc+'?lang=en';
