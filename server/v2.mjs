@@ -72,7 +72,8 @@ function model(p,lang,t){
  const x=X[p.page]||{};
  const plat=p.page==='zaperto'?t.platBrowser:p.kind==='game'?t.platPc:t.platAndroid;
  const kind=p.page==='zaperto'?t.gameSite:p.kind==='game'?t.game:t.app;
- const shots=(x.shots||['shot','shot2','shot3','shot4','shotLeft','shotRight'].map(k=>p[k]).filter(Boolean)).slice(0,p.kind==='game'?4:5);
+ const en=lang==='en'?lines(p.shots_en):[];
+ const shots=(en.length?en:x.shots||['shot','shot2','shot3','shot4','shotLeft','shotRight'].map(k=>p[k]).filter(Boolean)).slice(0,p.kind==='game'?4:5);
  
  return {p,x,pc:p.kind==='game',plat,kind,shots:(shots.length?shots:[p.capsule||p.icon].filter(Boolean)).map(abs),theme:p.theme||x.t||'def',
   video:abs((lines(p.videos)[0]||'').split('|')[0]),short:p.short||(x.short?x.short[lang]:clip(p.description,90)),joke:p.joke||(x.joke?x.joke[lang]:''),slug:p.slug};
