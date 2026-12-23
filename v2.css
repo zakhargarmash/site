@@ -934,3 +934,5 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 }
 /* под открытой страницей проекта таблички сцены не выглядывают */
 body.pp-open .hs,body:has(.oak-view[open]) .hs{visibility:hidden!important}
+/* «Дальше»: в низком окне (1280×720, 1366×768) — два пункта, чтобы кнопки не уходили под край */
+@container pv (max-height:710px){body .pop2.t-dal.is-mob .fl2 li:nth-child(n+3){display:none}}
