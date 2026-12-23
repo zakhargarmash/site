@@ -1,0 +1,12 @@
+// Посетителей из России отправляем на копию сайта: с Cloudflare к ним доходят только первые 16 КБ.
+// Адрес копии. Пусто — переадресация выключена. Включать, когда копия на Яндексе открывается.
+export const RU_MIRROR='';
+const PAGES=/^\/(?:$|projects(?:\/|$)|news(?:\/|$)|privacy\/|terms\/)/;
+export function toMirror(request,mirror=RU_MIRROR){
+ if(!mirror||!['GET','HEAD'].includes(request.method)||request.cf?.country!=='RU')return null;
+ const url=new URL(request.url);
+ // поисковики видят основной сайт, картинки и админка остаются на Cloudflare
+ if(url.hostname!=='zakhargarmash.com'||!PAGES.test(url.pathname)||/bot|crawl|spider|preview/i.test(request.headers.get('user-agent')||''))return null;
+ const p=url.pathname.replace(/\/+$/,'');
+ return new Response(null,{status:302,headers:{Location:mirror+(url.searchParams.get('lang')==='en'?'/en'+p:p||'/'),'Cache-Control':'no-store'}});
+}

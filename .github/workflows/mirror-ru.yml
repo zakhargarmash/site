@@ -1,0 +1,29 @@
+# Копия сайта для России на Яндексе: раз в час и после каждого обновления сайта.
+# Ключей нет: GitHub получает у Яндекса временный пропуск (id-token), см. tools/mirror.mjs.
+name: Копия для России
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: mirror-ru
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Подождать, пока сайт обновится на Cloudflare
+        if: github.event_name == 'push'
+        run: sleep 180
+      - name: Обновить копию
+        run: node tools/mirror.mjs push

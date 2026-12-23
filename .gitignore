@@ -18,3 +18,5 @@ profile-*.jpg
 *.log
 .DS_Store
 Thumbs.db
+
+dist-ru/
