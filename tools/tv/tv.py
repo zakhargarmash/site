@@ -76,9 +76,10 @@ def eyes(p,look,lid,mood,cross=0,wide=0):
                 if (x-ix)**2+(y-iy)**2<=24:q='K'
                 if abs(x-ix)<=1 and abs(y-iy)<=1:q='P'
                 p[x,y]=c[q]
-def frame(look=(0,0),lid=0,mood='',scr=None,hop=0,seed=0,cross=0,wide=0):
+def frame(look=(0,0),lid=0,mood='',scr=None,hop=0,seed=0,cross=0,wide=0,words=None,dx=0):
     im=BD.copy();p=im.load();r=random.Random(seed)
-    if scr is None:eyes(p,look,lid,mood,cross,wide)
+    if words:say(p,words,dx)
+    elif scr is None:eyes(p,look,lid,mood,cross,wide)
     elif scr=='noise':
         for q in sorted(S):
             u=r.random();p[q]=c['W' if u<.06 else 'L' if u<.22 else 'M' if u<.55 else 'D' if u<.85 else 'K']
@@ -111,7 +112,27 @@ Z['on']=[(700,dict(scr=('line',0)))]+on()+noise(3)+[(500,dict(lid=1)),(300,dict(
 Z['chan']=[(900,{})]+noise(3)+[(900,dict(look=(0,3)))]+blink((0,3))+[(500,dict(look=(0,0)))]
 Z['door']=[(900,{}),(60,dict(look=(1,0))),(60,dict(look=(2,0))),(1500,dict(look=(3,0),lid=.32)),(600,{})]+blink()
 Z['heart']=[(500,{}),(300,dict(wide=1))]+off()+on()+[(70,dict(scr=('heart',.5))),(70,dict(scr=('heart',1.2))),(260,dict(scr='heart')),(90,dict(scr=('heart',1.2))),(330,dict(scr='heart')),(90,dict(scr=('heart',1.2))),(500,dict(scr='heart'))]+off()+on()+[(700,dict(mood='joy'))]+hop(mood='joy')+[(500,dict(mood='joy'))]+blink()+[(300,{})]
-Z['poke']=[(700,{}),(60,dict(wide=1))]+hop(wide=1)+[(900,dict(mood='mad')),(250,dict(mood='mad',look=(-3,1))),(250,dict(mood='mad',look=(3,1))),(600,dict(mood='mad'))]+blink()+[(400,{})]
+# монолог по долгому нажатию: слова по одному-два на экран; буквы 5×9 (M и W — 7), Q — апостроф, Z — точка
+LT={k:v.split() for k,v in dict(
+L='##... ##... ##... ##... ##... ##... ##... ##### #####',O='.###. ##### ##.## ##.## ##.## ##.## ##.## ##### .###.',
+V='##.## ##.## ##.## ##.## ##.## ##.## ##### .###. ..#..',E='##### ##### ##... ####. ####. ##... ##... ##### #####',
+T='##### ##### .##.. .##.. .##.. .##.. .##.. .##.. .##..',M='##...## ###.### ####### ####### ##.#.## ##...## ##...## ##...## ##...##',
+Y='##.## ##.## ##.## ##### .###. .##.. .##.. .##.. .##..',U='##.## ##.## ##.## ##.## ##.## ##.## ##.## ##### .###.',
+H='##.## ##.## ##.## ##### ##### ##.## ##.## ##.## ##.##',W='##...## ##...## ##...## ##...## ##.#.## ####### ####### ###.### ##...##',
+C='.#### ##### ##... ##... ##... ##... ##... ##### .####',S='.#### ##### ##... ####. .#### ...## ...## ##### ####.',
+P='####. ##### ##.## ##.## ##### ####. ##... ##... ##...',I='## ## ## ## ## ## ## ## ##',
+Q='## ## #. .. .. .. .. .. ..',Z='.. .. .. .. .. .. .. ## ##').items()}
+def say(p,lines,dx=0):
+    n=len(lines);y0=round(SY-(n*13-5)/2)
+    for k,s in enumerate(lines):
+        x=round(SX-(sum(len(LT[q][0]) for q in s)+len(s)-2)/2)
+        for q in s:
+            for j,r in enumerate(LT[q]):
+                for i,b in enumerate(r):
+                    if b=='#':p[x+i+(dx if j%4<2 else -dx),y0+k*13+j]=c['W']
+            x+=len(LT[q][0])+1
+TALK=[('LOVEZ',1000),('LET ME',400),('TELL YOU',430),('HOW MUCH',480),('IQVE',330),('COME TO',430),('LOVE',560),('SHIT POST',1600)]
+Z['talk']=[(200,{})]+noise(4)+[(t,dict(words=w.split(),dx=d)) for w,ms in TALK for t,d in((50,2),(50,-1),(ms,0))]+noise(3)+[(500,dict(mood='joy'))]+hop(mood='joy')+[(500,dict(mood='joy'))]+blink()+[(100,{})]
 Z['load']=[(150,dict(scr=('dots',i))) for i in(0,1,2,3)]
 Z['e404']=[(300,{}),(600,dict(look=(-3,2))),(600,dict(look=(3,2)))]+noise()+[(60,dict(scr=('e404',1,2))),(1600,dict(scr='e404'))]+noise(4)
 Z['ok']=[(400,{})]+off()+on()+[(60,dict(scr=('ok',.6))),(60,dict(scr=('ok',1.15))),(1300,dict(scr='ok'))]+off()+on()+[(900,dict(mood='joy'))]

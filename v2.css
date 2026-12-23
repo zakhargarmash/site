@@ -924,3 +924,4 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
  .me2 :is(h1,h2.hx){margin:0;max-width:4.6em;font-size:40px;line-height:1.02}
  .me2 p{grid-column:1/-1}
 }
+.zgl2{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
