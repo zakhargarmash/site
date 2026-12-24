@@ -118,7 +118,7 @@ function projectsPane(){
   T('Описание','description',{area:true,rows:3}),
   T('Шутка','joke',{hint:'Цветная строка в окне проекта на главной. Пусто — запасная из кода.'}),
   T('Статус','status'),
-  h('div',{class:'row'},fld('Цвет окна проекта',p,'theme',{type:'select',options:[['','Как раньше (по проекту)'],['pier','Pier — светлый, зелёный'],['dal','Дальше'],['pla','Plait'],['zap','Заперто'],['sm','Soft Meat'],['def','Нейтральный светлый']]})),
+  h('div',{class:'row'},fld('Цвет окна проекта',p,'theme',{type:'select',options:[['','Как раньше (по проекту)'],['pier','Pier — светлый, зелёный'],['dal','Дальше'],['pla','Многоточие'],['zap','Заперто'],['sm','Soft Meat'],['def','Нейтральный светлый']]})),
   h('h2',{class:'sec'},'Скриншоты'),shots,add,
   h('h2',{class:'sec'},'Картинка для большой плитки'),
   h('div',{class:'bar'},h('img',{class:'hero',src:abs(p.hero),alt:'',hidden:!p.hero}),upload(p.hero?'Заменить':'Выбрать картинку',u=>{p.hero=u;draw(true)},{max:1600}),p.hero&&h('button',{class:'btn sm',type:'button',onclick:()=>{p.hero='';markDirty();draw(true)}},'Убрать')),
