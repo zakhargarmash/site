@@ -272,11 +272,11 @@ if WHO=='post':
     add('idle2',[mad(P2,0,(0,0,0,1,0,0,2,0,0,0,3,3,0,1,0,2)[i]) for i in range(16)]);add('talk2',[mad(P2,m,v) for v in range(4) for m in range(4)])
     add('leave',old(114,127));add('leaveB',old(127,139));add('idleF',old(139,140));add('idleS',old(140,141))
 # рот едет вниз (d>0) или захлопывается (d<0): всё под губой — одним куском, шея стоит
-def jaw(a,lip,cx,w,d,chin=84,tongue=False):
+def jaw(a,lip,cx,w,d,chin=84,tongue=False,sp=1.25):
     if abs(d)<.3:return
-    L=soft(a[...,2]);u=np.clip((xx-cx)/w,-1.25,1.25);y0=lip(np.clip(u,-1,1));D=d*np.clip(1-(u/1.25)**2,0,1)**.6
+    L=soft(a[...,2]);u=np.clip((xx-cx)/w,-sp,sp);y0=lip(np.clip(u,-1,1));D=d*np.clip(1-(u/sp)**2,0,1)**.6
     g=grain(lin(L,np.where((yy-D)>chin,np.maximum(yy,chin+3),yy-D).astype(float),xx.astype(float)))
-    z=(yy>=y0)&(abs(u)<1.25)&(yy<chin+max(d,0)+1);a[z]=g[z]
+    z=(yy>=y0)&(abs(u)<sp)&(yy<chin+max(d,0)+1);a[z]=g[z]
     if d>0:
         G=np.where(abs(u)<1,d*np.clip(1-u*u,0,1)**.55,0);h=(yy>=y0)&(yy<y0+G)&(G>.8);a[h]=BK
         if tongue:a[h&(yy>y0+G-3)&(abs(u)<.45)&(G>5)]=LO
@@ -432,6 +432,142 @@ if WHO=='tall':
     add('talkU',[head(0,0,m,(0,0,(1.3,1.5,2.,1.7)[m]),(0,.1,.6,.3)[m]) for m in range(4)])
     add('leave',[chin(-q) for q in(0,-1,-1,2,9,18,30,44)]+[fr(100)]*4)
     add('leaveU',[head(-q,0,0,(0,0,1.3)) for q in(0,-2,-3,0,10,26,44,62,80,100)]+[fr(110)]*2);add('idleS',[chin(0)])
+def heal(L,bad,n=16): # затянуть дырку соседней кожей
+    F=np.where(bad,0,L);M=(~bad).astype(float);a,b=F.copy(),M.copy()
+    for _ in range(n):a,b=blur(a,1),blur(b,1);a[M>0]=F[M>0];b[M>0]=1
+    return np.where(bad,a/np.maximum(b,1e-3),L)
+def grin(a,lip,cx,w,d,gapd): # ровные человеческие зубы: gapd — щель между рядами
+    for x in range(int(cx-w)+1,int(cx+w)):
+        u=(x-cx)/w;G=d*max(0,1-u*u)**.55;y0=lip(u)
+        if G<2:continue
+        k=int((x-cx+60)//1)%4;h=max(0,(G-gapd*max(0,1-u*u)**.5)/2)
+        for y in range(int(np.ceil(y0)),int(y0+G)):
+            t=y-y0;up=t<h-.3;dn=t>G-h+.3
+            if up or dn:a[y,x]=LO if k==0 else TOP if up else SK2
+SK2=(90,151,245)
+if WHO=='guide':
+    SK,CR=(90,151,245),(38,70,118);R0=np.array(Image.open(SRC.replace('guide.png','cloak.webp')).convert('RGB').crop((0,0,112,112))).astype(int);R0[np.hypot(xx-56,yy-54)<=45]=fr(0)[np.hypot(xx-56,yy-54)<=45]
+    def clean(f): # синие засветки на деревянном ободе
+        b=np.hypot(xx-56,yy-54)>42.5;f[b]=R0[b];return f
+    L42=unscan(fr(42))[...,2]
+    def off(f): # насколько он отошёл вбок
+        g=unscan(fr(f))[...,2];return min(range(-14,5),key=lambda d:abs(np.roll(L42,d,1)[20:90,34:84]-g[20:90,34:84]).mean())
+    def gd(f,ox,m=0,look=(0,0,1.4),lid=0,k=0):
+        o=clean(fr(f));a=unscan(o);ovals(a,[(34.8+ox,50.2,3.5,3.4),(69.2+ox,55.6,4,3.4)],look,lid,SK,CR)
+        lip=lambda u:75.8+3.7*u-2*u*u;d=(0,2.5,9,6)[m];jaw(a,lip,46.5+ox,15.5,d,98,False,1.9)
+        if m>1:grin(a,lip,46.5+ox,15.5,d,(0,0,5,2.6)[m])
+        shift(a,k);return seal(a,o)
+    o95=clean(fr(95));A95=unscan(o95);bad=np.zeros((112,112),bool)
+    bad|=(abs(yy-(68.5+10*np.clip(1-((xx-47)/28.)**2,0,1)**.8))<3.2)&(abs(xx-47)<30);bad|=(xx>28)&(xx<64)&(yy>70)&(yy<86)&(yy>71+(xx-28)*.05)
+    Z=.74;H95=soft(heal(A95[...,2],bad))*np.clip((45-np.hypot(xx-56,yy-54))/6,0,1);zx=lambda x:56+(x-56)*Z;zy=lambda y:52+(y-52)*Z
+    A95=grain(np.where(np.hypot(xx-56,yy-52)<45*Z,lin(H95,52+(yy-52)/Z,56+(xx-56)/Z),0)) # голова чуть дальше: по краям темнота
+    # остальная группа: пары глаз в темноте вокруг головы
+    GR=[(80,83,2),(27,33,2),(79,24,1),(27,78,1),(91,52,2),(21,60,1)]
+    def gd2(m=0,wide=0.,lid=0,k=0,shut=()):
+        a=A95.copy();ovals(a,[(zx(31.2),zy(50.4),3.1+.8*wide,3.4+wide),(zx(70.4),zy(58),3.6+.8*wide,4+wide)],(0,0,1.),lid,SK,CR)
+        lip=lambda u:zy(68.5)+7.5*(1-u*u)**.8;d=(4.6,6,11.5,8.5)[m]+(1.2*wide if m==0 else 0);w=20+1.5*wide;jaw(a,lip,zx(47.5),w,d,zy(99),False,1.5);grin(a,lip,zx(47.5),w,d,(.9,2.2,6,3.6)[m])
+        shift(a,k)
+        for n,(x,y,r) in enumerate(GR): # r — половина глаза в пикселях
+            for sx in(-r-1,r+1):
+                X=x+sx;oval(a,X,y,r+1.4,r+1.4)
+                if n in shut:a[y,X-r:X+r+1]=MID;continue
+                for v in range(-r,r+1):
+                    for u in range(-r,r+1):
+                        if r>1 and abs(u)==r and abs(v)==r:continue
+                        a[y+v,X+u]=TOP
+                q=1 if x<56 else -1;a[y,X]=BK
+                if r>1:a[y,X+q]=BK;a[y+1,X]=BK;a[y+1,X+q]=BK
+        return seal(a,o95)
+    add('intro',[clean(f) for f in old(0,42)])
+    # показывает зал: взгляд туда, сюда, на группу — и на экспонат, то есть на тебя
+    def lk(i):return (-1.5,.3,1.4) if 2<=i<8 else (1.7,-.4,1.4) if 10<=i<17 else (0,0,1.4)
+    add('idle0',[gd(42,0,0,lk(i),{1:1,8:1,9:2,17:2,18:1}.get(i,0),1 if 19<=i<29 else 0) for i in range(32)])
+    add('talk0',[gd(42,0,m,(0,0,1.4),l) for l in(0,1,2) for m in(0,1,2,3)])
+    ds=[off(f) for f in range(70,76)]
+    add('turnG',[gd(70+i,ds[i],0,(-.4*i,0,1.4),1 if i==2 else 0) for i in range(5)])
+    add('idleG',[gd(75,ds[5],0,(-1.5,.2,1.4) if i<14 else (1.2,0,1.),{13:2,14:1}.get(i,0),1 if 6<=i<18 else 0) for i in range(24)])
+    add('talkG',[gd(75,ds[5],m,(-1.5,.2,1.4),l) for l in(0,1,2) for m in(0,1,2,3)])
+    BL={3:(1,),4:(1,),9:(4,),10:(4,0),11:(0,),16:(3,5),17:(3,5),22:(2,),23:(2,1),24:(1,),29:(5,)}
+    add('idle1',[gd2(0,min(1,i/12) if i<26 else (32-i)/7,0,1 if 10<=i<24 else 0,BL.get(i,())) for i in range(32)])
+    add('talk1',[gd2(m,(.2,.4,.8,.6)[m],0,0,v) for v in((),(2,),(),(3,4)) for m in(0,1,2,3)])
+    add('leave',[clean(f) for f in old(119,132)]);add('leave1',[clean(f) for f in old(132,145)]);add('idleF',[clean(fr(145))]);add('idleS',[clean(fr(146))])
+if WHO=='jug':
+    o=fr(54);LJ=unscan(o)[...,2].copy();e=np.zeros((112,112),bool)
+    for x,y in((35.5,55.5),(79.5,53.5)):e|=((xx-x)/3.6)**2+((yy-y)/3.2)**2<=1
+    e|=(abs(yy-72)<2.2)&(abs(xx-46)<18);LJ=soft(heal(LJ,e))
+    def pal(m=0,op=.35,look=(0,0),z=1.,sm=0.,lid=0): # op — насколько раскрыты глаза, sm — улыбка
+        X,Y=56+(xx-56)/z,54+(yy-54)/z;cx,w=55.,24+5*sm;lip=lambda u:66.5+(6+1.5*sm)*np.clip(1-u*u,0,1)**.8-1.5*sm
+        d=(0,2.4,10,6)[m];u=np.clip((X-cx)/w,-1.25,1.25);D=d*np.clip(1-(u/1.25)**2,0,1)**.6;y0=lip(np.clip(u,-1,1))
+        V=lin(LJ,np.where(Y>y0,np.maximum(Y-D,np.minimum(y0,Y)),Y),X);a=grain(V)
+        G=np.where(abs(u)<1,np.maximum(d*np.clip(1-u*u,0,1)**.55,1.15*np.clip(1-u**4,0,1)),0);h=(Y>=y0-.2)&(Y<y0+G)&(abs(u)<1);a[h]=BK
+        s=(Y>=y0+G)&(Y<y0+G+1.2)&(abs(u)<.8)&(d>2);a[s]=TON[5]
+        for ex,ey in((35.5,55.3),(79.5,53.3)):
+            r=1.6+4.2*op;ry=r*(.95 if not lid else .28 if lid==2 else .55);q=((X-ex)/(r+1.6))**2+((Y-ey)/(ry+1.5))**2<=1;a[q&(BAY[yy%4,xx%4]<.75)]=TON[3]
+            q=((X-ex)/r)**2+((Y-ey)/ry)**2<=1;a[q]=BK
+            if op>.25 and lid<2:a[q&(np.hypot(X-ex-look[0]*op,Y-ey-look[1]*op)<=.5+.9*op)]=TOP
+        q=scan(a,o);e_=np.hypot(xx-56,yy-54)>43.5;q[e_]=o[e_];return q
+    add('intro',old(0,54))
+    # почти неподвижен: дышит, глаза приоткрываются и шарят у тебя за спиной
+    def lj(i):return (0,0) if i<9 or i>25 else (2.6,-.4) if i<17 else (-2.6,-.4)
+    add('idleF',[pal(0,(.35 if i<5 or i>28 else .6),lj(i),1+.022*np.sin(i*2*np.pi/32),0,{4:1,5:2,6:1,17:2,28:1}.get(i,0)) for i in range(32)])
+    add('talkF',[pal(m,(.5,.5,.62,.56)[m],(0,0),1,0,l) for l in(0,1,2) for m in(0,1,2,3)])
+    # молчит и придвигается: глаза всё шире, улыбка всё длиннее
+    T=lambda i:min(1,max(0,(i-2)/16)) if i<21 else (24-i)/3.5
+    add('idleT',[pal(0,.4+.75*T(i)**1.4,(0,0),1+.2*T(i),T(i)) for i in range(24)])
+    add('leave',old(90,104));add('idleS',old(104,105))
+if WHO=='qu':
+    o=fr(0);B0=unscan(o);a0=unscan(fr(42));LQ=a0[...,2].copy();on=blur(LQ,1)>52
+    body=((xx>=48)&(xx<=62)&(yy>=27)&(yy<=72)&(LQ>30))|((yy>=26)&(yy<=30)&(xx>=39)&(xx<=70)&(LQ>150));body&=~((yy>58)&(abs(xx-56.5)>6))
+    REG=dict(ul=(on&(xx<49)&(yy<53)&(yy>23),(49,44)),ur=(on&(xx>61)&(yy<53)&(yy>23),(62,43)),ll=(on&(xx<53)&(yy>=52),(50,58)),lr=(on&(xx>60)&(yy>=56),(62,62)))
+    LAY={}
+    for k,(m_,j) in REG.items():
+        m_=m_&~((yy<31)&(xx>=37)&(xx<=72)&(LQ>150))
+        if k=='ll':m_=m_&~((xx>=47)&(yy>70))
+        if k=='lr':m_=m_&~((xx<66)&(yy>69))&~((yy<62)&(xx>=67))
+        LAY[k]=(blur(m_.astype(float),1),soft(heal(np.where(m_,LQ,0.),~m_,5)),j)
+    LB=soft(LQ);FACE=[(52.4,51.),(59.2,51.)]
+    def quu(z=1.,fl=0.,ti=0.,tap=0.,m=0,look=(0,0),lid=0,bel=0.,dy=0.,lean=0.):
+        # fl — взмах крыльев, ti — качание хвоста, tap 0..1 — кончик хвоста у стекла, bel — раскрытие груди
+        a=B0.copy();X,Y=56+(xx-56-lean)/z,46+(yy-46-dy)/z
+        for k,s in(('ul',1),('ur',-1),('ll',.8),('lr',-.8)):
+            M,L,(jx,jy)=LAY[k]
+            for g,den in((fl*.55,.42),(fl,1.)): # смаз позади и само крыло
+                t=g*s;c,sn=np.cos(t),np.sin(t);u,v=X-jx,Y-jy;SX,SY=jx+u*c+v*sn,jy-u*sn+v*c
+                q=(lin(M,SY,SX)>.5)&(BAY[(yy+1)%4,xx%4]<den);a[q]=grain(lin(L,SY,SX)*(1. if den==1 else .6))[q]
+        # хвост: цепочка позвонков, на стук разворачивается к стеклу
+        px,py,an=57.,68.,1.45;P=[]
+        for n in range(30):
+            q=n/29;cur=.0 if n<15 else .2+.008*(n-15);an+=(cur*(1-tap)+(-.085 if n<16 else -.02)*tap)+.03*np.sin(ti+n*.25)*(1-tap*.7)
+            st=1.5 if n<17 or tap>.3 else 1.15;px+=st*np.cos(an);py+=st*np.sin(an);P.append((px,py,1.7-.9*q+tap*max(0,q-.45)*4.2,n))
+        for x,y,r,n in P:
+            q=np.hypot(X-x,Y-y)<=r;a[q]=TON[5] if n%3 else TON[3]
+            if tap>.8 and n==29:q=np.hypot(X-x,Y-y)<=r*.7;a[q]=TOP
+        by,bx=Y,X;q=lin(body.astype(float),by,bx)>.5;a[q]=grain(lin(LB,by,bx)*1.04)[q]
+        # дыхальца на шее говорят
+        w=(1.,1.7,3.,2.3)[m];hh=(4.,4.5,5.5,4.6)[m]
+        for sx in(52.4,60.):q=((X-sx)/w)**2+((Y-35.5)/hh)**2<=1;a[q]=BK
+        # глаза на перекладине
+        for ex in(38.6,70.8):
+            q=np.hypot(X-ex,Y-25.4)<=4.2;a[q]=BK;ry=3.2 if not lid else 1.5 if lid==1 else .5;q=((X-ex)/3.2)**2+((Y-25.4)/ry)**2<=1;a[q]=TOP
+            if lid<2:a[q&(np.hypot(X-ex-look[0],Y-25.4-look[1])<=1.15)]=BK
+        if bel>0: # грудь раскрывается, внутри человеческое лицо
+            r1,r2=5.6*bel**.5,9.5*bel;q=((X-55.8)/(r1+1.1))**2+((Y-54)/(r2+1.1))**2<=1;a[q]=TON[5];q=((X-55.8)/r1)**2+((Y-54)/r2)**2<=1;a[q]=BK
+            f=((X-55.8)/4.5)**2+((Y-54.3)/7.2)**2<=1;f&=q;a[f]=grain(np.clip(238-6*abs(X-54.8)**1.3-4*np.abs(Y-53),40,240))[f]
+            for ex in(53.7,57.9):
+                g=(((X-ex)/1.3)**2+((Y-52)/(1.5 if lid<2 else .5))**2<=1)&q;a[g]=BK
+            mh=(.5,1.,2.4,1.7)[m];g=(((X-55.8)/(1.9 if m!=3 else 1.2))**2+((Y-57.6)/mh)**2<=1)&q;a[g]=BK
+        r=scan(a,o);e_=np.hypot(xx-56,yy-54)>43.5;r[e_]=o[e_];return r
+    FL=lambda i:(.0,.17,.05,-.15)[i%4] # крылья бьют без остановки
+    HV=lambda i,n:1.3*np.sin(i*2*np.pi/n)
+    tp=lambda i:(0,.35,.7,.9,1,.8,1,.8,1,.8,.9,1,1,.8,.6,.4,.2,.1,0,0,0,0)[i]
+    add('intro',old(0,42));add('tap',[quu(1,FL(i),i*2*np.pi/16,tp(i),0,(0,0),0) for i in range(22)])
+    add('idle0',[quu(1,FL(i),i*2*np.pi/16,0,0,(1.4,.4) if 9<=i<16 else (-1.4,.4) if 19<=i<25 else (0,0),{8:1,16:2,25:1}.get(i,0),0,HV(i,32)) for i in range(32)])
+    add('talk0',[quu(1,FL(v),v*np.pi/2,0,m) for v in range(4) for m in range(4)])
+    add('press',[quu(1+.36*q,FL(i),0,0,0,(0,0),0,max(0,q-.5)*2,6.5*q) for i,q in enumerate((.1,.3,.55,.8,.95,1))])
+    add('idle1',[quu(1.36,FL(i),i*2*np.pi/12,0,0,(0,0),2 if i in(9,18) else 0,1,6.5+.8*np.sin(i*2*np.pi/24)) for i in range(24)])
+    add('talk1',[quu(1.36,FL(v),v*np.pi/2,0,m,(0,0),0,1,6.5) for v in range(4) for m in range(4)])
+    add('tap1',[quu(1,FL(i),i*2*np.pi/16,tp(i),0) for i in range(18)])
+    add('leave',old(132,146));add('leave1',old(146,160));add('idleF',old(160,161));add('idleS',old(161,162))
 S=np.concatenate(frames,1).astype('uint8');I=Image.fromarray(S).quantize(256,dither=0)
 assert (np.array(I.convert('RGB'))==S).all()
 p=f'{OUT}/_s.png';I.save(p);h=hashlib.sha256(open(p,'rb').read()).hexdigest()[:10]
