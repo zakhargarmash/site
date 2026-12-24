@@ -86,6 +86,26 @@ def close(p,m=0,k=0):
     o=fr(p['f']);a=unscan(o)
     if m:scream(a,p,*[(0,0),(3,1),(6,6),(3,4)][m])
     shake(a,k);r=scan(a,o);e=np.hypot(xx-56,yy-54)>42.5;r[e]=o[e];return r
+def mad(p,m,v): # крыша поехала: v — четыре вида безумия, m — рот (0 стиснут, 2 во всю глотку)
+    o=fr(p['f']);a=unscan(o)
+    # зрачки: точки, врозь, во весь глаз, закатились
+    eye=[(36.5,33,9,7.5),(72,36,10,7.5)];look=[((0,0,1.6),(0,0,1.6)),((-5,-3,2.6),(5,4,2.6)),((0,0,6.5),(0,0,6.5)),((1,-6,3),(-2,-7,3))][v]
+    for (cx,cy,rx,ry),(dx,dy,r) in zip(eye,look):
+        e=((xx-cx)/rx)**2+((yy-cy)/ry)**2<=1;a[e]=TOP;a[e&(np.hypot(xx-cx-dx,yy-cy-dy)<=r)]=BK
+    if m:scream(a,p,*[0,(3,2),(9,9),(6,6)][m])
+    if m>1: # нижние зубы, рваные
+        for x in range(30,78):
+            c=[y for y in range(80,108) if (a[y,x]==BK).all()]
+            if len(c)>4:
+                h=(3,5,2,4,0,5,3)[(x//2+v)%7];b=max(y for y in c if y<101) if any(y<101 for y in c) else 0
+                for y in range(max(min(c)+2,b-h),b+1):a[y,x]=TOP if x%2 or h>3 else HI
+    if v==3: # бьётся лбом в глазок
+        Y=np.clip(((yy-60)/1.14+58).round().astype(int),0,111);X=np.clip(((xx-54)/1.14+54).round().astype(int),0,111);a=a[Y,X]
+    if v==1: # голова набок: ряды едут лесенкой
+        for y in range(112):a[y]=np.roll(a[y],int(round((58-y)*.16)),0)
+    if v==2: # картинку рвёт
+        for y0,y1,d in((18,27,-5),(33,39,7),(48,57,-3),(66,72,9),(81,93,-6)):a[y0:y1]=np.roll(a[y0:y1],d,1)
+    shake(a,(3,-2,0,1)[v]);r=scan(a,o);e=np.hypot(xx-56,yy-54)>42.5;r[e]=o[e];return r
 def pose2(m=0,dx=0,dy=0,k=0): # зубастый: щёлкает нижней челюстью, не моргает
     o=fr(97);a=unscan(o)
     for x0,x1,y0,y1 in((38,42,33,35),(66,71,33,35)):a[y0:y1,x0:x1]=TOP;a[y0+dy:y1+dy,x0+dx:x1+dx]=BK
@@ -125,8 +145,8 @@ if WHO=='post':
     # косится вбок, моргнув, переводит взгляд на тебя и снова прячет глаза
     add('intro',old(0,42));add('idle0',idle(P0,(5,0),(0,0)));add('talk0',talk(P0))
     add('idle1',idle(P1,(2,-3),(-2,-2)));add('talk1',talk(P1))
-    # вплотную к глазку: не моргает, иногда мелко трясётся, а кричит всей головой
-    add('idle2',[close(P2,0,(0,0,0,0,0,1,-1,0)[i%8]) for i in range(16)]);add('talk2',[close(P2,m,(0,0,1,-1)[m]) for m in(0,1,2,3)])
+    # последняя доставка: крыша поехала — 4 рта × 4 вида безумия, движок берёт вид наугад каждый шаг
+    add('idle2',[mad(P2,0,(0,0,0,1,0,0,2,0,0,0,3,3,0,1,0,2)[i]) for i in range(16)]);add('talk2',[mad(P2,m,v) for v in range(4) for m in range(4)])
     add('leave',old(114,127));add('leaveB',old(127,139));add('idleF',old(139,140));add('idleS',old(140,141))
 S=np.concatenate(frames,1).astype('uint8');I=Image.fromarray(S).quantize(256,dither=0)
 assert (np.array(I.convert('RGB'))==S).all()

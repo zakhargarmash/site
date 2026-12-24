@@ -124,7 +124,7 @@ window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view==='post'?'news':r.view;
  $$('.view').forEach(v=>v.hidden=r.view==='post'||r.view==='legal'?!(v.dataset.view===r.view&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'win':cur==='news'?'desk':'door');
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
- if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}
+ if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}else $$('.slot.on').forEach(s=>s.classList.remove('on'));/* закрыл проект — плитка снова обычная */
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=MIR?a.dataset.to==='en'?'/en'+(location.pathname==='/'?'':location.pathname):location.pathname.slice(3)||'/':location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 const SITE=document.documentElement.dataset.site,HT=document.documentElement.dataset.ht;
@@ -239,15 +239,15 @@ $$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i;
 pops.forEach(pp=>{const v=$('.gv',pp);if(!v)return;const g=$('.gal',pp),m=$('.gm',pp);let t=0;
  new MutationObserver(()=>{clearTimeout(t);if(pp.classList.contains('on'))t=setTimeout(()=>{if(!v.src)v.src=v.dataset.src;v.style.cssText='left:'+m.offsetLeft+'px;top:'+m.offsetTop+'px;width:'+m.offsetWidth+'px;height:'+m.offsetHeight+'px';v.play().then(()=>g.classList.add('vid')).catch(()=>{})},400);else{g.classList.remove('vid');v.pause();v.currentTime=0}}).observe(pp,{attributes:true,attributeFilter:['class']})});
 
-// ---- страница проекта: кадр с соседями, полоса заполняется 6 с и переключает кадр; один круг, потом стоп на первом
+// ---- страница проекта: кадр с соседями, полоса заполняется 6 с и переключает кадр; один круг, потом стоп на первом. Выбрал кадр сам — дальше не листаем
 $$('.cr').forEach(cr=>{
  const n=+cr.dataset.n,im=$$('.cf',cr),sg=$$('.cs',cr);let a=0,steps=n,auto=n>1;
  const set=k=>{a=(k+n)%n;im.forEach((x,j)=>{const d=(j-a+n)%n;x.className='cf'+(j===a?' is-c':n>1&&d===1?' is-n':n>2&&d===n-1?' is-p':'')});
   const cc=$('.crcap',cr);if(cc){const s0=sg[a];cc.replaceChildren();if(s0&&!s0.classList.contains('nc')){cc.append(Object.assign(document.createElement('b'),{textContent:$('b',s0).textContent}),Object.assign(document.createElement('small'),{textContent:$('small',s0).textContent}))}}
-  sg.forEach((s,j)=>{s.classList.toggle('on',j===a);s.classList.toggle('done',auto&&j<a);const f=$('s',s);f.style.animation='none';void f.offsetWidth;f.style.animation=''});cr.classList.toggle('stop',!auto)};
+  sg.forEach((s,j)=>{s.classList.toggle('on',j===a);const f=$('s',s);f.style.animation='none';void f.offsetWidth;f.style.animation=''});cr.classList.toggle('stop',!auto)};
  cr.reset=()=>{steps=n;auto=n>1;set(0)};
- sg.forEach((s,j)=>s.addEventListener('click',()=>{steps=n;set(j)}));
- const go=d=>()=>{steps=n;set(a+d)};
+ sg.forEach((s,j)=>s.addEventListener('click',()=>{auto=false;set(j)}));
+ const go=d=>()=>{auto=false;set(a+d)};
  $('.ca-p',cr)&&$('.ca-p',cr).addEventListener('click',go(-1));$('.ca-n',cr)&&$('.ca-n',cr).addEventListener('click',go(1));
  cr.addEventListener('animationend',ev=>{if(!auto||!ev.target.closest('.cs.on'))return;if(--steps>0)set(a+1);else{auto=false;set(0)}});
  cr.reset()});

@@ -493,13 +493,13 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 /* v35: страница проекта — «паспорт» справа, кадр с соседями и линия слева (макет 13А) */
 .prj{position:fixed;inset:0;z-index:40;background:#0a0a0b;color:var(--tx,#ededef)}
 .prj[hidden]{display:none}
-.pnl{position:absolute;inset:24px;display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:32px;align-content:start;padding:34px 40px;overflow:auto;box-sizing:border-box;border:2px solid var(--a);border-radius:16px;background:#0e0e10}
+.pnl{position:absolute;inset:24px;display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:32px;align-content:start;padding:34px 40px;overflow:auto;box-sizing:border-box;border:2px solid var(--line2);border-radius:16px;background:#0e0e10}
 .pclose2{position:absolute;right:18px;top:14px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #25252b;background:#0e0e10;display:grid;place-items:center;color:#a0a0a8;font-size:18px;text-decoration:none}.pclose2:hover{color:#ededef;border-color:#a0a0a8}.pclose2:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .pl{min-width:0;display:flex;flex-direction:column;gap:18px}
 .crs{position:relative;height:clamp(240px,calc(100vh - 460px),380px);border-radius:14px;overflow:hidden;background:radial-gradient(70% 90% at 50% 40%,#2a3d31,#1c2a22 70%,#101512)}
 .cf{position:absolute;top:20px;height:calc(100% - 40px);left:50%;width:auto;aspect-ratio:1/2.22;max-width:none;border-radius:14px;object-fit:cover;object-position:50% 0;opacity:0;transform:translateX(-50%) scale(.88);transition:opacity .4s,transform .4s;pointer-events:none}
 .cf.is-c{opacity:1;transform:translateX(-50%);box-shadow:0 14px 36px #000b}
-.cf.is-n,.cf.is-p{opacity:.3;top:40px;transform-origin:50% 0}
+.cf.is-n,.cf.is-p{opacity:.3}
 .cf.is-p{transform:translateX(calc(-150% - 22px)) scale(.88)}.cf.is-n{transform:translateX(calc(50% + 22px)) scale(.88)}
 .is-pc .cf{aspect-ratio:16/9;object-position:50% 50%}
 .is-pc .cf.is-p{transform:translateX(calc(-150% - 22px)) scale(.88)}.is-pc .cf.is-n{transform:translateX(calc(50% + 22px)) scale(.88)}
@@ -508,10 +508,10 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 .crl{display:flex;gap:8px;margin-top:18px}
 .cs{flex:1;min-width:0;padding:0;border:0;background:none;color:#a0a0a8;font:inherit;text-align:left;cursor:pointer}
 .cs i{display:block;height:3px;border-radius:2px;background:#ffffff22;overflow:hidden}.cs s{display:block;height:100%;width:0;background:var(--a);text-decoration:none}
-.cs.done s{width:100%}
-.cs.on s{animation:cfill 6s linear forwards}.cr.stop .cs.on s{animation:none;width:0}
+/* цветной только выбранный кадр: до заполнения он приглушённо-бирюзовый, прошлые и будущие серые */
+.cs.on s{animation:cfill 6s linear forwards}.cr.stop .cs.on s{animation:none;width:100%}
 .cr:hover .cs.on s,.cr:focus-within .cs.on s{animation-play-state:paused}
-.cs.on i{background:#ffffff33}
+.cs.on i{background:color-mix(in srgb,var(--a) 42%,#0e0e10)}
 .cs b{display:block;margin-top:9px;font-size:14px;line-height:1.25;font-weight:400}.cs.on b{color:#ededef;font-weight:600}
 .cs small{display:none;margin-top:4px;font-size:12.5px;line-height:1.35;color:#777}.cs.on small{display:block}
 .cs:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:4px}
@@ -834,7 +834,7 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
  .crs{height:min(112vw / var(--z),420px,max(240px,calc((100dvh - var(--hb,0px)) / var(--z) - 32px)))}
  .sq{height:auto;min-height:0}
  /* горизонтальные кадры игр: рамка по пропорции кадра, без обрезки до квадрата */
- .is-pc .crs{height:auto;aspect-ratio:16/9.6}.is-pc .cf{top:4%;height:92%}.is-pc .cf.is-n,.is-pc .cf.is-p{top:8%}
+ .is-pc .crs{height:auto;aspect-ratio:16/9.6}.is-pc .cf{top:4%;height:92%}
  .prj .crcap{min-height:0}.prj .crcap:not(:has(:not(:empty))){margin:0}
 }
 @media (min-width:630px) and (max-width:1149px) and (min-height:777px){:root{--z:1.05}}
