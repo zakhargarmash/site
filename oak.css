@@ -13,7 +13,7 @@
 .oak-tree{left:12.44%;top:-6.59%;width:75.66%;height:131.77%;pointer-events:none}
 .oak-view.is-in .oak-tree{animation:oak-rise 1.9s .35s cubic-bezier(.16,.8,.3,1) both}
 @keyframes oak-rise{from{transform:translateY(22%)}to{transform:none}}
-.oak-tree i{position:absolute;inset:0;background:url(assets/oak-sheet-10b157833d.webp) 0 0/800% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 100%;animation:oak-breathe 7s ease-in-out infinite}
+.oak-tree i{position:absolute;inset:0;background:url(/assets/oak-sheet-10b157833d.webp) 0 0/800% 100% no-repeat;image-rendering:pixelated;transform-origin:50% 100%;animation:oak-breathe 7s ease-in-out infinite}
 .oak-tree i[data-f="1"]{background-position-x:14.2857%}.oak-tree i[data-f="2"]{background-position-x:28.5714%}.oak-tree i[data-f="3"]{background-position-x:42.8571%}.oak-tree i[data-f="4"]{background-position-x:57.1429%}.oak-tree i[data-f="5"]{background-position-x:71.4286%}.oak-tree i[data-f="6"]{background-position-x:85.7143%}.oak-tree i[data-f="7"]{background-position-x:100.0000%}
 @keyframes oak-breathe{0%,100%{transform:none}30%{transform:scale(1.006,1.012) translateX(.15%)}65%{transform:scale(.998,1.004) translateX(-.2%)}}
 .oak-fog{width:22%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(closest-side,#dbe8ffaa,#c6d8ff44 55%,transparent);opacity:0;pointer-events:none;filter:blur(4px)}
@@ -34,7 +34,7 @@
 @keyframes oak-star{0%{opacity:0;transform:translateX(30%)}15%{opacity:1}to{opacity:0;transform:translateX(-160%)}}
 .oak-view .oak-hint{position:static;margin:0}
 @keyframes peep-rise{from{opacity:0;transform:translateY(8px)}}
-@font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(assets/izba-a256a233b8.woff2) format('woff2')}
+@font-face{font-family:'Izba';font-weight:400;font-display:swap;src:url(/assets/izba-a256a233b8.woff2) format('woff2')}
 .oak-line,.oak-line b,.oak-more{font-family:'Izba',Arial,sans-serif;font-weight:400;font-synthesis:none;letter-spacing:0}
 .oak-line{font-size:16px;line-height:1.5}.oak-line b{font-size:16px}
 .oak-more{font-size:16px;padding:0 18px;border:0;border-radius:8px;background:var(--a);color:#1a0f08;cursor:pointer}.oak-more:hover{background:var(--a2)}
