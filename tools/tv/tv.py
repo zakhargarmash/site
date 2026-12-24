@@ -175,4 +175,6 @@ if __name__=='__main__':
     src=write('sheet',png(sh.quantize(32,method=Image.Quantize.FASTOCTREE)),'png')
     write('data',json.dumps(dict(src='/assets/'+src,w=48,h=48,cols=C,rows=R,gaze=gaze,cross=cross,seq=seq),separators=(',',':')).encode(),'json')
     s,b=s16(),frame();ap=Image.new('RGBA',(180,180),(10,10,11,255));ap.alpha_composite(b.resize((144,144),0),(18,18))
-    for sz,im in((16,s),(32,s.resize((32,32),0)),(48,b),(180,ap)):write(str(sz),png(im),'png')
+    ic=Image.new('RGBA',(120,120));ic.paste(s.resize((112,112),0),(4,4))  # для Яндекса: он просит 120×120
+    for sz,im in((16,s),(32,s.resize((32,32),0)),(48,b),(180,ap),(120,ic)):write(str(sz),png(im),'png')
+    s.resize((48,48),0).save(sys.argv[1]+'/favicon.ico',sizes=[(16,16),(32,32),(48,48)])
