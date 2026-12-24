@@ -271,6 +271,167 @@ if WHO=='post':
     # последняя доставка: крыша поехала — 4 рта × 4 вида безумия, движок берёт вид наугад каждый шаг
     add('idle2',[mad(P2,0,(0,0,0,1,0,0,2,0,0,0,3,3,0,1,0,2)[i]) for i in range(16)]);add('talk2',[mad(P2,m,v) for v in range(4) for m in range(4)])
     add('leave',old(114,127));add('leaveB',old(127,139));add('idleF',old(139,140));add('idleS',old(140,141))
+# рот едет вниз (d>0) или захлопывается (d<0): всё под губой — одним куском, шея стоит
+def jaw(a,lip,cx,w,d,chin=84,tongue=False):
+    if abs(d)<.3:return
+    L=soft(a[...,2]);u=np.clip((xx-cx)/w,-1.25,1.25);y0=lip(np.clip(u,-1,1));D=d*np.clip(1-(u/1.25)**2,0,1)**.6
+    g=grain(lin(L,np.where((yy-D)>chin,np.maximum(yy,chin+3),yy-D).astype(float),xx.astype(float)))
+    z=(yy>=y0)&(abs(u)<1.25)&(yy<chin+max(d,0)+1);a[z]=g[z]
+    if d>0:
+        G=np.where(abs(u)<1,d*np.clip(1-u*u,0,1)**.55,0);h=(yy>=y0)&(yy<y0+G)&(G>.8);a[h]=BK
+        if tongue:a[h&(yy>y0+G-3)&(abs(u)<.45)&(G>5)]=LO
+def oval(a,cx,cy,rx,ry,c=BK):a[((xx-cx)/rx)**2+((yy-cy)/ry)**2<=1]=c
+def seal(a,o):
+    q=scan(a,o);e=np.hypot(xx-56,yy-54)>43;q[e]=o[e];return q
+def shift(a,k):
+    if k:a[k:]=a[:-k].copy()
+if WHO=='listener':
+    SK,CR=(90,151,245),(38,70,118)
+    def lis(m=0,look=(0,0,1.9),lid=0,ear=0.,k=0): # ear — насколько раскрылись уши
+        o=fr(42);a=unscan(o);ovals(a,[(51.5,30.6,5,3.7),(66.8,30.6,4.6,3.5)],look,lid,SK,CR)
+        if ear:
+            for cx,cy,rx,ry in((34.2,41,3.4,5.7),(81.5,32.2,3,1.7),(81,49,3.2,2),(35,24,1.8,1.9)):
+                oval(a,cx,cy,rx+2.4*ear+.8,ry+2.6*ear+.8,MID);oval(a,cx,cy,rx+2.4*ear,ry+2.6*ear)
+        jaw(a,lambda u:50.5+5*(1-u*u)**.8,61.5,14.5,(0,2.5,9,6)[m],76,True);shift(a,k);return seal(a,o)
+    def lis2(m=0,look=(0,0,1.),lid=0,ear=0.,k=0):
+        o=fr(102);a=unscan(o);ovals(a,[(45.8,27.4,5.4,4.3),(63.6,27,5.6,3.8)],look,lid,SK,CR);E=ear+(0,.3,1.,.7)[m]
+        for cx,cy,rx,ry in((24,42.5,3.6,7.4),(87,51.3,4.2,2.6),(87,31,3.4,2.4)):
+            if E:oval(a,cx,cy,rx+2.6*E+.8,ry+3*E+.8,MID);oval(a,cx,cy,rx+2.6*E,ry+3*E)
+        d=(0,3,11,7)[m];lip=lambda u:50+8*(1-u*u)**.8;jaw(a,lip,57,21,d,86)
+        if d>4: # верхние зубы: те же неровные, что снизу
+            for x in range(40,75):
+                y=int(np.ceil(lip((x-57)/21)));n=(3,5,4,0,6,5,2,4,0)[(x//2)%9];n=min(n,int(d*(1-((x-57)/21)**2)**.55)-3)
+                for j in range(max(n,0)):
+                    if (a[y+j,x]==BK).all():a[y+j,x]=TOP if x%2 else HI
+        shift(a,k);return seal(a,o)
+    P=[.15,.4,.8,1,1,.7,.85,1,.9,.6,.3,.1]
+    A=(-3,.2,1.9)
+    add('intro',old(0,42))
+    # прислушивается: глаза в стороне, уши раскрываются
+    add('idle0',[lis(0,A if not 17<=i<21 else (-2,-1,1.9),{4:1,5:2,6:1,25:1,26:2,27:1}.get(i,0),P[i-10] if 10<=i<22 else 0,1 if 9<=i<23 else 0) for i in range(32)])
+    add('talk0',[lis(m,A,l) for l in(0,1,2) for m in(0,1,2,3)])
+    add('turn',[lis(0,(d,.2*-d/3,1.9)) for d in(-3,-1.8,-.7,0)])
+    # смотрит на тебя и не мигает: зрачки сжимаются
+    R=[1.9]*8+[1.6,1.3,1,1]+[1]*12+[1.3,1.6,1.9,2.2]+[2.2]*2+[1.9]*2
+    add('idle1',[lis(0,(0,0,R[i]),{30:1,31:2}.get(i,0),P[i-12] if 12<=i<24 else 0,1 if 12<=i<24 else 0) for i in range(32)])
+    add('talk1',[lis(m,(0,0,1.7),l) for l in(0,1,2) for m in(0,1,2,3)])
+    # «ты не один»: глаза медленно уходят тебе за плечо
+    X=[0]*6+[.6,1.2,1.8,2.4,2.9,3.2]+[3.2]*9+[0]*3
+    add('idle2',[lis2(0,(X[i],-X[i]*.35,1.1 if X[i]<3 else 1.5),{21:2}.get(i,0),.5*P[i-9] if 9<=i<21 else 0,1 if 9<=i<21 else 0) for i in range(24)])
+    add('talk2',[lis2(m,(0,0,(1.4,1.2,.9,1.)[m]),l) for l in(0,1,2) for m in(0,1,2,3)])
+    add('leave',old(126,139));add('idleF',old(139,140));add('idleS',old(140,141))
+if WHO=='quartal':
+    SK,CR=(90,151,245),(38,70,118);RIM=fr(42)
+    def qua(m=0,look=(0,0,1.9),lid=0,k=0):
+        o=fr(42);a=unscan(o);ovals(a,[(45.4,33.8,4.8,4.2),(65.3,34,4.8,4.2)],look,lid,SK,CR)
+        jaw(a,lambda u:59.5+6*(1-u*u)**.7,56.5,19.5,(0,2.5,8,5)[m],83,True);shift(a,k);return seal(a,o)
+    def lau(m=3,look=(0,0,1.7),lid=0,k=0):
+        o=fr(104);a=unscan(o);ovals(a,[(45.2,30.8,4.9,3.5),(65.3,31,4.9,3.4)],look,lid,SK,CR)
+        jaw(a,lambda u:56.5+2*(1-u*u),56,21,(-10,-5,5,0)[m],83);shift(a,k);return seal(a,o)
+    GT=None
+    def gap(l,ph=0.,ey=1.,dim=1.): # вместо лица — пасть во весь глазок; l 0..7. В глотке кто-то смотрит
+        o=fr(132);a=unscan(o);T=blur(a[...,2]*(yy<39)+(yy>=39)*a[37:39,:,2].mean(0)[None],1);r=np.hypot(xx-56,yy-54)
+        up=l*.9;a=grain(np.clip(lin(T,(yy+up-2.).clip(12),xx.astype(float)),0,255))
+        cx,t0,b0,W=56,43-up,57+5.6*l,30+1.6*l
+        # нижняя челюсть
+        sd=abs(xx-cx)-(W+3+.32*(yy-t0));J=grain(np.clip(158-2.6*np.maximum(yy-b0,-6)-70*np.clip((sd+9)/9,0,1),13,190));J[sd>0]=BK;low=yy>t0+3;a[low]=J[low]
+        u=(xx-cx)/W;arch=np.clip(1-abs(u)**2.6,0,1)
+        top=t0+5*(1-arch);bot=t0+6+(b0-t0-6)*np.sqrt(arch);ins=(abs(u)<1)&(yy>=top)&(yy<=bot)
+        rim=(abs(xx-cx)<W+2)&~ins&(yy>=top-1.4)&(yy<=bot+1.6);a[rim]=TON[4];a[ins]=BK
+        if ins.sum()>600 and ey>0: # чужая голова в глотке
+            fy=t0+(b0-t0)*.5;hd=((xx-cx)/15)**2+((yy-fy-2)/17)**2;s=ins&(hd<1)&((1-hd)*.75*min(1,(l-1)/3)>BAY[yy%4,xx%4]);a[s]=TON[1]
+            if l>1.5:
+                for sx in(-6.5,6.5):
+                    e=ins&(((xx-cx-sx-.6*np.sin(ph))/3.1)**2+((yy-fy)/(2.6*ey+.01))**2<=1);a[e]=TOP;a[e&(np.hypot(xx-cx-sx-.6*np.sin(ph),yy-fy)<1.1)]=BK
+        rng=np.random.RandomState(4) # зубы целиком едут с краем
+        for side in(0,1):
+            for n in range(17):
+                tx=cx+W*(-.93+1.86*n/16);uu=(tx-cx)/W;ar=max(0,1-abs(uu)**2.6);y=(t0+5*(1-ar)-.5) if side==0 else (t0+6+(b0-t0-6)*np.sqrt(ar)+.8)
+                h=(2+8*rng.rand()**1.6)*(.6+.07*l)*(.75 if side==0 else 1);w=1.1+1.1*rng.rand();tx+=rng.rand()-.5
+                h=min(h,(b0-t0)*np.sqrt(ar)*.42+1);
+                for j in range(int(h)+1):
+                    ww=w*(1-j/(h+1)*.75);yt=int(round(y+(j if side==0 else -j)))
+                    for x in range(int(np.ceil(tx-ww)),int(np.floor(tx+ww))+1):
+                        if 0<=yt<112 and 0<=x<112:a[yt,x]=TOP if j<h-1 else SK if side else HI
+        if dim<1:
+            Q=a[...,2]*dim;keep=a[...,2]*0+1;a2=grain(np.clip(Q,13,255))
+            if ey>0:
+                e=np.zeros((112,112),bool);fy=t0+(b0-t0)*.5
+                for sx in(-6.5,6.5):e|=(((xx-cx-sx-.6*np.sin(ph))/3.1)**2+((yy-fy)/2.6)**2<=1)
+                a2[e]=a[e]
+            a=a2
+        return seal(a,RIM)
+    add('intro',old(0,42))
+    # читает список, поднимает глаза на тебя и снова в список
+    rd=lambda i:(-2+((i*3)%8)*.5,2.1,1.9)
+    add('idle0',[qua(0,(0,0,1.9) if 14<=i<26 else rd(i),{12:1,13:2,14:1,20:1,26:1,27:2}.get(i,0),1 if 14<=i<26 else 0) for i in range(32)])
+    add('talk0',[qua(m,(0,0,1.9),l) for l in(0,1,2) for m in(0,1,2,3)])
+    # осматривает избу сверху донизу и останавливается на тебе
+    add('look',[qua(0,q,lid) for q,lid in(((-2.4,0,1.9),0),((-2.6,-1.6,1.9),0),((-1,-2,1.9),0),((1.4,-2,1.9),0),((2.8,-1,1.9),0),((2.8,0,1.9),0),((1.4,0,1.9),1),((0,0,1.9),2),((0,0,1.6),1),((0,0,1.2),0))])
+    add('idleL',[qua(0,(0,0,1.2)) if i<20 else qua(0,(0,0,1.2),(1,2,2,1)[i-20]) for i in range(24)])
+    add('talkL',[qua(m,(0,0,1.2),l) for l in(0,1,2) for m in(0,1,2,3)])
+    # смеётся: челюсть хлопает, глаза щурятся, голова трясётся
+    H=(3,1,3,1,3,1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)
+    add('idle1',[lau(H[i],(0,0,1.7) if i<8 else (0,0,1.2),1 if i<7 else 2 if i==18 else 0,(i%2) if i<7 else 0) for i in range(24)])
+    add('talk1',[lau(m,(0,0,1.5),l,(0,1,0,1)[m]) for l in(0,1,2) for m in(0,1,2,3)])
+    add('idle2',[gap(3.8+1.3*np.sin(i*2*np.pi/24),i*2*np.pi/24,{15:.45,16:.08,17:.45}.get(i,1.)) for i in range(24)])
+    add('talk2',[gap(l,0) for l in range(8)])
+    add('leave',old(148,161));add('vanish',[gap(5,0,1,q) for q in(.8,.55,.35,.18)]+[gap(5,0,1,.0),gap(5,0,0,.0)]);add('idleF',old(167,168));add('idleS',old(168,169))
+if WHO=='tall':
+    o0=fr(48);BG=unscan(o0);src=unscan(fr(62));L0=src[...,2].copy()
+    # голова отдельно от леса: силуэт, залеченные дырки, глаза и рот рисуем сами
+    sil=((((xx-54)/14.6)**2+((yy-58)/23.)**2)<=1)|((abs(xx-55.5)<=5.2)&(yy<42))
+    B=L0.copy();B[(yy>38)&(((xx-55.3)/6.6)**2+((yy-47.5)/7.2)**2<=1)]=np.nan;B[((xx-41)/7.5)**2+((yy-54.5)/6.5)**2<=1]=np.nan
+    ln=60.5-(xx-47)*.62;B[(abs(yy-ln)<3)&(xx>44)&(xx<64)]=np.nan;B[~sil]=np.nan;B[(yy>40)&(B<150)&(xx<62)]=np.nan
+    neck=(yy<34)
+    F=np.where(np.isnan(B),0,B);M=(~np.isnan(B)).astype(float)
+    n1,d1=F.copy(),M.copy()
+    for _ in range(14):
+        n1,d1=blur(n1,1),blur(d1,1);n1[M>0]=F[M>0];d1[M>0]=1
+    H=blur(n1/np.maximum(d1,1e-3),2)
+    H=H*np.clip(1.08-.42*np.clip(((xx-50)/15.)**2+((yy-55)/25.)**2,0,1.2)*(yy>34),.45,1.1) # объём: свет слева
+    # кольца шеи бесконечные вверх
+    def head(dy=0.,ang=0.,m=0,g=(0,0,1.3),wide=0.,lid=0,zm=1.):
+        a=BG.copy();S=3;px,py=55.5,-60.+dy;c,s=np.cos(ang),np.sin(ang)
+        U,V0=55+(xx-55)/zm,46+(yy-46)/zm;X=px+(U-px)*c+(V0-py)*s;Y=py-dy-(U-px)*s+(V0-py)*c # откуда берём; zm — наклонился ближе
+        ne=(abs(X-55.5)<=5.2)&(Y<36);hd=((X-54)/14.6)**2+((Y-58)/23.)**2<=1
+        Dm=(0,2.2,10.,6.)[m];lnn=60.5-(X-47)*.62;t=np.clip((X-54.5)/11.5,-1,1);op=Dm*np.sqrt(1-t*t)
+        nx,ny=.53,.85;dist=(Y-lnn)*ny # глубина под трещиной рта
+        # нижняя часть уезжает от трещины
+        low=dist>0;hd2=(((X-Dm*nx-54)/14.6)**2+((Y-Dm*ny-58)/23.)**2<=1)&low;body=np.where(low,hd2|(hd&(dist<Dm+4)),hd)
+        SX,SY=np.where(low,X-Dm*nx*.9,X),np.where(low,Y-Dm*ny*.9,Y);SY2=np.clip(SY,30,81)
+        V=lin(H,SY2.astype(float),np.clip(SX,40.5,67).astype(float));gr=grain(np.clip(V,60,255))
+        sh=(((X-57.5)/15.5)**2+((Y-Dm*.8-60)/24)**2<=1)&~body;a[sh&(BAY[yy%4,xx%4]<.6)]=TON[1]
+        a[body]=gr[body]
+        r=(np.floor((Y+200)/6.5).astype(int));fr_=((Y+200)%6.5);nv=np.where(X>59.5,215,np.where(X<51.5,95,132.))*(1-.25*(fr_>4.6));ng=grain(nv);a[ne&~hd]=ng[ne&~hd];a[ne&~hd&(fr_<1)]=TON[1]
+        a[(ne&~hd)&(Y>33)]=TON[3]
+        # глазницы и огоньки
+        for (ex,ey,rx,ry) in((55.3,47.3,4.9+wide,5.7+wide),(43.2,54.2,3.7+wide*.7,4.6+wide)):
+            e=(((X-ex)/rx)**2+((Y-ey)/ry)**2<=1)&hd
+            rim=(((X-ex)/(rx+1.2))**2+((Y-ey)/(ry+1.2))**2<=1)&hd&~e;a[rim]=TON[3];a[e]=BK
+            if not lid:a[e&(np.hypot(X-ex-g[0],Y-ey-g[1])<=g[2])]=TOP
+        # рот-трещина
+        th=np.maximum(op,.9*np.sqrt(np.clip(1-t*t,0,1)));mo=(dist>-.6)&(dist<th)&(abs(X-54.5)<11.5)&body;a[mo]=BK
+        if m:
+            for n in range(6): # редкие зубы сверху и снизу
+                tx=46.5+3.2*n;tt=(tx-54.5)/11.5;hh=min((3,2,3.6,1.6,3,2)[n],Dm*np.sqrt(max(0,1-tt*tt))*.42)
+                for q,sd in((X-tx,dist<hh),(X-tx-1.6,dist>th-hh*.8)):a[mo&(abs(q)<.8)&sd&(Dm>4)]=TOP
+        return seal(a,o0)
+    UP=-45. # глаз не видно: только рот и подбородок у верхнего края
+    nod=lambda i,n,A:A*np.sin(i*2*np.pi/n)
+    def chin(dy,m=0,ang=0.):return head(UP+dy,ang,m,lid=1)
+    add('intro',[fr(i) if i<14 else chin(-44+44*(1-(1-(i-13)/10)**2)) for i in range(24)])
+    add('idleF',[chin(nod(i,24,1.1),0,nod(i,24,.012)) for i in range(24)])
+    add('talkF',[chin(0,m) for m in range(4)])
+    # опускает голову рывками, как на лебёдке, и качается
+    Q=[UP,UP,-41,-36,-36,-30,-24,-24,-15,-8,-8,2,3,1,0]
+    add('lower',[head(q,.05*np.sin(i*.9)*(i>4)*(1-i/15),0,(0,0,0),0,1) for i,q in enumerate(Q)]+[head(0,0,0,(0,0,r)) for r in(.7,1.3)])
+    # качается; огоньки гаснут и зажигаются, глазницы расширяются
+    W=[0]*3+[.3,.7,1.1,1.4,1.6,1.7,1.7,1.7,1.7,1.7,1.6,1.2,.6,.2]+[0]*15
+    add('idleU',[head(nod(i,32,.8),nod(i,32,.035),0,(0,0,1.3+W[i]*.75),W[i],1 if i in(22,23) else 0,1+.16*W[i]) for i in range(32)])
+    add('talkU',[head(0,0,m,(0,0,(1.3,1.5,2.,1.7)[m]),(0,.1,.6,.3)[m]) for m in range(4)])
+    add('leave',[chin(-q) for q in(0,-1,-1,2,9,18,30,44)]+[fr(100)]*4)
+    add('leaveU',[head(-q,0,0,(0,0,1.3)) for q in(0,-2,-3,0,10,26,44,62,80,100)]+[fr(110)]*2);add('idleS',[chin(0)])
 S=np.concatenate(frames,1).astype('uint8');I=Image.fromarray(S).quantize(256,dither=0)
 assert (np.array(I.convert('RGB'))==S).all()
 p=f'{OUT}/_s.png';I.save(p);h=hashlib.sha256(open(p,'rb').read()).hexdigest()[:10]
