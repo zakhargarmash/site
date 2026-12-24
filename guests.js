@@ -82,12 +82,15 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
  const fx=k=>{if(k==='rage'){view.classList.add('is-rage');fx('lamp');return}if(k!=='lamp')return;view.classList.remove('is-flicker');void view.offsetWidth;view.classList.add('is-flicker');setTimeout(()=>view.classList.remove('is-flicker'),1300)};
  const showTalk=()=>{const sc=TALKS[GUEST?.talk];talk.hidden=!sc||dlg.over&&!dlg.line;view.classList.toggle('is-talk',!talk.hidden);if(!sc)return;
   lineEl.hidden=!dlg.line;lineEl.textContent=dlg.line;choicesEl.replaceChildren();if(dlg.busy||dlg.over)return;
-  for(const ch of sc[dlg.step].choices){const b=document.createElement('button');b.type='button';b.className='primary peep-choice';b.textContent=ch.text;b.onclick=()=>answer(ch);choicesEl.append(b)}};
- async function say(text){dlg.line='';showTalk();play(talkClip(),true);for(let i=1;i<=text.length;i++){dlg.line=text.slice(0,i);lineEl.hidden=false;lineEl.textContent=dlg.line;await wait(/[.,!?…]/.test(text[i-1])?220:45)}await wait(350);play(idleClip(),true)}
+  for(const ch of sc[dlg.step].choices){const b=document.createElement('button');b.type='button';b.className='primary peep-choice';b.textContent=ch.text;b.onclick=()=>answer(ch).catch(hush);choicesEl.append(b)}};
+ /* отошёл от глазка посреди разговора: гость замолкает и ждёт, вернулся — договаривает. Ушёл — разговор обрывается вместе с текстом */
+ const GONE={},hold=async ms=>{await wait(ms);while(!view.open&&!gone)await wait(80);if(gone)throw GONE};
+ const hush=e=>{if(e!==GONE)throw e;drop()},drop=()=>{dlg.over=true;dlg.busy=false;dlg.line='';talking=false;talk.hidden=true;view.classList.remove('is-talk','is-rage')};
+ async function say(text){dlg.line='';showTalk();play(talkClip(),true);for(let i=1;i<=text.length;i++){dlg.line=text.slice(0,i);lineEl.hidden=false;lineEl.textContent=dlg.line;await hold(/[.,!?…]/.test(text[i-1])?220:45)}await hold(350);play(idleClip(),true)}
  async function answer(ch){if(dlg.busy)return;dlg.busy=true;talking=true;showTalk();
   if(ch.act){await play(ch.act,false);dlg.pose=ch.pose||'S';play(idleClip(),true)}
-  for(const l of Array.isArray(ch.say)?ch.say:ch.say?[{t:ch.say}]:[]){if(l.act){dlg.line='';showTalk();if(l.fx)fx(l.fx);await play(l.act,false)}if(l.pose){dlg.pose=l.pose;play(idleClip(),true)}if(l.fx)fx(l.fx);if(l.t)await say(l.t);if(l.pause)await wait(l.pause)}
-  if(ch.leave){await wait(1600);await play(typeof ch.leave==='string'?ch.leave:'leave',false);view.classList.remove('is-rage');dlg.over=true;dlg.busy=false;gone=true;talking=false;await wait(900);dlg.line='';showTalk();img.hidden=false;cv.hidden=true;clearInterval(timer);return}
+  for(const l of Array.isArray(ch.say)?ch.say:ch.say?[{t:ch.say}]:[]){if(l.act){dlg.line='';showTalk();if(l.fx)fx(l.fx);await play(l.act,false)}if(l.pose){dlg.pose=l.pose;play(idleClip(),true)}if(l.fx)fx(l.fx);if(l.t)await say(l.t);if(l.pause)await hold(l.pause)}
+  if(ch.leave){await hold(1600);await play(typeof ch.leave==='string'?ch.leave:'leave',false);view.classList.remove('is-rage');dlg.over=true;dlg.busy=false;gone=true;talking=false;await wait(900);dlg.line='';showTalk();img.hidden=false;cv.hidden=true;clearInterval(timer);return}
   dlg.step=ch.go;dlg.busy=false;showTalk()}
  /* гость и вид за дверью грузятся заранее (в простое и при наведении), а в глазке появляются только целиком — без кадра, нарисованного наполовину */
  /* снег в глазке: редкие хлопья по пикселю арта, падают и перед гостями; только внутри круга */
@@ -103,14 +106,14 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
  const lens=view.querySelector('.peep-lens'),bgUrl=()=>(getComputedStyle(img).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1];
  const warmPeep=()=>{const jobs=[];const u=bgUrl();if(u){const im=new Image();im.src=u;jobs.push(im.decode().catch(()=>{}))}if(state!=='off'&&GUEST){if(!sheet.src)sheet.src=GUEST.sheet;jobs.push(sheet.decode().catch(()=>{}))}return Promise.all(jobs)};
  (window.requestIdleCallback||setTimeout)(()=>{if(!document.body.classList.contains('inner-page'))warmPeep()},{timeout:4000});hit.addEventListener('pointerenter',()=>warmPeep(),{once:true});
- hit.onclick=()=>{clearTimeout(goT);clearInterval(timer);const guest=state!=='off'&&GUEST&&!dlg.over;img.hidden=guest;cv.hidden=!guest;talk.hidden=true;view.classList.remove('is-talk');
+ hit.onclick=()=>{clearTimeout(goT);clearInterval(timer);const guest=state!=='off'&&GUEST&&!dlg.over&&!gone;img.hidden=guest;cv.hidden=!guest;talk.hidden=true;view.classList.remove('is-talk');
   if(guest){if(!sheet.src)sheet.src=GUEST.sheet;ctx.imageSmoothingEnabled=false;
    if(GUEST.clips){timer=setInterval(tick,125);if(TALKS[GUEST.talk]&&!dlg.over){talk.hidden=false;lineEl.hidden=true;choicesEl.replaceChildren();view.classList.add('is-talk')}
-    if(!dlg.started){dlg.started=true;talking=true;dlg.pose=TALKS[GUEST.talk]?.pose||'F';play('intro',false,async()=>{play(idleClip(),true);const st=TALKS[GUEST.talk]?.start,first=st?.say;if(st?.pre){dlg.busy=true;showTalk();await play(st.pre,false);play(idleClip(),true)}if(first){dlg.busy=true;showTalk();await say(first)}dlg.busy=false;showTalk()})}
+    if(!dlg.started){dlg.started=true;talking=true;dlg.pose=TALKS[GUEST.talk]?.pose||'F';play('intro',false,async()=>{try{play(idleClip(),true);const st=TALKS[GUEST.talk]?.start,first=st?.say;if(st?.pre){dlg.busy=true;showTalk();await play(st.pre,false);play(idleClip(),true)}if(first){dlg.busy=true;showTalk();await say(first)}dlg.busy=false;showTalk()}catch(e){hush(e)}})}
     else{if(!clip||!clip[2]&&!dlg.busy)play(idleClip(),true);showTalk()}}
    else{f=0;clip=null;let dir=1;const last=GUEST.frames-1,loop=GUEST.loop;draw();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}}
   lens?.classList.add('is-wait');warmPeep().then(()=>lens?.classList.remove('is-wait'));view.showModal();dispatchEvent(new Event('peepopen'))};
  view.addEventListener('click',e=>{if(!e.composedPath().some(n=>n.classList?.contains('peep-talk')))view.close()});/* вышел из глазка — гость уходит всегда: договорили — сразу, не договорили — ждёт 5 с, вдруг вернёшься */
  let goT=0;view.addEventListener('close',()=>{clearInterval(timer);if(!dlg.busy)talking=false;clearTimeout(goT);if(state==='off'||gone||!GUEST)return;
-  goT=setTimeout(()=>{if(view.open)return;gone=true;talking=false},dlg.over?0:5000)});
+  goT=setTimeout(()=>{if(view.open)return;gone=true;drop()},dlg.over?0:5000)});
  })();
