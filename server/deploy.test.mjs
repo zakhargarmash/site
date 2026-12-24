@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=f=>readFile(path.join(root,f),'utf8');
 // файлы, которые попадают на сайт или задают его содержимое (cloudflare/prepare.mjs копирует их + assets/)
-const CODE=['v2.css','v2.js','v2-admin.css','v2-admin.js','server/v2.mjs','server/pages.mjs','server/content.mjs','server/api.mjs','cloudflare/worker.mjs'];
+const CODE=['site-ru.webmanifest','site-en.webmanifest','v2.css','v2.js','v2-admin.css','v2-admin.js','server/v2.mjs','server/pages.mjs','server/content.mjs','server/api.mjs','cloudflare/worker.mjs'];
 const migrations=async()=>(await readdir(path.join(root,'migrations'))).map(f=>'migrations/'+f);
 const allCode=async()=>(await Promise.all([...CODE,...await migrations()].map(read))).join('\n');
 

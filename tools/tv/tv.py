@@ -177,4 +177,10 @@ if __name__=='__main__':
     s,b=s16(),frame();ap=Image.new('RGBA',(180,180),(10,10,11,255));ap.alpha_composite(b.resize((144,144),0),(18,18))
     ic=Image.new('RGBA',(120,120));ic.paste(s.resize((112,112),0),(4,4))  # для Яндекса: он просит 120×120
     for sz,im in((16,s),(32,s.resize((32,32),0)),(48,b),(180,ap),(120,ic)):write(str(sz),png(im),'png')
+    # ярлык на рабочем столе: 192 и 512, картинка в средних 60%, чтобы телефон мог скруглить края
+    names={}
+    for sz,k in((192,2),(512,6)):
+        w=Image.new('RGBA',(sz,sz),(10,10,11,255));t=b.resize((48*k,48*k),0);w.alpha_composite(t,((sz-48*k)//2,)*2);names[sz]=write(str(sz),png(w),'png')
+    for l,n,d in(('ru','Захар Гармаш','Приложения, игры и блог разработчика'),('en','Zakhar Garmash','Apps, games and a developer blog')):
+        json.dump(dict(name=n,short_name=n,description=d,lang=l,id='/',start_url='/' if l=='ru' else '/?lang=en',scope='/',display='standalone',background_color='#0a0a0b',theme_color='#0a0a0b',icons=[dict(src='/assets/'+names[z],sizes=f'{z}x{z}',type='image/png',purpose=p) for z in(192,512) for p in('any','maskable')]),open(f'{sys.argv[1]}/site-{l}.webmanifest','w'),ensure_ascii=False,indent=1)
     s.resize((48,48),0).save(sys.argv[1]+'/favicon.ico',sizes=[(16,16),(32,32),(48,48)])

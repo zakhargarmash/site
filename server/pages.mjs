@@ -19,7 +19,12 @@ export async function sitemapXml(db){
  try{projects=(await readContent(db)).content.projects||[]}catch{}
  try{posts=(await db.prepare("SELECT id,updated_at FROM posts WHERE status='published' ORDER BY created_at DESC").all()).results||[]}catch{}
  const day=v=>/^\d{4}-\d{2}-\d{2}/.test(v||'')?String(v).slice(0,10):'';
- const urls=[['/'],['/projects'],['/news'],...projects.map(p=>['/projects/'+projectSlug(p.name)]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
+ // когда что менялось: по истории сохранений из админки. Версии идут от новой к старой, дата проекта — версия, после которой он перестал меняться
+ const at={};let last='';
+ try{const vs=((await db.prepare('SELECT body,created_at FROM content_versions ORDER BY revision DESC LIMIT 15').all()).results||[]).map(v=>({d:day(v.created_at),p:new Map((JSON.parse(v.body).projects||[]).map(p=>[projectSlug(p.name),JSON.stringify(p)]))}));
+  last=vs[0]?.d||'';for(const p of projects){const s=projectSlug(p.name);for(let i=0;i+1<vs.length;i++)if(vs[i].p.get(s)!==vs[i+1].p.get(s)){at[s]=vs[i].d;break}}}catch{}
+ const max=(...a)=>a.filter(Boolean).sort().pop()||'',newPost=max(...posts.map(p=>day(p.updated_at)));
+ const urls=[['/',max(last,newPost)],['/projects',max(...Object.values(at))],['/news',newPost],...projects.filter(p=>p.visible!==false).map(p=>['/projects/'+projectSlug(p.name),at[projectSlug(p.name)]]),...posts.map(p=>['/news/'+p.id,day(p.updated_at)])];
  let legal=[];try{legal=(await db.prepare('SELECT slug,kind,updated_at FROM legal').bind().all()).results||[]}catch{}
  for(const d of withLegal(legal))if(projects.some(p=>p.visible!==false&&projectSlug(p.name)===d.slug))urls.push(['/'+d.kind+'/'+d.slug,day(d.updated_at)]);
  const seen=new Set(),out=[];

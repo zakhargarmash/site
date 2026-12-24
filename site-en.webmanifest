@@ -1,0 +1,38 @@
+{
+ "name": "Zakhar Garmash",
+ "short_name": "Zakhar Garmash",
+ "description": "Apps, games and a developer blog",
+ "lang": "en",
+ "id": "/",
+ "start_url": "/?lang=en",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0a0a0b",
+ "theme_color": "#0a0a0b",
+ "icons": [
+  {
+   "src": "/assets/tv-192-d5be6cc244.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/tv-192-d5be6cc244.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/assets/tv-512-e8922db8b7.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/assets/tv-512-e8922db8b7.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

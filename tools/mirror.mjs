@@ -10,7 +10,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
-const TYPES={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',svg:'image/svg+xml',txt:'text/plain; charset=utf-8',png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',woff2:'font/woff2',mp4:'video/mp4',webm:'video/webm',ico:'image/x-icon'};
+const TYPES={html:'text/html; charset=utf-8',css:'text/css; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json; charset=utf-8',svg:'image/svg+xml',txt:'text/plain; charset=utf-8',webmanifest:'application/manifest+json; charset=utf-8',png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',woff2:'font/woff2',mp4:'video/mp4',webm:'video/webm',ico:'image/x-icon'};
 const SCRIPTS=['v2.css','v2.js','oak.css','oak.js','viktor.css','viktor.js','guests.css','guests.js','zaperto.css','zaperto.js'];
 
 // страница Cloudflare → страница копии: /адрес?lang=en становится /en/адрес
@@ -29,9 +29,10 @@ export async function collect(from){
  for(const m of media){const r=await get(m);put(m.slice(1),Buffer.from(await r.arrayBuffer()),r.headers.get('content-type'),'public, max-age=86400')}
  for(const f of await readdir(path.join(root,'assets'))){const t=TYPES[f.split('.').pop().toLowerCase()];if(t)put('assets/'+f,await readFile(path.join(root,'assets',f)),t,'public, max-age=31536000, immutable')}
  // картинка есть на странице, но не в папке assets — берём её с сайта
- const need=new Set();for(const f of [...files.values()])if(f.type===TYPES.html)for(const m of f.body.toString().matchAll(/="\/(assets\/[A-Za-z0-9._-]+)"/g))if(!files.has(m[1]))need.add(m[1]);
+ const need=new Set();for(const f of [...files.values()])if(f.type===TYPES.html)for(const m of f.body.toString().matchAll(/(?:="|&quot;)\/(assets\/[A-Za-z0-9._-]+)(?:"|&quot;)/g))if(!files.has(m[1]))need.add(m[1]);
  for(const k of need){const r=await get('/'+k,[200,404]);if(r.ok)put(k,Buffer.from(await r.arrayBuffer()),r.headers.get('content-type'),'public, max-age=31536000, immutable');else console.warn('Нет картинки: /'+k)}
  put('favicon.ico',await readFile(path.join(root,'favicon.ico')),TYPES.ico,'public, max-age=86400');
+ for(const f of ['site-ru.webmanifest','site-en.webmanifest'])put(f,(await readFile(path.join(root,f),'utf8')).replace('/?lang=en','/en'),TYPES.webmanifest,'public, max-age=86400');
  put('robots.txt','User-agent: *\nAllow: /\n',TYPES.txt,'public, max-age=3600');
  return files;
 }

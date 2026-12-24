@@ -25,10 +25,14 @@ function vkLight(fl,closed){const out=window.FXS&&FXS.out.desk;const a=(closed?V
  VKS.lit.getContext('2d').putImageData(d,0,0);const g=VKS.px.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.clearRect(0,0,VKS.px.width,VKS.px.height);g.drawImage(VKS.lit,0,0,VKS.px.width,VKS.px.height)}
 function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(Math.abs(nf-VKS.fl)>.012){VKS.fl=nf;ch=1}}const bl=t>VKS.nb&&t<VKS.nb+130?1:0;if(t>=VKS.nb+130)VKS.nb=t+2600+Math.random()*4200;if(bl!==VKS.bl){VKS.bl=bl;ch=1}VKS.br=Math.sin(t/1900)>.5?1:0;if(ch||!VKS.did){VKS.did=1;vkLight(VKS.fl,VKS.bl)}}
 
+// части сайта грузятся по надобности; имя с отпечатком могло устареть (вкладка открыта с прошлой выкладки) — тогда берём обычное
+const FILES=JSON.parse(document.documentElement.dataset.files||'{}');
+function part(n){const add=(tag,key,f,attrs)=>{const e=document.createElement(tag);Object.assign(e,attrs);e[key]=FILES[f]||'/'+f;if(FILES[f])e.onerror=()=>{e.remove();delete FILES[f];add(tag,key,f,attrs)};(tag==='link'?document.head:document.body).appendChild(e)};
+ add('link','href',n+'.css',{rel:'stylesheet'});add('script','src',n+'.js',{})}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dlg-x');if(b)b.closest('dialog').close()});
 const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShadow(k){const u=(window.GST_SHADOWS||{})[k];if(!u)return;const i=new Image();i.src=u;GST.shadow=i}},peepImg=new Image();whenStage(()=>{peepImg.src='/assets/peep-dark-3329fe1242.png'});
-let zdLoaded=0;function loadZd(){if(zdLoaded||!document.getElementById('zdemo'))return;zdLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/zaperto.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/zaperto.js';document.body.appendChild(e)}whenStage(()=>(window.requestIdleCallback||setTimeout)(loadZd,{timeout:3000}));let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/guests.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/guests.js';document.body.appendChild(e)}
-let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/viktor.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/viktor.js';document.body.appendChild(e)}
+let zdLoaded=0;function loadZd(){if(zdLoaded||!document.getElementById('zdemo'))return;zdLoaded=1;part('zaperto')}let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;part('guests')}
+let vkLoaded=0;function loadVk(){if(vkLoaded)return;vkLoaded=1;part('viktor')}
 
 function fit(){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);s=H/GH;const sd=$('.side'),vl=Math.max(0,Math.min(W,((sd?sd.getBoundingClientRect().right:0)-r.left)*dpr)),vw=W-vl,c=SCN[SC]||{},wv=vw/s,L=Math.max(0,Math.min(GW-wv,(c.L0||0)*K-(c.b==null?1:c.b)*(wv-.63*GH)));ox=wv>=GW?vl+(vw-GW*s)/2:vl-L*s;oy=0;VL=vl;document.documentElement.style.setProperty('--iw',(Math.min(vw,.63*H)/dpr)+'px');cx.imageSmoothingEnabled=s<1;cx.imageSmoothingQuality='high';
  blocks=[];const nx=Math.ceil(W/(B*dpr)),ny=Math.ceil(H/(B*dpr));for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)blocks.push([x*B*dpr,y*B*dpr,Math.random()*0.9+(1-y/ny)*0.25])}
@@ -115,7 +119,7 @@ const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BAS
 
 // сцена зависит от экрана: «Проекты» — комната с окном, остальные — горница; подсказки-точки показываются только своей сцены
 function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|');if(!ST.matches){SC=sc;GW=+d[1];GH=+d[2];cv.dataset.img=d[0];$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);return}const n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
-let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;const l=document.createElement('link');l.rel='stylesheet';l.href='/oak.css';document.head.appendChild(l);const e=document.createElement('script');e.src='/oak.js';document.body.appendChild(e)}
+let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;part('oak')}
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view==='post'?'news':r.view;
  $$('.view').forEach(v=>v.hidden=r.view==='post'||r.view==='legal'?!(v.dataset.view===r.view&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'win':cur==='news'?'desk':'door');
@@ -164,7 +168,7 @@ function hbar(){const h=$('.lh');if(!h)return;const z=parseFloat(getComputedStyl
 addEventListener('resize',hbar);hbar();
 function heads(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');let main=null;
  $$('.hx').forEach(e=>{const want=act&&act.contains(e)?'H1':'H2';if(want==='H1')main=e;if(e.tagName===want)return;const n=document.createElement(want);for(const a of e.attributes)n.setAttribute(a.name,a.value);n.append(...e.childNodes);e.replaceWith(n);if(want==='H1')main=n});
- const home=act&&act.dataset.view==='home';document.title=main&&!home?main.textContent.trim()+' · '+SITE:HT;
+ const home=act&&act.dataset.view==='home';document.title=act&&act.dataset.title?act.dataset.title:main&&!home?main.textContent.trim()+' · '+SITE:HT;
  // под открытой страницей проекта ничего не ловит клавиатуру
  const pj=$('.prj:not([hidden])');$$('.view,.sfoot,.stage').forEach(e=>{e.inert=!!pj});if(pj&&pj.dataset.slug==='zaperto')loadZd()}
 heads();
@@ -192,6 +196,9 @@ document.addEventListener('click',ev=>{const a=ev.target.closest('a[data-nav]');
  const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;ev.preventDefault();if(u.pathname+u.search===location.pathname+location.search)return;
  pxt(()=>{history.pushState(null,'',u.pathname+u.search);dispatchEvent(new Event('sitenav'));show()})});
 addEventListener('popstate',()=>pxt(show));
+// первый кадр страницы проекта начинает грузиться, как только мышь или палец на ссылке
+const warm=slug=>{const i=$('.prj[data-slug="'+slug+'"] .cf');if(i&&i.loading==='lazy')i.loading='eager'};
+['pointerover','pointerdown','focusin'].forEach(t=>document.addEventListener(t,e=>{const a=e.target.closest&&e.target.closest('a[data-nav]'),m=a&&a.pathname.match(/\/projects\/([a-z0-9-]+)$/);if(m)warm(m[1])},{passive:true}));
 
 // ---- окна проектов при наведении на плитку
 const pops=$$('.pop2');
@@ -199,7 +206,10 @@ const pops=$$('.pop2');
 // а пока мышь движется к окну (внутри «безопасного треугольника» от курсора к краю окна), другие плитки его не меняют сразу
 let openI=-1,closeT=0,intentT=0,mx=0,my=0,px=0,py=0;
 const popOf=i=>pops.find(p=>+p.dataset.i===i);
-const popShow=i=>{openI=i;pops.forEach(p=>p.classList.toggle('on',+p.dataset.i===i))};
+// картинки окон грузятся, когда мышь дошла до плиток (главный кадр у всех) и когда окно открылось (мелкие кадры)
+const popImg=e=>{if(e&&!e.src&&e.dataset.src)e.src=e.dataset.src};
+$('.sqs')&&['pointerenter','focusin'].forEach(t=>$('.sqs').addEventListener(t,()=>{if(ST.matches)$$('.pop2 .gm').forEach(popImg)},{once:true}));
+const popShow=i=>{openI=i;if(ST.matches){const p=popOf(i);popImg($('.gm',p));$$('.g2 img',p).forEach(popImg)}pops.forEach(p=>p.classList.toggle('on',+p.dataset.i===i))};
 const hideNow=()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT);openI=-1;pops.forEach(p=>p.classList.remove('on'))};
 const hideSoon=()=>{clearTimeout(closeT);closeT=setTimeout(hideNow,400)};
 addEventListener('mousemove',e=>{px=mx;py=my;mx=e.clientX;my=e.clientY;if(closeT&&openI>=0&&towardPop())hideSoon()},{passive:true});
