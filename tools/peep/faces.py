@@ -874,7 +874,7 @@ if WHO=='judge':
     # поклон: шляпа закрывает глаза, а огоньки видно и сквозь тень
     add('nod',[jud(0,(g,g),(0,0),0,q,h,5*z,0,1) for q,h,g,z in((0,0,1,0),(1,3,1,.2),(3,7,1,.4),(5,11,0,.6),(6,13,0,.8),(6,13,0,1),(6,13,2,1),(6,13,2,1),(6,13,2,1),(4,9,1,.7),(2,4,1,.4),(0,1,1,.2),(0,0,1,0))])
     add('leave',[wood(f) for f in old(77,97)])
-if WHO in('beast','dog','krikun','orga','hun','skips','griff','hater'):
+if WHO in('beast','krikun','orga','hun','skips','griff','hater'):
     # картинку гостя не перерисовываем: двигаем её же пиксели целыми шагами, строки камеры стоят на месте
     from PIL import ImageDraw
     def poly(*pts):
@@ -934,59 +934,41 @@ if WHO=='beast':
     add('wink',[bea(0,0,l,hat=h,lean=n) for l,h,n in((0,0,0),(1,1,1.5),(2,3,3),(2,4,4),(2,4,4),(2,3,3),(1,1,1.5),(0,0,0))])
     add('spin',[bea(ph=2*2*np.pi*(1-(1-i/18)**2),dy=-int(round(5*np.sin(np.pi*i/18)))) for i in range(19)])
     add('leave',old(85,105))
-if WHO=='dog':
-    o=fr(25);U=unscan(o);SCAN=_raw['s'];G0=unscan(fr(0));df=(abs(fr(25)-fr(0)).sum(-1)>0);HD=poly((47,46),(51,41),(60,38),(68,40),(74,47),(74,72),(72,80),(68,88),(50,88),(48,75),(37,73),(36,61),(41,57),(47,53))
-    M=(df&(xx>34)&(xx<84)&(yy>31)&(yy<91)&~((xx>62)&(yy<38)))|HD;P=np.where((df&~M)[...,None],U,G0)
-    EL=M&(yy<38)&(xx<62);ER_=M&(xx>69)&(yy>38)&(yy<49)&(lum(U)<150)
-    eyL=[(x,y) for y in range(46,52) for x in range(50,55) if U[y,x,2]<75];eyR=[(x,y) for y in range(47,53) for x in range(61,65) if U[y,x,2]<75]
-    JW=(xx>=36)&(xx<=58)&(yy>=60)&(yy<=76)&(lum(U)>60)&((yy>68)|(xx<43))&~((xx>49)&(yy>73))
-    def dog(m=0,look=(0,0),lid=0,wide=0,ears=(0,0),**k):
-        A=U.copy();N=M.copy()
-        for L_,fx in((eyL,55),(eyR,66)):
-            for x,y in L_:A[y,x]=U[y,fx] if U[y,fx,2]>120 else TOP
-        if lid==2:A[49,50:54]=BK;A[50,61:65]=BK
-        else:
-            for L_ in(eyL,eyR):
-                t=min(y for _,y in L_)
-                for x,y in L_:
-                    if lid==1 and y<=t+1:continue
-                    A[y+look[1],x+look[0]]=U[y,x]
-                    if wide:A[y-1+look[1],x+look[0]]=BK
-        th=(0,.10,.26,.17)[m]
-        if th: # челюсть поворачивается на суставе одним плавным куском
-            A[JW]=BK;c,n=np.cos(th),np.sin(th);u,v=xx-58.,yy-71.;X,Y=58+u*c-v*n,71+u*n+v*c
-            q=(lin(JW.astype(float),Y,X)>.45);W=np.stack([lin(np.where(JW,U[...,h],TON[4][h]),Y,X) for h in range(3)],-1);A[q]=W[q];N|=q
-        for E_,d in((EL,ears[0]),(ER_,ears[1])):
-            if d:
-                s=np.roll(U,d,0);q=np.roll(E_,d,0)&~HD;N=N&~(E_&~HD);A[q]=s[q];N|=q
-        return out(spr(A,N,P,**k),o)
-    # голову не режем и не наклоняем рядами: наклон и нюханье — его старые плавные кадры, наши только глаза, челюсть и дрожь
-    add('intro',old(0,25))
-    add('idleF',[dog(0,(-1,0) if 6<=i<12 else (1,0) if 14<=i<20 else (0,0),{3:1,4:2,5:1,13:2,27:2}.get(i,0)) for i in range(32)])
-    add('talkF',[dog(m,(0,0),l) for l in(0,1,2) for m in range(4)])
-    add('blink',[dog(0,(0,0),l) for l in(1,2,2,1,0)])
-    T_=old(53,64);add('tilt',T_[:6]+[T_[5]]*4+T_[6:])
-    add('ears',[fr(64),fr(65)]+[dog((1,2,1,2,1,2,1,1)[i],(0,0),0,1,dx=(0,1,0,-1)[i%4]) for i in range(8)]+[dog(0,(0,0),0,1),dog(0,(0,0),2),dog()])
-    add('sniff',old(70,79)+[dog(0,(0,0),l) for l in(1,2,1)])
-    add('leave',old(79,99))
 if WHO=='krikun':
     B=22;o=fr(B);SCAN=False # у него строк камеры почти нет: двигаем сырые пиксели
     def unscan(a):a=a.astype(float).copy();a[~LENS]=BK;return a
-    U=unscan(o)
+    U=unscan(o);G0=unscan(fr(0))
     def align(f): # веки берём из его же кадров, подгоняя сдвиг
         W=unscan(fr(f));best=min(((abs(np.roll(np.roll(W,-a,1),-b,0)[61:70,40:70,2]-U[61:70,40:70,2]).mean(),a,b) for a in range(-4,5) for b in range(-4,5)));return np.roll(np.roll(W,-best[1],1),-best[2],0)
     H1,H2=align(31),align(46)
     HEAD=poly((50,30),(51,25),(54,24),(57,25),(59,30),(70,41),(76,52),(75,64),(69,77),(62,85),(62,90),(57,93),(51,93),(46,90),(46,84),(38,76),(33,61),(34,50),(41,39))
-    def kri(D=0.,lid=0,steam=None): # челюсть тянется вместе со щеками одной гладкой формой, шея под ней укорачивается, воротник стоит
-        A=U.copy()
+    def kri(D=0.,lid=0,steam=None,rage=0.,Z=1.,sh=(0,0),hw=9.4): # челюсть тянется вместе со щеками одной гладкой формой, шея под ней укорачивается, воротник стоит
+        A=U.copy();HM=HEAD.copy()
         if lid:W=(H1,H2)[lid-1];A[:65]=W[:65]
         if D:
-            u=np.clip(abs(xx-54.5)/23.,0,1);u2=np.clip(abs(xx-54.5)/9.4,0,1);d=.85*D*(1-u**2.4);g=np.where(u2<1,D*(1-u2**2.2)**.6,0);y0,H=77.,16.
-            c0=84.;c1=np.minimum(c0+.6*D,91.);low=(yy>=y0)&(yy<=y0+H)
+            u=np.clip(abs(xx-54.5)/23.,0,1);u2=np.clip(abs(xx-54.5)/hw,0,1);d=.85*D*(1-u**2.4);g=np.where(u2<1,D*(1-u2**2.2)**.6,0);y0,H=77.,16.
+            rg=rage*np.clip((D-6)/6,0,1);c0=84.-2.5*rg;c1=np.minimum(c0+.6*D+3*rg,91.);low=(yy>=y0)&(yy<=y0+H)
             fy=np.where(yy<c1,y0+(yy-y0)*(c0-y0)/(c1-y0),c0+(yy-c1)*(y0+H-c0)/(y0+H-c1)) # контур
             top=y0+g;ys=np.where(g>0,np.clip(y0+(yy-top)*H/np.maximum(y0+H-top,1),y0,y0+H),fy);hm=low&(lin(HEAD.astype(float),fy,xx.astype(float))>.5)
-            S_=np.stack([lin(A[...,h],np.clip(ys,y0,111),xx.astype(float)) for h in range(3)],-1);hole=low&(u2<1)&(yy<y0+g)&(g>.7);A[hm]=S_[hm];A[hole]=BK
+            S_=np.stack([lin(A[...,h],np.clip(ys,y0,111),xx.astype(float)) for h in range(3)],-1);hole=low&(u2<1)&(yy<y0+g)&(g>.7)&(lin(HEAD.astype(float),fy,xx-2.6)>.5)&(lin(HEAD.astype(float),fy,xx+2.6)>.5);A[hm]=S_[hm];A[hole]=BK;HM|=hm
             lip=low&(u2<1)&(yy>=y0+g)&(yy<y0+g+1)&(g>1.5);A[lip]=TON[2]
+            if rage: # язык и нижние зубы
+                tg=hole&(((xx-54.5)/(hw*.62))**2+((yy-(y0+D+.5))/(D*.42))**2<1);A[tg]=TON[2]
+                z=hole&(yy>=y0+g-2.6)&(u2<.72);A[z]=TON[4];A[z&(xx%4==2)]=TON[1]
+        if rage: # зажмурился изо всех сил: брови к переносице, складки
+            sg=lambda x0,y0,x1,y1:np.hypot(xx-(x0+(x1-x0)*(k:=np.clip(((xx-x0)*(x1-x0)+(yy-y0)*(y1-y0))/((x1-x0)**2+(y1-y0)**2),0,1))),yy-(y0+(y1-y0)*k))
+            for m in(0,1):
+                X=(lambda v:109-v) if m else (lambda v:v)
+                e=((xx-X(42.5))/8.6)**2+((yy-52)/6.2)**2;A[e<1]=TON[4]*.93
+                A[(sg(X(36),50,X(48),55)<1.5)&(yy>=50)]=TON[3]
+                A[sg(X(35),45.5,X(49),51.5)<1.25]=TON[1]*.8 # бровь
+                A[sg(X(37),53,X(48.5),54)<.75]=TON[0] # щель глаза
+                A[sg(X(38),58,X(47),56)<.6]=TON[3];A[sg(X(34.5),51,X(36.5),52.5)<.6]=TON[2]
+                A[sg(X(48.5),66,X(42.5),76)<.7]=TON[3] # складка у рта
+                A[sg(X(52.5),43,X(51.5),47)<.6]=TON[2]
+        if Z!=1 or sh!=(0,0): # голова рвётся к глазку целиком, туловище стоит
+            Y,X_=91+(yy-91-sh[1])/Z,54.5+(xx-54.5-sh[0])/Z;Y=np.clip(Y,0,111);X_=np.clip(X_,0,111)
+            q=(lin(HM.astype(float),Y,X_)>.6)&LENS;W=np.stack([lin(A[...,h],Y,X_) for h in range(3)],-1);A=U.copy();A[HEAD]=G0[HEAD]*.55;A[q]=W[q]
         for s0 in(0,.33) if steam is not None else (): # пар
             t=steam-s0
             if 0<t<1:
@@ -997,8 +979,13 @@ if WHO=='krikun':
     add('idleF',[kri((0,.8,1.6,2.4,2.4,1.6,.8)[i%16] if i%16<7 else 0,{9:1,10:2,11:1,25:1,26:2,27:1}.get(i,0),(i%16-2)/12 if i%16>=2 else None) for i in range(32)])
     add('talkF',[kri(D,l) for l in(0,1,2) for D in(0,2.4,8,5)])
     add('blink',[kri(0,l) for l in(1,2,2,2,1,0)])
-    # набирает воздух и орёт с закрытыми глазами, рот дрожит от крика
-    add('scream',[kri(D,l,(i-10)/7 if i>10 else None) for i,(D,l) in enumerate(((0,1),(1.5,2),(5,2),(9,2),(12,2),(11,2),(12.5,2),(11,2),(12.5,2),(11,2),(12,2),(9,2),(6,2),(3,1),(1.5,1),(0,0)))])
+    # набирает воздух, рывок к глазку и орёт; talkR — орёт слова и трясётся, idleR — трясётся молча, calm — выдыхает
+    J=((1,0),(-1,1),(1,1),(-2,0),(2,0),(-1,0))
+    add('scream',[kri(1,1),kri(1.5,2,None,0,.97),kri(1.5,2,None,0,.95),kri(8,2,None,1,1.08,(0,0),9.8)]
+        +[kri((13,12,14)[i%3],2,None,1,(1.18,1.21,1.16,1.2)[i%4],J[i%6],10.4) for i in range(9)])
+    add('talkR',[kri(D,2,None,1,(1.16,1.19,1.15,1.18)[v],J[v],w) for v in range(4) for D,w in((2.5,9.4),(6,9.8),(13,10.4),(9,9.4))])
+    add('idleR',[kri((3,4,5,4)[i%4],2,None,1,1.14,((1,0),(0,0),(-1,0),(0,0))[i%4],9.6) for i in range(8)])
+    add('calm',[kri(4,2,None,1,1.08,(0,0),9.6),kri(5,2,.1,0,1.04),kri(3,1,.3),kri(2,1,.5),kri(1,0,.7),kri(0,0,.9),kri(0,0)])
     add('leave',old(63,79))
 S=np.concatenate(frames,1).astype('uint8');I=Image.fromarray(S).quantize(256,dither=0)
 if abs(np.array(I.convert('RGB')).astype(int)-S).max()>10:I=Image.fromarray(S).quantize(256,method=Image.Quantize.MAXCOVERAGE,kmeans=4,dither=0) # затухающие кадры ухода дают больше 256 цветов
