@@ -43,7 +43,7 @@ const T={
 const X={
  prichal:{t:'pier',short:{ru:'Приложение для телефона: лимиты на приложения и сайты',en:'Phone app: limits for apps and sites'},joke:{ru:'Телефон отложен — рыба клюёт.',en:'Phone down — the fish are biting.'}},
  dalshe:{t:'dal',short:{ru:'Приложение для телефона: английский и испанский, 10 000 слов',en:'Phone app: English and Spanish, 10,000 words'},joke:{ru:'Десять тысяч слов. По одному в день — всего 27 лет.',en:'Ten thousand words. One a day — only 27 years.'}},
- plait:{t:'pla',short:{ru:'Приложение для телефона: дела, встречи и привычки в одном дне',en:'Phone app: tasks, events and habits in one day'},joke:{ru:'Дела, встречи и привычки — одной лентой дня.',en:'Tasks, events and habits — one ribbon of the day.'}},
+ plait:{t:'pla',short:{ru:'Приложение для телефона: дела, встречи и привычки в одном списке',en:'Phone app: tasks, events and habits in one list'},joke:{ru:'Дела, встречи и привычки: три точки, один список.',en:'Tasks, meetings and habits: three dots, one list.'}},
  zaperto:{t:'zap',short:{ru:'Хоррор-игра про избу. Играется прямо на сайте',en:'A horror game about a hut. Playable right on the site'},joke:{ru:'Кто-то стучит. Ты точно закрыл дверь?',en:'Someone is knocking. Did you lock the door?'},shots:['assets/izba-night2-0fb18003f1.webp','assets/izba-gornica-0abbe43056.webp']},
  g2:{t:'sm',short:{ru:'Пиксельная хоррор-игра про подопытного',en:'A pixel horror game about a test subject'},joke:{ru:'Стерильная лаборатория. Подопытный — ты.',en:'A sterile lab. The test subject is you.'}}
 };
