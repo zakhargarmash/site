@@ -702,7 +702,7 @@ if WHO=='coin':
     L+=[mon(0),mon(0)]
     add('flip',L)
     add('leave',[wood(fr(i),1 if i<121 else .85) for i in range(117,130)])
-if WHO in('mama','krol','judge','beast','dog','krikun','orga','hun','skips','griff','hater'): # общие для последних гостей
+if WHO in('mama','krol','judge','beast','dog','krikun','orga','hun','skips'): # общие для последних гостей
     PAL=np.array(sorted({tuple(c) for c in np.concatenate([PAL,TON,(TON*.72).round()]).astype(int)}));pi2=2*np.pi
     RW=np.array(Image.open(SRC.rsplit('/',1)[0]+'/cloak.webp').convert('RGB').crop((0,0,112,112))).astype(int)
     def wood(f):
@@ -874,7 +874,7 @@ if WHO=='judge':
     # поклон: шляпа закрывает глаза, а огоньки видно и сквозь тень
     add('nod',[jud(0,(g,g),(0,0),0,q,h,5*z,0,1) for q,h,g,z in((0,0,1,0),(1,3,1,.2),(3,7,1,.4),(5,11,0,.6),(6,13,0,.8),(6,13,0,1),(6,13,2,1),(6,13,2,1),(6,13,2,1),(4,9,1,.7),(2,4,1,.4),(0,1,1,.2),(0,0,1,0))])
     add('leave',[wood(f) for f in old(77,97)])
-if WHO in('beast','krikun','orga','hun','skips','griff','hater'):
+if WHO in('beast','krikun','orga','hun','skips'):
     # картинку гостя не перерисовываем: двигаем её же пиксели целыми шагами, строки камеры стоят на месте
     from PIL import ImageDraw
     def poly(*pts):
@@ -934,11 +934,11 @@ if WHO=='beast':
     add('wink',[bea(0,0,l,hat=h,lean=n) for l,h,n in((0,0,0),(1,1,1.5),(2,3,3),(2,4,4),(2,4,4),(2,3,3),(1,1,1.5),(0,0,0))])
     add('spin',[bea(ph=2*2*np.pi*(1-(1-i/18)**2),dy=-int(round(5*np.sin(np.pi*i/18)))) for i in range(19)])
     add('leave',old(85,105))
-if WHO in('krikun','orga','hun','skips','griff','hater'):
+if WHO in('krikun','orga','hun','skips'):
     # лицо собирается только из его же нарисованных кадров: рот из одного, веки из другого, зрачки ездят внутри глаза
     B=22 if WHO=='krikun' else 17;o=fr(B)
     def unscan(a):a=a.astype(float).copy();a[~LENS]=BK;return a # сырые пиксели, ничего не пересчитываем
-    U=unscan(o);SCAN=False;IN=np.hypot(xx-56,yy-54)<41;NB={'krikun':(48,62,48,72),'orga':(46,67,38,66),'hun':(44,60,50,72),'skips':(40,72,50,62),'griff':(56,68,46,66),'hater':(54,63,48,66)}[WHO]
+    U=unscan(o);SCAN=False;IN=np.hypot(xx-56,yy-54)<41;NB={'krikun':(48,62,48,72),'orga':(46,67,38,66),'hun':(44,60,50,72),'skips':(40,72,50,62)}[WHO]
     def mv(A,dx,dy): # чего за краем глазка не видно — берём из основного кадра
         L=np.roll(np.roll(LENS,dy,0),dx,1)&LENS;R=np.roll(np.roll(A,dy,0),dx,1);C=U.copy();C[L]=R[L];return C
     def AL(f,_c={}): # кадр f, подвинутый целиком так, чтобы нос совпал с основным кадром
@@ -1090,66 +1090,6 @@ if WHO=='skips':
     HP=(3,-3,-6,-9,-9,-6,-3)
     add('skip',[sk(dy=d) for d in HP+HP+(3,3,-6,-12,-15,-15,-12,-6,3,0)]+[sk(),sk(),sk(0,1),sk(0,1),sk()])
     add('leave',old(64,80))
-if WHO=='griff':
-    def gr(m=0,lid=(0,0),smile=0,dy=0): # lid — веки левого и правого глаза 0..2, smile — уголки губ
-        A=U.copy()
-        for n,l in enumerate(lid):
-            if l:box(A,(52,43)[l-1],(34,58)[n],42,(57,80)[n],52)
-        if m:
-            d,x0,x1=((1,53,60),(3,53,60),(2,54,59))[m-1];lip=U[71:74,52:59].copy()
-            for y in range(71,74):A[y,52:59]=U[y-1 if y==71 else 74,49]
-            for y in range(3):A[71+d+y,52:59]=lip[y]
-            for k in range(d):A[70+k,x0+(k==d-1 and d>1):x1-(k==d-1 and d>1)]=TON[0] if k<d-1 or d==1 else TON[1]
-        if smile:
-            for x,y in((51,68),(61,68)):A[y,x]=TON[1]
-            if smile>1:
-                for x,y in((50,67),(62,67)):A[y,x]=TON[1]
-        return go(A,0,dy)
-    add('intro',old(0,17))
-    # спокойный до жути: медленно прикрывает глаза, один открывает раньше другого
-    add('idleF',old(17,29)+[gr(0,l) for l in((0,0),(0,0),(1,1),(1,1),(2,2),(2,2),(2,2),(1,2),(1,2),(0,2),(0,2),(0,1),(0,0),(0,0),(0,0),(1,1),(1,1),(1,1),(1,1),(0,0))])
-    add('talkF',[gr(m,(l,l)) for l in(0,1,2) for m in range(4)])
-    add('blink',[gr(0,(l,l),0,d) for l,d in((1,0),(2,0),(2,0),(2,0),(2,0),(2,0),(1,0),(1,0),(0,0))])
-    # «ушла на повышение»: щурится и медленно улыбается
-    add('narrow',[gr(0,(l,l),q) for l,q in((0,0),(1,0),(1,0),(1,0),(1,1),(1,1),(1,2),(1,2),(1,2),(1,2),(1,2),(1,2),(2,2),(1,2),(1,2),(1,1),(1,0),(0,0))])
-    add('leave',old(59,75))
-if WHO=='hater':
-    JR={} # челюсть по его пикселям: ряд -> края
-    for y in range(66,99):
-        X=[x for x in range(36,78) if U[y,x,2]>100]
-        if len(X)>4:JR[y]=(min(X),max(X))
-    def ha(m=0,lid=0,zap=0,dx=0,dy=0,D=None): # D — на сколько опустилась челюсть, zap — молнии ярче
-        A=U.copy();D=(0,2,6,4)[m] if D is None else D
-        if D:
-            C=U.copy()
-            for y,(a,b) in JR.items():A[y,a-1:b+2]=BK
-            B0,B1=66+D,max(JR)+min(D,2) # подбородок не проваливается за край глазка
-            for t in range(B0,B1+1):
-                y=66+int(round((t-B0)*(max(JR)-66)/(B1-B0)));a,b=JR[y];A[t,a:b+1]=C[y,a:b+1]
-            a,b=JR[66]
-            for k in range(D):
-                y=66+k;A[y,a+2:b-1]=BK;A[y,a:a+2]=TON[4]*(.8 if k%2 else 1);A[y,b-1:b+1]=TON[4]*(.62 if k%2 else .8)
-            if D>3:
-                for x in range(a+3,b-2):
-                    if (x-a)%4!=2:A[66,x]=TON[5];A[66+D-1,x]=TON[4]
-        if zap:
-            Z=AL(50)
-            for x0,y0,x1,y1 in((8,38,27,60),(72,34,103,62),(39,48,68,60)):A[y0:y1,x0:x1]=np.maximum(A[y0:y1,x0:x1],Z[y0:y1,x0:x1])
-        if lid:box(A,(42,43)[lid-1],39,47,68,60)
-        if dy>0:
-            A=go(A,dx,dy);A[:15]=o[:15];return A # кончик шапки остаётся у края глазка
-        return go(A,dx,dy)
-    add('intro',old(0,17))
-    # копит злодейство: молнии искрят, моргает
-    add('idleF',old(17,29)+[ha(0,l,z) for l,z in((0,0),(0,1),(0,0),(0,1),(0,1),(0,0),(0,0),(1,0),(2,0),(1,0),(0,0),(0,0),(0,0),(0,1),(0,0),(0,0))])
-    add('talkF',[ha(m,l) for l in(0,1,2) for m in range(4)])
-    # ой: замолкает, прячет глаза, съёживается
-    add('blink',[ha(0,l,dy=d) for l,d in((1,0),(2,0),(2,1),(1,1),(1,2),(1,2),(1,2),(2,2),(1,2),(1,1),(0,0))])
-    J=(1,-1,1,-1)
-    add('rage',[ha(0,0,1),ha(0,0,0),ha(0,0,1),ha(0,2,0),ha(D=4,zap=1)]+[ha(D=(8,7,8,6)[i%4],zap=i%3!=2,dx=J[i%4],dy=-(i%2)) for i in range(9)])
-    add('talkR',[ha(zap=v%2==0,dx=(1,-1,0,1)[v],D=d) for v in range(4) for d in(0,3,8,5)])
-    add('idleR',[ha(D=2,zap=i%3==0,dx=(1,0,-1,0)[i%4]) for i in range(12)])
-    add('leave',old(57,73))
 S=np.concatenate(frames,1).astype('uint8');I=Image.fromarray(S).quantize(256,dither=0)
 if abs(np.array(I.convert('RGB')).astype(int)-S).max()>10:I=Image.fromarray(S).quantize(256,method=Image.Quantize.MAXCOVERAGE,kmeans=4,dither=0) # затухающие кадры ухода дают больше 256 цветов
 assert abs(np.array(I.convert('RGB')).astype(int)-S).max()<=26 # палитра 256 цветов: сдвиг на глаз не виден
