@@ -582,15 +582,15 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 @media (max-width:1149px){.bento{grid-auto-rows:minmax(150px,auto)}}
 @media (max-width:560px){.bento{grid-template-columns:1fr}.bn-2x2{grid-column:auto}.bn-2x2{grid-row:auto}}
 
-/* Вариант В «пиксельный каркас»: срезанные углы 4 px и рамка 2 px у плиток, кнопок и панелей; Tiny5 в коротких метках. Без пиксельного эффекта: иконки, скриншоты, аватар, соцсети, фильтры, метка «Весть» */
-/* срез выходит на 1 px за край: на дробном масштабе рамка не пропадает */
-:root{--n:2px;--notch:polygon(-1px var(--n),var(--n) var(--n),var(--n) -1px,calc(100% - var(--n)) -1px,calc(100% - var(--n)) var(--n),calc(100% + 1px) var(--n),calc(100% + 1px) calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) calc(100% + 1px),var(--n) calc(100% + 1px),var(--n) calc(100% - var(--n)),-1px calc(100% - var(--n))) }
-.sq,.slot.bn,.bt,.btn{border-radius:0!important;clip-path:var(--notch)}
+/* рамка 2 px у плиток и кнопок; Tiny5 в коротких метках */
+/* углы круглые у всего вне избы (24 дек): плитки 12, кнопки 10, окно проекта 16. Пиксельные углы остались только в диалогах избы */
+.sq,.slot.bn{border-radius:12px!important;overflow:hidden}
+.bt,.btn{border-radius:10px!important}
 .sq,.slot.bn,.btn{border-width:2px!important}
 
 .k,.bn .bnm em,.bh .k{font-family:'Tiny5',monospace!important;letter-spacing:.06em;text-transform:uppercase;font-size:13px!important}
 /* теги записи — круглые, как «релиз» и фильтры: срезанные углы на дробном масштабе съедали обводку */
-.lgl,.pclose2,.ca,.pnl{border-radius:0!important;clip-path:var(--notch);--n:3px}
+.lgl,.pclose2,.ca{border-radius:10px!important}
 
 .bc{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 12px;font:14px/1.4 Onest,sans-serif;color:var(--mu)}
 .bc a{color:var(--mu);text-decoration:none;white-space:nowrap;padding:4px 0}.bc a:hover,.bc a:focus-visible{color:var(--a);text-decoration:underline;text-underline-offset:3px}
@@ -599,10 +599,10 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .slot.bn{container-type:inline-size}
 @container (max-width:250px){.bn .bhd{flex-direction:column;align-items:flex-start;gap:10px}.bnm em{font-size:12px!important;letter-spacing:.04em}}
 
-/* пиксельная рамка без разрывов: фон = цвет рамки, внутренняя подложка со срезанными углами */
+/* рамка плитки: фон = цвет рамки, внутри подложка */
 .slot.bn{border:0!important;background:var(--line2)!important;position:relative;isolation:isolate}
 
-.slot.bn::before{content:"";position:absolute;inset:2px;z-index:-1;background:#111114;clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));pointer-events:none}
+.slot.bn::before{content:"";position:absolute;inset:2px;z-index:-1;background:#111114;border-radius:10px;pointer-events:none}
 
 .slot.bn.acc,.slot.bn:hover,.slot.bn.on,.slot.bn:focus-visible{background:var(--b)!important}
 /* меню отдельно от соцсетей */
@@ -614,7 +614,6 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .ddm a.cur::before{top:12px}
 /* последняя запись без лишней линии над подвалом */
 .nr:last-child{border-bottom:0}
-.slot.bn{clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))!important}
 
 /* большая плитка: светлый экран приложения сверху во всю ширину */
 .bn .bhero{display:block;margin:-16px -16px 0;flex:none;background:#fff;overflow:hidden}
@@ -951,3 +950,6 @@ body.pp-open .hs,body:has(.oak-view[open]) .hs{visibility:hidden!important}
 @media (min-width:1150px){.prj .pl{grid-column:1;grid-row:1}.prj .ppt{grid-column:2;grid-row:1}}
 /* подписи сцены не видны, пока скрипт не поставил их на место */
 .hs:not([style]){visibility:hidden}
+
+/* на телефоне и планшете крестика в окне проекта нет: он ложился бы на кнопку языка; назад ведут крошки и меню */
+@media (max-width:1149px){.prj .pclose2{display:none}}
