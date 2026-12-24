@@ -785,9 +785,11 @@ if WHO=='krol':
         ex,ey=67.3,41.
         if glow:a[(abs(X-ex)<1.1)&(abs(Y-ey)<1.1*glow)]=TOP
         else:
-            r=np.hypot(X-ex,Y-ey);a[r<=eye+1.3]=BK;q=r<=eye;a[q]=TOP if lid<2 else TON[4];a[q&(np.hypot(X-ex-look[0],Y-ey-look[1])<=max(1.2,eye*.38))&(lid<2)]=BK
-            if lid==1:a[q&(Y<ey)]=TON[4]
-            if lid==2:a[q&(abs(Y-ey-.8)<.6)]=BK
+            cx=int(round(56+(67-56)/(1+sq*.6)));cy=int(round(100-(100-41)*(1+sq)));r=np.hypot(xx-cx,yy-cy);a[r<=3.2]=BK # размер как в исходнике, не растёт
+            q=r<=2.3;a[q]=TOP if lid<2 else TON[4]
+            if lid<2:a[cy,cx]=a[cy,cx-1]=a[cy+1,cx]=a[cy+1,cx-1]=BK
+            if lid==1:a[q&(yy<cy)]=TON[4]
+            if lid==2:a[q&(yy==cy+1)]=BK
         z=seal(a,o);return z
     add('intro',[wood(f) for f in old(0,36)])
     DK=.16
@@ -803,39 +805,49 @@ if WHO=='judge':
     o=wood(fr(22));J0=unscan(o);JL=J0[...,2].copy();bad=np.zeros((112,112),bool)
     for x in(45.4,68.):bad|=((xx-x)/6.4)**2+((yy-43.2)/2.7)**2<=1
     HT=np.arange(112)
-    def jud(m=0,lid=(0,0),look=(0,0),lean=0.,k=0,hat=0,star=0,D=None,smile=0.): # lean — наклон в такт, hat — шляпа на глаза, star — блик на зубе
-        a=J0.copy()
-        for n,x in enumerate((45.4,68.)):
-            q=((xx-x)/5.6)**2+((yy-43.3)/2.8)**2<=1;a[q]=LO
-            if lid[n]==2: # смеющаяся дужка
-                z=(abs((yy-44)+1.9*(1-((xx-x)/4.8)**2))<.75)&(abs(xx-x)<4.8);a[q]=TON[3];a[z]=BK
-            else:
-                e=((xx-x)/4.8)**2+((yy-43.4)/(2.2 if not lid[n] else 1.))**2<=1;a[e]=TON[5];a[e&(np.hypot(xx-x-look[0],yy-43.4-look[1])<=1.75)]=BK;g=e&(abs(xx-x-look[0]+.8)<.6)&(abs(yy-42.8)<.6);a[g]=TOP
-        d=(0,2.4,8,5.4)[m] if D is None else D;lip=lambda u:57.5+4.6*(1-u*u)**.8-.8*smile;jaw(a,lip,57,16.2+smile,d,79,False,1.5)
-        if d>=2: # ровные зубы сверху
-            for x in range(43,72):
-                u=(x-57)/16.2;G=d*max(0,1-u*u)**.55;y=int(np.ceil(lip(u)));n=min(int(G*.45)+1,3)
-                if G<1.6:continue
-                for j in range(n):a[y+j,x]=TON[5] if x%4 else TON[3]
-            if d>5:a[(((xx-57)/7.)**2+((yy-57.5-4.6-d*.93)/2.2)**2<=1)&(a[...,2]<20)]=TON[2]
+    BL_=J0.copy()
+    for x in(45.4,68.): # глазницы тёмные, в них только огоньки
+        q=((xx-x)/5.8)**2+((yy-43.4)/2.6)**2<=1;BL_[q]=LO;q=((xx-x)/4.8)**2+((yy-43.4)/1.7)**2<=1;BL_[q]=BK
+    def jud(m=0,gl=(1,1),look=(0,0),lean=0.,k=0,hat=0,D=None,smile=0.,clench=0): # gl — огоньки, smile — улыбка ползёт к ушам, clench — оскал
+        a=BL_.copy();d=(0,2.2,8.5,5.6)[m] if D is None else D;w=16.2+1.5*smile;lip=lambda u:57.5+4.6*(1-u*u)**.8-1.5*smile*u*u
+        jaw(a,lip,57,w,d,79,False,1.5)
+        if smile>0:
+            for t in np.linspace(0,smile,26):
+                for sg in(-1,1):
+                    x,y=57+sg*(16+6.5*t),57-9*t**1.35;oval(a,x,y,1.25-.5*t,1.1-.3*t)
+        if d>=2:
+            for x in range(int(57-w)+1,int(57+w)):
+                u=(x-57)/w;G=d*max(0,1-u*u)**.55;y=int(np.ceil(lip(u)))
+                if G<1.8:continue
+                n=max(1,int(G*.5)) if clench else min(int(G*.36)+1,3)
+                for j in range(n):
+                    a[y+j,x]=TON[4] if x%4 else TON[1]
+                    if clench and int(y+G)-j>y+j:a[int(y+G)-j,x]=TON[4] if x%4 else TON[1]
+                if clench:a[y+int(G*.5),x]=BK
         if hat:
-            b=a.copy();n=35;msk=np.zeros((112,112),bool);msk[hat:n+hat]=True;yh=28+6*((xx-56)/40.)**2+1.6+hat;msk&=yy<=yh+1;a[msk]=np.roll(b,hat,0)[msk];a[:hat+10]=np.where((yy[:hat+10]<10+0)[...,None],b[:hat+10],a[:hat+10])
-        if star:
-            sx,sy=66,63
-            for y,x in zip(*np.where((abs(xx-sx)+abs(yy-sy)<=star)&((xx==sx)|(yy==sy)|(abs(xx-sx)+abs(yy-sy)<2)))):a[y,x]=(200,226,255) if 0 else TOP
+            b=a.copy();msk=np.zeros((112,112),bool);msk[hat:35+hat]=True;msk&=yy<=30.6+6*((xx-56)/40.)**2+hat;a[msk]=np.roll(b,hat,0)[msk]
         if lean:
             s=a.copy()
             for y in range(112):a[y]=np.roll(s[y],int(round(lean*np.clip((90-y)/60,0,1.3))),0)
-        shift(a,k);return seal(a,o)
-    BT=lambda i:1 if i%8 in(0,1,2) else 0
+        shift(a,k)
+        for n,x in enumerate((45.4,67.6)): # огоньки не качаются вместе с головой: смотрят в одну точку
+            g=gl[n];X=x+look[0]+lean*.35;Y=43.4+look[1]+k*.6
+            if g==1:a[(abs(xx-X)<=.95)&(abs(yy-Y)<=.55)]=TOP
+            if g==2:a[(abs(xx-X)<=1.5)&(abs(yy-Y)<=1.05)]=TOP
+            if g==3:a[((abs(xx-X)<=3.6)&(abs(yy-Y)<=.55))|((abs(yy-Y)<=2.2)&(abs(xx-X)<=.6))|((abs(xx-X)<=1.6)&(abs(yy-Y)<=1.1))]=TOP
+        return seal(a,o)
     add('intro',[wood(f) for f in old(0,22)])
-    # покачивается под свою музыку, прищуривается, подмигивает
-    add('idleF',[jud(0,{6:(1,1),7:(2,2),8:(1,1),22:(0,1),23:(0,2),24:(0,2),25:(0,1)}.get(i,(0,0)),(-1.6,0) if 12<=i<18 else (0,0),2.*np.sin(i*pi2/32),BT(i)) for i in range(32)])
-    add('talkF',[jud(m,(l,l),(0,0),0,(0,0,1,0)[m]) for l in(0,1,2) for m in range(4)])
-    add('dance',[jud((0,1,3,1)[i%4] if i%8<4 else 0,(2,2) if i%16<12 else (0,0),(0,0),5*np.sin(i*pi2/8),(0,2,3,1)[i%4],(0,1,2,1)[i%4]) for i in range(32)])
-    add('glint',[jud(0,(0,0) if i>3 else (1,1),(0,0),0,0,0,(0,0,0,1,2,4,5,3,2,0,0,0)[i],(0,1,2,3,4,4,4,4,4,3,1,0)[i],min(2,i*.4)) for i in range(12)])
-    add('laugh',[jud(0,(2,2),(0,0),(0,1,0,-1)[i//2%4],(0,2)[i%2],(0,1)[i%2],0,(9,4)[i%2] if i<13 else (5,2,0)[i-13]) for i in range(16)])
-    add('nod',[jud(0,(1,1) if 1<=i<9 else (0,0),(0,0),0,q,h) for i,(q,h) in enumerate(((0,0),(1,3),(3,7),(5,11),(6,13),(6,13),(6,13),(4,9),(2,4),(0,1),(0,0)))])
+    # почти не шевелится; улыбка медленно ползёт к ушам, огоньки гаснут и зажигаются
+    SM_=lambda i:0 if i<6 else min(1,(i-6)/14) if i<28 else (32-i)/4
+    add('idleF',[jud(0,{4:(0,0),5:(0,0),22:(2,2),23:(2,2),24:(2,2),25:(2,2)}.get(i,(1,1)),(0,0),0,0,0,None,SM_(i)) for i in range(32)])
+    add('talkF',[jud(m,(g,g)) for g in(1,1,0) for m in range(4)])
+    # танец: голова ходит, а взгляд приколочен к тебе
+    add('dance',[jud(0,(2,2) if i%8 in(1,2,3) else (1,1),(0,0),6*np.sin(i*pi2/16),(0,1,2,1)[i%4],0,(0,3,5,3)[i%4],.5+.5*np.sin(i*pi2/32)**2,1) for i in range(32)])
+    add('glint',[jud(0,(g,g),(0,0),0,0,0,d,q,1) for g,d,q in((1,0,0),(0,0,.2),(0,2,.4),(1,4,.7),(2,6,1),(3,6.5,1),(3,6.5,1),(2,6.5,1),(2,5,1),(1,3,.7),(1,1,.4),(1,0,.1))])
+    # хохочет во весь рот, а глаза не смеются; потом резко замолкает
+    add('laugh',[jud(0,(2,2),(0,0),0,(0,2)[i%2],0,(15,8)[i%2],1) if i<14 else jud(0,(1,1),(0,0),0,0,0,0,1) for i in range(20)])
+    # поклон: шляпа закрывает глаза, а огоньки видно и сквозь тень
+    add('nod',[jud(0,(g,g),(0,0),0,q,h,None,z) for q,h,g,z in((0,0,1,0),(1,3,1,.2),(3,7,1,.4),(5,11,0,.6),(6,13,0,.8),(6,13,0,1),(6,13,2,1),(6,13,2,1),(6,13,2,1),(4,9,1,.7),(2,4,1,.4),(0,1,1,.2),(0,0,1,0))])
     add('leave',[wood(f) for f in old(77,97)])
 S=np.concatenate(frames,1).astype('uint8');I=Image.fromarray(S).quantize(256,dither=0)
 assert abs(np.array(I.convert('RGB')).astype(int)-S).max()<=10 # палитра 256 цветов: сдвиг на глаз не виден
