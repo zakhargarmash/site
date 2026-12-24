@@ -31,6 +31,7 @@ export async function collect(from){
  // картинка есть на странице, но не в папке assets — берём её с сайта
  const need=new Set();for(const f of [...files.values()])if(f.type===TYPES.html)for(const m of f.body.toString().matchAll(/="\/(assets\/[A-Za-z0-9._-]+)"/g))if(!files.has(m[1]))need.add(m[1]);
  for(const k of need){const r=await get('/'+k,[200,404]);if(r.ok)put(k,Buffer.from(await r.arrayBuffer()),r.headers.get('content-type'),'public, max-age=31536000, immutable');else console.warn('Нет картинки: /'+k)}
+ put('favicon.ico',await readFile(path.join(root,'favicon.ico')),TYPES.ico,'public, max-age=86400');
  put('robots.txt','User-agent: *\nAllow: /\n',TYPES.txt,'public, max-age=3600');
  return files;
 }
@@ -46,6 +47,12 @@ async function yandexToken(){
  if(!r.ok)throw new Error('Яндекс не принял пропуск: '+r.status+' '+(await r.text()).slice(0,300)+'\nВ пропуске: '+JSON.parse(Buffer.from(jwt.split('.')[1],'base64url')).sub);return (await r.json()).access_token}
 const md5=v=>createHash('md5').update(v).digest('hex'),enc=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
 
+// IndexNow: сообщаем Яндексу, какие страницы основного сайта изменились, чтобы он зашёл за ними сразу. Ключ не секрет, он лежит на сайте.
+const INDEXNOW='7b2edd4055ca6970d7106c112f15a4f9';
+async function tellSearch(keys){
+ if(!keys.length)return;const host='zakhargarmash.com',urlList=keys.map(k=>k==='index.html'?'/':k==='en'?'/?lang=en':k.startsWith('en/')?k.slice(2)+'?lang=en':'/'+k).map(p=>'https://'+host+p);
+ try{const r=await fetch('https://yandex.com/indexnow',{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify({host,key:INDEXNOW,keyLocation:`https://${host}/${INDEXNOW}.txt`,urlList}),signal:AbortSignal.timeout(30000)});console.log(`Яндексу сообщили о страницах: ${urlList.length}, ответ ${r.status} ${(await r.text()).slice(0,200)}`)}catch(e){console.warn('IndexNow не ответил: '+e.message)}}
+
 async function push(files,bucket='ru.zakhargarmash.com'){
  const auth='Bearer '+await yandexToken();
  const call=async(method,key,{query,headers,body}={})=>{const r=await fetch('https://storage.yandexcloud.net/'+bucket+(key?'/'+key.split('/').map(enc).join('/'):'')+(query?'?'+new URLSearchParams(query):''),{method,headers:{...headers,Authorization:auth},body,signal:AbortSignal.timeout(120000)});const t=await r.text();if(!r.ok)throw new Error(`${method} ${key}: ${r.status} ${t.slice(0,300)}`);return t};
@@ -54,12 +61,13 @@ async function push(files,bucket='ru.zakhargarmash.com'){
   for(const m of x.matchAll(/<Contents>[\s\S]*?<\/Contents>/g))have.set(m[0].match(/<Key>([^<]*)/)[1],m[0].match(/<ETag>(?:&quot;|&#34;|")?([a-f0-9]+)/i)?.[1]);
   token=x.match(/<NextContinuationToken>([^<]*)/)?.[1];if(!token)break}
  // сначала картинки и скрипты, потом страницы: страница никогда не ссылается на то, чего ещё нет
- let n=0;for(const [key,f] of [...files].sort((a,b)=>(a[1].type===TYPES.html)-(b[1].type===TYPES.html))){
+ let n=0;const fresh=[];for(const [key,f] of [...files].sort((a,b)=>(a[1].type===TYPES.html)-(b[1].type===TYPES.html))){
   const zip=/^(text\/|application\/json|image\/svg)/.test(f.type),body=zip?gzipSync(f.body,{level:9}):f.body;
   if(have.get(key)===md5(body))continue;
-  await call('PUT',key,{body,headers:{'content-type':f.type,'cache-control':f.cache,...(zip?{'content-encoding':'gzip'}:{})}});n++}
+  await call('PUT',key,{body,headers:{'content-type':f.type,'cache-control':f.cache,...(zip?{'content-encoding':'gzip'}:{})}});n++;if(f.type===TYPES.html&&key!=='404.html')fresh.push(key)}
  // снятые с сайта страницы убираем и из копии; картинки не трогаем
  let d=0;for(const key of have.keys())if(!files.has(key)&&/^(en\/)?(projects|news|privacy|terms)\//.test(key)){await call('DELETE',key);d++}
+ await tellSearch(fresh);
  console.log(`Копия обновлена: залито ${n}, убрано ${d}, без изменений ${files.size-n}.`);
 }
 
