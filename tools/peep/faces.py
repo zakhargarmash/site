@@ -568,6 +568,140 @@ if WHO=='qu':
     add('talk1',[quu(1.36,FL(v),v*np.pi/2,0,m,(0,0),0,1,6.5) for v in range(4) for m in range(4)])
     add('tap1',[quu(1,FL(i),i*2*np.pi/16,tp(i),0) for i in range(18)])
     add('leave',old(132,146));add('leave1',old(146,160));add('idleF',old(160,161));add('idleS',old(161,162))
+RW=np.array(Image.open(SRC.rsplit('/',1)[0]+'/cloak.webp').convert('RGB').crop((0,0,112,112))).astype(int) if WHO in('uriel','coin') else None
+def wood(f,dim=1.): # синие засветки на деревянном ободе убираем
+    b=(np.hypot(xx-56,yy-54)>43.5)&(f[...,2]>f[...,0]*.7);g=RW*dim;f[b]=near(g.round().astype(int))[b];return f
+if WHO=='uriel':
+    PAL=np.array(sorted({tuple(c) for c in np.concatenate([PAL,TON,(TON*.72).round()]).astype(int)}))
+    o=wood(fr(60));a0=unscan(o);U0=a0[...,2]*1.24;ys=np.arange(112)
+    CX=np.interp(ys,[33,41,45,48,60,65,72,78],[57.5,57.5,59,61.5,62,59,60,62])[:,None]
+    Mk=(((xx-56)/21.8)**2+((yy-53)/26.5)**2<=1)&(yy>=33)&(U0>40)
+    Mk=blur(Mk.astype(float),1)>.45
+    hole=(abs(xx-CX)<3.4)&(yy>=34)&(yy<79);E1=[(46,44.6,4.8,2.6),(69,44.2,4.6,2.4)];soc=np.zeros((112,112),bool)
+    for x,y,rx,ry in E1:soc|=((xx-x)/(rx+1.2))**2+((yy-y)/(ry+1.2))**2<=1
+    HL=soft(heal(np.where(Mk,U0,0),(~Mk)|hole|soc|((yy>69)&(yy<75)&(abs(xx-54)<5)),12));UB=soft(U0)
+    halo=(U0>150)&(yy<34)&~((yy>31)&(abs(xx-56)<14))
+    EY=[(-.5,47,4.7),(-5.5,54.5,2.6),(4,57.5,2.8),(-1.5,66,3.),(8,42.5,2.4),(-9,42,2.3),(1.5,73.5,1.9),(0,37.5,2.)]
+    def uri(w=.9,ph=0.,eyes=0,glow=0.,gl=0,look=(0,0),shut=(),ring=0,wd=1.): # w — раскрытие трещины, eyes — сколько глаз внутри, gl — блеск в глазнице
+        X=xx-(1.5*np.sin(ph+yy*.05))*np.clip((36-xx)/18,0,1)*wd;a=a0.copy();wing=(xx<36)&(yy>32)&(yy<78);a[wing]=grain(lin(UB,yy.astype(float),X))[wing]
+        th=np.arctan2(yy-46.,xx-56.);sh=.62+.38*np.sin(th*3-ph*2)+glow;h=halo;a[h]=grain(np.clip(150*sh+95,60,255))[h]
+        # половины расходятся, как створки: немного вбок и в стороны вокруг подбородка
+        t=w*.65/30;SS=[]
+        for d in(-1,1):
+            u,v=xx-60-d*w*.35,yy-80.;c,n=np.cos(t*d),np.sin(t*d);SS.append((60+u*c+v*n,80-u*n+v*c))
+        cx_=lambda Y:np.interp(Y,np.arange(112),CX[:,0]);inM=lambda X,Y:lin(Mk.astype(float),Y,X)>.5
+        (lx,ly),(rx_,ry_)=SS;L_=inM(lx,ly)&(lx<cx_(ly));R_=inM(rx_,ry_)&(rx_>cx_(ry_))
+        gap=(lx>=cx_(ly))&(rx_<=cx_(ry_))&(ly>33)&(ry_>33)&(yy<80);a[(Mk&~L_&~R_)|gap]=BK
+        for (SX,SY),m_,s in((SS[0],L_,1),(SS[1],R_,-1)):
+            a[m_]=grain(lin(HL,SY,SX))[m_]
+            for x,y,rx,ry in E1:
+                e=(((SX-x)/rx)**2+((SY-y)/ry)**2<=1)&m_;a[e]=BK
+                if gl:a[e&(np.hypot(SX-x-look[0],SY-y)<=.9)]=TOP
+            ed=m_&(abs(SX-cx_(SY))<1.1)&(w>1.5);a[ed]=TOP if s==1 else HI
+        for n,(dx,y,r) in enumerate(EY[:eyes]):
+            cx=np.round(CX[int(y),0]+dx);y=round(y);R=r*min(1.,w/9+.45);e=(np.hypot(xx-cx,(yy-y)*(1.25 if n not in shut else 6))<=R)&gap
+            a[e]=TOP if n not in shut else HI
+            if n not in shut:a[e&(np.hypot(xx-cx-look[0]*R*.35,yy-y-look[1]*R*.3)<=max(.75,R*.36))]=BK
+        if ring: # кольцо на цепи тоже глаз
+            oval(a,60,84.2,3.4,2.7*ring,TOP);oval(a,60+look[0],84.2,1.,1.1*ring)
+        return seal(a,o)
+    pi2=2*np.pi
+    def up(i): # к первой реплике разгорается до яркости следующих кадров
+        f=wood(fr(i));k=1+.24*max(0,(i-49)/10)
+        if k>1:q=np.hypot(xx-56,yy-54)<=43;f[q]=near(np.clip(f*k,0,255))[q]
+        return f
+    add('intro',[up(i) if i>=45 else fr(i) for i in range(60)])
+    add('idle0',[uri(.9,i*pi2/32,0,0,1 if i in(11,12,13,14) else 0,((-1.2,0),(0,0),(0,0),(1.2,0))[i-11] if 11<=i<15 else (0,0)) for i in range(32)])
+    add('talk0',[uri(w,v*pi2/4,0,g) for v in range(4) for w,g in((.9,0),(1.8,.15),(4.,.4),(2.8,.3))])
+    add('crack',[uri(w,i*.25,e,.1*i/4) for i,(w,e) in enumerate(((.9,0),(1.6,0),(1.6,0),(2.6,0),(2.6,0),(3.4,1),(3.4,1),(4.2,1),(4.,1),(4.,1)))])
+    add('idle1',[uri(4.+.5*np.sin(i*pi2/16),i*pi2/32,4,.2,0,(1,0) if 8<=i<15 else (-1,0) if 18<=i<25 else (0,0),(0,1,2,3) if i in(16,) else (0,) if i in(7,26) else ()) for i in range(32)])
+    add('talk1',[uri(w,v*pi2/4,4,g) for v in range(4) for w,g in((4,.2),(5.2,.3),(8.,.5),(6.4,.4))])
+    add('open',[uri(w,i*.3,8,.4,0,(0,0),s,r) for i,(w,s,r) in enumerate(((5,range(8),0),(7,range(1,8),0),(9.5,range(2,8),0),(12,range(4,8),.3),(13.5,range(6,8),.7),(13,(),1)))])
+    BL={4:(2,),5:(2,5),9:(0,),13:(1,6),14:(6,),18:(3,),22:(4,7),23:(4,),27:(5,)}
+    add('idle2',[uri(13+.7*np.sin(i*pi2/16),i*pi2/32,8,.5,0,(.9,0) if 10<=i<15 else (-.9,.2) if 19<=i<24 else (0,0),BL.get(i,()),1) for i in range(32)])
+    add('talk2',[uri(w,v*pi2/4,8,g,0,(0,0),s,1) for v,s in enumerate(((),(1,),(),(3,6))) for w,g in((13,.5),(13.8,.6),(16,.9),(14.8,.7))])
+    add('leave',old(160,170));add('idleF',old(170,171));add('idleS',old(171,172))
+if WHO=='curly':
+    o=fr(45);C0=unscan(o);LC_=C0[...,2].copy();bad=((xx-72.4)/7.6)**2+((yy-48.2)/5.2)**2<=1
+    MY=lambda u:71.5+1.2*u-1.5*u*u
+    def cur(m=0.,look=(0,0,1.6),dent=0.,broken=0,tear=None,trail=0.,k=0,red=0.): # m — раскрытие в пикселях, broken — сколько ниток порвано
+        a=C0.copy()
+        if dent: # бинт втягивает на вдохе
+            q=np.clip(1-((xx-57.5)/13.)**2-((yy-72)/6.5)**2,0,1);L=soft(LC_)-dent*105*q;z=(q*2>BAY[yy%4,xx%4]);a[z]=grain(L)[z]
+        jaw(a,MY,57.5,11.5,m,86,False,1.7)
+        if m>1.2:
+            for n,x in enumerate((49,52,55,58,61,64,67)): # нитки бинта поперёк рта
+                u=(x-57.5)/11.5
+                if abs(u)>=.95:continue
+                G=m*(1-u*u)**.55;y0=MY(u);cut=n in((),(3,),(3,1),(3,1,5),(3,1,5,2),(3,1,5,2,4))[broken]
+                for y in range(int(np.ceil(y0)),int(y0+G)+1):
+                    t=(y-y0)/max(G,.1)
+                    if cut and .28<t<(.8 if n%2 else .7):continue
+                    a[y,x+(1 if n%2 and t>.5 else 0)]=TON[4] if not cut else TON[3]
+        e=((xx-72.4)/6.5)**2+((yy-48.2)/(4.1+red))**2<=1;a[e]=TOP
+        lx,ly,r=look;rr=np.hypot(xx-72.4-lx,yy-48.2-ly);a[e&(rr<=r+1.3)&(rr>r)]=HI if r<2.2 else TOP;a[e&(rr<=r)]=BK
+        a[(((xx-72.4)/7.7)**2+((yy-48.2)/(5.3+red))**2<=1)&~e&(yy<48)]=LO
+        if trail: # слеза
+            for y in range(53,53+int(16*trail)):a[y,int(round(73.4-(y-53)*.14))]=TOP
+        if tear is not None:
+            y=int(53+tear*17);x=int(round(73.4-(y-53)*.14));a[y:y+2,x-1:x+1]=TOP;a[y+2,x]=HI
+        shift(a,k);return seal(a,o)
+    TR=[(.5,0),(-.4,.3),(.2,-.5),(-.5,-.2),(.4,.4),(0,-.3),(-.3,.5),(.5,-.2)] # глаз без века: не мигает, дрожит
+    tr=lambda i,x=0,y=0,r=1.6:(x+TR[i%8][0]*.8,y+TR[i%8][1]*.7,r)
+    add('intro',old(0,45))
+    # пытается открыть рот: бинт втягивает, нитки держат, потом лопаются
+    add('struggle',[cur(m,tr(i,0,0,r),d,b,None,min(1,max(0,(i-9)/6)),int(i in(5,8,11,14)),e) for i,(m,d,b,r,e) in enumerate(((0,.5,0,1.6,0),(0,1,0,1.4,0),(0,1,0,1.2,.3),(0,.4,0,1.2,.3),(1.6,0,0,1.,.5),(2.6,0,0,1.,.6),(1.4,.6,0,1.1,.5),(0,1,0,1.2,.3),(3.4,0,0,.9,.7),(4.2,0,0,.9,.7),(4.6,0,1,.9,.8),(6.5,0,1,.8,.9),(6,0,2,.9,.8),(3,0,2,1.,.6),(7.5,0,3,.8,.9),(4,0,3,1.1,.5),(2.4,0,3,1.3,.2),(2,0,3,1.5,0)))])
+    def bre(i):return max(0,np.sin(i*2*np.pi/16)) # частое дыхание через бинт
+    add('idle0',[cur(1.6+1.3*bre(i),tr(i,*((-2.6,.2) if 9<=i<15 else (2.2,.4) if 21<=i<26 else (0,0))),.7*(1-bre(i))*(np.sin(i*2*np.pi/16)<0),3,(i-10)/14 if 10<=i<24 else None,1.,0) for i in range(32)])
+    add('talk0',[cur(m,tr(v*2+j,0,0,(1.6,1.5,1.2,1.4)[j]),0,3,None,1.,0,(0,0,.4,.2)[j]) for v in range(4) for j,m in enumerate((1.6,3.4,9,6))])
+    # вместо моргания глаз закатывается и возвращается
+    add('blink',[cur(2,q,0,3,None,1.) for q in((0,-1,1.6),(0,-2.6,1.6),(0,-4.2,1.6),(.3,-5.6,1.6),(-.3,-5.8,1.6),(.3,-5.6,1.6),(0,-5.8,1.6),(0,-4,1.6),(0,-1.5,1.5),(0,0,1.),(0,0,.9),(0,0,1.2))])
+    add('leave',old(98,115));add('idleF',old(115,116));add('idleS',old(116,117))
+if WHO=='coin':
+    o=wood(fr(36));K0=unscan(o)
+    def disc(a,cx,cy,r,ph,big=0): # монета: крутится по-настоящему, на обеих сторонах один и тот же глаз
+        c=np.cos(ph);rx=max(.9,r*abs(c));th=r*.16*abs(np.sin(ph));X,Y=xx-cx,yy-cy
+        q=((np.clip(abs(X)-th,0,None))/(rx+1.1))**2+(Y/(r+1.1))**2<=1;a[q]=BK
+        q=((np.clip(abs(X)-th,0,None))/rx)**2+(Y/r)**2<=1;a[q]=TON[4];f=(X/rx)**2+(Y/r)**2<=1
+        if abs(c)<.2:a[q]=TOP;return
+        u,v=X/rx,Y/r;rr=np.hypot(u,v);sh=200-55*(u*.6+v*.8)
+        a[f]=grain(np.clip(sh,60,255))[f]
+        if r>5:
+            a[f&(rr>.82)]=TOP;a[f&(rr>.74)&(rr<.82)]=TON[2]
+            ey=f&((u/.56)**2+(v/.30)**2<=1);a[f&((u/.66)**2+(v/.40)**2<=1)]=TON[2];a[ey]=TOP;a[ey&(np.hypot(u,v*1.02)<=.2)]=BK
+            if big:
+                for n in range(24):
+                    t=n*np.pi/12
+                    if .3<abs(np.sin(t)):a[f&(abs(np.arctan2(v,u)-np.arctan2(np.sin(t),np.cos(t)))<.05)&(rr>.5)&(rr<.68)]=TON[2]
+    def mon(m=0,look=(0,0),lid=0,coin=None,k=0):
+        a=K0.copy()
+        for x,y,rx,ry,w in((45.4,40.2,3.7,2.,(64,114,190)),(64.2,39.3,4.5,2.5,TOP)):
+            q=((xx-x)/(rx+.9))**2+((yy-y)/(ry+1.))**2<=1;a[q&(yy<y)]=BK;a[q&(yy>=y)]=TON[2]
+            e=((xx-x)/rx)**2+((yy-y)/ry)**2<=1;a[e]=w;a[e&(np.hypot(xx-x-look[0],yy-y-look[1])<=1.75)]=BK
+            if lid:
+                ed=y+(-.2 if lid==1 else ry);z=e&(yy<ed);a[z]=TON[5] if w is TOP else TON[4];a[e&(yy>=ed-1)&(yy<ed)]=BK
+        jaw(a,lambda u:67.6+.4*u*u,55.5,10.5,(0,1.8,5.5,3.6)[m],82,False,1.8);shift(a,k)
+        if coin:disc(a,*coin)
+        return seal(a,o)
+    add('intro',[wood(fr(i)) if i>=30 else fr(i) for i in range(36)])
+    # подбрасывает монету не глядя: глаза всё время на тебе
+    def hop(i):
+        t=(i%16-2)/10
+        return (83,96-52*4*t*(1-t)*.62,6,i*1.25) if 0<=t<=1 else None
+    add('idleF',[mon(0,(0,0),{12:1,13:2,14:1}.get(i,0),hop(i)) for i in range(32)])
+    add('turn',[mon(0)])
+    add('idleS',[mon(0,(0,0),{20:1,21:2,22:1}.get(i,0),None,1 if 8<=i<22 else 0) for i in range(32)])
+    add('talkS',[mon(m,(0,0),l) for l in(0,1,2) for m in(0,1,2,3)])
+    L=[]
+    for i in range(18): # бросок: следит за монетой
+        t=i/17;y=100-86*4*t*(1-t);L.append(mon(0,(1.9,np.clip((y-42)/16,-1.3,1.2)) if 1<=i<=16 else (0,0),0,(82-4*t,y,8,i*1.15)))
+    L+=[mon(0,(0,.8)),mon(0,(0,.8),1),mon(0)] # поймал, глянул
+    for i in range(20): # подносит к глазку: обе стороны одинаковые
+        t=min(1,i/5);s=1-(1-t)**2;ph=0 if i<8 else (i-7)*np.pi/5 if i<13 else 0;d=max(0,i-16)
+        L.append(mon(0,(0,0),0,(56,108-52*s+d*d*7,14+17*s,ph,1)))
+    L+=[mon(0),mon(0)]
+    add('flip',L)
+    add('leave',[wood(fr(i),1 if i<121 else .85) for i in range(117,130)])
 S=np.concatenate(frames,1).astype('uint8');I=Image.fromarray(S).quantize(256,dither=0)
 assert (np.array(I.convert('RGB'))==S).all()
 p=f'{OUT}/_s.png';I.save(p);h=hashlib.sha256(open(p,'rb').read()).hexdigest()[:10]
