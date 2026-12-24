@@ -48,6 +48,13 @@ def eyes(a,p,lid,dx,dy):
                 if lid==2:a[edge+1:b+1,x]=skin
 def mouth(a,p,D,wf=1.,tongue=False):
     if not D:return
+    if 'seam' in p: # гладкая челюсть: форма едет дробно, зерно и строки стоят
+        L=soft(a[...,2]);b0=a.copy();u=(xx-p['cx'])/p['w'];d=D*np.clip(1-(u/1.25)**2,0,1)**.7;sm=np.where(abs(u)<1,p['seam'](np.clip(u,-1,1)),p['seam'](1.))+1
+        g=grain(lin(L,np.maximum(sm+1,yy-d),xx.astype(float)));z=(yy>=sm)&(yy<p['chin']+d)&(d>.3);a[z]=g[z]
+        gap=np.where(abs(u/wf)<1,D*np.clip(1-(u/wf)**2,0,1)**.6,0);hole=(yy>=sm)&(yy<sm+gap-.4)&(gap>.8);a[hole]=BK
+        lip=(yy>=sm+gap-.4)&(yy<sm+gap+.6)&(gap>=2);a[lip]=p['skin']
+        if tongue:a[hole&(yy>sm+gap-2.6)&(abs(u)<.4)&(gap>4)]=LO
+        return
     src=a.copy();m0,m1=p['mouth']
     for x in range(112):
         t=(x-p['cx'])/(p['w']*wf)
@@ -55,7 +62,7 @@ def mouth(a,p,D,wf=1.,tongue=False):
         if abs(t2)>=1:continue
         jaw=int(round(D*(1-t2*t2)**.7)) # челюсть опускается вся
         gap=int(round(D*(1-min(1,abs(t))**2)**.6)) if abs(t)<1 else 0
-        c=[y for y in range(m0,m1) if src[y,x,2]>p.get('tone',240)]
+        c=[int(round(p['seam'](t2)))] if 'seam' in p else [y for y in range(m0,m1) if src[y,x,2]>p.get('tone',240)]
         if not c or not jaw:continue
         s=max(c)+1
         # кожа под ртом едет вниз и закрывает шею; если губы сомкнуты шире, щёку просто растягиваем
@@ -106,6 +113,92 @@ def mad(p,m,v): # крыша поехала: v — четыре вида без�
     if v==2: # картинку рвёт
         for y0,y1,d in((18,27,-5),(33,39,7),(48,57,-3),(66,72,9),(81,93,-6)):a[y0:y1]=np.roll(a[y0:y1],d,1)
     shake(a,(3,-2,0,1)[v]);r=scan(a,o);e=np.hypot(xx-56,yy-54)>42.5;r[e]=o[e];return r
+# глаза-овалы: для тех, у кого белок в исходнике рваный. look=(dx,dy,радиус зрачка), lid 0/1/2 — открыт, наполовину, закрыт
+def ovals(a,E,look,lid,skin,crease):
+    dx,dy,r=look
+    for cx,cy,rx,ry in E:
+        e=((xx-cx)/rx)**2+((yy-cy)/ry)**2<=1;a[e]=TOP;a[e&(np.hypot(xx-cx-dx,(yy-cy-dy)*1.1)<=r)]=BK
+        if lid:
+            edge=cy+(ry*.1 if lid==1 else ry*.72)-1.2*((xx-cx)/rx)**2;up=e&(yy<edge);a[up]=skin;a[up&(yy<cy-ry+1.6)]=crease;a[e&(yy>=edge)&(yy<edge+1)]=BK
+            if lid==2:a[e&(yy>=edge+1)]=skin
+def slot(a,p,m): # рот — длинная щель: раскрывается вниз, подбородок плавно уезжает следом
+    D,w=[(0,0),(4,4.5),(18,5.5),(10,3.2)][m];y0=p['lip'];S=18.
+    t=np.clip(abs(xx-p['cx'])/p['jaw'],0,1);d=D*(1-t*t)**.8;y=(yy-y0).astype(float)
+    g=grain(lin(soft(a[...,2]),np.where(y<0,yy,np.where(y<S+d,y0+y*S/(S+d),yy-d)),xx.astype(float)))
+    b=np.clip((yy-y0+7)/6,0,1)>BAY[yy%4,xx%4];a[b]=g[b]
+    if not m:return
+    for x in range(int(p['cx']-w),int(p['cx']+w)+1):
+        u=(x-p['cx'])/w
+        if abs(u)>=1:continue
+        q=int(round(1.5*(1-abs(u))));h=int(round(D*(1-u*u)**.45));a[y0-q:y0+h,x]=BK
+        if y0+h<112:a[y0+h,x]=p['skin']
+        if h>6 and x%2:a[y0-q:y0-q+2,x]=TOP;a[y0+h-2:y0+h,x]=HI # редкие зубы сверху и снизу
+def tall0(p,lid=0,m=0,look=(0,0,1.8),k=0):
+    o=fr(p['f']);a=unscan(o);ovals(a,p['E'],look,lid,p['skin'],p['crease']);slot(a,p,m)
+    if k:a[k:]=a[:-k].copy()
+    q=scan(a,o);e=np.hypot(xx-56,yy-54)>43;q[e]=o[e];return q
+# плавная форма: снимаем зерно, двигаем гладкую яркость, а зерно и строки кладём заново — оно стоит на месте, и рваных полос нет
+TON=np.array([(3,7,13),(13,25,43),(23,45,78),(38,70,118),(64,114,190),(90,151,245),(115,170,255)],float)
+BAY=(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])+.5)/16
+def blur(L,n=2):
+    k=np.array([1,2,3,2,1.])/9
+    for _ in range(n):
+        for ax in(0,1):L=np.apply_along_axis(lambda v:np.convolve(np.pad(v,2,'edge'),k,'valid'),ax,L)
+    return L
+def soft(L):
+    k=np.array([1,2,1.])/4;return np.apply_along_axis(lambda v:np.convolve(np.pad(v,1,'edge'),k,'valid'),0,L)
+def grain(L):
+    b=TON[:,2];L=np.clip(L,b[0],b[-1]-.01);i=np.searchsorted(b,L,'right')-1;i=np.clip(i,0,len(b)-2);t=(L-b[i])/(b[i+1]-b[i])
+    return TON[i+(t>BAY[yy%4,xx%4]*.8+.1)]
+def lin(L,Y,X): # выборка между пикселями
+    Y=np.clip(Y,0,110.99);X=np.clip(X,0,110.99);y=Y.astype(int);x=X.astype(int);v=Y-y;u=X-x
+    return (L[y,x]*(1-u)+L[y,x+1]*u)*(1-v)+(L[y+1,x]*(1-u)+L[y+1,x+1]*u)*v
+def nose(p,lid=0,m=0,look=(0,0,3.4),k=0): # вплотную: рта не видно, при речи вытягивается низ лица
+    o=fr(p['f']);a=unscan(o)
+    if 1: # и в покое та же гладкая подача, чтобы на первом слове ничего не прыгало
+        L=soft(a[...,2]);z=[1,1.08,1.24,1.15][m];z=[1,1.08,1.24,1.15][m];w=np.clip((yy-62)/6,0,1);g=grain(lin(L,np.where(yy>62,62+(yy-62)/z,yy).astype(float),xx.astype(float)))
+        a=np.where((w>BAY[yy%4,xx%4])[...,None],g,a)
+    ovals(a,p['E'],look,lid,p['skin'],p['crease'])
+    q=scan(a,o);e=np.hypot(xx-56,yy-54)>43;q[e]=o[e];return q
+MAW={}
+def maw(f,l,ph=0.): # пасть в полный рост: l — раскрытие 0..7, ph — фаза глотки
+    o=fr(f);a=unscan(o)
+    if f not in MAW:
+        L=a[...,2].copy()
+        for y in range(35,84): # заживляем старую пасть кожей по бокам
+            c=int(58.5+3.5*(y-38)/37);A,B=c-14,c+14;va,vb=L[y,A-4:A].mean(),L[y,B+1:B+5].mean();L[y,A:B+1]=np.linspace(va,vb,B-A+1)
+        MAW[f]=blur(L,2)
+    L=MAW[f];h=.84+.085*l;W=2.6+1.25*l;g=grain(lin(L,np.where(yy>36,36+(yy-36)/h,yy).astype(float),xx.astype(float)))
+    t=np.clip((yy-33)/5,0,1);a=np.where((t>BAY[yy%4,xx%4])[...,None],g,a);a[33:36,50:67]=np.where((yy[33:36,50:67]>34)[...,None],g[33:36,50:67],a[33:36,50:67])
+    y0,H=38.,37*h;v=(yy-y0)/H;cx=58.5+3.5*v;hw=W*(1-.5*np.clip(v,0,1))*np.sqrt(np.clip(1-np.clip((v-.86)/.14,0,1)**2,0,1))*np.sqrt(np.clip((v+.02)*14,0,1))
+    ins=(v>=0)&(v<=1)&(abs(xx-cx)<=hw);rim=(v>=-.03)&(v<=1.03)&(abs(xx-cx)<=hw+1.2)&~ins;a[rim]=TON[2];a[ins]=BK
+    for n in(-.5,.05,.55): # глотка
+        st=ins&(abs(xx-cx-n*hw-1.2*np.sin(yy*.16+ph+n*5))<.6)&(hw>3);a[st]=TON[1]
+    rng=np.random.RandomState(7)
+    for n in range(10): # зубы ездят целиком вместе с краем
+        vy=y0+H*(.07+.085*n);w=W*(1-.5*(vy-y0)/H);c=58.5+3.5*(vy-y0)/H
+        for sd in(-1,1):
+            ln=min(w*.8,(2.2+2.6*rng.rand())*(.55+.07*l));yt=int(round(vy+sd*.9))
+            for dy,q in((0,1.),(1,.45)):
+                X=int(round(c+sd*w));K=int(round(ln*q))
+                for z in range(K):
+                    xz=X-sd*z
+                    if 0<=yt+dy<112:a[yt+dy,xz]=TOP if z<K-1 or K<2 else HI
+    q=scan(a,o);e=np.hypot(xx-56,yy-54)>43;q[e]=o[e];return q
+def teeth(a,p,up=2,dn=2): # редкие зубы внутри раскрытого рта
+    for x in range(int(p['cx']-p['w'])+2,int(p['cx']+p['w'])-1):
+        c=[y for y in range(*p['mouth']) if (a[y,x]==BK).all()]
+        c=[y for y in c if y-1 in c or y+1 in c]
+        if len(c)>=5 and x%3:
+            a[c[0]:c[0]+up+(x%2),x]=TOP
+            if x%4:a[c[-1]-dn+1:c[-1]+1,x]=HI
+def roam(p,m,L,k=0): # зрачки ходят каждый сам по себе
+    o=fr(p['f']);a=unscan(o)
+    for (x0,x1,y0,y1,(dx0,dx1,dy0,dy1)),(px,py,pr) in zip(p['eyes'],L):
+        a[dy0:dy1,dx0:dx1]=TOP;w=np.zeros((112,112),bool);w[y0:y1,x0:x1]=1;w&=a[...,2]>250;a[w&(np.hypot(xx-px,yy-py)<=pr)]=BK
+    mouth(a,p,*[(0,),(3,),(p['open'],1.,True),(6,.6)][m])
+    if m:teeth(a,p)
+    bob(a,p,k);q=scan(a,o);e=np.hypot(xx-56,yy-54)>43;q[e]=o[e];return q
 def pose2(m=0,dx=0,dy=0,k=0): # зубастый: щёлкает нижней челюстью, не моргает
     o=fr(97);a=unscan(o)
     for x0,x1,y0,y1 in((38,42,33,35),(66,71,33,35)):a[y0:y1,x0:x1]=TOP;a[y0+dy:y1+dy,x0+dx:x1+dx]=BK
@@ -137,6 +230,36 @@ if WHO=='salesman':
     add('idle1',idle(P1,(2,1),(-2,0)));add('talk1',talk(P1))
     add('idle2',[pose2(3 if i%8 in(5,6) else 2,*((-1,0) if i>=10 else (0,0)),k=1 if 4<=i<12 else 0) for i in range(16)]);add('talk2',[pose2(m) for m in(0,1,2,3)])
     add('leave',old(112,125));add('leave2',old(125,138));add('idleF',old(138,139));add('idleS',old(139,140))
+if WHO=='long':
+    skin=dict(skin=(90,151,245),crease=(38,70,118))
+    L0=dict(f=38,cx=57.5,lip=78,jaw=21,E=[(42.5,44.3,5,3.9),(65,40.3,5.6,3.2)],**skin);LC=dict(f=74,E=[(37,55.5,5.6,5),(66.5,51.3,6.6,4.6)],**skin)
+    add('intro',old(0,35))
+    # стоит и смотрит; взгляд медленно ползёт вбок и возвращается вместе с морганием
+    I=[]
+    for i in range(32):I.append(tall0(L0,{5:1,6:2,7:1,24:1,25:2,26:1}.get(i,0),0,(2.2 if 15<=i<25 else 1 if i in(14,) else 0,0,1.8),1 if 9<=i<22 else 0))
+    add('idle0',I);add('talk0',[tall0(L0,l,m) for l in(0,1,2) for m in(0,1,2,3)])
+    add('close',old(63,71))
+    # вплотную: не мигает, зрачки сжимаются в точку и снова расползаются
+    R=[3.4]*6+[2.6,1.8,1.2]+[1.2]*9+[1.8,2.6,3.4,3.9]+[3.9]*4+[3.4]*6
+    add('idleC',[nose(LC,{29:1,30:2,31:1}.get(i,0),0,(0,0,R[i])) for i in range(32)]);add('talkC',[nose(LC,l,m,(0,0,(3.4,2.6,1.4,2.2)[m])) for l in(0,1,2) for m in(0,1,2,3)])
+    add('grow',old(95,103))
+    # в полный рост видна только пасть: дышит, иногда щёлкает
+    add('idleH',[maw(106,0 if i in(15,16) else 2.2+1.3*np.sin(i*2*np.pi/24),i*2*np.pi/24) for i in range(24)])
+    add('talkH',[maw(106,l,l*.5) for l in range(8)]) # 8 ступеней раскрытия: движок идёт к нужной плавно
+    add('leave',old(127,139));add('leaveC',old(139,152));add('leaveH',old(152,163));add('idleF',old(163,164));add('idleS',old(164,165))
+if WHO=='cloak':
+    skin=dict(skin=(90,151,245),crease=(64,113,189),tone=250)
+    P0=dict(f=44,cx=55.5,w=10.5,chin=75,mouth=(54,72),seam=lambda t:56+6*(1-t*t),eyes=[(38,53,33,42,(44,47,36,39)),(59,74,33,42,(65,68,36,39))],neck=76,**skin)
+    P1=dict(f=72,cx=54.5,w=11.5,chin=75,mouth=(57,76),seam=lambda t:59+7*(1-t*t),eyes=[(39,54,32,42,(44,49,34,39)),(57,74,33,44,(62,67,35,40))],neck=76,**skin)
+    P2=dict(f=96,cx=53,w=16.5,chin=75,mouth=(50,84),seam=lambda t:51+16*(1-t*t)**.8,open=9,eyes=[(35,57,21,38,(39,46,29,32)),(55,78,27,46,(59,65,33,36))],neck=76,**skin)
+    add('intro',old(0,42))
+    # оглядывает с головы до ног: глаза вниз, моргнула, глаза на тебя
+    add('idle0',[pose(P0,{4:1,5:2,6:1,20:2,21:1}.get(i,0),0,*((0,2) if 11<=i<20 else (0,1) if i==10 else (0,0)),1 if 9<=i<23 else 0) for i in range(32)]);add('talk0',talk(P0))
+    add('idle1',[pose(P1,{8:1,9:2,10:2,11:1}.get(i,0),0,*((3,0) if 16<=i<26 else (0,0)),1 if 12<=i<26 else 0) for i in range(32)]);add('talk1',talk(P1))
+    # глаза разбегаются в разные стороны и сходятся на тебе
+    T=[i*2*np.pi/24 for i in range(24)];G=lambda t:((45+6*np.cos(t),29+3.4*np.sin(t),2.2),(63.5-4.5*np.cos(t*2),35.5+2.6*np.sin(t),2.2))
+    add('idle2',[roam(P2,0,G(t)) for t in T]);add('talk2',[roam(P2,m,G(v*1.6+.4)) for v in range(4) for m in range(4)])
+    add('leave',old(114,127));add('leave2',old(127,140));add('idleF',old(140,141));add('idleS',old(141,142))
 if WHO=='post':
     skin=dict(skin=(64,114,190),crease=(38,70,118),tone=225)
     P0=dict(f=43,cx=56,w=12.5,chin=79,mouth=(69,75),eyes=[(38,51,37,45,(38,41,39,41)),(59,73,37,45,(59,62,39,41))],neck=80,**skin)
