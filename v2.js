@@ -8,7 +8,7 @@ const MIR='mirror' in document.documentElement.dataset,BASE=MIR&&document.docume
 // ---- сцена: горница, свеча, снег в окне, искры, проявление по пикселям
 const cv=$('#scene'),cx=cv.getContext('2d');let GW=+cv.dataset.w,GH=+cv.dataset.h,img=new Image(),SC=cv.dataset.sc;
 // избы нет на телефонах и планшетах — там её картинки и персонажей не грузим; появится место — загрузим
-const ST=matchMedia('(min-width:1150px) and (min-height:640px)'),whenStage=f=>ST.matches?f():ST.addEventListener('change',f,{once:true});whenStage(()=>{img.src=cv.dataset.img});
+const ST=matchMedia('(min-width:1150px) and (min-height:540px)'),whenStage=f=>ST.matches?f():ST.addEventListener('change',f,{once:true});whenStage(()=>{img.src=cv.dataset.img});
 const SCN=JSON.parse(cv.dataset.scn||'{}'),K=6;let W,H,s,ox,oy=0,VL=0,start=0,blocks=[],snow=[],sparks=[];const B=12;
 // Виктор: разговор и его анимации ведёт viktor.js
 const vkImg=new Image(),VKS={lx:33,ly:29,ready:0,fl:1,br:0,bl:0,nf:0,nb:3000,did:0};
