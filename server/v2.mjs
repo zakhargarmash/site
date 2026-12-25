@@ -164,14 +164,16 @@ export async function v2Page({url,route,db,opts={}}){
  const langCode=x=>{const n=x.split('|')[0].trim(),k=n.slice(0,3).toLowerCase();return LC[k]||n};
  // заголовок вкладки говорит, что это за проект: «Дальше — английский и испанский, 10 000 слов»
  const projTitle=m=>m.p.name+(m.short?' — '+(x=>x[0].toLowerCase()+x.slice(1))(tileText(m)):'')+' · '+t.site;
+ // подпись под кадром — одна короткая мысль: первая фраза, длинная режется по запятой или слову
+ const brief=x=>{let y=x.trim().replace(/^(.{20,}?[.!?])\s.*$/s,'$1').replace(/\.$/,'');if(y.length>90){const c=y.slice(0,90),k=Math.max(c.lastIndexOf(', '),c.lastIndexOf(' — '));y=k>40?c.slice(0,k):c.slice(0,c.lastIndexOf(' '))+'…'}return y};
  const pages=M.map((m,i)=>{
   const p=m.p,sh=m.shots,n=sh.length;
-  const fs=lines(p.features).map(x=>{const m=x.match(/^(.{2,60}?)(?::|\.|\s—)\s+(.+)$/);return m?[m[1].trim(),m[2].trim().replace(/\.$/,'')]:[x.trim().replace(/\.$/,''),'']});
+  const fs=lines(p.features).map(x=>{const m=x.match(/^(.{2,60}?)(?::|\.|\s—)\s+(.+)$/);return m?[m[1].trim(),brief(m[2])]:[x.trim().replace(/\.$/,''),'']});
   const cap=k=>fs[k]||[t.shot(k+1),''];
   const open=route.view==='p'&&route.slug===m.slug;
   const pos=k=>k===0?' is-c':n>1&&k===1?' is-n':n>2&&k===n-1?' is-p':'';
   const imgs=sh.map((s,k)=>`<img class="cf${pos(k)}" src="${esc(s)}" alt="${esc(cap(k)[0])}"${k||!open?' loading="lazy"':' fetchpriority="high"'}>`).join('');
-  const segs=n>1?`<div class="crl">${sh.map((s,k)=>`<button class="cs${k?'':' on'}${fs[k]?'':' nc'}" type="button" data-k="${k}"${fs[k]?'':` aria-label="${esc(t.shot(k+1))}"`}><i><s></s></i><b>${fs[k]?esc(cap(k)[0]):''}</b><small>${esc(cap(k)[1])}</small></button>`).join('')}</div><p class="crcap" aria-hidden="true">${fs[0]?`<b>${esc(cap(0)[0])}</b><small>${esc(cap(0)[1])}</small>`:''}</p>`:'';
+  const segs=n>1?`<div class="crl">${sh.map((s,k)=>`<button class="cs${k?'':' on'}${fs[k]?'':' nc'}" type="button" data-k="${k}"${fs[k]?'':` aria-label="${esc(t.shot(k+1))}"`}><i><s></s></i><b>${fs[k]?esc(cap(k)[0]):''}</b><small>${esc(cap(k)[1])}</small></button>`).join('')}</div><p class="crcap" aria-hidden="true">${fs.slice(0,n).map((f,k)=>`<span class="cc${k?'':' on'}"><b>${esc(f[0])}</b><small>${esc(f[1])}</small></span>`).join('')}</p>`:'';
   const arrows=n>1?`<button class="ca ca-p" type="button" aria-label="${esc(t.prevShot)}">‹</button><button class="ca ca-n" type="button" aria-label="${esc(t.nextShot)}">›</button>`:'';
   const about=lines(p.about).slice(0,2).map(x=>`<p>${esc(x)}</p>`).join('');
   const acts=p.page==='zaperto'?`<a class="bt bt-p" href="#zdemo">${esc(t.play)}</a>`

@@ -409,7 +409,7 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
  .view[data-view=home]{gap:8px}.side{gap:8px}
  .sq{height:104px}
 }
-@media (min-width:1150px) and (min-height:640px) and (max-height:740px){.ttl p{display:none}}
+@media (min-width:1150px) and (min-height:640px) and (max-height:740px){.ttl p{display:none}.view[data-view=news] .ttl p{display:block}}
 /* логотип ZG: клетки с разной задержкой (inline-стили запрещены CSP) */
 .zg4 i:nth-child(1){left:0px;top:0px;width:12px;height:12px;animation-delay:0.65s}
 .zg4 i:nth-child(2){left:14px;top:0px;width:12px;height:12px;animation-delay:0.30s}
@@ -493,13 +493,13 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 /* v35: страница проекта — «паспорт» справа, кадр с соседями и линия слева (макет 13А) */
 .prj{position:fixed;inset:0;z-index:40;background:#0a0a0b;color:var(--tx,#ededef)}
 .prj[hidden]{display:none}
-.pnl{position:absolute;inset:24px;display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:32px;align-content:start;padding:34px 40px;overflow:auto;box-sizing:border-box;border:2px solid var(--a);border-radius:16px;background:#0e0e10}
+.pnl{position:absolute;inset:24px;display:grid;grid-template-columns:minmax(0,1fr) 396px;gap:32px;align-content:start;padding:34px 40px;overflow:auto;box-sizing:border-box;border:2px solid var(--line2);border-radius:16px;background:#0e0e10}
 .pclose2{position:absolute;right:18px;top:14px;z-index:2;width:34px;height:34px;border-radius:50%;border:1px solid #25252b;background:#0e0e10;display:grid;place-items:center;color:#a0a0a8;font-size:18px;text-decoration:none}.pclose2:hover{color:#ededef;border-color:#a0a0a8}.pclose2:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .pl{min-width:0;display:flex;flex-direction:column;gap:18px}
 .crs{position:relative;height:clamp(240px,calc(100vh - 460px),380px);border-radius:14px;overflow:hidden;background:radial-gradient(70% 90% at 50% 40%,#2a3d31,#1c2a22 70%,#101512)}
 .cf{position:absolute;top:20px;height:calc(100% - 40px);left:50%;width:auto;aspect-ratio:1/2.22;max-width:none;border-radius:14px;object-fit:cover;object-position:50% 0;opacity:0;transform:translateX(-50%) scale(.88);transition:opacity .4s,transform .4s;pointer-events:none}
 .cf.is-c{opacity:1;transform:translateX(-50%);box-shadow:0 14px 36px #000b}
-.cf.is-n,.cf.is-p{opacity:.3;top:40px;transform-origin:50% 0}
+.cf.is-n,.cf.is-p{opacity:.3}
 .cf.is-p{transform:translateX(calc(-150% - 22px)) scale(.88)}.cf.is-n{transform:translateX(calc(50% + 22px)) scale(.88)}
 .is-pc .cf{aspect-ratio:16/9;object-position:50% 50%}
 .is-pc .cf.is-p{transform:translateX(calc(-150% - 22px)) scale(.88)}.is-pc .cf.is-n{transform:translateX(calc(50% + 22px)) scale(.88)}
@@ -508,10 +508,10 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 .crl{display:flex;gap:8px;margin-top:18px}
 .cs{flex:1;min-width:0;padding:0;border:0;background:none;color:#a0a0a8;font:inherit;text-align:left;cursor:pointer}
 .cs i{display:block;height:3px;border-radius:2px;background:#ffffff22;overflow:hidden}.cs s{display:block;height:100%;width:0;background:var(--a);text-decoration:none}
-.cs.done s{width:100%}
-.cs.on s{animation:cfill 6s linear forwards}.cr.stop .cs.on s{animation:none;width:0}
+/* цветной только выбранный кадр: до заполнения он приглушённо-бирюзовый, прошлые и будущие серые */
+.cs.on s{animation:cfill 6s linear forwards}.cr.stop .cs.on s{animation:none;width:100%}
 .cr:hover .cs.on s,.cr:focus-within .cs.on s{animation-play-state:paused}
-.cs.on i{background:#ffffff33}
+.cs.on i{background:color-mix(in srgb,var(--a) 42%,#0e0e10)}
 .cs b{display:block;margin-top:9px;font-size:14px;line-height:1.25;font-weight:400}.cs.on b{color:#ededef;font-weight:600}
 .cs small{display:none;margin-top:4px;font-size:12.5px;line-height:1.35;color:#777}.cs.on small{display:block}
 .cs:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:4px}
@@ -546,7 +546,9 @@ body .peep-talk,body .vk-talk,body .oak-talk{width:100%;max-width:470px;min-heig
 body .oak-talk{grid-template-columns:1fr}
 body .peep-hint,body .vk-hint,body .oak-view .oak-hint{position:absolute;left:0;right:0;bottom:14px;margin:0}
 .dlg-x{position:absolute;top:14px;right:14px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;background:#2b1d12;color:#efe3cf;font:22px/1 Arial,sans-serif;cursor:pointer;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));box-shadow:inset 0 0 0 2px #452c18}
-.dlg-x:hover,.dlg-x:focus-visible{background:var(--a);color:#1a0f08;outline:none}
+/* крестик живёт в избе: при наведении светлеет сам, без бирюзового */
+.dlg-x:hover,.dlg-x:focus-visible{background:#4a3320;color:#fff;outline:none;box-shadow:inset 0 0 0 2px #7a5534}
+.dlg-x:focus-visible{box-shadow:inset 0 0 0 2px #efe3cf}
 /* пиксельные кнопки и реплики в стиле подписей избы */
 body .peep-choice,body .oak-more{font-family:'Tiny5',monospace;font-size:16px;letter-spacing:.05em;text-transform:uppercase;font-weight:400;border:0;border-radius:0;min-height:44px;padding:0 14px;background:var(--a);color:#1a0f08;cursor:pointer;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));box-shadow:inset 0 -4px 0 var(--a0),inset 0 4px 0 var(--a2);transition:background .1s}
 body .peep-choice:hover,body .oak-more:hover{background:var(--a2)}
@@ -580,13 +582,15 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 @media (max-width:1149px){.bento{grid-auto-rows:minmax(150px,auto)}}
 @media (max-width:560px){.bento{grid-template-columns:1fr}.bn-2x2{grid-column:auto}.bn-2x2{grid-row:auto}}
 
-/* Вариант В «пиксельный каркас»: срезанные углы 4 px и рамка 2 px у плиток, кнопок и панелей; Tiny5 в коротких метках. Без пиксельного эффекта: иконки, скриншоты, аватар, соцсети, фильтры, метка «Весть» */
-:root{--n:2px;--notch:polygon(0 var(--n),var(--n) var(--n),var(--n) 0,calc(100% - var(--n)) 0,calc(100% - var(--n)) var(--n),100% var(--n),100% calc(100% - var(--n)),calc(100% - var(--n)) calc(100% - var(--n)),calc(100% - var(--n)) 100%,var(--n) 100%,var(--n) calc(100% - var(--n)),0 calc(100% - var(--n))) }
-.sq,.slot.bn,.bt,.btn{border-radius:0!important;clip-path:var(--notch)}
+/* рамка 2 px у плиток и кнопок; Tiny5 в коротких метках */
+/* углы круглые у всего вне избы (24 дек): плитки 12, кнопки 10, окно проекта 16. Пиксельные углы остались только в диалогах избы */
+.sq,.slot.bn{border-radius:12px!important;overflow:hidden}
+.bt,.btn{border-radius:10px!important}
 .sq,.slot.bn,.btn{border-width:2px!important}
 
 .k,.bn .bnm em,.bh .k{font-family:'Tiny5',monospace!important;letter-spacing:.06em;text-transform:uppercase;font-size:13px!important}
-.chip,.lgl,.pclose2,.ca,.pnl{border-radius:0!important;clip-path:var(--notch);--n:3px}
+/* теги записи — круглые, как «релиз» и фильтры: срезанные углы на дробном масштабе съедали обводку */
+.lgl,.pclose2,.ca{border-radius:10px!important}
 
 .bc{display:flex;align-items:center;gap:8px;min-width:0;margin:0 0 12px;font:14px/1.4 Onest,sans-serif;color:var(--mu)}
 .bc a{color:var(--mu);text-decoration:none;white-space:nowrap;padding:4px 0}.bc a:hover,.bc a:focus-visible{color:var(--a);text-decoration:underline;text-underline-offset:3px}
@@ -595,10 +599,10 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .slot.bn{container-type:inline-size}
 @container (max-width:250px){.bn .bhd{flex-direction:column;align-items:flex-start;gap:10px}.bnm em{font-size:12px!important;letter-spacing:.04em}}
 
-/* пиксельная рамка без разрывов: фон = цвет рамки, внутренняя подложка со срезанными углами */
+/* рамка плитки: фон = цвет рамки, внутри подложка */
 .slot.bn{border:0!important;background:var(--line2)!important;position:relative;isolation:isolate}
 
-.slot.bn::before{content:"";position:absolute;inset:2px;z-index:-1;background:#111114;clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px));pointer-events:none}
+.slot.bn::before{content:"";position:absolute;inset:2px;z-index:-1;background:#111114;border-radius:10px;pointer-events:none}
 
 .slot.bn.acc,.slot.bn:hover,.slot.bn.on,.slot.bn:focus-visible{background:var(--b)!important}
 /* меню отдельно от соцсетей */
@@ -610,7 +614,6 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .ddm a.cur::before{top:12px}
 /* последняя запись без лишней линии над подвалом */
 .nr:last-child{border-bottom:0}
-.slot.bn{clip-path:polygon(0 2px,2px 2px,2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px))!important}
 
 /* большая плитка: светлый экран приложения сверху во всю ширину */
 .bn .bhero{display:block;margin:-16px -16px 0;flex:none;background:#fff;overflow:hidden}
@@ -802,11 +805,18 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 @media (min-width:1150px) and (min-height:640px){
  .hs .lb{zoom:var(--pz)}
  .pops{zoom:var(--pz);left:calc((var(--cw) - 640px) / var(--pz) + 24px)}
- .prj .pnl{zoom:var(--pz);max-width:1520px;margin-inline:auto}
+ .prj .pnl{zoom:var(--pz)}
  .crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 360px),620px)}
  body .peep-talk,body .vk-talk,body .oak-talk,body .peep-hint,body .vk-hint,body .oak-view .oak-hint,.dlg-x{zoom:var(--pz)}
  body .peep-view{--vh:max(240px,min(calc(100vw - var(--cw) - 96px),calc(100dvh - 330px * var(--pz)),calc(760px * var(--pz))))}
- body .oak-view{width:min(calc(520px * var(--pz)),calc(100vw - var(--cw)));--vh:clamp(240px,47dvh,calc(400px * var(--pz)))}
+ /* дуб за окном занимает всю избу: картинка заполняет её целиком, дерево по центру, реплика снизу */
+ body .oak-view{width:calc(100vw - var(--cw));--ow:calc(100vw - var(--cw));--sw:max(var(--ow),calc(110dvh * 1.7768));background:#02040b;box-shadow:none}
+ body .oak-view[open]{justify-content:flex-end;padding:0 16px calc(46px * var(--pz))}
+ body .oak-frame{position:absolute;inset:0;width:100%;height:100%;box-shadow:none}
+ body .oak-frame::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(180deg,transparent,rgba(2,4,11,.55) 45%,rgba(2,4,11,.92));pointer-events:none}
+ body .oak-scene{top:-10dvh;width:var(--sw);height:calc(var(--sw) / 1.7768);left:calc((var(--ow) - var(--sw)) / 2)}
+ body .oak-talk,body .oak-view .oak-hint,body .oak-view .dlg-x{z-index:1}
+ body .oak-talk{position:relative}
  body .vk-view[open]{padding-bottom:calc(46px * var(--pz))}
 }
 /* окна проектов: картинка уступает место тексту и кнопкам, ничего не режется; на узкой избе — без превью и списка */
@@ -830,7 +840,7 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
  .crs{height:min(112vw / var(--z),420px,max(240px,calc((100dvh - var(--hb,0px)) / var(--z) - 32px)))}
  .sq{height:auto;min-height:0}
  /* горизонтальные кадры игр: рамка по пропорции кадра, без обрезки до квадрата */
- .is-pc .crs{height:auto;aspect-ratio:16/9.6}.is-pc .cf{top:4%;height:92%}.is-pc .cf.is-n,.is-pc .cf.is-p{top:8%}
+ .is-pc .crs{height:auto;aspect-ratio:16/9.6}.is-pc .cf{top:4%;height:92%}
  .prj .crcap{min-height:0}.prj .crcap:not(:has(:not(:empty))){margin:0}
 }
 @media (min-width:630px) and (max-width:1149px) and (min-height:777px){:root{--z:1.05}}
@@ -895,7 +905,32 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 .c-sm .crs{background:radial-gradient(70% 90% at 50% 40%,#3a1f22,#261517 70%,#140c0d)}
 .c-def .crs{background:radial-gradient(70% 90% at 50% 40%,#2b2b2f,#1d1d20 70%,#111113)}
 /* галерея и глазок выше: внизу страницы проекта меньше пустоты */
-@media (min-width:1150px) and (min-height:760px){.crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 316px),620px)}.zd-cv{width:min(440px,calc((100vh - var(--hb,0px)) / var(--pz) - 300px))}}
+@media (min-width:1150px) and (min-height:760px){.crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 316px),620px)}}
+/* глазок «Заперто» растёт вместе с окном */
+/* окно проекта всегда помещается целиком: кадр забирает только свободное место, место под подписи занято заранее, у текстов есть предел строк */
+.crcap .cc{grid-area:1/1;visibility:hidden}.crcap .cc.on{visibility:visible}
+@media (max-width:1149px){.crcap{display:grid}.prj .zd-talk{min-height:330px}}
+@media (min-width:1150px) and (min-height:640px){
+ .prj .pnl{grid-template-rows:minmax(min-content,1fr);align-content:stretch}
+ .prj .ppt>*,.prj .zd-line,.prj .zd-choices{flex:none}
+ .prj .pl{container-type:inline-size;min-height:0}
+ .prj .cr{flex:1 1 0;display:flex;flex-direction:column}
+ .prj .crs{flex:1 1 0;height:auto;min-height:180px;max-height:620px}
+ .prj.is-pc .crs{max-height:min(620px,calc((100cqw - 40px) * .5625 + 40px))}
+ .prj .crl,.prj .ab{flex:none}
+ .prj .cs:not(.nc) small,.prj .cs:not(.nc):not(.on) small{display:-webkit-box;-webkit-line-clamp:4;overflow:hidden;visibility:hidden}.prj .cs.on:not(.nc) small{visibility:visible}
+ .prj .cs:not(.nc) b{display:-webkit-box;-webkit-line-clamp:3;overflow:hidden}
+ .prj .ab p,.prj .lead{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+ .prj .zdemo{--zs:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 280px),min(620px,54cqw));height:var(--zs)}
+ .prj .zd-cv{width:var(--zs)}.prj .zd-talk{max-height:var(--zs);overflow:auto}
+}
+@media (min-width:1150px) and (min-height:640px) and (max-height:759px){.prj .cs b{font-size:13px}.prj .cs small{font-size:12px}.prj .ab p{font-size:14px;margin-bottom:6px}.prj .pnl{padding-block:26px 20px}.prj .zdemo .zd-line{font-size:14px;padding:12px 14px}.prj .zdemo .zd-choices .peep-choice{font-size:14px;min-height:38px;padding:7px 12px}}
+@media (min-width:1150px) and (min-height:640px) and (max-height:700px){
+ .prj .cs b{font-size:12px}.prj .cs:not(.nc) b{-webkit-line-clamp:4}.prj .cs:not(.nc) small,.prj .cs:not(.nc):not(.on) small{-webkit-line-clamp:5}
+ .prj .pnl{padding-block:20px 14px}.prj .ppt .ph3 img{width:56px;height:56px}.prj .ppt :is(h1,h2.hx){font-size:26px}
+ .prj .ppt .lead{font-size:14px;margin-top:10px}.prj .ppt .acts{margin-top:10px;gap:8px}.prj .ppt .facts{margin-top:14px}.prj .ppt .facts dt,.prj .ppt .facts dd{padding:7px 0}.prj .bl{margin-top:20px}
+ .prj .zdemo{--zs:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 215px),min(620px,54cqw))}.prj .zdemo .zd-line,.prj .zdemo .zd-choices .peep-choice{font-size:13px}
+}
 /* телефон: шапка в одну строку, соцсети — в подвале */
 .fsoc{display:none}
 @media (max-width:560px){
@@ -935,7 +970,9 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* под открытой страницей проекта таблички сцены не выглядывают */
 body.pp-open .hs,body:has(.oak-view[open]) .hs{visibility:hidden!important}
 /* «Дальше»: в низком окне (1280×720, 1366×768) — два пункта, чтобы кнопки не уходили под край */
-@container pv (max-height:710px){body .pop2.t-dal.is-mob .fl2 li:nth-child(n+3){display:none}}
+@container pv (max-height:710px){body .pop2.is-mob .fl2 li:nth-child(n+3){display:none}}
+/* ответ в две строки не липнет к краям кнопки */
+body .peep-choice{padding-block:8px;line-height:1.2}
 
 /* высота шапки (--hb) известна до скрипта: страница проекта сразу стоит на месте; скрипт потом уточняет число */
 :root{--hb:calc(var(--z,1) * 74px)}
@@ -947,3 +984,6 @@ body.pp-open .hs,body:has(.oak-view[open]) .hs{visibility:hidden!important}
 @media (min-width:1150px){.prj .pl{grid-column:1;grid-row:1}.prj .ppt{grid-column:2;grid-row:1}}
 /* подписи сцены не видны, пока скрипт не поставил их на место */
 .hs:not([style]){visibility:hidden}
+
+/* на телефоне и планшете крестика в окне проекта нет: он ложился бы на кнопку языка; назад ведут крошки и меню */
+@media (max-width:1149px){.prj .pclose2{display:none}}
