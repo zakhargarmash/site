@@ -243,7 +243,7 @@ pops.forEach(pp=>{const v=$('.gv',pp);if(!v)return;const g=$('.gal',pp),m=$('.gm
 $$('.cr').forEach(cr=>{
  const n=+cr.dataset.n,im=$$('.cf',cr),sg=$$('.cs',cr);let a=0,steps=n,auto=n>1;
  const set=k=>{a=(k+n)%n;im.forEach((x,j)=>{const d=(j-a+n)%n;x.className='cf'+(j===a?' is-c':n>1&&d===1?' is-n':n>2&&d===n-1?' is-p':'')});
-  const cc=$('.crcap',cr);if(cc){const s0=sg[a];cc.replaceChildren();if(s0&&!s0.classList.contains('nc')){cc.append(Object.assign(document.createElement('b'),{textContent:$('b',s0).textContent}),Object.assign(document.createElement('small'),{textContent:$('small',s0).textContent}))}}
+  cr.querySelectorAll('.crcap .cc').forEach((c,k)=>c.classList.toggle('on',k===a));
   sg.forEach((s,j)=>{s.classList.toggle('on',j===a);const f=$('s',s);f.style.animation='none';void f.offsetWidth;f.style.animation=''});cr.classList.toggle('stop',!auto)};
  cr.reset=()=>{steps=n;auto=n>1;set(0)};
  sg.forEach((s,j)=>s.addEventListener('click',()=>{auto=false;set(j)}));

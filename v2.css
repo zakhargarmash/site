@@ -907,7 +907,30 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* галерея и глазок выше: внизу страницы проекта меньше пустоты */
 @media (min-width:1150px) and (min-height:760px){.crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 316px),620px)}}
 /* глазок «Заперто» растёт вместе с окном */
-@media (min-width:1150px) and (min-height:640px){.prj .pl{container-type:inline-size}.prj .zd-cv{width:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 280px),min(620px,54cqw))}}
+/* окно проекта всегда помещается целиком: кадр забирает только свободное место, место под подписи занято заранее, у текстов есть предел строк */
+.crcap .cc{grid-area:1/1;visibility:hidden}.crcap .cc.on{visibility:visible}
+@media (max-width:1149px){.crcap{display:grid}.prj .zd-talk{min-height:330px}}
+@media (min-width:1150px) and (min-height:640px){
+ .prj .pnl{grid-template-rows:minmax(min-content,1fr);align-content:stretch}
+ .prj .ppt>*,.prj .zd-line,.prj .zd-choices{flex:none}
+ .prj .pl{container-type:inline-size;min-height:0}
+ .prj .cr{flex:1 1 0;display:flex;flex-direction:column}
+ .prj .crs{flex:1 1 0;height:auto;min-height:180px;max-height:620px}
+ .prj.is-pc .crs{max-height:min(620px,calc((100cqw - 40px) * .5625 + 40px))}
+ .prj .crl,.prj .ab{flex:none}
+ .prj .cs:not(.nc) small,.prj .cs:not(.nc):not(.on) small{display:-webkit-box;-webkit-line-clamp:4;overflow:hidden;visibility:hidden}.prj .cs.on:not(.nc) small{visibility:visible}
+ .prj .cs:not(.nc) b{display:-webkit-box;-webkit-line-clamp:3;overflow:hidden}
+ .prj .ab p,.prj .lead{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+ .prj .zdemo{--zs:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 280px),min(620px,54cqw));height:var(--zs)}
+ .prj .zd-cv{width:var(--zs)}.prj .zd-talk{max-height:var(--zs);overflow:auto}
+}
+@media (min-width:1150px) and (min-height:640px) and (max-height:759px){.prj .cs b{font-size:13px}.prj .cs small{font-size:12px}.prj .ab p{font-size:14px;margin-bottom:6px}.prj .pnl{padding-block:26px 20px}.prj .zdemo .zd-line{font-size:14px;padding:12px 14px}.prj .zdemo .zd-choices .peep-choice{font-size:14px;min-height:38px;padding:7px 12px}}
+@media (min-width:1150px) and (min-height:640px) and (max-height:700px){
+ .prj .cs b{font-size:12px}.prj .cs:not(.nc) b{-webkit-line-clamp:4}.prj .cs:not(.nc) small,.prj .cs:not(.nc):not(.on) small{-webkit-line-clamp:5}
+ .prj .pnl{padding-block:20px 14px}.prj .ppt .ph3 img{width:56px;height:56px}.prj .ppt :is(h1,h2.hx){font-size:26px}
+ .prj .ppt .lead{font-size:14px;margin-top:10px}.prj .ppt .acts{margin-top:10px;gap:8px}.prj .ppt .facts{margin-top:14px}.prj .ppt .facts dt,.prj .ppt .facts dd{padding:7px 0}.prj .bl{margin-top:20px}
+ .prj .zdemo{--zs:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 215px),min(620px,54cqw))}.prj .zdemo .zd-line,.prj .zdemo .zd-choices .peep-choice{font-size:13px}
+}
 /* телефон: шапка в одну строку, соцсети — в подвале */
 .fsoc{display:none}
 @media (max-width:560px){
@@ -947,7 +970,9 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* под открытой страницей проекта таблички сцены не выглядывают */
 body.pp-open .hs,body:has(.oak-view[open]) .hs{visibility:hidden!important}
 /* «Дальше»: в низком окне (1280×720, 1366×768) — два пункта, чтобы кнопки не уходили под край */
-@container pv (max-height:710px){body .pop2.t-dal.is-mob .fl2 li:nth-child(n+3){display:none}}
+@container pv (max-height:710px){body .pop2.is-mob .fl2 li:nth-child(n+3){display:none}}
+/* ответ в две строки не липнет к краям кнопки */
+body .peep-choice{padding-block:8px;line-height:1.2}
 
 /* высота шапки (--hb) известна до скрипта: страница проекта сразу стоит на месте; скрипт потом уточняет число */
 :root{--hb:calc(var(--z,1) * 74px)}
