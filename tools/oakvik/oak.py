@@ -19,7 +19,10 @@ arml=(ox>60)&(ox<100)&(oy>76)&(oy<108)&~((ox<72)&(oy<80))&~((ox<74)&(oy>100));ar
 ID[alpha&(arml|armr)]=-2;ID[alpha&(ID==-1)&(oy<126)&((ox<88)|(ox>166))]=near[alpha&(ID==-1)&(oy<126)&((ox<88)|(ox>166))]
 HASH=np.random.default_rng(11).random((H,W));base=L0[0].copy();er=alpha.copy()
 for _ in range(4):er=er&np.roll(er,1,0)&np.roll(er,-1,0)&np.roll(er,1,1)&np.roll(er,-1,1)
-under=L0[0].copy();under[...,:3]=(under[...,:3]*.45).astype(np.uint8);under[(ID!=-1)&~er]=0
+under=L0[0].copy();under[...,:3]=(under[...,:3]*.45).astype(np.uint8);seam=np.zeros((H,W),bool)
+for dy in range(-3,4):
+    for dx_ in range(-3,4):q=np.roll(ID,(dy,dx_),(0,1));seam|=(q!=ID)&(q!=-1)&(ID!=-1)
+under[(ID!=-1)&~er&~seam]=0;under[seam]=L0[0][seam] # между шапками щелей нет: под стыком лежит исходный рисунок
 PARTS=[(i,np.where(ID==i)) for i in range(len(B))]
 EYES=((115.,96.5,9.5,93.,100.),(143.5,95.5,10.5,91.,99.)) # центр, полуширина, верх и низ глаза
 WOOD=L0[0].copy() # светлая древесина лба и щёк — из неё сделаны веки
