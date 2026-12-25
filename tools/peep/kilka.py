@@ -3,10 +3,15 @@
 import sys,os,math
 import numpy as np
 from PIL import Image
-HERE=os.path.dirname(os.path.abspath(__file__))
+HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
+from far import put
 S=np.array(Image.open(os.path.join(HERE,'../../assets/peep-kilka-hood-a244c86096.webp')).convert('RGB')).astype(int)
 fr=lambda i:S[:,i*112:i*112+112].copy()
 FRONT,SIDE,THIN=fr(104),fr(56),fr(52)
+# подбородок анфас был клином в один пиксель — скругляем
+def chin(a):
+    a[50,56]=a[50,57]=a[51,57]=a[49,56];a[50,58:61]=a[51,58:60]=a[49,59];a[52:54,55]=a[52:54,54]
+chin(FRONT)
 TOP,HI,MID,LO,DK,BK=(87,150,245),(48,87,147),(27,53,91),(16,30,51),(6,12,21),(3,7,13)
 yy,xx=np.mgrid[0:112,0:112];sm=lambda t:(lambda t:t*t*(3-2*t))(min(max(t,0),1))
 env=lambda i,a,b,c,d:sm(min((i-a)/max(b-a,1),(d-i)/max(d-c,1)))
@@ -87,11 +92,12 @@ def fish(jaw=0,ex=0,ey=0,gill=0): # рыба в профиль на прозра
                 if r>12.9:continue
                 if dn<th<=up+.02 and r<12 and not((x>=29)&(y<42)):
                     F[y,x]=BK if r>5.5 else DK;M[y,x]=1
-                th2=th-dn # нижняя челюсть: клин под линией рта
-                off=-r*math.sin(th2);al=r*math.cos(th2)
-                thick=1.5+ (12.9-al)*.33
-                if 0<=off<thick and al>0:
-                    M[y,x]=1;F[y,x]=TOP if off<1 or al<8 and off<thick-1 else HI
+                th2=th-dn # нижняя челюсть: мягкая губа, круглый подбородок, живот чуть провисает
+                al=r*math.cos(th2);off=-r*math.sin(th2);E=11.6
+                if al>0 and al<E:
+                    q=al/E;tip=math.sqrt(max(0,1-((al-(E-2.4))/2.4)**2)) if al>E-2.4 else 1
+                    up_=.9*(1-tip);lo_=up_+(2.6+2.2*(1-q)+.9*math.sin(math.pi*q))*tip
+                    if up_<=off<lo_:M[y,x]=1;F[y,x]=HI if off>lo_-1.1 and q>.25 else TOP
     return F,M
 def side(jaw=0,ex=0,ey=0,gill=0,nod=0,s=1.):
     F,M=fish(jaw,ex,ey,gill);a=BG.copy()
@@ -123,6 +129,46 @@ def cloak(a,u): # ткань на плече доезжает вместе с г
         d=6*(1-u)*min(1,(78-x)/12);X=int(round(x-d));b[18:75,x]=SIDE[18:75,X] if X>=60 else np.where((yy[18:75,x]<33)[:,None],SIDE[18:75,50+x%8],np.where(((yy[18:75,x]+x)%2==0)[:,None],DK,BK))
     return b
 BIG='аоэуя';MID_='еёиыю'
+# --- настоящий поворот: голова как объём (сечения — эллипсы), на неё натянут его же рисунок с обеих сторон
+AX=57.;U=np.arange(21,58)
+_t=np.array([min([y for y in range(FY0,FY1) if FM[y,x]] or [38]) for x in U],float);_b=np.array([max([y for y in range(FY0,FY1) if FM[y,x]] or [39]) for x in U],float)
+_k=np.array([1,2,3,2,1.])/9;_t=np.convolve(np.pad(_t,2,'edge'),_k,'valid');_b=np.convolve(np.pad(_b,2,'edge'),_k,'valid')
+MT=np.array([min([y for y in range(FY0,FY1) if FM[y,x]] or [38]) for x in range(112)]);MB=np.array([max([y for y in range(FY0,FY1) if FM[y,x]] or [39]) for x in range(112)]);MT[57:]=MT[56];MB[57:]=MB[56];MT[:22]=MT[22];MB[:22]=MB[22]
+def head(a,deg,ox=0,oy=0,shade=1.,lid=0): # deg 0 — профиль, 90 — рыльцем на тебя
+    F,M=fish();L=F[...,2].astype(float);th=math.radians(deg);cs,sn=math.cos(th),math.sin(th);Z=np.full((112,112),-1e9);O=np.zeros((112,112));ton=[BK,DK,LO,MID,HI,TOP];lv=np.array([c[2] for c in ton],float)
+    u=np.linspace(21,57,150);t=np.interp(u,U,_t);b=np.interp(u,U,_b)+.6;yc=(t+b)/2;ry=(b-t)/2;rz=np.minimum(ry*.78,1.5+(u-21)*.36)
+    for side_ in(1,-1):
+        for v in np.linspace(-1.,1.,90):
+            z=rz*math.sqrt(max(0,1-v*v))*side_;y=yc+ry*v;x=u-AX
+            X=x*cs+z*sn*-1;D=-x*sn+z*cs # вращение вокруг загривка; D — к зрителю
+            g=1+D*.011;px=np.rint(AX+X*g+ox).astype(int);py=np.rint(44+(y-44)*g+oy).astype(int)
+            sx=np.clip(np.rint(u),0,111).astype(int);sy=np.clip(np.rint(y),0,111).astype(int);sy=np.clip(sy,MT[sx],MB[sx])
+            lum=np.where(M[sy,sx],L[sy,sx],30.) # освещение: сбоку светлее, рыльцем в тень капюшона
+            n=(z/np.maximum(rz,.1))*cs*.2+.9-.1*sn-.1*v;lum=lum*np.clip(n,.4,1.05)*shade
+            for q in range(len(u)):
+                X_,Y_=px[q],py[q]
+                if 0<=X_<112 and 0<=Y_<112 and D[q]>Z[Y_,X_]:Z[Y_,X_]=D[q];O[Y_,X_]=lum[q]
+    BA=(np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])+.5)/16-.5;m=Z>-1e8;q=np.abs((O+BA[yy%4,xx%4]*52*sn*(O>70))[...,None]-lv).argmin(2);T=np.array(ton);a[m]=T[q][m]
+    # глаза поверх: круг, сплющенный ракурсом, иначе рассыпается
+    ue=32.5;ze=float(np.interp(ue,u,rz))*.93
+    for side_ in(1,-1):
+        fc=cs*side_ # насколько глаз повёрнут к нам
+        vis=fc+.55*sn
+        if vis<.12:continue
+        X=(ue-AX)*cs-ze*side_*sn;D=-(ue-AX)*sn+ze*side_*cs;g=1+D*.011;cx=AX+X*g+ox;cy=44+(38.2-44)*g+oy;w=max(1.2,2.6*min(1,abs(vis)))*g;h=2.6*g
+        e=((xx-cx)/(w+.9))**2+((yy-cy)/(h+.9))**2<=1;i=((xx-cx)/w)**2+((yy-cy)/h)**2<=1;a[e]=BK
+        a[i]=np.array(TOP) if shade>.8 else np.array(HI)
+        if lid:a[i]=MID;a[int(round(cy))+1,int(round(cx-w)):int(round(cx+w))+1]=BK
+        else:X_=int(round(cx-.2+(.6 if side_>0 else -.4)*sn));Y_=int(round(cy));a[Y_:Y_+2,X_:X_+(2 if w>1.9 else 1)]=BK
+    return a
+HOOD=(FRONT.sum(2)<BG.sum(2)-6)&(xx>=36)&(xx<61)&(yy>16)&(yy<76)
+def hooded(u): # фон с капюшоном: u 1 — накинут, 0 — съехал за спину
+    a=BG.copy();a=cloak(a,1-u)
+    if u>0:
+        d=int(round((1-u)*16));m=np.roll(HOOD,d,1)&(xx<62);g=np.where(((yy+xx)%2==0)[...,None],DK,BK);a[m]=g[m]
+    return a
+def rot(deg,lid=0,oy=0,sh=1.):
+    u=min(1,max(0,(deg-20)/60));return head(hooded(u),deg,ox=-3*math.sin(math.radians(deg)),oy=oy+2*math.sin(math.radians(deg)),shade=sh,lid=lid)
 def lips(T,full):
     o=[];v=0
     for c in T.lower():
@@ -131,10 +177,28 @@ def lips(T,full):
     return o+[0]*8
 R=lambda v:int(round(v));bl=lambda i,*at:max([{-1:1,0:2,1:2,2:1}.get(i-a,0) for a in at])
 br=lambda i:1 if (i//11)%2 else 0
-def turnseq(): # анфас → профиль: зажмурилась, рыльце пошло влево, голова повернулась, глянула на тебя
-    o=[front(bob=br(i)) for i in range(8)]+[front(lid=1),front(lid=2),front(lid=2,hx=-1),front(lid=2,hx=-2)]
-    for s in(.34,.5,.66,.8,.9,.96):o.append(cloak(side(s=s),min(1,(s-.2)/.7)))
-    return o+[side()]*4
+def turnseq(): # косится туда, куда повернётся; зажмурилась; медленно вывела рыльце на свет, проскочила чуть дальше, осела, глянула на тебя
+    o=[front(bob=br(i)) for i in range(6)]+[front(dx=-1)]*5+[front(dx=-1,lid=1),front(lid=2),front(lid=2,bob=1),front(lid=2,bob=1)]
+    for d,l,q in((84,1,.62),(78,1,.7),(70,1,.78),(61,0,.84),(51,0,.89),(41,0,.93),(31,0,.96),(21,0,1),(12,0,1),(5,0,1)):o.append(rot(d,l,1 if d>60 else 0,q))
+    return o+[side(nod=1),side(nod=1),side(),side()]
+def leaveseq(): # вздохнула, отвернулась в капюшон, ссутулилась — и побрела в лес спиной; у ёлок обернулась
+    o=[side()]*4+[side(ex=1)]*5+[side(jaw=v,gill=1) for v in(7,13,14,10,5,0)]+[side(ey=1)]*3
+    for d,l,q in((8,0,1),(18,0,1),(30,0,.96),(43,0,.92),(56,1,.86),(68,1,.76),(79,1,.62),(86,1,.42)):o.append(rot(d,l,0,q))
+    B0=fr(0);n=30
+    E=hooded(1) # лицо ушло в капюшон — видна только спина
+    N=put(B0,'kilka',150,139,68,0,scan=False,far=2)
+    D_=lambda a,k:(a*k).round().astype(np.uint8);o+=[E]*2+[D_(E,.6),D_(E,.3),D_(N,.3),D_(N,.65)] # спиной загородила глазок
+    for i in range(n):
+        t=1-i/(n-1);h=30*(150/30)**(t**1.15);fe=85+(h-30)*.45;o.append(put(B0,'kilka',h,fe,60+8*t,i*.95,scan=False,far=2))
+    h,fe=30,85;o+=[put(B0,'kilka',h,fe,60,0,scan=False,far=2)]*4+[put(B0,'kilka',h,fe,60,0,scan=False)]*9+[put(B0,'kilka',h,fe,60,0,scan=False,far=2)]*2
+    for k in(.75,.5,.25,0):
+        a=o[-1].astype(float) if k==.75 else a0;a0=a if k==.75 else a0;o.append((B0*(1-k)+a0*k).round().astype(np.uint8))
+    return o+[B0]*4
+def introseq(): # подходит из леса своим силуэтом, дальше прежние кадры: лицо поднимается к глазку
+    B0=fr(0);o=[B0]*5+[put(B0,'kilka',30,85,60,0,scan=False)]*7
+    for i in range(18):
+        t=i/17;h=30*(150/30)**(t**1.25);o.append(put(B0,'kilka',h,85+(h-30)*.45,60+8*t,i*1.0,scan=False))
+    return o+[fr(i) for i in range(24,36)]+[front()]*6
 def scenes():
     yield 'f-talk','Анфас: говорит',80,[front(j=v*1.,lid=bl(i,14),dx=0,bob=0) for i,v in enumerate(lips('Давно здесь не было новых лиц. Ты кто?',4))]
     yield 'f-idle','Анфас: ждёт',100,[front(dx=R(-env(i,22,24,36,38)+env(i,42,44,54,56)),lid=bl(i,12,39,40+30),bob=br(i)) for i in range(88)]
@@ -145,7 +209,8 @@ def scenes():
     T=turnseq();yield 'turn','Поворачивается',90,T+[side(ex=[0,-1][i>8 and i<26],gill=(i//7)%2) for i in range(34)]
     yield 's-talk','В профиль: говорит',80,[side(jaw=v,gill=(i//9)%2,ex=-1 if 30<i<48 else 0,nod=1 if v>20 else 0) for i,v in enumerate(lips('Потому что я тоже когда-то выбралась на берег.',30))]
     yield 's-idle','В профиль: ждёт',100,[side(gill=(i//8)%2,ex=R(-env(i,16,18,30,32)+env(i,60,62,72,74)),jaw=16*(env(i,38,41,42,45)+env(i,47,50,51,54))) for i in range(90)]
-    yield 'leave','Отворачивается и уходит',90,[side(gill=0)]*8+T[-5:11:-1]+[front(lid=2)]*2+[front(lid=1),front(),front(),front(dy=1),front(dy=1,lid=1)]+[fr(i) for i in range(35,-1,-1)]
+    yield 'leave','Отворачивается и уходит',100,leaveseq()
+    yield 'intro','Приходит',110,introseq()
 def gif(p,F,ms,k=3):
     q=[Image.fromarray(f.astype(np.uint8)).resize((112*k,112*k),0) for f in F];P=Image.fromarray(np.vstack([np.unique(np.vstack([f.reshape(-1,3) for f in F]),axis=0)[None]]).astype(np.uint8)).quantize(255)
     q=[i.quantize(palette=P,dither=0) for i in q];q[0].save(p,save_all=True,append_images=q[1:],duration=ms,loop=0,optimize=False)
