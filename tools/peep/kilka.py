@@ -1,11 +1,11 @@
-"""Килька («Заперто»): рисунок прежний, двигаются его же куски. python3 tools/peep/kilka.py <куда> — гифки сцен для макета.
+"""Килька («Заперто»): рисунок прежний, двигаются его же куски. python3 tools/peep/kilka.py <куда> — гифки сцен; --site — лист и номера кадров для zaperto.js.
 Анфас (в капюшоне): зрачки, веки, рыльце раскрывается. Профиль: нижняя челюсть ходит на шарнире, глаз смотрит, жабры дышат. Поворот — голова вращается, а не сплющивается."""
 import sys,os,math
 import numpy as np
 from PIL import Image
 HERE=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,HERE)
 from far import put
-S=np.array(Image.open(os.path.join(HERE,'../../assets/peep-kilka-hood-a244c86096.webp')).convert('RGB')).astype(int)
+S=np.array(Image.open(os.path.join(HERE,'src/peep-kilka-hood.webp')).convert('RGB')).astype(int)
 fr=lambda i:S[:,i*112:i*112+112].copy()
 FRONT,SIDE,THIN=fr(104),fr(56),fr(52)
 # подбородок анфас был клином в один пиксель — скругляем
@@ -214,6 +214,29 @@ def scenes():
 def gif(p,F,ms,k=3):
     q=[Image.fromarray(f.astype(np.uint8)).resize((112*k,112*k),0) for f in F];P=Image.fromarray(np.vstack([np.unique(np.vstack([f.reshape(-1,3) for f in F]),axis=0)[None]]).astype(np.uint8)).quantize(255)
     q=[i.quantize(palette=P,dither=0) for i in q];q[0].save(p,save_all=True,append_images=q[1:],duration=ms,loop=0,optimize=False)
+def site(): # лист для сайта: разные кадры сеткой по 16, сцены — номера кадров; строка KS вписывается в zaperto.js
+    import hashlib,json,re,glob
+    pool=[];ix={}
+    def f(a):
+        a=np.asarray(a).astype(np.uint8);k=a.tobytes()
+        if k not in ix:ix[k]=len(pool);pool.append(a)
+        return ix[k]
+    L=lambda F:[f(a) for a in F];T=turnseq();G=leaveseq();e=next(i for i,a in enumerate(G) if (a==hooded(1)).all())
+    face={'':{},'mad':dict(mad=2),'wide':dict(wide=1),'half':dict(lid=1),'down':dict(dy=1,lid=1,bob=1)}
+    KS={'intro':L(introseq()[:-6]),'idle':L([front(bob=br(i)) for i in range(22)]),'blink':L([front(lid=1),front(lid=2),front(lid=1)]),
+     'sway':L([front(dx=-1)]*11+[front(lid=1),front(lid=2),front(lid=1,dx=1)]+[front(dx=1)]*10+[front(lid=1)]),
+     'roll':L([front(lid=1)]+[front(dx=d,dy=-1) for d in(-1,-1,-1,0,0,0,1,1,1,1,1,1)]+[front(lid=1),front(lid=2),front(lid=1)]),
+     'mad':L([front(mad=1)]+[front(mad=2)]*3+[front(mad=2,j=1)]+[front(mad=2)]*4+[front(mad=2,dx=-1)]*5+[front(mad=2,dx=1)]*5),
+     'wide':L([front(wide=1,j=j,bob=b) for j,b in((3,-1),(3,-1),(3,0),(2,0),(2,0),(1,0),(1,0))]),
+     'down':L([front(lid=1),front(lid=2),front(dy=1,lid=1),front(dy=1,lid=1,bob=1)]),'up':L([front(dy=1,lid=1),front(lid=2),front(lid=1)]),
+     'talk':{k:L([front(j=j,**v) for j in range(5)]) for k,v in face.items()},'talkS':L([side(jaw=a) for a in(0,7,14,22,30)]),
+     'idleS':L(next(F for n,_,_,F in scenes() if n=='s-idle')),'turn':L(T[6:]),'leave':L(G),'leaveF':L([front(dy=1)]*4+[front(dy=1,lid=1),front(lid=2),front(lid=2),front(lid=2,bob=1)]+G[e:])}
+    c=16;S_=np.zeros((-(-len(pool)//c)*112,c*112,3),np.uint8)
+    for i,a in enumerate(pool):S_[i//c*112:i//c*112+112,i%c*112:i%c*112+112]=a
+    q=os.path.join(HERE,'../../assets/');[os.remove(p) for p in glob.glob(q+'peep-kilka-anim-*')]
+    Image.fromarray(S_).save('/tmp/ks.webp',lossless=True,quality=100,method=6);b=open('/tmp/ks.webp','rb').read();n='peep-kilka-anim-'+hashlib.sha256(b).hexdigest()[:10]+'.webp';open(q+n,'wb').write(b)
+    KS['src']='/assets/'+n;p=os.path.join(HERE,'../../zaperto.js');t=open(p).read();line='const KS='+json.dumps(KS,separators=(',',':'),ensure_ascii=False)+';';t=re.sub(r'const KS=.*;',lambda m:line,t);open(p,'w').write(t);print(len(pool),len(b),n)
 if __name__=='__main__':
+    if sys.argv[1]=='--site':site();sys.exit()
     D=sys.argv[1];os.makedirs(D,exist_ok=True)
     for n,t,ms,F in scenes():gif(f'{D}/{n}.gif',F,ms);np.save(f'{D}/{n}.npy',np.array(F).astype(np.uint8))
