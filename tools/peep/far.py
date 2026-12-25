@@ -1,4 +1,4 @@
-"""Гость вдали, в лесу за дверью: у каждого свой силуэт вместо общей палочки. python3 tools/peep/far.py <куда>
+"""Гость вдали, в лесу за дверью: у каждого свой силуэт вместо общей палочки. python3 tools/peep/far.py <куда> — кадры для макета; --site — в листы гостей.
 figure(кто, шаг) — фигура в долях роста (низ — ноги, y вверх); put(кадр, кто, рост, низ, x, шаг) — рисует её в глазок 112x112."""
 import sys,os,math,json,glob
 import numpy as np
@@ -200,6 +200,20 @@ def intro(n,S,N): # N — длина вступления; возвращает 
         F[i]=put(F[0]*d if d<.97 else F[0],n,h,fe,61-5*t,w,dim=d)
     return F
 LEN={'cloak':42,'post':42,'listener':42,'quartal':42,'guide':42,'salesman':44,'coin':36,'mama':32,'curly':45,'judge':22,'uriel':60}
+def site(): # вписывает силуэты во вступления листов гостей и меняет имена файлов в guests.js
+    import hashlib,re
+    B=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../');js=open(B+'guests.js').read()
+    for n,N in LEN.items():
+        S=sheet(n);F=intro(n,S,N)
+        for i,a in enumerate(F):S[:,i*112:i*112+112]=a
+        im=Image.fromarray(S);k=im.getcolors(1<<24);im=im.quantize(min(256,len(k)),dither=0)
+        im.save('/tmp/fs.png.tmp','PNG',optimize=True);b=open('/tmp/fs.png.tmp','rb').read();old=re.search(rf'peep-{n}-anim-[0-9a-f]+\.\w+',js)[0];new=f'peep-{n}-anim-{hashlib.sha256(b).hexdigest()[:10]}.png'
+        d=np.abs(np.array(im.convert('RGB')).astype(int)-S).max()
+        open(B+'assets/'+new,'wb').write(b);js=js.replace(old,new)
+        if new!=old:os.remove(B+'assets/'+old)
+        print(n,len(k),'цветов, сдвиг',d,len(b)//1024,'КБ')
+    open(B+'guests.js','w').write(js)
 if __name__=='__main__':
+    if sys.argv[1]=='--site':site();sys.exit()
     D=sys.argv[1];os.makedirs(D,exist_ok=True)
     for n in LEN:S=sheet(n);np.save(f'{D}/{n}.npy',np.array(intro(n,S,LEN[n])));np.save(f'{D}/{n}-old.npy',np.array([S[:,i*112:i*112+112] for i in range(LEN[n])]))
