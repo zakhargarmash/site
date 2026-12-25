@@ -11,7 +11,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  // листва переливается на ветру, не сдвигаясь. Макет и те же формулы на питоне — tools/oakvik/oak.py
  const cvT=document.createElement('canvas');cvT.width=253;cvT.height=248;tree.replaceChildren(cvT);
  const oak=(()=>{
-  const W=253,H=248,g=cvT.getContext('2d'),X0=98,X1=160,Y0=62,Y1=160,R=Math.round,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>(t=cl(t,0,1),t*t*(3-2*t)),env=(i,a,b,c,d)=>sm(Math.min((i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1)));
+  const W=253,H=248,g=cvT.getContext('2d'),X0=95,X1=160,Y0=62,Y1=160,R=Math.round,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>(t=cl(t,0,1),t*t*(3-2*t)),env=(i,a,b,c,d)=>sm(Math.min((i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1)));
   const hash=new Float32Array(W*H);{let q=11;for(let i=0;i<hash.length;i++){q=q*1103515245+12345&0x7fffffff;hash[i]=(q>>8&0xffff)/65536}}
   const EYES=[[115,96.5,9.5,93,100],[143.5,95.5,10.5,91,99]];
   let A=null,out=null,O=null,leaf=null,ph=0,on=false,timer=0,k=0,m=0,mt=0,talkOn=false,act=null,blink=24,gz=0,gzT=0,bw=0,bwT=0,wd=.2,wdT=0;
@@ -38,15 +38,24 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
        if(J>=4){const tt=1-(fx/10)**2-((y-(lip+J+2))/(J*.5))**2;if(tt>0){const l=cl(.35+.7*Math.sqrt(tt),0,1)*(1+.22*(hash[i]-.5));c0=84*l;c1=66*l;c2=70*l}}}
       else if(y>lip+G){const hq=1-(fx/23)**2,edge=hq>0?9.5*Math.sqrt(hq):0,yy=y-G;if(yy-lip<edge){const t=(yy*W+x)*4;c0=A[t];c1=A[t+1];c2=A[t+2]}else if(yy-lip<edge+2){c0*=.55;c1*=.55;c2*=.55}}}}
     const o=i*4;O[o]=c0;O[o+1]=c1;O[o+2]=c2}
+   if(p.scowl)frown(p.scowl);
    g.putImageData(out,0,0)}
+  // злится: брови тяжёлым козырьком к переносице, губы сжаты, углы рта вниз
+  const mix=(i,a,r,gg,b)=>{O[i]=O[i]*(1-a)+r*a;O[i+1]=O[i+1]*(1-a)+gg*a;O[i+2]=O[i+2]*(1-a)+b*a};
+  function frown(a){
+   for(let x=X0;x<X1;x++){const d=Math.abs(x-127),dn=d<32?R(a*7.6*cl(d/21,0,1.15)**2*(1-sm((d-25)/7))):0;if(dn>0)for(let y=129;y<153;y++){const o=(y*W+x)*4,Y=y-dn,up=Y<129,t=((up?128-(129-Y)%4:Y)*W+x)*4,q=up?.75:1;if(A[o+3]&&A[t+3]){O[o]=A[t]*q;O[o+1]=A[t+1]*q;O[o+2]=A[t+2]*q}}}
+   for(let e=0;e<2;e++){const[xc,,hw,yt]=EYES[e],sd=e?-1:1;for(let x=X0;x<X1;x++){const X=(x-xc)*sd,kk=1-(X/(hw+4))**2;if(kk<=0||Math.abs(X)>=hw+3.5)continue;const k=kk**.4;if(k<=.2)continue;const ed=yt+.3+a*(1.6+.3*X);
+    for(let y=Math.ceil(ed-7);y<ed+1.7;y++){const o=(y*W+x)*4;if(y<ed){const f=(y-ed+7)/7,sh=cl(.62+.5*Math.sin(f*2.4),0,1.1)*cl(k*1.3,0,1),t=(ry(88-(ed-y)*.95)*W+rx(131+(x-xc)*.9))*4;mix(o,cl((y-ed+7)/2.5,0,1)*a,A[t]*sh,A[t+1]*sh,A[t+2]*sh)}else mix(o,a,2,3,5)}}}
+   for(const x0 of[125,131])for(let y=80;y<93;y++)for(let x=x0-3;x<x0+4;x++)if(Math.abs(x-x0-(y-86)*.12*(x0<128?1:-1))<.8)mix((y*W+x)*4,.55*a,0,0,0)}
   // сцены: [кадров, (кадр, параметры)], 12,5 кадра в секунду
   const ACTS={
    left:[24,(i,p)=>{p.look=-2.6*env(i,0,3,19,23)}],right:[26,(i,p)=>{p.look=2.6*env(i,0,3,21,25)}],
    brow:[18,(i,p)=>{p.br+=2*env(i,0,2,13,17)}],
    laugh:[56,(i,p)=>{const e=env(i,0,5,44,54),h=.5-.5*Math.cos(i*Math.PI/4);p.j=Math.max(p.j,e*(1.5+4.5*h));p.lid=Math.max(p.lid,Math.min(1,1.5*e));p.low=.5*e;p.bl+=1.5*e;p.br+=1.5*e;p.wind+=.3*e;if(i%8===4&&i<46)puff(.22)}],
    yawn:[78,(i,p)=>{const y=env(i,0,16,30,42),z=env(i,46,54,66,76);p.j=Math.max(p.j,9*y);p.lid=Math.max(p.lid,Math.min(1,1.4*y),.85*z);p.bl+=2*y;p.br+=2*y;p.wind+=.25*y;if(i===34)puff(.3)}],
-   wow:[42,(i,p)=>{const e=env(i,0,2,31,40);p.big=e>.4;p.bl+=2.2*e;p.br+=2.2*e;p.j=Math.max(p.j,4.5*e);p.wind+=.4*e;if(i===1)puff(.5)}]};
-  const step=()=>{k++;ph+=.13;const p={j:0,lid:0,low:0,bl:0,br:0,gx:0,big:false,wind:.2,look:null};
+   wow:[42,(i,p)=>{const e=env(i,0,2,31,40);p.big=e>.4;p.bl+=2.2*e;p.br+=2.2*e;p.j=Math.max(p.j,4.5*e);p.wind+=.4*e;if(i===1)puff(.5)}],
+   angry:[58,(i,p)=>{const e=env(i,0,3,46,54);p.scowl=R(e*3)/3;p.look=-2.4*env(i,28,30,40,42);p.lid=i>20&&i<24?[.5,1,.45][i-21]:0;p.wind+=.3*e;if(i===2)puff(.35)}]};
+  const step=()=>{k++;ph+=.13;const p={scowl:0,j:0,lid:0,low:0,bl:0,br:0,gx:0,big:false,wind:.2,look:null};
    if(talkOn){m+=(mt-m)*.75;mt*=.55}else m*=.35;p.j=m<.7?0:m;
    bw+=(bwT-bw)*.5;bwT*=.88;p.bl+=bw;p.br+=bw*1.15;wd+=(wdT-wd)*.12;wdT*=.96;p.wind+=wd;
    if(--blink<=0){p.lid=[.5,1,.45][-blink]||0;if(blink<=-3)blink=Math.random()<.18?4:28+Math.round(Math.random()*48)}
@@ -82,7 +91,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  const star=$('.oak-star'),cloud=$('.oak-cloud'),replay=(el,cls='is-on')=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
  const clump=()=>{const[x,y]=cap();for(let k=0;k<26;k++)bits.push({x:x+(Math.random()-.5)*.03,y:y+(Math.random()-.5)*.02,vx:(Math.random()-.5)*.01,vy:Math.random()*.01,s:1+Math.round(Math.random()*1.5),a:1,life:2.2+Math.random()})};
  const ACTS=[
-  [4,()=>oak.act(Math.random()<.5?'left':'right')],[1.5,()=>oak.act('brow')],[1.5,()=>oak.act('yawn')],[1,()=>oak.act('laugh')],
+  [4,()=>oak.act(Math.random()<.5?'left':'right')],[1.5,()=>oak.act('brow')],[1.5,()=>oak.act('yawn')],[1,()=>oak.act('laugh')],[1.2,()=>oak.act('angry')],
   [2.5,()=>{gust=(Math.random()<.5?-1:1)*.09;oak.wind(.6)}],
   [2.5,clump],
   [1,()=>{star.style.left=(30+Math.random()*45)+'%';star.style.top=(4+Math.random()*16)+'%';replay(star);later(()=>oak.act('wow'),250)}],
