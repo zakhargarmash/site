@@ -18,13 +18,16 @@ def over(B,T,x,y):
 HS=im('vk-por-head-1398d33965.webp');BODY=im('vk-por-body-a33f2f4cf1.webp');VBG=im('vk-por-bg-3c1493f903.webp')
 cell=lambda m,s,r:HS[r*197:r*197+197,(m*3+s)*144:(m*3+s)*144+144].copy()
 hy,hx=np.mgrid[:197,:144];dx=hx-72.
-def vhead(j=0,wide=0,smile=0,bl=0,br=0,ang=0,lid=0,gx=0,gy=0,big=0,turn=0,ph=0,sway=1.):
+def vhead(j=0,wide=0,smile=0,bl=0,br=0,ang=0,lid=0,gx=0,gy=0,big=0,turn=0,ph=0,sway=1.,happy=0):
     """j — челюсть 0..11, wide — рот шире/уже, smile 0..1, bl/br — брови вверх, ang — к переносице вниз, lid 0..2, gx −2..2, turn −5..5"""
     S=cell(0,0,3*lid if lid else 0)
+    if happy: # смеётся: веки закрыты, опущенные углы губы прикрыты бородой
+        S=cell(0,0,6);S[103:108,58:67]=S[108:113,58:67];S[103:108,78:87]=S[108:113,78:87]
+        S[101,60:64]=S[101,81:85]=(110,74,60,255)
     if not lid and big: # глаза чуть шире: та же радужка, веко на пиксель выше
         for x0,x1 in((50,64),(81,97)):
             P=S[61:63,x0:x1].copy();S[60:62,x0:x1]=P
-    elif not lid and (gx or gy):
+    elif not lid and not happy and (gx or gy):
         sk=(163,104,74,255);W=(196,199,214,255);G=(120,124,146,255);D=(43,8,8,255)
         for x0,x1 in((52,61),(83,92)):
             c=(x0+x1)//2-1+gx;T=60 if big else 61;S[T-1,x0+2:x1-1]=D;S[T:65,x0-1:x1+2]=sk
@@ -39,6 +42,7 @@ def vhead(j=0,wide=0,smile=0,bl=0,br=0,ang=0,lid=0,gx=0,gy=0,big=0,turn=0,ph=0,s
     D=j*w*low*(g*(hy>98+gap*.0)+(1-g)*ramp)
     side=np.exp(-((np.abs(dx)-17)/9)**2)*np.exp(-((hy-95)/10.)**2)
     v=D-4*smile*side-1.5*smile*np.exp(-((np.abs(dx)-22)/12)**2)*np.exp(-((hy-74)/8.)**2)
+    if happy:v=v-2.6*smile*np.clip(np.abs(dx)/12,0,1.2)**2*(np.abs(dx)<17)*np.exp(-((hy-100)/5.)**2)
     b=np.where(dx<0,bl,br);inn=1-sm((np.abs(dx)-6)/20)
     prof=sm((hy-41)/12)*(1-sm((hy-54)/5))*(np.abs(dx)<33)
     v=v+prof*(-b+ang*(.35+inn))
@@ -47,9 +51,10 @@ def vhead(j=0,wide=0,smile=0,bl=0,br=0,ang=0,lid=0,gx=0,gy=0,big=0,turn=0,ph=0,s
     O=warp(S,u,v)
     if j>=1: # рот изнутри
         c=72+int(round(turn*.95));sc=(hy>98)&(hy<=98+np.rint(np.roll(gap,int(round(turn*.95)),1)))
+        if happy:sc&=np.abs(hx-c)<11
         O[sc]=(46,12,14,255)
         O[sc&(hy<=99)]=(24,6,8,255)
-        if j>=4:O[sc&(hy>=99)&(hy<=100+(j>7))&(np.abs(hx-c)<8)]=(196,184,160,255)
+        if j>=4 and not happy:O[sc&(hy>=99)&(hy<=100+(j>7))&(np.abs(hx-c)<8)]=(196,184,160,255)
         if j>=5:
             t=((hx-c)/8.)**2+((hy-(98+j))/(j*.42))**2<1;O[sc&t]=(142,58,54,255)
     return O
@@ -123,11 +128,11 @@ if __name__=='__main__':
         F.append(vik(turn=R(k),gx=R(k/2),chest=1.6*math.sin(3*t),nod=R(.7*math.sin(3*t-1)),ph=3*t,sway=1.2,lid=b,bl=2*env(i,62,64,72,76),br=1*env(i,62,64,72,76)))
     save('v2-idle',F,90,3)
     # смеётся: трясутся плечи и борода
-    F=[];n=60
-    for i in range(n):
-        t=i/n*TAU;e=env(i,4,10,44,54);h=.5+.5*math.sin(i*1.25)
-        F.append(vik(j=e*(3.5+4.5*h),smile=e,bl=1.5*e,br=1.5*e,lid=1 if e>.25 else 0,by=-R(2*h*e),nod=-R(2*e),chest=2*h*e,ph=t*4,sway=1+e,turn=R(2*math.sin(t*2)*e)))
-    save('v3-laugh',F,70,3)
+    F=[];n=64
+    for i in range(n): # добрый смешок: «хо-хо-хо» — глаза дугами, щёки вверх, плечи подпрыгивают не спеша
+        t=i/n*TAU;e=float(sm(env(i,4,12,48,60)));h=(.5-.5*math.cos(i*TAU/8))
+        F.append(vik(j=e*(2.4+2.6*h),smile=1.1*e,bl=2*e,br=2*e,happy=e>.45,by=-R(1.4*h*e),nod=-R(1.4*e),chest=1.8*h*e,ph=t*2,sway=1,turn=R(1.6*math.sin(t*2)*e)))
+    save('v3-laugh',F,80,3)
     # зевает и клюёт носом, потом вздрагивает
     F=[];n=92
     for i in range(n):
