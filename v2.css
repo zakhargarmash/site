@@ -409,7 +409,7 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
  .view[data-view=home]{gap:8px}.side{gap:8px}
  .sq{height:104px}
 }
-@media (min-width:1150px) and (min-height:640px) and (max-height:740px){.ttl p{display:none}}
+@media (min-width:1150px) and (min-height:640px) and (max-height:740px){.ttl p{display:none}.view[data-view=news] .ttl p{display:block}}
 /* логотип ZG: клетки с разной задержкой (inline-стили запрещены CSP) */
 .zg4 i:nth-child(1){left:0px;top:0px;width:12px;height:12px;animation-delay:0.65s}
 .zg4 i:nth-child(2){left:14px;top:0px;width:12px;height:12px;animation-delay:0.30s}
@@ -805,7 +805,7 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 @media (min-width:1150px) and (min-height:640px){
  .hs .lb{zoom:var(--pz)}
  .pops{zoom:var(--pz);left:calc((var(--cw) - 640px) / var(--pz) + 24px)}
- .prj .pnl{zoom:var(--pz);max-width:1520px;margin-inline:auto}
+ .prj .pnl{zoom:var(--pz)}
  .crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 360px),620px)}
  body .peep-talk,body .vk-talk,body .oak-talk,body .peep-hint,body .vk-hint,body .oak-view .oak-hint,.dlg-x{zoom:var(--pz)}
  body .peep-view{--vh:max(240px,min(calc(100vw - var(--cw) - 96px),calc(100dvh - 330px * var(--pz)),calc(760px * var(--pz))))}
@@ -905,7 +905,9 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 .c-sm .crs{background:radial-gradient(70% 90% at 50% 40%,#3a1f22,#261517 70%,#140c0d)}
 .c-def .crs{background:radial-gradient(70% 90% at 50% 40%,#2b2b2f,#1d1d20 70%,#111113)}
 /* галерея и глазок выше: внизу страницы проекта меньше пустоты */
-@media (min-width:1150px) and (min-height:760px){.crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 316px),620px)}.zd-cv{width:min(440px,calc((100vh - var(--hb,0px)) / var(--pz) - 300px))}}
+@media (min-width:1150px) and (min-height:760px){.crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 316px),620px)}}
+/* глазок «Заперто» растёт вместе с окном */
+@media (min-width:1150px) and (min-height:640px){.prj .pl{container-type:inline-size}.prj .zd-cv{width:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 280px),min(620px,54cqw))}}
 /* телефон: шапка в одну строку, соцсети — в подвале */
 .fsoc{display:none}
 @media (max-width:560px){
