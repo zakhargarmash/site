@@ -13,52 +13,94 @@
    ["Когда новые записи?","Когда мастер напишет. А напишет, когда допишет. А допишет, когда начнёт. Мудрость сия круглая, как колесо: с какой стороны ни возьмись — едет."]],
   more:"Дай мудрость",bye:"Бывай, дед",byeT:"Ступай. Дверь сам найдёшь: она там же, где была, когда ты пришёл.",
   W:["Мне триста лет, отрок. Из них двести девяносто девять я был черновиком.","Нарисовали меня серым, потом раскрасили. Теперь вот глаза одинаковые. Радуюсь, как дитё.","Отрок, чего ты на меня так долго смотришь? Блог — вон, в окне. В окне, говорю.","Свечу не задувай. Задуешь — мастер дорисует, а мне сидеть в темноте до следующего обновления.","Обновишь страницу — дед скажет то же самое. Сие не старость. Сие код.","На узком экране я под блогом прячусь. Не ищи. Надо будет — сам выйду.","Не возжелай лешего, отрок: ярлык дуболожца местного не стоит дупла древесного."]};
- // крупный план. Кадр головы = глаза (0 открыты, 1 прикрыты, 2 закрыты, 3 влево, 4 вправо) × брови (0, 1 вверх, 2 вниз) × рот (0..2) × борода (0, вправо, влево)
- const head=dlg.querySelector('.vk-phead'),body=dlg.querySelector('.vk-pbody'),light=dlg.querySelector('.vk-plight'),por=(()=>{
-  // e глаза (0 открыты, 1 прикрыты, 2 закрыты, 3 влево, 4 вправо), br брови, m рот, s борода; смещения в пикселях арта: голова hx/nd, вдох bb (грудь) и bh (голова), by — общий подскок
-  let e=0,br=0,m=0,s=0,hx=0,nd=0,bb=0,bh=0,by=0,gz=0,on=false,talking=false,dozing=false,busy=0,tm=[],lastAct=0,ptrT=0,ptrG=0,gHold=0,mT=0,mQ=-1,mC=0,mHold=0,raf=0,aft=0;
-  const EG=[0,3,4],now=()=>performance.now(),rnd=(a,b)=>a+Math.random()*(b-a);
-  const draw=()=>{head.style.backgroundPosition=((m*3+s)/8*100)+'% '+((e*3+br)/14*100)+'%';head.style.translate=(hx*100/144)+'% '+((nd-bh+by)*100/197)+'%';body.style.translate='0 '+((by-bb)*100/272)+'%'};
-  const at=(f,ms)=>{const t=setTimeout(f,ms);tm.push(t);return t};
-  const seq=steps=>{busy++;let t=0;for(const[ms,f]of steps){at(()=>{f();draw()},t);t+=ms}at(()=>{busy--},t);return t};
-  // взгляд переводится через прикрытые веки, как у человека
-  const look=g=>{if(g===gz||busy||dozing)return;gz=g;seq([[70,()=>{e=1}],[0,()=>{e=EG[gz]}]])};
-  const blink=()=>{if(!on)return;let next=rnd(2600,6200);if(!busy&&!dozing){seq([[50,()=>{e=1}],[70,()=>{e=2}],[50,()=>{e=1}],[0,()=>{e=EG[gz]}]]);if(Math.random()<.15)next=260}at(blink,next)};
-  // дыхание: грудь поднимается, голова следом; выдох в том же порядке. Борода при дыхании не качается
-  const breathe=()=>{if(!on)return;const k=dozing?1.7:1;bb=1;draw();at(()=>{bh=1;draw()},330*k);at(()=>{bb=0;draw()},2300*k);at(()=>{bh=0;draw()},2630*k);at(breathe,4700*k)};
-  const ACTS={
-   greet:()=>seq([[320,()=>{e=3;gz=0}],[70,()=>{e=1}],[260,()=>{e=0;br=1}],[70,()=>{nd=1}],[130,()=>{nd=2}],[80,()=>{nd=1;br=0}],[0,()=>{nd=0}]]),
-   nod:()=>seq([[70,()=>{nd=1}],[140,()=>{nd=2}],[80,()=>{nd=1;s=1}],[110,()=>{nd=0}],[0,()=>{s=0}]]),
-   shifty:()=>seq([[70,()=>{e=1}],[400,()=>{e=3;hx=-1;s=1}],[70,()=>{e=1;hx=0;s=0}],[400,()=>{e=4;hx=1;s=2}],[70,()=>{e=1;hx=0;s=0}],[0,()=>{e=EG[gz]}]]),
-   brow:()=>seq([[900,()=>{br=1}],[0,()=>{br=0}]]),
-   squint:()=>seq([[1400,()=>{e=1;br=2}],[0,()=>{e=EG[gz];br=0}]]),
-   hmm:()=>seq([[500,()=>{br=2}],[70,()=>{e=1}],[1100,()=>{e=4}],[70,()=>{e=1}],[0,()=>{e=EG[gz];br=0}]]),
-   rest:()=>seq([[220,()=>{e=1}],[700,()=>{e=2}],[220,()=>{e=1}],[0,()=>{e=EG[gz]}]]),
-   candle:()=>seq([[70,()=>{e=1}],[rnd(1100,1900),()=>{e=3}],[70,()=>{e=1}],[0,()=>{e=EG[gz]}]]),
-   window:()=>seq([[70,()=>{e=1}],[rnd(1000,1700),()=>{e=4}],[70,()=>{e=1}],[0,()=>{e=EG[gz]}]]),
-   draft:()=>seq([[260,()=>{s=1}],[160,()=>{s=0}],[220,()=>{s=2}],[0,()=>{s=0}]]),
-   chuckle:()=>seq([[120,()=>{e=1;m=1;br=1}],[110,()=>{by=-1;s=1}],[110,()=>{by=0;s=0}],[110,()=>{by=-1;s=2}],[110,()=>{by=0;s=0}],[110,()=>{by=-1;s=1}],[160,()=>{by=0;s=0;m=0}],[0,()=>{e=EG[gz];br=0}]]),
-   bye:()=>seq([[120,()=>{nd=1}],[520,()=>{nd=2;e=2}],[150,()=>{nd=1;e=1}],[0,()=>{nd=0;e=EG[gz]}]])};
-  const idle=()=>{if(!on)return;if(!talking&&!busy&&!dozing&&now()-ptrT>3000){if(now()-lastAct>26000)doze();else{const k=['candle','window','candle','rest','brow','hmm','draft'];ACTS[k[Math.floor(Math.random()*k.length)]]()}}at(idle,rnd(5000,9000))};
-  // следит глазами за указателем, когда молчит
-  const follow=()=>{if(!on)return;if(!talking&&!busy&&!dozing){const t=now();if(t-ptrT<3000){if(ptrG!==gz&&t>gHold){look(ptrG);gHold=t+450}}else if(gz)look(0)}at(follow,180)};
-  const doze=()=>{dozing=true;busy++;gz=0;e=1;draw();at(()=>{e=2;nd=1;draw()},500);at(()=>{nd=2;draw();shot.dataset.doze=1},1300)};
-  const wake=()=>{lastAct=now();if(!dozing)return;dozing=false;busy--;shot.dataset.doze=0;seq([[110,()=>{e=0;br=1;nd=0;by=-1}],[520,()=>{by=0}],[0,()=>{br=0}]])};
+ // крупный план: дед рисуется на холсте из своих же пикселей. Каждый кадр пиксели сдвигаются целиком — челюсть, усы, брови, борода, поворот головы;
+ // дорисованы только рот внутри и зрачки. Макет и те же формулы на питоне — tools/oakvik/moves.py
+ const light=dlg.querySelector('.vk-plight'),fig=dlg.querySelector('.vk-fig'),cv=document.createElement('canvas');cv.width=264;cv.height=272;cv.className='vk-cv';fig.replaceChildren(cv);
+ const por=(()=>{
+  const g=cv.getContext('2d',{willReadFrequently:true}),HW=144,HH=197,BW=264,BH=272,rgb=(r,q,b)=>(255<<24|b<<16|q<<8|r)>>>0;
+  const lids=[],bodyPx={d:null},buf=new Uint32Array(HW*HH),S=new Uint32Array(HW*HH),out=g.createImageData(BW,BH),O=new Uint32Array(out.data.buffer);
+  const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),px=(i,x,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(i,-x,0);return new Uint32Array(q.getImageData(0,0,w,h).data.buffer)};
+  const ready=Promise.all([load('/assets/vk-por-body-a33f2f4cf1.webp'),load('/assets/vk-por-lids-661a2d1d0f.webp')]).then(([a,b])=>{bodyPx.d=px(a,0,BW,BH);for(let k=0;k<3;k++)lids[k]=px(b,k*HW,HW,HH)});
+  const sm=t=>(t=t<0?0:t>1?1:t,t*t*(3-2*t)),R=Math.round,box=(x0,x1,y0,y1,c)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)S[y*HW+x]=c};
+  const SK=rgb(163,104,74),WH=rgb(196,199,214),GR=rgb(120,124,146),DK=rgb(43,8,8),BLK=rgb(8,5,6);
+  // p: j челюсть 0..11, smile 0..1, bl/br брови вверх, ang брови к переносице, lid 0..2, gx −2..2, big глаза шире, happy смеющиеся глаза, turn −5..5, ph фаза бороды, sway размах
+  function head(p){
+   S.set(lids[p.happy?2:p.lid]);
+   if(p.happy){for(const x0 of[58,78])for(let y=103;y<108;y++)for(let x=x0;x<x0+9;x++)S[y*HW+x]=lids[2][(y+5)*HW+x];const c=rgb(110,74,60);box(60,64,101,102,c);box(81,85,101,102,c)}
+   else if(!p.lid&&p.big){for(const[x0,x1]of[[50,64],[81,97]])for(const y of[60,61])for(let x=x0;x<x1;x++)S[y*HW+x]=lids[0][(y+1)*HW+x]}
+   else if(!p.lid&&p.gx)for(const[x0,x1]of[[52,61],[83,92]]){const c=((x0+x1)>>1)-1+p.gx;
+    box(x0+2,x1-1,60,61,DK);box(x0-1,x1+2,61,65,SK);box(x0+1,x1,61,62,DK);box(x0,x1+1,62,64,WH);box(x0,x1+1,62,63,GR);for(const x of[x0,x1])box(x,x+1,62,64,rgb(84,60,62));
+    box(x0+2,x1-1,64,65,WH);for(const x of[x0+1,x1-1])box(x,x+1,64,65,rgb(110,66,52));box(c+1,c+3,62,65,BLK);box(c,c+4,62,65,BLK);box(c+2,c+3,63,64,rgb(214,218,236))}
+   const cx=72+R(p.turn*.95),sh=R(p.turn*.95);
+   for(let x=0;x<HW;x++){const dx=x-72,ad=Math.abs(dx),gq=1-(dx/13)**2,gg=gq>0?Math.sqrt(gq):0,w=1-sm((ad-20)/24),inn=1-sm((ad-6)/20),tq=1-(dx/62)**2,tu=tq>0?p.turn*Math.sqrt(tq):0,
+     sd=Math.exp(-(((ad-17)/9)**2)),sc=Math.exp(-(((ad-22)/12)**2)),side=sm((ad-36)/14),br=dx<0?p.bl:p.br,hp=p.happy&&ad<17?2.6*p.smile*Math.min(ad/12,1.2)**2:0,dk=x-sh,gd=dk-72,gm=1-(gd/13)**2,gap=gm>0?p.j*Math.sqrt(gm):0,mw=Math.abs(x-cx);
+    for(let y=0;y<HH;y++){
+     let v=0;
+     if(y>80&&p.j)v=p.j*w*(1-.45*sm((y-100)/92))*(gg*(y>98?1:0)+(1-gg)*sm((y-88)/26));
+     if(p.smile&&y>50&&y<130)v-=4*p.smile*sd*Math.exp(-(((y-95)/10)**2))+1.5*p.smile*sc*Math.exp(-(((y-74)/8)**2));
+     if(hp)v-=hp*Math.exp(-(((y-100)/5)**2));
+     if(ad<33&&y>41&&y<60)v+=sm((y-41)/12)*(1-sm((y-54)/5))*(-br+p.ang*(.35+inn));
+     const u=tu*(1-.35*sm((y-110)/80))+p.sway*(2.6*Math.sin(p.ph+y/21)*sm((y-112)/70)+1.6*Math.sin(p.ph+y/15+1)*side*sm((y-58)/50));
+     const X=R(x-u),Y=R(y-v);let c=X<0||X>=HW||Y<0||Y>=HH?0:S[Y*HW+X];
+     if(p.j>=1&&y>98&&y<=98+R(gap)&&(!p.happy||mw<11)){c=y<=99?rgb(24,6,8):rgb(46,12,14);
+      if(p.j>=4&&!p.happy&&y>=99&&y<=100+(p.j>7?1:0)&&mw<8)c=rgb(196,184,160);
+      if(p.j>=5&&((x-cx)/8)**2+((y-98-p.j)/(p.j*.42))**2<1)c=rgb(142,58,54)}
+     buf[y*HW+x]=c}}}
+  // весь дед: chest — вдох, nod — голова вниз, by — подскок всей фигуры, shake — вбок
+  function draw(p){if(!lids[2])return;head(p);const B=bodyPx.d;
+   for(let y=0;y<BH;y++){const sy=R(y-p.by+p.chest*sm((190-(y-p.by))/70));for(let x=0;x<BW;x++)O[y*BW+x]=sy>=0&&sy<BH?B[sy*BW+x]:0}
+   const oy=p.nod+p.by;for(let y=0;y<HH;y++){const Y=y+oy;if(Y<0||Y>=BH)continue;for(let x=0;x<HW;x++){const c=buf[y*HW+x];if(c>>>24>127)O[Y*BW+x+60]=c}}
+   g.putImageData(out,0,0)}
+  // ---- поведение: 12,5 кадра в секунду, каждое движение — функция времени, поверх дыхания и взгляда
+  const FR=80,now=()=>performance.now(),rnd=(a,b)=>a+Math.random()*(b-a),env=(i,a,b,c,d)=>Math.max(0,Math.min(1,(i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1))),es=(...k)=>sm(env(...k));
+  let on=false,timer=0,raf=0,k=0,act=null,next='',talking=false,doze=0,wakeT=0,lastAct=0,blink=20,dbl=false,idleAt=70,gaze=0,turn=0,ptrT=-9e9,ptr=0,m=0,mQ=-1,mC=0,mHold=0,bw=0,bwT=0,nd=0,ndT=0,aft=0;
+  // [кадров, функция: (номер кадра, параметры)]
+  const look=(d,n)=>[n,(i,p)=>{const e=es(i,0,5,n-6,n-1);p.turn+=d*4*e;p.look=d*2*e}],ACTS={
+   greet:[16,(i,p)=>{const e=es(i,0,3,7,12);p.bl+=2.5*e;p.br+=2.5*e;p.nod+=3*es(i,6,9,10,14)}],
+   nod:[10,(i,p)=>{p.nod+=3*es(i,0,3,4,8)}],
+   shifty:[34,(i,p)=>{const d=-es(i,0,4,12,16)+es(i,15,19,28,33);p.turn+=4*d;p.look=2*d;p.ang+=1.2*es(i,0,4,28,33)}],
+   brow:[16,(i,p)=>{const e=es(i,0,2,10,15);p.bl+=.8*e;p.br+=3*e}],
+   squint:[24,(i,p)=>{const e=es(i,0,4,18,23);p.ang+=2.5*e;if(e>.4)p.lid=Math.max(p.lid,1)}],
+   hmm:[26,(i,p)=>{const e=es(i,0,4,20,25);p.ang+=1.5*e;p.br+=2.5*e;p.turn+=2*e;p.look=2*e}],
+   candle:look(-1,26),window:look(1,28),
+   draft:[24,(i,p)=>{p.sway+=1.6*es(i,0,5,14,23)}],
+   chuckle:[52,(i,p)=>{const e=es(i,0,8,40,51),h=.5-.5*Math.cos(i*Math.PI/4);p.j=Math.max(p.j,e*(2.4+2.6*h));p.smile+=1.1*e;p.bl+=2*e;p.br+=2*e;p.happy=e>.45;p.by-=R(1.4*h*e);p.nod-=R(1.4*e);p.chest+=1.8*h*e;p.turn+=1.6*Math.sin(i/8)*e}],
+   angry:[48,(i,p)=>{const e=es(i,0,5,38,47);p.ang+=3*e;p.bl-=e;p.br-=e;p.nod+=3*e+(i%4<2&&i<28?1:0)*e;p.turn+=2*Math.sin(i/3)*e;p.chest+=2*e}],
+   wow:[34,(i,p)=>{const e=es(i,0,3,22,32);p.big=e>.5;p.bl+=3.5*e;p.br+=3.5*e;p.j=Math.max(p.j,4.5*e);p.nod-=3*e;p.chest+=2*e}],
+   yawn:[34,(i,p)=>{const e=es(i,0,12,20,32);p.j=Math.max(p.j,11*e);p.lid=e>.45?2:e>.15?Math.max(1,p.lid):p.lid;p.bl+=3*e;p.br+=3*e;p.nod-=4*e;p.chest+=3*e}],
+   bye:[26,(i,p)=>{const e=es(i,0,5,14,24);p.nod+=7*e;if(e>.5)p.lid=2;p.smile+=.5*e}]};
+  const run=n=>{if(ACTS[n]){act={n,i:0};next=''}};
+  const step=()=>{if(!on)return;k++;const t=now(),p={j:0,smile:0,bl:0,br:0,ang:0,lid:0,gx:0,big:false,happy:false,turn:0,ph:k*.14,sway:1.1,nod:0,by:0,chest:1.6*Math.sin(k*.13),look:null};
+   p.nod=.7*Math.sin(k*.13-1);
+   // рот за буквами: сам догоняет нужное раскрытие
+   if(talking){const o=t<mHold?0:mQ>=0?mQ:mC?0:m*.6;m+=(o-m)*.72;mQ=-1;mC=0}else m*=.4;p.j=m<.8?0:m;
+   if(talking){p.turn+=2.2*Math.sin(k*.09);p.nod+=.8*Math.sin(k*.21)}
+   bw+=(bwT-bw)*.5;bwT*=.86;nd+=(ndT-nd)*.5;ndT*=.8;p.bl+=bw;p.br+=bw;p.nod+=nd;
+   // моргает, иногда дважды
+   if(--blink<=0){const b=-blink;p.lid=b===0||b===2?1:b===1?2:0;if(b>=3){blink=dbl?rnd(30,75):Math.random()<.18?3:rnd(30,75);dbl=!dbl&&blink===3}}
+   // молчит: следит глазами и головой за мышью, иначе живёт сам
+   const near=t-ptrT<3000&&!talking&&!doze;gaze+=((near?ptr:0)-gaze)*.35;turn+=((near?ptr*1.8:0)-turn)*.22;p.turn+=turn;p.look=gaze;
+   if(!act&&!talking&&!doze&&!near&&k>=idleAt){idleAt=k+rnd(60,110);if(t-lastAct>26000){run('yawn');next='doze'}else run(['candle','window','candle','brow','hmm','draft','window'][Math.floor(Math.random()*7)])}
+   if(act){const[n,f]=ACTS[act.n];f(act.i,p);if(++act.i>=n){act=null;if(next==='doze'){next='';doze=k;shot.dataset.doze=0}else if(next)run(next)}}
+   if(doze){const e=sm((k-doze)/14);p.nod+=9*e;p.lid=e>.3?2:1;p.bl-=1.5*e;p.br-=1.5*e;if(k-doze===16)shot.dataset.doze=1}
+   if(wakeT){const e=es(k-wakeT,0,1,6,13);p.big=e>.5;p.bl+=3*e;p.br+=3*e;p.nod-=2*e;p.j=Math.max(p.j,3*e);if(k-wakeT>13)wakeT=0}
+   p.gx=Math.abs(p.look)<.6?0:R(p.look);p.nod=R(p.nod);p.by=R(p.by);p.turn=Math.max(-5,Math.min(5,p.turn));draw(p)};
+  const wake=()=>{lastAct=now();if(next==='doze'&&act)next='';if(!doze)return;doze=0;shot.dataset.doze=0;wakeT=k};
   // свет на лице — в одном ритме со свечой в избе; свеча погашена — тёплого света нет, фигура темнее
   const lightTick=()=>{if(!on)return;const F=window.FXS,out=!!(F&&F.out&&F.out.desk),f=F&&F.f?Math.min(1,Math.max(0,(F.f-.88)/.12)):1;light.style.opacity=out?0:(.45+.3*f).toFixed(3);if(shot.dataset.dark!==(out?'1':'0'))shot.dataset.dark=out?1:0;raf=requestAnimationFrame(lightTick)};
-  // рот идёт за текстом: открытые гласные — шире, «м/б/п» и паузы — закрыт; не чаще ~11 раз в секунду
   const WIDE='аоэaoАОЭAO',MID='еёиуыюяeiuyЕЁИУЫЮЯEIUY',SHUT='мбпmbpМБПMBP';
-  const mouth=()=>{if(!talking||!on)return;if(now()>=mHold){let o=mQ>=0?mQ:(mC?0:(m?m-1:0));if(o===m&&m>0)o=m-1;m=o;draw()}mQ=-1;mC=0;mT=setTimeout(mouth,88)};
-  dlg.addEventListener('pointermove',ev=>{wake();ptrT=now();const r=head.getBoundingClientRect(),c=r.left+r.width/2,w=r.width*.3;ptrG=ev.clientX<c-w?1:ev.clientX>c+w?2:0});
+  dlg.addEventListener('pointermove',ev=>{wake();ptrT=now();const r=cv.getBoundingClientRect(),d=(ev.clientX-r.left-r.width/2)/(r.width*.5);ptr=Math.abs(d)<.3?0:Math.max(-2,Math.min(2,d*2.2))});
   ['keydown','pointerdown'].forEach(t=>dlg.addEventListener(t,wake));
-  return{start(){on=true;e=br=m=s=hx=nd=bb=bh=by=gz=0;busy=0;dozing=false;lastAct=now();ptrT=0;shot.dataset.doze=0;draw();at(blink,2200);at(breathe,500);at(idle,6000);at(follow,1500);lightTick()},
-   stop(){on=false;tm.forEach(clearTimeout);tm=[];clearTimeout(mT);cancelAnimationFrame(raf);talking=false;dozing=false;busy=0;m=s=hx=nd=by=0;draw()},
-   act(n){wake();if(!ACTS[n])return;if(!busy)ACTS[n]();else at(()=>{if(!busy&&on)ACTS[n]()},340)},
-   talk(v){talking=v;clearTimeout(mT);if(v){wake();mQ=-1;mC=0;mHold=0;if(gz&&!busy)look(0);mT=setTimeout(mouth,40)}else{m=0;draw()}},
-   ch(c){if(WIDE.includes(c))mQ=2;else if(MID.includes(c))mQ=Math.max(mQ,1);else if(SHUT.includes(c)||c===' ')mC=1},
-   punct(c){if(busy)return;if(c==='?')ACTS.brow();else if(c==='!')ACTS.nod();else if((c==='.'||c==='…')&&Math.random()<.35)(aft^=1)?ACTS.nod():seq([[50,()=>{e=1}],[70,()=>{e=2}],[50,()=>{e=1}],[0,()=>{e=EG[gz]}]])},
-   hold(ms){mHold=now()+ms;m=0;draw()}}})();
- let w=Math.floor(Math.random()*L.W.length),typing=0,after='',an=0;const AFT=['chuckle','squint','chuckle','brow','hmm'],nextAft=()=>AFT[an++%AFT.length];
+  return{ready,start(){on=true;act=null;next='';talking=false;doze=wakeT=0;m=bw=bwT=nd=ndT=gaze=turn=0;blink=30;idleAt=k+80;lastAct=now();ptrT=-9e9;shot.dataset.doze=0;clearInterval(timer);timer=setInterval(step,FR);step();lightTick()},
+   stop(){on=false;clearInterval(timer);cancelAnimationFrame(raf);talking=false;act=null;doze=0;shot.dataset.doze=0},
+   act(n){wake();if(!ACTS[n])return;if(!act||act.i>ACTS[act.n][0]-8)run(n);else next=n},
+   talk(v){talking=v;if(v)wake();mQ=-1;mC=0;mHold=0},
+   ch(c){if(WIDE.includes(c))mQ=8.5;else if(MID.includes(c))mQ=Math.max(mQ,5);else if(SHUT.includes(c)||c===' ')mC=1;else mQ=Math.max(mQ,2)},
+   punct(c){if(c==='?')bwT=3.2;else if(c==='!')ndT=3.5;else if(c==='.'||c==='…')(aft^=1)?ndT=2.6:bwT=1.8;else if(c==='—'||c===':')bwT=1.6},
+   hold(ms){mHold=now()+ms}}})();
+ let w=Math.floor(Math.random()*L.W.length),typing=0,after='';
+ // после мудрости — подходящая сцена: про чего уставился и свечу сердится, про узкий экран удивляется, остальное ему смешно
+ const nextAft=()=>['chuckle','chuckle','squint','angry','hmm','wow','chuckle'][w];
  let cur='',busyT=false;
  const say=t=>{clearTimeout(typing);cur=t;busyT=true;line.textContent='';let c=0;por.talk(true);
   // речь деда: по букве раз в 26 мс (рот ходит в своём спокойном ритме), на запятых и точках — пауза, рот в паузе закрыт
@@ -68,9 +110,8 @@
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===1?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()},true),btn(L.bye,()=>{say(L.byeT);after='bye';box.replaceChildren();setTimeout(close,L.byeT.length*30+1600)}))};
  /* плашка высотой с самую длинную реплику: невидимые копии всех реплик в той же ячейке сетки (ghost-stack), без замеров */
  {const p=line.parentElement,flow=document.createElement('span'),nm=p.querySelector('b');flow.append(...p.childNodes);p.replaceChildren(flow,...ghostLines([L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W],nm));p.classList.add('ghost-stack')}
-  /* портрет из трёх слоёв (фон, тело, голова): грузим их заранее, а показываем только все вместе — иначе тело появлялось без головы */
- const layers=[...shot.querySelectorAll('.vk-pbg,.vk-pbody,.vk-phead')].map(i=>(getComputedStyle(i).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1]).filter(Boolean);
- let ready=null;const warm=()=>ready||(ready=Promise.all(layers.map(u=>{const im=new Image();im.src=u;return im.decode().catch(()=>{})})));
+  /* портрет показываем только целиком: дед и комната за ним загружены */
+ const warm=()=>por.ready.catch(()=>{});
  hit.addEventListener('pointerenter',warm,{once:true});hit.addEventListener('focus',warm,{once:true});
  const open=()=>{if(dlg.open)return;shot.classList.add('is-wait');warm().then(()=>shot.classList.remove('is-wait'));dlg.showModal();por.start();por.act('greet');menu();line.textContent='';clearTimeout(typing);typing=setTimeout(()=>{if(dlg.open)say(L.hi)},420);box.querySelector('button')?.focus()};
  const close=()=>{clearTimeout(typing);por.stop();if(dlg.open)dlg.close();hit.focus({preventScroll:true})};

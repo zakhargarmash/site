@@ -15,7 +15,7 @@ def over(B,T,x,y):
     h,w=T.shape[:2];y0,x0=max(y,0),max(x,0);y1,x1=min(y+h,B.shape[0]),min(x+w,B.shape[1])
     t=T[y0-y:y1-y,x0-x:x1-x];a=t[...,3:]/255.;b=B[y0:y1,x0:x1,:3];B[y0:y1,x0:x1,:3]=b*(1-a)+t[...,:3]*a
 # ---------- Виктор
-HS=im('vk-por-head-1398d33965.webp');BODY=im('vk-por-body-a33f2f4cf1.webp');VBG=im('vk-por-bg-3c1493f903.webp')
+HS=im('../tools/oakvik/src/vk-por-head.webp');BODY=im('vk-por-body-a33f2f4cf1.webp');VBG=im('vk-por-bg-3c1493f903.webp')
 cell=lambda m,s,r:HS[r*197:r*197+197,(m*3+s)*144:(m*3+s)*144+144].copy()
 hy,hx=np.mgrid[:197,:144];dx=hx-72.
 def vhead(j=0,wide=0,smile=0,bl=0,br=0,ang=0,lid=0,gx=0,gy=0,big=0,turn=0,ph=0,sway=1.,happy=0):
