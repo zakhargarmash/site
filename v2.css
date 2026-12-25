@@ -334,7 +334,7 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
 @container pv (max-height:640px){
  .pop2.is-mob .fl2 li:nth-child(n+5){display:none}
 }
-@media (max-width:1149px),(max-height:639px){
+@media (max-width:1149px),(max-height:539px){
  body{overflow:auto}
  .app{grid-template-columns:minmax(0,1fr);height:auto;min-height:100vh}
  .side{overflow:visible;border-right:0;padding:20px 16px}
@@ -389,27 +389,27 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
 
 
 /* v30: избы на узких экранах нет совсем */
-@media (max-width:1149px),(max-height:639px){.stage{display:none}}
+@media (max-width:1149px),(max-height:539px){.stage{display:none}}
 .pop2.is-mob .fl2 li{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-height:none}
 /* v31: на средних экранах и больше — ровно по экрану без прокрутки */
-@media (min-width:1150px) and (min-height:640px){
+@media (min-width:1150px) and (min-height:540px){
  body{overflow:hidden}.app{height:100vh}.side{overflow:hidden}
  .sq{height:clamp(104px,calc((100vh - 470px)/2),168px)}
 }
-@media (min-width:1150px) and (min-height:640px) and (max-height:800px){
+@media (min-width:1150px) and (min-height:540px) and (max-height:800px){
  .side{gap:12px;padding-top:20px;padding-bottom:12px}
  .view[data-view=home]{gap:14px}
  .me2 .ph{width:84px;height:84px}.me2 :is(h1,h2.hx){font-size:28px}.me2 p{font-size:14px}
 }
 /* v31: пиксельный переход только над левой частью */
 .pxt{inset:0 auto 0 0;width:min(640px,100vw);height:100vh}
-@media (max-width:1149px),(max-height:639px){.pxt{width:100vw}}
+@media (max-width:1149px),(max-height:539px){.pxt{width:100vw}}
 /* v32: страница проекта — вкладки */
-@media (min-width:1150px) and (min-height:640px) and (max-height:700px){
+@media (min-width:1150px) and (min-height:540px) and (max-height:700px){
  .view[data-view=home]{gap:8px}.side{gap:8px}
  .sq{height:104px}
 }
-@media (min-width:1150px) and (min-height:640px) and (max-height:740px){.ttl p{display:none}.view[data-view=news] .ttl p{display:block}}
+@media (min-width:1150px) and (min-height:540px) and (max-height:740px){.ttl p{display:none}.view[data-view=news] .ttl p{display:block}}
 /* логотип ZG: клетки с разной задержкой (inline-стили запрещены CSP) */
 .zg4 i:nth-child(1){left:0px;top:0px;width:12px;height:12px;animation-delay:0.65s}
 .zg4 i:nth-child(2){left:14px;top:0px;width:12px;height:12px;animation-delay:0.30s}
@@ -450,7 +450,7 @@ body,button,input{font-family:var(--f),system-ui,sans-serif}
 .art .meta{margin:0;color:var(--mu);font-size:12px}
 .artb{max-width:65ch;font-size:16px;line-height:1.6;color:#d6d6db}.artb p{margin:0 0 1em}.artb h2{margin:1.4em 0 .5em;font-size:20px;line-height:1.25;font-weight:600;color:var(--tx);text-wrap:balance}
 .art .chips{margin-top:8px}
-@media (min-width:1150px) and (min-height:640px){.view.art{flex:1 1 0;min-height:0;overflow-y:auto;padding-right:8px}}
+@media (min-width:1150px) and (min-height:540px){.view.art{flex:1 1 0;min-height:0;overflow-y:auto;padding-right:8px}}
 .view.art .ttl p.meta{display:block}
 
 
@@ -477,7 +477,7 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 .pclose{position:absolute;right:24px;top:20px;width:40px;height:40px;border:1px solid var(--line2);border-radius:8px;background:#141417;color:var(--tx);font:300 26px/1 Onest,sans-serif;cursor:pointer;z-index:2}.pclose:hover{border-color:var(--a);color:var(--a)}.pclose:focus-visible{outline:2px solid var(--a);outline-offset:2px}
 .slot.on::after{display:none}
 /* v33: колонка до стола (стол начинается на ~61vh от правого края), содержимое крупнее пропорционально; сцена не двигается — колонка лежит поверх */
-@media (min-width:1150px) and (min-height:640px){
+@media (min-width:1150px) and (min-height:540px){
  :root{--cw:min(max(680px,min(45vw,780px)),calc(100vw - 61vh - 24px));--z:1}
  .side{width:calc(var(--cw) / var(--z));zoom:var(--z);position:relative;z-index:3;background:var(--bg)}
  .pxt{width:var(--cw)}
@@ -486,7 +486,7 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 @media (min-width:1150px) and (min-height:800px){:root{--z:1.1}}
 @media (min-width:1150px) and (min-height:1000px){:root{--z:1.2}}
 /* v34: окна проектов — только правее колонки, по размеру видимой части сцены */
-@media (min-width:1150px) and (min-height:640px){
+@media (min-width:1150px) and (min-height:540px){
  .pops{left:calc(var(--cw) - 640px + 24px);right:24px;top:32px;bottom:32px}
 }
 @media (min-width:1150px) and (max-height:720px){.pop2 .hint{display:none}.pop2 .pb{padding:20px 20px 16px}.pop2 .sd,.pop2 .joke{margin-top:8px;font-size:14px}.fl2{font-size:13px;margin-bottom:6px}}
@@ -525,7 +525,7 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 .ppt .chips{margin-top:16px}
 .bl{margin-top:36px}
 .bl .nr{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #25252b;font-size:14px;color:#ededef;text-decoration:none}.bl .nr:hover b{color:var(--a)}.bl .nr time{flex:none;font-size:12px;line-height:20px;color:#777}.bl .nr b{font-weight:400}
-@media (max-width:1149px),(max-height:639px){
+@media (max-width:1149px),(max-height:539px){
  .prj{overflow:auto;background:#0e0e10}.pnl{position:relative;inset:auto;min-height:100%;display:flex;flex-direction:column;gap:24px;padding:20px 16px 32px;border:0;border-radius:0;overflow:visible}
  .ppt{order:-1}.pclose2{position:fixed}.crs{height:min(112vw,420px)}
 }
@@ -578,8 +578,8 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 
 .bn .bsh{display:flex;justify-content:center;gap:12px;margin:-16px -16px 0;padding:14px 16px 0;height:46%;background:#17171c;overflow:hidden;flex:none}
 .bn .bsh img{width:26%;max-width:96px;height:auto;aspect-ratio:9/20;object-fit:cover;object-position:top;border-radius:10px;box-shadow:0 8px 24px #0008}.bn .bsh img:nth-child(2){margin-top:22px}
-@media (min-width:1150px) and (min-height:640px){.bento{grid-auto-rows:minmax(clamp(110px,calc((100vh - 335px) / 3 / var(--z)),186px),auto)}}
-@media (max-width:1149px){.bento{grid-auto-rows:minmax(150px,auto)}}
+@media (min-width:1150px) and (min-height:540px){.bento{grid-auto-rows:minmax(clamp(110px,calc((100vh - 335px) / 3 / var(--z)),186px),auto)}}
+@media (max-width:1149px),(max-height:539px){.bento{grid-auto-rows:minmax(150px,auto)}}
 @media (max-width:560px){.bento{grid-template-columns:1fr}.bn-2x2{grid-column:auto}.bn-2x2{grid-row:auto}}
 
 /* рамка 2 px у плиток и кнопок; Tiny5 в коротких метках */
@@ -620,7 +620,7 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 .bn .bhero img{display:block;width:100%;height:auto;aspect-ratio:540/240;object-fit:cover}
 .bn .bhero,.bn .bsh{margin:-14px -14px 0}
 /* v36: колонка всегда ровно в высоту окна; плитки делят оставшееся место, лишний текст прячется по высоте плитки, а не обрезается */
-@media (min-width:1150px) and (min-height:600px){
+@media (min-width:1150px) and (min-height:540px){
  .side{height:calc(100dvh / var(--z));overflow:hidden}
  .view{flex:1 1 0;min-height:0;overflow:hidden}
  .view>.blk:has(.sqs){flex:1 1 0;min-height:0}
@@ -637,7 +637,7 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 @container (max-height:96px){.sq span{display:none}}
 @container (max-height:120px){.sq span{-webkit-line-clamp:1;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}}
 /* глазок: на всю видимую часть сцены, линза крупнее, внизу место под диалог */
-@media (min-width:1150px) and (min-height:600px){
+@media (min-width:1150px) and (min-height:540px){
  body .peep-view{width:calc(100vw - var(--cw));--vh:max(240px,min(calc(100vw - var(--cw) - 96px),calc(100dvh - 330px),760px))}
  body .peep-view[open]{padding-top:clamp(20px,4dvh,48px)}
  body .peep-talk{max-width:min(640px,92%)}
@@ -649,7 +649,7 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
 }
 
 /* разговор с Виктором: крупный план во всю видимую избу, за спиной — сама комната (живая: луна, свеча, снег) */
-@media (min-width:1150px) and (min-height:600px){
+@media (min-width:1150px) and (min-height:540px){
  body .vk-view{width:calc(100vw - var(--cw));background:linear-gradient(180deg,rgba(5,3,2,.18) 0%,rgba(5,3,2,.3) 48%,rgba(5,3,2,.9) 100%);box-shadow:none}
  body .vk-view[open]{justify-content:flex-end;padding:0 16px 46px;gap:12px}
  body .vk-frame{position:absolute;left:50%;bottom:0;translate:-50% 0;height:95%;height:round(down,98dvh,136px);width:auto;aspect-ratio:264/272;overflow:visible;box-shadow:none;z-index:0;animation:vk-in .32s ease-out backwards}
@@ -695,8 +695,8 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 /* аудит 20 дек (доски 28–29) */
 /* К1: шапка остаётся над страницей проекта */
 .prj{top:var(--hb,0px)}
-@media (min-width:1150px){.prj .pnl{inset:0 24px 24px}}
-@media (max-width:1149px){.prj .pnl{padding-top:18px}}
+@media (min-width:1150px) and (min-height:540px){.prj .pnl{inset:0 24px 24px}}
+@media (max-width:1149px),(max-height:539px){.prj .pnl{padding-top:18px}}
 /* К2: значки магазинов и «Следить в блоге» ссылкой */
 .prj .follow{display:inline-flex;align-self:flex-start;align-items:center;min-height:32px;color:var(--a);font-size:14px;text-decoration:none}
 .prj .follow:hover{color:var(--tx,#ededef)}
@@ -712,9 +712,9 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 .prj .cs.nc b,.prj .cs.nc small{display:none}
 .prj .cs:not(.on) small{display:none}
 .crcap{display:none}
-@media (max-width:1149px){.prj .cs b,.prj .cs small{display:none}.crcap{display:block;margin:10px 0 0;min-height:20px}.crcap b{display:block;font-size:15px;font-weight:600;color:#ededef}.crcap small{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#a0a0a8}}
+@media (max-width:1149px),(max-height:539px){.prj .cs b,.prj .cs small{display:none}.crcap{display:block;margin:10px 0 0;min-height:20px}.crcap b{display:block;font-size:15px;font-weight:600;color:#ededef}.crcap small{display:block;margin-top:4px;font-size:14px;line-height:1.4;color:#a0a0a8}}
 /* К4: скриншот выше, без пустоты внизу */
-@media (min-width:1150px){.crs{height:clamp(240px,calc(100vh - var(--hb,0px) - 360px),620px)}}
+@media (min-width:1150px) and (min-height:540px){.crs{height:clamp(240px,calc(100vh - var(--hb,0px) - 360px),620px)}}
 /* С2: контраст приглушённого текста ≥ 4,5:1 */
 .nr time,.bl .nr time{color:#a4a4ad}
 
@@ -726,7 +726,7 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 /* С4: описание в плитках — две строки */
 .bento .bds{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;text-overflow:clip}
 /* С5: на телефоне скриншоты сразу под названием */
-@media (max-width:1149px){
+@media (max-width:1149px),(max-height:539px){
  .prj .pnl{gap:0}
  .prj .ppt{display:contents}
  .prj .pl{display:contents}
@@ -771,6 +771,12 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 /* v40: один масштаб на все экраны. Образец — окно 1380×840: колонка 618 px содержимого × --z. Всё внутри блока (шапка, плитки, текст, подписи избы,
    окна проектов, диалоги) растёт вместе с блоком, а не само по себе. Ступени --z — чистый CSS, без замеров в JS */
 :root{--z:1;--pz:1}
+/* низкие окна (ноутбук 1366×768, масштаб Windows 150%): та же изба, всё чуть мельче — на экране помещается то же, что при высоте 640 */
+@media (min-width:1150px) and (min-height:620px) and (max-height:639px){:root{--z:.969;--pz:.969}}
+@media (min-width:1150px) and (min-height:600px) and (max-height:619px){:root{--z:.938;--pz:.938}}
+@media (min-width:1150px) and (min-height:580px) and (max-height:599px){:root{--z:.906;--pz:.906}}
+@media (min-width:1150px) and (min-height:560px) and (max-height:579px){:root{--z:.875;--pz:.875}}
+@media (min-width:1150px) and (min-height:540px) and (max-height:559px){:root{--z:.844;--pz:.844}}
 @media (min-width:1150px) and (min-height:800px){:root{--z:1.1}}
 @media (min-width:1274px) and (min-height:880px){:root{--z:1.152}}
 @media (min-width:1330px) and (min-height:920px){:root{--z:1.205}}
@@ -802,7 +808,7 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
  :root{--pz:calc(var(--z) / 1.1);--cw:min(max(calc(618.2px * var(--z)),min(45vw,calc(780px * var(--z)))),calc(100vw - 61vh - 24px))}
  .side{padding-top:28px;padding-bottom:12px}
 }
-@media (min-width:1150px) and (min-height:640px){
+@media (min-width:1150px) and (min-height:540px){
  .hs .lb{zoom:var(--pz)}
  .pops{zoom:var(--pz);left:calc((var(--cw) - 640px) / var(--pz) + 24px)}
  .prj .pnl{zoom:var(--pz)}
@@ -833,7 +839,7 @@ body .pop2.is-mob .gm{transform-origin:0 50%}body .pop2.is-mob .gal{gap:16px}
 body:has(.prj:not([hidden])) .side:has(.dd.open){position:relative;z-index:45;border-color:transparent;background:linear-gradient(var(--bg) calc(var(--hb,0px) / var(--z)),transparent 0)}
 body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* планшеты и узкие окна: та же колонка, что на ноутбуке, по центру; плитки делят оставшуюся высоту, но не выше своей ширины */
-@media (max-width:1149px),(max-height:639px){
+@media (max-width:1149px),(max-height:539px){
  .app{min-height:100dvh}
  .side{zoom:var(--z);width:100%;max-width:760px;margin-inline:auto;min-height:calc(100dvh / var(--z))}
  .prj .pnl{zoom:var(--z);max-width:760px;margin-inline:auto}
@@ -853,7 +859,7 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 @media (min-width:840px) and (max-width:1149px) and (min-height:1036px){:root{--z:1.40}}
 @media (min-width:870px) and (max-width:1149px) and (min-height:1073px){:root{--z:1.45}}
 @media (min-width:900px) and (max-width:1149px) and (min-height:1110px){:root{--z:1.50}}
-@media (min-width:561px) and (max-width:1149px),(min-width:561px) and (max-height:639px){
+@media (min-width:561px) and (max-width:1149px),(min-width:561px) and (max-height:539px){
  :root{--tw:calc((min(100vw / var(--z),760px) - 68px) / 3)}
  .side{padding:24px 24px 14px}.prj .pnl{padding:18px 24px 32px}
  .lh .dd{justify-self:end}
@@ -896,7 +902,7 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* язык — по правому краю колонки */
 @media (min-width:561px){.lh .soc2 .lgl{min-width:0;width:auto;padding:0 0 0 10px;margin:0;border-radius:0;clip-path:none}}
 /* «Проекты»: картинка большой плитки занимает всё место над текстом; короткие тексты целиком */
-@media (min-width:1150px) and (min-height:600px){.bn .bhero,.bn .bsh{max-height:none;flex:1 1 0}}
+@media (min-width:1150px) and (min-height:540px){.bn .bhero,.bn .bsh{max-height:none;flex:1 1 0}}
 .slot.bn:not(.bn-2x2){padding-inline:14px 10px}.bn:not(.bn-2x2) .bds{font-size:13px;letter-spacing:-.01em}
 .bn .bhero img{object-fit:contain;object-position:50% 100%}
 /* фон галереи — в цвет проекта, а не зелёный Pier у всех */
@@ -909,8 +915,8 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 /* глазок «Заперто» растёт вместе с окном */
 /* окно проекта всегда помещается целиком: кадр забирает только свободное место, место под подписи занято заранее, у текстов есть предел строк */
 .crcap .cc{grid-area:1/1;visibility:hidden}.crcap .cc.on{visibility:visible}
-@media (max-width:1149px){.crcap{display:grid}.prj .zd-talk{min-height:330px}}
-@media (min-width:1150px) and (min-height:640px){
+@media (max-width:1149px),(max-height:539px){.crcap{display:grid}.prj .zd-talk{min-height:330px}}
+@media (min-width:1150px) and (min-height:540px){
  .prj .pnl{grid-template-rows:minmax(min-content,1fr);align-content:stretch}
  .prj .ppt>*,.prj .zd-line,.prj .zd-choices{flex:none}
  .prj .pl{container-type:inline-size;min-height:0}
@@ -924,8 +930,8 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
  .prj .zdemo{--zs:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 280px),min(620px,54cqw));height:var(--zs)}
  .prj .zd-cv{width:var(--zs)}.prj .zd-talk{max-height:var(--zs);overflow:auto}
 }
-@media (min-width:1150px) and (min-height:640px) and (max-height:759px){.prj .cs b{font-size:13px}.prj .cs small{font-size:12px}.prj .ab p{font-size:14px;margin-bottom:6px}.prj .pnl{padding-block:26px 20px}.prj .zdemo .zd-line{font-size:14px;padding:12px 14px}.prj .zdemo .zd-choices .peep-choice{font-size:14px;min-height:38px;padding:7px 12px}}
-@media (min-width:1150px) and (min-height:640px) and (max-height:700px){
+@media (min-width:1150px) and (min-height:540px) and (max-height:759px){.prj .cs b{font-size:13px}.prj .cs small{font-size:12px}.prj .ab p{font-size:14px;margin-bottom:6px}.prj .pnl{padding-block:26px 20px}.prj .zdemo .zd-line{font-size:14px;padding:12px 14px}.prj .zdemo .zd-choices .peep-choice{font-size:14px;min-height:38px;padding:7px 12px}}
+@media (min-width:1150px) and (min-height:540px) and (max-height:700px){
  .prj .cs b{font-size:12px}.prj .cs:not(.nc) b{-webkit-line-clamp:4}.prj .cs:not(.nc) small,.prj .cs:not(.nc):not(.on) small{-webkit-line-clamp:5}
  .prj .pnl{padding-block:20px 14px}.prj .ppt .ph3 img{width:56px;height:56px}.prj .ppt :is(h1,h2.hx){font-size:26px}
  .prj .ppt .lead{font-size:14px;margin-top:10px}.prj .ppt .acts{margin-top:10px;gap:8px}.prj .ppt .facts{margin-top:14px}.prj .ppt .facts dt,.prj .ppt .facts dd{padding:7px 0}.prj .bl{margin-top:20px}
@@ -950,8 +956,8 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 }
 @media (max-width:560px){.sqs .sq:last-child:nth-child(odd){grid-column:span 2}}
 /* при фильтре плитки остаются своего роста, а не тянутся до подвала */
-@media (min-width:1150px) and (min-height:600px){.bento{grid-template-rows:repeat(3,minmax(0,1fr))}}
-@media (min-width:561px) and (max-width:1149px){.bento{grid-template-rows:repeat(3,minmax(150px,1fr))}}
+@media (min-width:1150px) and (min-height:540px){.bento{grid-template-rows:repeat(3,minmax(0,1fr))}}
+@media (min-width:561px) and (max-width:1149px),(min-width:561px) and (max-height:539px){.bento{grid-template-rows:repeat(3,minmax(150px,1fr))}}
 /* верх главной на телефоне (доска 40, вариант Б): крупное имя рядом с фото, текст ниже во всю ширину */
 @media (max-width:560px){
  .me2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 16px;align-items:center}
@@ -961,9 +967,9 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
 }
 .zgl2{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* названия плиток в ряду стоят на одной высоте при любой ширине */
-@media (min-width:1150px){.sq>span{min-height:2lh;-webkit-line-clamp:unset!important;overflow:visible!important}.sq:nth-child(-n+3)>span{min-height:3lh}}
+@media (min-width:1150px) and (min-height:540px){.sq>span{min-height:2lh;-webkit-line-clamp:unset!important;overflow:visible!important}.sq:nth-child(-n+3)>span{min-height:3lh}}
 /* низкие окна: значок рядом с названием, чтобы описание плитки помещалось целиком */
-@media (min-width:1150px) and (min-height:640px){
+@media (min-width:1150px) and (min-height:540px){
  @container (max-height:120px){.bn:not(.bn-2x2) .bhd{flex-direction:row;align-items:center;gap:12px}}
  .view.art{padding-bottom:28px;-webkit-mask:linear-gradient(#000 calc(100% - 28px),#0000);mask:linear-gradient(#000 calc(100% - 28px),#0000)}
 }
@@ -977,13 +983,15 @@ body .peep-choice{padding-block:8px;line-height:1.2}
 /* высота шапки (--hb) известна до скрипта: страница проекта сразу стоит на месте; скрипт потом уточняет число */
 :root{--hb:calc(var(--z,1) * 74px)}
 @media (min-width:561px){:root{--hb:calc(var(--z,1) * 70px)}}
-@media (min-width:1150px){:root{--hb:calc(var(--z,1) * 78px)}}
-@media (min-width:1150px) and (min-height:640px){:root{--hb:calc(var(--z,1) * 74px)}}
+@media (min-width:1150px) and (min-height:540px){:root{--hb:calc(var(--z,1) * 78px)}}
+@media (min-width:1150px) and (min-height:540px){:root{--hb:calc(var(--z,1) * 74px)}}
 @media (min-width:1150px) and (min-height:800px){:root{--hb:calc(var(--z,1) * 82px)}}
 /* в разметке название идёт раньше кадров, на компьютере «паспорт» по-прежнему справа */
-@media (min-width:1150px){.prj .pl{grid-column:1;grid-row:1}.prj .ppt{grid-column:2;grid-row:1}}
+@media (min-width:1150px) and (min-height:540px){.prj .pl{grid-column:1;grid-row:1}.prj .ppt{grid-column:2;grid-row:1}}
 /* подписи сцены не видны, пока скрипт не поставил их на место */
 .hs:not([style]){visibility:hidden}
 
 /* на телефоне и планшете крестика в окне проекта нет: он ложился бы на кнопку языка; назад ведут крошки и меню */
-@media (max-width:1149px){.prj .pclose2{display:none}}
+@media (max-width:1149px),(max-height:539px){.prj .pclose2{display:none}}
+/* совсем низкое окно: Виктор крупнее, чтобы плашка не закрывала рот */
+@media (min-width:1150px) and (min-height:540px) and (max-height:555px){body .vk-frame{height:round(down,98dvh,68px)}}
