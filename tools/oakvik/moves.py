@@ -63,7 +63,7 @@ def vik(nod=0,by=0,chest=0,hx0=0,shake=0,**k):
     B=BODY.copy();yy,xx=np.mgrid[:272,:264];up=chest*sm((190-yy)/70);B=warp(B,0*xx,-up)
     over(F,B,shake,by);over(F,vhead(**k),60+hx0+shake,nod+by);return F[2:212,22:242,:3].astype(np.uint8)
 # ---------- дуб
-OS=im('oak-sheet-10b157833d.webp');SC=Image.open(A+'oak-scene-ccce5fe4e7.webp').convert('RGBA').resize((334,188),Image.BOX);SC=np.array(SC)
+OS=im('../tools/oakvik/src/oak-sheet.webp');SC=Image.open(A+'oak-scene-ccce5fe4e7.webp').convert('RGBA').resize((334,188),Image.BOX);SC=np.array(SC)
 oy,ox=np.mgrid[:248,:253];od=ox-129.
 def oakf(j=0,smile=0,bl=0,br=0,ang=0,lid=0,gx=0,gy=0,big=0,ph=0,sway=1.,lean=0,droop=0):
     S=OS[:,253*lid:253*lid+253].copy()

@@ -13,7 +13,7 @@ EYES=((115.,96.5,9.5,93.,100.),(143.5,95.5,10.5,91.,99.)) # центр, полу
 WOOD=L0[0].copy() # светлая древесина лба и щёк — из неё сделаны веки
 def patch(row,col): # кусочек его же древесины один в один, со своим зерном
     return WOOD[np.clip(np.rint(row).astype(int),0,H-1),np.clip(np.rint(col).astype(int),0,W-1),:3].astype(float)
-def tree(j=0,bl=0,br=0,ang=0,lid=0,low=0,gx=0,gy=0,big=0,wind=0,ph=0):
+def tree(j=0,bl=0,br=0,ang=0,lid=0,low=0,gx=0,gy=0,big=0,wind=0,ph=0,scowl=0):
     """Дерево стоит. Живут только глаза, веки, брови (до 2 пикселей) и нижняя губа; крона не сдвигается ни на пиксель — листва лишь переливается на ветру."""
     S=L0[0].copy();C=S[...,:3].astype(float);u=np.zeros((H,W));v=np.zeros((H,W))
     if wind:
@@ -46,8 +46,24 @@ def tree(j=0,bl=0,br=0,ang=0,lid=0,low=0,gx=0,gy=0,big=0,wind=0,ph=0):
             t=1-(fx/10.)**2-((oy-(lip+J+2.))/(J*.5))**2;q=inside&(t>0);lum=np.clip(.35+.7*np.sqrt(np.clip(t,0,1)),0,1);Fc[q]=(np.array((84,66,70))*lum[...,None]*(1+.22*(HASH[...,None]-.5)))[q]
         ys=np.clip(np.rint(oy-G).astype(int),0,H-1);sy=ys-lip;low_=(sy>0)&(sy<9.5*np.clip(1-(fx/23.)**2,0,1)**.5)&(G>0)&(oy>lip+G);Fc[low_]=src[ys,ox][low_]
         sh=(~low_)&(np.roll(low_,1,0)|np.roll(low_,2,0))&(oy>lip+G)&(G>0);Fc[sh]*=.55 # тень губы на бороде
+    if scowl:Fc=frown(Fc,S,scowl)
     F_[...,:3]=np.clip(Fc,0,255);return F_
 lp0=lambda l:l
+def frown(Fc,S,a): # злится: брови тяжёлым козырьком к переносице, рот сжат и углы вниз
+    src=S[...,:3].astype(float);O=Fc.copy()
+    # рот: губы (от носа до бороды) — та же древесина, только дуга перевёрнута; сдвиг по столбцам, без растяжения верха
+    d=np.abs(ox-127.)/21.;dn=np.rint(a*7.6*np.clip(d,0,1.15)**2*(1-sm((np.abs(ox-127.)-25)/7)));top=129;bot=147
+    m=(oy>=top)&(oy<bot+6)&(np.abs(ox-127)<32)&(dn>0);Y=oy-dn;q=m&(Y>=top);O[q]=src[np.clip(Y,0,H-1).astype(int),ox][q]
+    g=m&(Y<top);O[g]=(src[np.clip(top-1-(top-Y).astype(int)%4,0,H-1),ox]*.75)[g] # освободившееся место — тень щеки
+    # козырёк бровей: полоска лба опускается наискось, под ней чёрная тень
+    for (xc,yc,hw,yt,yb),sd in zip(EYES,(1,-1)):
+        X=(ox-xc)*sd;k=np.clip(1-(X/(hw+4))**2,0,1)**.4;e=yt+.3+a*(1.6+.30*X);on=(k>.2)&(np.abs(X)<hw+3.5)
+        b=on&(oy>=e-7)&(oy<e);sh=np.clip(.62+.5*np.sin(np.clip((oy-e+7)/7.,0,1)*2.4),0,1.1)*np.clip(k*1.3,0,1);w=np.clip((oy-e+7)/2.5,0,1)[...,None]*a
+        P=patch(88-(e-oy)*.95,131+X*sd*.9)*sh[...,None];O[b]=(O*(1-w)+P*w)[b];t=on&(oy>=e)&(oy<e+1.7);O[t]=(O*(1-a)+np.array((2,3,5))*a)[t]
+    # складка между бровями
+    for x0 in(125,131):
+        c=(np.abs(ox-x0-(oy-86)*.12*(1 if x0<128 else -1))<.8)&(oy>79)&(oy<93);O[c]*=1-.55*a
+    return O
 rng=np.random.default_rng(3)
 class Snow: # редкие хлопья и снег, который осыпается с шапок
     def __init__(s,n):s.f=[(rng.random()*200,rng.random()*170,rng.integers(1,3)) for _ in range(46)];s.n=n;s.b=[]
@@ -91,11 +107,11 @@ def clips():
         t=i/n*TAU;y=es(i,8,24,38,50);z=es(i,54,62,74,84)
         F.append(dict(j=9*y,lid=max(min(1,1.4*y),.85*z),bl=2*y,br=2*y,wind=.2+.25*y,ph=2*t))
     yield 'yawn',F,85,{42:10}
-    n=64;q=lips('Отрок! Не тряси.',7.5)+[0]*64;F=[]
-    for i in range(n):
-        t=i/n*TAU;e=es(i,2,6,50,60)
-        F.append(dict(ang=2.6*e,lid=.34*e,low=.3*e,j=q[i-10] if i>9 else 0,gx=0,wind=.2+.35*e,ph=4*t))
-    yield 'angry',F,80,{8:14,14:12,22:10}
+    n=66;F=[]
+    for i in range(n): # насупился разом, посмотрел в упор, потом в сторону; рта не открывает
+        t=i/n*TAU;e=es(i,3,6,54,61)
+        F.append(dict(scowl=round(e*3)/3,gx=R(-2.4*es(i,34,36,46,48)),lid=blink(i,26) if 24<i<29 else 0,wind=.2+.3*e,ph=3*t))
+    yield 'angry',F,80,{5:16}
     n=54;F=[]
     for i in range(n):
         t=i/n*TAU;e=es(i,5,7,36,45)
