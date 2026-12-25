@@ -17,8 +17,8 @@ const KILKA_EN={"Давно здесь не было новых лиц. Ты к�
  setInterval(()=>{if(cur.i<cur.f.length-1)cur.i++;else if(cur.loop)cur.i=0;else if(cur.end){const cb=cur.end;cur.end=null;cb()}draw()},140);
  let tok=0;const play=(frames,loop)=>new Promise(done=>{const prev=cur.end;tok++;cur={f:frames,i:0,loop,end:loop?null:done};draw();if(loop)done();prev?.()});
  const still=()=>play(pose==='S'?SEQ.idleS:[E.neutral],true),wait=ms=>new Promise(r=>setTimeout(r,ms));
- async function emote(name){if(pose!=='F')return;const e=EMO[name];if(!e)return;acting=true;await play(e[0],false);const my=tok;if(e[1])await wait(e[1]);if(tok===my&&pose==='F')still();acting=false}
- (async function life(){for(;;){await wait(4000+Math.random()*4000);if(pose!=='F'||acting||cur.f===SEQ.talkF||cur.f[0]===E.down&&!started)continue;acting=true;await play(Math.random()<.22?SEQ.sway:SEQ.blink,false);still();acting=false}})();
+ async function emote(name){if(pose!=='F')return;const e=EMO[name];if(!e)return;acting=true;const p=play(e[0],false),my=tok;await p;if(tok===my&&e[1])await wait(e[1]);if(tok!==my)return;if(pose==='F')still();acting=false}
+ (async function life(){for(;;){await wait(4000+Math.random()*4000);if(gone||pose!=='F'||acting||cur.f===SEQ.talkF||cur.f[0]===E.down&&cur.loop)continue;acting=true;const p=play(Math.random()<.22?SEQ.sway:SEQ.blink,false),my=tok;await p;/* перебили другим движением — не мешаем ему */if(tok!==my)continue;still();acting=false}})();
  const show=t=>{line.hidden=!t;line.textContent=t||''};
  const buttons=list=>{choices.replaceChildren();for(const [label,fn,main] of list){const b=document.createElement('button');b.type='button';b.className='peep-choice'+(main?' primary':'');b.textContent=label;b.onclick=fn;choices.append(b)}};
  let skip=null;line.addEventListener('click',()=>skip?.());
