@@ -623,7 +623,8 @@ def build(k,fs=None):
     elif k in FR.WALK:
         a_0,b_0=FR.WALK[k];m_=b_0-a_0+1;st=int(m_*(.3 if m_>20 else .15))
         for i in range(a_0,b_0+1):
-            if i>=FAR[k] or k=='judge' and i>14 or not str(meta[i]).startswith('far'):continue
+            W5=k in('cloak','post','listener','quartal','salesman','guide')
+            if (i>=FAR[k] or not str(meta[i]).startswith('far')) and not(W5 and 29<=i<=31) or k=='judge' and i>14:continue   # 29–31: как ночью, гость подходит вплотную, без чёрного экрана
             t=max(0,(i-a_0-st)/(m_-1-st))*(.72 if k=='judge' else 1);h,fe=FR.path(t);walk(i,h,fe,61-5*t,0 if i-a_0<st else (i-a_0-st)*1.15)
     if k=='judge':fade(19,range(18,14,-1));fade(146,range(147,159))
     if k=='beast':fade(130,range(131,141))
@@ -670,10 +671,10 @@ def build(k,fs=None):
         out[2]=0;out[51]=out[50];out[58]=out[59]=out[60]
         for i in(29,30):out[i]=out[28]
         # вблизи: то же тело, что подходило, — силуэт из far.py, увеличенный так, что крыло и медальон совпадают с освещёнными ночью кусками
-        h=200;f_=FR.figure('uriel',2.6,h,1);H_,W_=f_.shape;B_=np.zeros((112,112),int);X0=int(round(57-W_/2));Y0=int(round(33+.93*h-H_))
+        h=200;f_=FR.figure('uriel',2.6,h,1);Hu_,Wu_=f_.shape;B_=np.zeros((112,112),int);X0=int(round(57-Wu_/2));Y0=int(round(33+.93*h-Hu_))
         for y in range(112):
             for q in range(112):
-                if 0<=y-Y0<H_ and 0<=q-X0<W_:B_[y,q]=f_[y-Y0,q-X0]
+                if 0<=y-Y0<Hu_ and 0<=q-X0<Wu_:B_[y,q]=f_[y-Y0,q-X0]
         c_=(np.abs(xx-57)<24)&(yy<36);B_[c_]=0;B_[(np.abs(xx-57)<17)&(yy>60)&((B_==3)|(B_==5)|(B_==2)|(np.hypot(xx-57,yy-92)<9))]=1                                  # нимб и капюшон вблизи свои
         BV=np.array([0,30,66,112,96,120,48])[B_].astype(float);g_=1-.28*np.clip((yy-40)/55,0,1);BV=np.where(B_>0,np.maximum(BV*g_,14),0)
         w_=np.where((xx>=13)&(xx<34)&(yy>=32)&(yy<79),out[60],0).astype(float);w_=np.where(comps(w_>0,60),w_,0)[:,::-1];w_=np.roll(w_,3,1)   # перья правого крыла — ночное левое, отражённое
@@ -690,6 +691,9 @@ def build(k,fs=None):
         out[58]=out[59]=out[60]
         for i in list(range(36,58))+[230,231]:
             if out[i].max()>12:out[i]=np.where(out[60]>0,np.maximum(out[60]*(.72 if i%4<2 and i<58 else 1),4),0)
+    import importlib.util as U3
+    q_=U3.spec_from_file_location('fix',os.path.join(os.path.dirname(os.path.abspath(__file__)),'fix.py'));FX=U3.module_from_spec(q_);q_.loader.exec_module(FX)
+    FX.IN=inside_;FX.FO_=lum(F);out=FX.fix(k,out,L)
     return out,meta
 T={'morning':dict(top=(126,130,186),low=(255,200,160),tree=(112,98,138),snow=(236,206,206),snow2=(178,154,184),rim=1.5,g=[(0,(24,18,34)),(20,(52,42,66)),(46,(112,88,106)),(80,(172,130,128)),(120,(230,182,158)),(165,(255,234,210))]),
 'day':dict(top=(108,166,216),low=(212,230,242),tree=(104,132,154),snow=(240,246,252),snow2=(188,208,228),rim=2.1,g=[(0,(14,18,26)),(20,(44,50,62)),(46,(94,98,110)),(80,(150,148,152)),(120,(212,206,200)),(165,(255,250,240))]),
@@ -702,7 +706,8 @@ def forest_(n):
     t=np.clip((yy-75)/14,0,1);t=(np.where((xx+yy)%2,np.floor(t*4),np.ceil(t*4))/4)[...,None];g=np.array(q['snow2'])*(1-t)+np.array(q['snow'])*t
     return np.where((yy>=77)[...,None],g,o)
 sm=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1))
-FO={n:forest_(n) for n in T}
+import wood
+FO={n:(wood.wood(n)[0].astype(float) if n in('morning','day','evening') else forest_(n)) for n in T}
 def show(fr,o,n):
     q=T[n];r=np.where((o>0)[...,None],ramp(q['g'],o),FO[n]);v=np.round(np.clip((R-38)/9,0,1)**2*4)/4;r=r*(1-.45*v[...,None])
     fr=F;w=~((R<47.2)&ring(fr))&~((fr[...,2]>fr[...,0]+20)&(R<50));return np.where(w[...,None],np.clip((fr/255.)**.9*255*q['rim'],0,255),r)
