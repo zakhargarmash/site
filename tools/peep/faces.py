@@ -197,7 +197,7 @@ def roam(p,m,L,k=0): # зрачки ходят каждый сам по себе
     for (x0,x1,y0,y1,(dx0,dx1,dy0,dy1)),(px,py,pr) in zip(p['eyes'],L):
         a[dy0:dy1,dx0:dx1]=TOP;w=np.zeros((112,112),bool);w[y0:y1,x0:x1]=1;w&=a[...,2]>250;a[w&(np.hypot(xx-px,yy-py)<=pr)]=BK
     mouth(a,p,*[(0,),(3,),(p['open'],1.,True),(6,.6)][m])
-    if m:teeth(a,p)
+    if m and not p.get('plate'):teeth(a,p) # plate — белая плашка и есть зубы, второй ряд не нужен
     bob(a,p,k);q=scan(a,o);e=np.hypot(xx-56,yy-54)>43;q[e]=o[e];return q
 def pose2(m=0,dx=0,dy=0,k=0): # зубастый: щёлкает нижней челюстью, не моргает
     o=fr(97);a=unscan(o)
@@ -251,7 +251,7 @@ if WHO=='cloak':
     skin=dict(skin=(90,151,245),crease=(64,113,189),tone=250)
     P0=dict(f=44,cx=55.5,w=10.5,chin=75,mouth=(54,72),seam=lambda t:56+6*(1-t*t),eyes=[(38,53,33,42,(44,47,36,39)),(59,74,33,42,(65,68,36,39))],neck=76,**skin)
     P1=dict(f=72,cx=54.5,w=11.5,chin=75,mouth=(57,76),seam=lambda t:59+7*(1-t*t),eyes=[(39,54,32,42,(44,49,34,39)),(57,74,33,44,(62,67,35,40))],neck=76,**skin)
-    P2=dict(f=96,cx=53,w=16.5,chin=75,mouth=(50,84),seam=lambda t:51+16*(1-t*t)**.8,open=9,eyes=[(35,57,21,38,(39,46,29,32)),(55,78,27,46,(59,65,33,36))],neck=76,**skin)
+    P2=dict(f=96,plate=True,cx=53,w=16.5,chin=75,mouth=(50,84),seam=lambda t:51+16*(1-t*t)**.8,open=9,eyes=[(35,57,21,38,(39,46,29,32)),(55,78,27,46,(59,65,33,36))],neck=76,**skin)
     add('intro',old(0,42))
     # оглядывает с головы до ног: глаза вниз, моргнула, глаза на тебя
     add('idle0',[pose(P0,{4:1,5:2,6:1,20:2,21:1}.get(i,0),0,*((0,2) if 11<=i<20 else (0,1) if i==10 else (0,0)),1 if 9<=i<23 else 0) for i in range(32)]);add('talk0',talk(P0))
