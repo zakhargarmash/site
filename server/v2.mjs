@@ -12,7 +12,6 @@ const file=f=>FILES[f]||'/'+f;
 export const BASE='';
 export const V2_PATHS=['/v2.css','/v2.js','/oak.css','/oak.js','/viktor.css','/viktor.js','/guests.css','/guests.js','/zaperto.css','/zaperto.js','/v2-admin.css','/v2-admin.js'];
 // картинка-шапка для большой плитки (вариант Д)
-const HERO={pier:'assets/pier-hero-31fc5ce9fd.webp'};
 const SOCIAL=[['telegram','https://t.me/zakhargarmash',{ru:'Телеграм',en:'Telegram'}],['github','https://github.com/zakhargarmash',{ru:'GitHub',en:'GitHub'}],['instagram','https://www.instagram.com/zakhargarmash.dev/',{ru:'Инстаграм',en:'Instagram'}],['x','https://x.com/zakhargarmash',{ru:'X',en:'X'}],['mail','mailto:zakhargarmash@gmail.com',{ru:'Почта',en:'Email'}]];
 // три сцены, по одной на раздел: дверь (главная), окно (проекты), стол со свечой (блог)
 const SCENES={desk:{src:'assets/scene-desk-5ca6aef0f1.webp',w:2016,h:1134,aw:336,ah:189},door:{src:'assets/scene-door-3faf983b72.webp',w:2016,h:1134,aw:336,ah:189},win:{src:'assets/scene-win-3bc48c9180.webp',w:2016,h:1134,aw:336,ah:189}};
@@ -127,7 +126,9 @@ export async function v2Page({url,route,db,opts={}}){
 
  // плитки главной и пустые клетки до шести
  const homeM=M.slice(0,6);
- const sqs=homeM.map((m,i)=>`<a class="sq" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}"><img src="${esc(m.p.icon)}" alt="" width="48" height="48" decoding="async"><b>${esc(m.p.name)}</b><span>${esc(m.short)}</span></a>`).join('');
+ // одна плитка на весь сайт: на главной — первые шесть проектов, на «Проектах» — все
+ const tile=(m,i)=>`<a class="sq" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}" data-kind="${m.pc?'game':'app'}"><img src="${esc(m.p.icon)}" alt="" width="48" height="48" decoding="async"><b>${esc(m.p.name)}</b><span>${esc(m.short)}</span></a>`;
+ const sqs=homeM.map(tile).join('');
  const rowOf=x=>`<a class="nr" href="${U('/news/'+x.id)}" data-nav><time class="mono">${esc(dateOf(x.created_at))}</time><span class="tg mono">${esc(t.post)}</span><b>${esc(x.title)}</b></a>`;
  const last=posts.slice(0,3).map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
@@ -145,17 +146,12 @@ export async function v2Page({url,route,db,opts={}}){
  const head3=m=>`<div class="ph3"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small>${esc(m.kind)} · ${esc(m.plat)}</small></div></div>`;
 
  // окна при наведении на плитку
- // в маленькой плитке — короткая фраза целиком, а не обрезанное описание
+ // короткая фраза для заголовка вкладки
  const tileText=m=>{const s=String(m.short||m.p.description).replace(/^[^:]{0,28}: /,'').split(/\.\s/)[0];return s[0].toUpperCase()+s.slice(1)};
- const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" data-src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}<div class="gt">${m.shots.map((s,k)=>`<button class="g2${k?'':' on'}" type="button" data-src="${esc(s)}" aria-label="${esc(t.shot(k+1))}"><img data-src="${esc(s)}" alt=""></button>`).join('')}</div></div><div class="pb">${head3(m)}<p class="sd">${esc(nb(m.p.description))}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="stores">${stores(m)}</div><a class="more" href="${U('/projects/'+m.slug)}" data-nav>${esc(t.pageLink)}</a></div></div>`).join('');
+ const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" data-src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}</div><div class="pb">${head3(m)}<p class="sd">${esc(nb(m.p.description))}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="stores">${stores(m)}</div><a class="more" href="${U('/projects/'+m.slug)}" data-nav>${esc(t.pageLink)}</a></div></div>`).join('');
 
  // «Проекты»: сетка предметов и описание справа
- const tsz=(m,i)=>{const w=[1,2,3].includes(m.p.w)?m.p.w:0,h=[1,2,3].includes(m.p.h)?m.p.h:0;return w&&h?[Math.min(w,2),Math.min(h,2)]:i?[1,1]:[2,2]};
- // пустых плиток нет: последняя обычная плитка растягивается до конца ряда
- const left=(3-M.reduce((n,m,i)=>{const [w,h]=tsz(m,i);return n+w*h},0)%3)%3,span=(m,i)=>{const [w,h]=tsz(m,i);return i===M.length-1&&w===1&&h===1?[1+left,1]:[w,h]};
- const oneStatus=new Set(M.map(m=>m.p.status)).size<2;
- const slots=M.map((m,i)=>{const [w,h]=span(m,i),big=w===2&&h===2;
-  return `<a class="slot bn bn-${w}x${h}${m.p.accent?' acc':''}" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}" data-kind="${m.pc?'game':'app'}">${big&&(m.p.hero||HERO[m.slug])?`<span class="bhero"><img src="/${String(m.p.hero||HERO[m.slug]).replace(/^\//,'')}" alt="" loading="lazy"></span>`:big&&m.shots.length?`<span class="bsh">${m.shots.slice(0,3).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</span>`:''}<span class="bhd"><img src="${esc(m.p.icon)}" alt=""><span class="bnm"><b>${esc(m.p.name)}</b>${oneStatus?'':`<em>${esc(m.p.status)}</em>`}</span></span><span class="bds">${esc(big?m.p.description:tileText(m))}</span></a>`}).join('');
+ const slots=M.map(tile).join('');
  const nApp=M.filter(m=>!m.pc).length,nGame=M.length-nApp,chips=`<div class="fchips" role="group">${[['all',t.fAll,M.length],['app',t.fApp,nApp],['game',t.fGame,nGame]].filter(([k,,n])=>k==='all'||n).map(([k,l,n],x)=>`<button type="button" class="fc${x?'':' on'}" data-f="${k}">${esc(l)}<span>${n}</span></button>`).join('')}</div>`;
  const details=M.map((m,i)=>`<div class="det${i?'':' on'}" data-i="${i}"><div class="dh"><img src="${esc(m.p.icon)}" alt=""><div><b>${esc(m.p.name)}</b><small class="mono">${esc(m.kind)}</small></div></div><p>${esc(m.p.description)}</p><dl class="mono"><dt>${esc(t.ads)}</dt><dd>${esc(t.noAds)}</dd><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="dsh">${m.shots.slice(0,2).map(s=>`<img src="${esc(s)}" alt="" loading="lazy">`).join('')}</div><a class="btn btn-w" href="${U('/projects/'+m.slug)}" data-nav>${esc(m.p.page==='zaperto'?t.play:t.openPage)}</a></div>`).join('');
 
@@ -215,7 +211,7 @@ const inl=v=>esc(v).replace(/https?:\/\/[^\s<]+[^\s<.,:;!?)»]/g,u=>'<a href="'+
 ${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof.name||t.site))}" width="80" height="80"><div><h1 class="hx">${esc(nm(prof.name||t.site))}</h1><p>${esc(meBio)}</p></div></div>
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.projects.toUpperCase())}</span><a href="${U('/projects')}" data-nav class="mono">${esc(t.allInv)}</a></div><div class="sqs">${sqs}</div></div>
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.blog.toUpperCase())}</span><a href="${U('/news')}" data-nav class="mono">${esc(t.all)}</a></div>${last}</div></section>
-${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1 class="hx">${esc(t.inv)}</h1></div>${chips}<div class="grid bento">${slots}</div></section>
+${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1 class="hx">${esc(t.inv)}</h1></div>${chips}<div class="sqs sqp">${slots}</div></section>
 ${sec('news')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.blog.toUpperCase())}</span><h1 class="hx">${esc(t.blog)}</h1><p>${esc(t.blogLead)}</p></div><div class="blk">${nrows}</div></section>
 ${legalViews}${articles}<section class="view nf" data-view="nf"${route.view==='nf'?'':' hidden'}><span class="tva" role="img" aria-label="404"></span><h1 class="hx">${esc(t.nfTitle)}</h1><p>${esc(t.nfText)}</p><nav aria-label="${esc(t.nfWhere)}"><a href="${U('')}" data-nav>${esc(t.nfHome)}</a><a href="${U('/projects')}" data-nav>${esc(t.projects)}</a><a href="${U('/news')}" data-nav>${esc(t.blog)}</a></nav></section><footer class="sfoot"><nav class="fsoc" aria-label="${lang==='en'?'Social links':'Соцсети'}">${socA}</nav><span>${esc(t.rights)}</span></footer></main>
 <div class="stage" data-guests="${esc(JSON.stringify(pub.guests||{}))}"><canvas id="scene" data-img="/${SCENES[sceneOf(cur)].src}" data-w="${SCENES[sceneOf(cur)].w}" data-h="${SCENES[sceneOf(cur)].h}" data-sc="${sceneOf(cur)}" data-scn="${esc(JSON.stringify(SCN))}" ${Object.entries(SCENES).map(([k,v])=>`data-sc-${k}="/${v.src}|${v.w}|${v.h}"`).join(' ')} aria-label="${esc(t.scene)}"></canvas>${hs}<div class="pops">${pops}</div><div class="inv-panel" hidden><button class="pclose" type="button" aria-label="${esc(t.close)}">×</button>${details}</div></div></div>
