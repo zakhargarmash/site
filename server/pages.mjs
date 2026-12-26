@@ -30,14 +30,17 @@ export async function sitemapXml(db){
  const seen=new Set(),out=[];
  for(const [path,mod] of urls){if(seen.has(path))continue;seen.add(path);
   const loc=ORIGIN+path,en=loc+'?lang=en';
-  out.push(' <url><loc>'+esc(loc)+'</loc>'+(mod?'<lastmod>'+mod+'</lastmod>':'')+
-   '<xhtml:link rel="alternate" hreflang="ru" href="'+esc(loc)+'"/><xhtml:link rel="alternate" hreflang="en" href="'+esc(en)+'"/><xhtml:link rel="alternate" hreflang="x-default" href="'+esc(loc)+'"/></url>')}
+  // русская и английская страницы — отдельными строками, у каждой ссылки на обе (так просит Google)
+  const alt='<xhtml:link rel="alternate" hreflang="ru" href="'+esc(loc)+'"/><xhtml:link rel="alternate" hreflang="en" href="'+esc(en)+'"/><xhtml:link rel="alternate" hreflang="x-default" href="'+esc(loc)+'"/>';
+  for(const u of [loc,en])out.push(' <url><loc>'+esc(u)+'</loc>'+(mod?'<lastmod>'+mod+'</lastmod>':'')+alt+'</url>')}
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+out.join('\n')+'\n</urlset>\n';
 }
 
 // Общий ответ на адрес страницы: и для воркера Cloudflare, и для локального сервера
 // opts.publicContent(lang) и opts.posts — готовые данные для предпросмотра «как на домене» (tools/live_preview.mjs)
 export async function pageResponse(url,db,opts={}){
+ // по http:// сайт отвечал той же страницей — для Гугла это вторая копия. Теперь всегда на https://
+ if(url.protocol==='http:'&&[new URL(ORIGIN).hostname,...OLD_HOSTS].includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname+url.search}});
  if(url.pathname==='/robots.txt'||url.pathname==='/sitemap.xml'){
   if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+url.pathname}});
   const robots=url.pathname==='/robots.txt';
