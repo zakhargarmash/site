@@ -109,8 +109,8 @@ function izSpill(){const D=FXD.door,S=D.spill;if(SC!=='door'||!FXS.lay)return;co
    for(const F of D.flames||[])if(F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y)){const o=FXS.out[SC]=!FXS.out[SC];if(o)for(let i=0;i<6;i++)FXS.sm.push({t:performance.now()+i*180,x:F.x+1,y:F.y-5,p:i});if(SC==='desk')VKS.nf=0;return}
    for(const o of SPR[SC]||[])if(inR(o.box,x,y)){o.t0=performance.now();return}if(D.wheel&&Math.hypot(x-D.wheel[0],y-D.wheel[1])<D.wheel[2]){FXS.spv=.2;return}})}}
 
-// ---- время суток: по часам посетителя (6–10 утро, 10–17 день, 17–21 вечер, иначе ночь) или кнопкой на главной.
-// Исходные рисунки ночные; остальное перекрашивается здесь же: синие «уличные» пиксели и общий свет комнаты. Глазок и гости всегда ночные.
+// ---- время суток: по часам посетителя (6–10 утро, 10–17 день, 17–21 вечер, иначе ночь) или кнопкой в углу избы.
+// Исходные рисунки ночные; остальное перекрашивается здесь же: синие «уличные» пиксели и общий свет комнаты. Глазок красит guests.js.
 const TOD=window.TOD={k:'night',P:{
  morning:{top:[108,124,176],low:[246,178,138],wood:[74,72,112],mid:[150,138,176],snow:[255,226,206],beam:[255,178,116],gain:1.35,gamma:.86,cool:[1,.97,1],disc:[255,214,150],sun:[262,70,4.8],line:'255,206,170',spill:'214,128,84',fl:['#fff0e6','#f6d9cc','#e9c3bd','#ffffff'],rim:[70,44,34],amb:.27},
  day:{top:[118,178,226],low:[206,228,240],wood:[92,116,140],mid:[158,188,212],snow:[250,253,255],beam:[240,226,190],gain:2,gamma:.7,cool:[.93,1,1.08],disc:[255,250,224],sun:[280.5,50,4.2],line:'250,244,224',spill:'176,168,146',fl:['#ffffff','#f4f9ff','#e6f0fa','#ffffff'],rim:[72,74,70],amb:.42},
@@ -122,7 +122,7 @@ const native=i=>{const c=document.createElement('canvas');c.width=336;c.height=1
 const lerp=(st,v,k)=>{if(v<=st[0][0])return st[0][1][k];for(let i=1;i<st.length;i++)if(v<=st[i][0]){const a=st[i-1],b=st[i],t=(v-a[0])/(b[0]-a[0]||1);return a[1][k]+(b[1][k]-a[1][k])*t}return st[st.length-1][1][k]};
 // перекрасить кусок комнаты: d — пиксели, x0,y0 — где он стоит в сцене
 function tint(d,w,h,x0,y0,sc){const P=TOD.P[TOD.k],p=sc==='door'&&P.gain>1.5?{...P,gain:1.3,gamma:.84}:P,o=d.data,n=TWIN[sc],sat=p.gain>1.5?.82:.95,det=[[14,p.wood],[40,p.mid],[70,p.mid],[120,p.snow],[200,p.snow]],Y0=sc==='win'?44:32;
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=(j*w+i)*4;if(!o[q+3])continue;const x=x0+i,y=y0+j,r=o[q],g=o[q+1],b=o[q+2],L=.3*r+.59*g+.11*b,blue=b>r+6;if(sc==='door'&&blue)continue;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const q=(j*w+i)*4;if(!o[q+3])continue;const x=x0+i,y=y0+j,r=o[q],g=o[q+1],b=o[q+2],L=.3*r+.59*g+.11*b,blue=b>r+6;if(sc==='door'&&blue){const v=Math.min(1,L/125);for(let k=0;k<3;k++)o[q+k]=(p.top[k]*.35+p.low[k]*.65)*v;continue}
   const near=Math.min(1,Math.max(.35,1.25-Math.hypot((x-n[0])/n[2],(y-n[1])/n[3])*.55)),m=(1+(p.gain-1)*near)*255,c=[(r/255)**p.gamma*m,(g/255)**p.gamma*m,(b/255)**p.gamma*m],l=.3*c[0]+.59*c[1]+.11*c[2];
   for(let k=0;k<3;k++)c[k]=(l+(c[k]-l)*sat)*(p.cool[k]*near+1-near);
   let pane=false,sky=false,moon=false;
@@ -154,7 +154,7 @@ let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;part('oak')}
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view==='post'?'news':r.view;
  $$('.view').forEach(v=>v.hidden=r.view==='post'||r.view==='legal'?!(v.dataset.view===r.view&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'win':cur==='news'?'desk':'door');
- $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.tods').forEach(b=>b.hidden=cur!=='home');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
+ $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
  if(r.view==='p'){const sl=$('.sqp .sq[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}else $$('.sqp .sq.on').forEach(s=>s.classList.remove('on'));/* закрыл проект — плитка снова обычная */
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=MIR?a.dataset.to==='en'?'/en'+(location.pathname==='/'?'':location.pathname):location.pathname.slice(3)||'/':location.pathname+(a.dataset.to==='en'?'?lang=en':''))}

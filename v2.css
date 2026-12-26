@@ -939,8 +939,9 @@ body .peep-choice{padding-block:8px;line-height:1.2}
 @media (min-width:1150px) and (min-height:800px){:root{--sqh:calc(35.5dvh - 120px)}}
 @media (min-width:1150px) and (min-height:1000px){:root{--sqh:23.2dvh}}
 @media (min-width:561px) and (max-width:1149px),(min-width:561px) and (max-height:539px){.sqs.sqp{flex:0 0 auto;max-height:none;grid-auto-rows:max(150px,min(var(--tw),calc(22.8dvh / var(--z))))}}
-/* время суток: переключатель в углу избы, только на главной */
-.tods{position:absolute;right:16px;bottom:16px;z-index:3;display:flex;gap:2px;padding:4px;background:#0a0a0bcc;border:1px solid var(--line2);border-radius:10px;zoom:var(--pz)}.tods[hidden]{display:none}
+/* время суток: переключатель в углу избы, в каждой комнате */
+/* слева: справа в «Блоге» сидит Виктор; сцена начинается с 640px, колонка кончается на --cw */
+.tods{position:absolute;left:calc(max(0px,var(--cw) - 640px) / var(--pz) + 16px);bottom:16px;z-index:3;display:flex;gap:2px;padding:4px;background:#0a0a0bcc;border:1px solid var(--line2);border-radius:10px;zoom:var(--pz)}
 .tods button{min-height:32px;padding:0 12px;border:0;border-radius:7px;background:none;color:#b4b4bc;font:500 13px/1 var(--f),system-ui,sans-serif;cursor:pointer;transition:background .15s,color .15s}
 .tods button:hover{color:#fff;background:#ffffff14}.tods button[aria-pressed=true]{background:var(--a);color:#0a1412}.tods button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
-body:has(dialog[open]) .tods{visibility:hidden}
+body:has(dialog[open]) .tods,body.pp-open .tods{visibility:hidden}
