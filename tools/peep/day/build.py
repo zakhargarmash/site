@@ -366,9 +366,48 @@ def build(k,fs=None):
             for i,d in zip(fr,h):out[i]=put(S_,1,0,int(d))
         out[204]=out[205]=out[42]
     if k=='guide':
-        o=out[188];e=(yy>62)&(yy<88)&(xx>14)&(xx<80);md=nd.percentile_filter(o,70,13);m=e&(o<150)&(o>0)&(((xx-47)/36.)**2+((yy-72)/16.)**2<1);o[m]=md[m]
+        # лысая голова-шар: пиксели ночного кадра, светлее; тень на макушке остаётся тенью, а не волосами
+        HP=[(15,50),(16.5,38),(21,28),(29,19),(39,14),(50,12),(61,13),(70,17),(78,24),(84,34),(87,46),(87.5,58),(86,66),(76,74),(69,80),(64,87),(60,93),(55,96.5),(47,95.5),(36,91),(28,87),(22,78),(17,66),(15.3,58)]
+        BP=[(64,86),(70,79),(79,72),(88,64),(93,74),(97,80),(103,92),(105,125),(6,125),(12,104),(27,93),(37,90)]
+        PP=[(90.6,28),(92.4,28),(93.6,62),(90.8,62)];ref=np.minimum(L[42]*VG_,110);cr=poly(HP,lambda x,y:(x,y))&(R<44)
+        def trk(i,X,Y):
+            b=(9e9,0,0);t_=np.minimum(L[i]*VG_,110)
+            for dx in X:
+                for dy in Y:
+                    m=np.roll(np.roll(cr,dy,0),dx,1)&(R<44)
+                    if dx<0:m[:,112+dx:]=False
+                    if m.sum()<120:continue
+                    r_=np.roll(np.roll(ref,dy,0),dx,1);a_,b_=t_[m],r_[m];v=np.abs(a_/max(a_.mean(),1)-b_/max(b_.mean(),1)).mean()+.0004*abs(dx)
+                    if v<b[0]:b=(v,dx,dy)
+            return b[1:]
+        def tone_(l_,add=44,g_=.64):
+            # тени подняты, а черты (зрачки, рот, ноздри) остаются тёмными
+            B_=nd.gaussian_filter(np.minimum(l_,162),4);b_=nd.gaussian_filter(l_,1.);k_=np.clip((B_-45)/45,0,1);q=b_*(1-k_)+l_*k_;v=(add+g_*B_)*np.clip(q/np.maximum(B_,8),.0,1.22)**(.45+.75*k_);v=np.where((l_>150)&(B_<150),v+22,v);return np.clip(v,8,170)
+        def desc(i,vg=True):
+            l_=L[i]*(np.minimum(VG_,2.1) if vg else 1);p_=[l_[q::3][10:26].mean() for q in range(3)];return np.where(yy%3==int(np.argmin(p_)),np.minimum(l_/.72,168),l_)
+        def skin(i,add=44,g_=.64):
+            return np.maximum(tone_(desc(i),add,g_),6)
+        def man(i,dx,dy,hp=HP,hand=True):
+            f=lambda x,y:(x+dx,y+dy);o=np.zeros((112,112));H1=poly(hp,f);B1=poly(BP,f)&~H1;v=cloth('guide',B1|H1,54+dx,H1);o[B1]=np.clip(v,14,30)[B1];e=nd.binary_dilation(H1|B1)&~(H1|B1);o[e]=12
+            if hand:
+                im_=Image.new('L',(112,112));ImageDraw.Draw(im_).line([f(x,y) for x,y in((74,21),(82,23.5),(88,28),(91,34),(92,42))],fill=255,width=2);o[(np.array(im_)>0)]=30   # прядь от макушки
+                P0=poly(PP,f)&(yy>=40+dy);o[P0]=np.where(xx<92+dx,118,84)[P0];P1=((xx-92-dx)/4.9)**2+((yy-68-dy)/7.8)**2<1;e=nd.binary_dilation(P1)&~P1&~H1;o[e]=12;l_=desc(i);o[P1]=np.clip(24+.9*nd.gaussian_filter(l_,.7),60,160)[P1]
+            sk=skin(i);o[H1]=sk[H1];e=H1&~nd.binary_erosion(H1,np.ones((3,3)));o[e]=np.minimum(o[e],62);e=nd.binary_dilation(H1)&~H1;o[e]=12
+            out[i]=np.where(inside_,o,0).astype(np.uint8)
+        px_=0
+        for i in list(range(39,127))+list(range(175,184))+[201,202]:
+            if i<86 or i>200:d_=trk(i,(0,),range(0,9) if i<42 else range(-1,3))
+            elif i<127:d_=trk(i,range(-12,1),range(-1,3))
+            else:d_=trk(i,range(max(px_-22,-86),px_+1),range(-2,4));px_=d_[0]
+            if i==126:px_=d_[0]
+            man(i,*d_)
+        # свет погас: ночью в этих кадрах нет леса, только темнота и глаза группы — так же и днём
+        for i in range(127,175):
+            l_=desc(i,False);hd=((xx-54)/33.)**2+((yy-58)/38.)**2<1;hm=nd.binary_fill_holes(nd.binary_opening(nd.gaussian_filter(l_,1.)>20,np.ones((7,7))))&hd;v=np.where(l_>26,l_*1.08,np.where(l_>9,l_*1.1,8));v=np.where(hm,tone_(np.where(hm,l_,nd.gaussian_filter(np.where(hm,l_,0),3)/np.maximum(nd.gaussian_filter(hm.astype(float),3),.05)),34,.72),v);v=np.where((l_>100)&hm&~nd.binary_erosion(hm,iterations=6),np.maximum(v,l_*1.08),v)
+            out[i]=np.where(inside_,np.clip(v,8,178),0).astype(np.uint8)
+        H8=[(13.5,52),(15,40),(20,29),(28,20),(38,14),(50,11.5),(62,12.5),(73,17),(82,25),(89,36),(92.5,48),(92.5,60),(89,70),(82,79),(74,87),(64,95),(54,97.5),(44,96),(33,90),(24,81),(17,69),(14,60)]
+        man(188,0,0,H8,False);o=out[188];e=(yy>62)&(yy<88)&(xx>14)&(xx<80);md=nd.percentile_filter(o,75,13);m=e&(o<150)&(o>0)&(((xx-47)/36.)**2+((yy-74)/15.)**2<1);o[m]=md[m]
         yl=77-8*((xx-47)/27.)**2;o[(np.abs(yy-yl)<1.1)&(xx>19)&(xx<75)]=10
-        out[179]=out[180]
     if k=='long':
         # шея сверху, как на исходнике (кадры 24-32: блик по левому краю и серая ткань 9 точек шириной), во всех кадрах, где видна макушка
         yi=np.where(inside_[:,55])[0][0]
