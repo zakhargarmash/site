@@ -445,7 +445,43 @@ def build(k,fs=None):
                 if out[i].max()>12:out[i]=0
                 continue
             out[i]=max(W_,key=lambda w:((w>12)&q).sum()/((w>12)|q).sum())
-    if k=='beast':out[7]=put(out[9],1,14,-14)
+    if k=='beast':
+        # цилиндр и руки — по ночной: слева чёрное, справа серое, блик посередине, светлая кромка полей; руки тёмные со светом сверху, правая согнута вниз
+        for i in range(8,131):
+            l_=np.array(L[i],float);m=comps(nd.gaussian_filter(l_,.4)>54,60)&inside_&(R<45)
+            if not m.any():continue
+            lb,q_=nd.label(m);c_=np.bincount(lb.ravel());c_[0]=0;m=lb==c_.argmax();ys=np.where(m.any(1))[0];t=ys[0];b_=np.where(m.any(0))[0];h_=ys[-1]-t
+            tx=np.where(m[t:t+3].any(0))[0].mean();cx=53. if 14<i<106 or i>118 else np.round(tx-1.5);sc=np.clip(h_/44,.7,1) if i<14 else 1.
+            wr=1. if i<14 else np.clip((b_[-1]-b_[0]+1)/46,.12,1);fl=-1 if i in(108,109,114,115,116,117) else 1;up=dict(zip(range(99,105),(1,3,4,4,3,1))).get(i,0)
+            if i in(113,118):cx,t=55.,36
+            elif 106<i<119:cx=np.round((b_[0]+b_[-1])/2)-(2 if wr>.6 and fl>0 else 0)
+            kp=nd.binary_fill_holes(nd.binary_closing(np.pad(m,3),np.ones((3,3)),iterations=2)[3:-3,3:-3])|(nd.binary_dilation(m,iterations=3)&(nd.gaussian_filter(l_,.5)>34)&(yy>t+30));o=np.where(kp,out[i],0).astype(float)
+            aw=wr*sc*fl;ar=np.zeros((112,112))
+            for P_ in(((-10,21),(-19,25),(-25,21),(-33,19)),((12,17),(26,16),(28,23))):
+                for (x0,y0),(x1,y1) in zip(P_,P_[1:]):
+                    for u in np.linspace(0,1,40):
+                        x=int(round(cx+aw*(x0+(x1-x0)*u)));y=int(round(t+sc*(y0+(y1-y0)*u)))
+                        if 0<x<110 and 1<y<109:
+                            st=abs(x1-x0)<4
+                            for dx_,dy_,v in(((0,0,34),(-fl,0,58),(fl,0,14)) if st else ((0,-1,60),(0,0,34),(0,1,13))):
+                                if ar[y+dy_,x+dx_]==0 or v==34 or (v>50 and ar[y+dy_,x+dx_]<20):ar[y+dy_,x+dx_]=v
+            hx,hy=int(round(cx+aw*28)),int(round(t+sc*24))
+            if hx<108 and hy<108 and hx>2:ar[hy-1:hy+3,hx-1:hx+3]=np.maximum(ar[hy-1:hy+3,hx-1:hx+3],20);ar[hy-1:hy+2,hx-1:hx+2]=66
+            o=np.where((o==0)&(ar>0),ar,o)
+            cx+=1 if wr>.6 else 0;hw=max(wr,.42)*sc;c5=max(2,int(round(5*hw)));b8=max(3,int(round(8*hw)));H1=int(round(19*sc));T_=t-up
+            for y in range(T_-H1,T_-3):
+                if not 0<=y<112:continue
+                for q in range(-c5,c5+1):
+                    x=int(cx)+q*fl;hl=0 if y<T_-9 else 1
+                    v=12 if q<hl else 72 if q==hl else 18 if q==c5 else 36
+                    if y==T_-H1:v=20 if q<0 else 50
+                    if 0<=x<112:o[y,x]=v
+            for y,vs in((T_-3,(12,34)),(T_-2,(10,24)),(T_-1,(12,16))):
+                for q in range(-b8,b8+1):
+                    x=int(cx)+q*fl
+                    if 0<=x<112 and 0<=y<112:o[y,x]=66 if y==T_-1 and abs(q)<=b8-3 else vs[0 if q<0 else 1]
+            out[i]=np.where(inside_,o,0).astype(np.uint8)
+        out[7]=put(out[9],1,14,-14)
     if k=='qu':
         # только сам Ку: всё тёмное вокруг крыльев — лес и тени, их не берём
         for i in range(42,176):
