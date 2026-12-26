@@ -10,13 +10,20 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  // дуб рисуется на холсте. Он деревянный: ствол, крона и голова стоят, живут только зрачки, веки, брови (до 2 пикселей) и нижняя губа цельной плашкой;
  // листва переливается на ветру, не сдвигаясь. Макет и те же формулы на питоне — tools/oakvik/oak.py
  const cvT=document.createElement('canvas');cvT.width=253;cvT.height=248;tree.replaceChildren(cvT);
+ const TODS={
+  morning:{sky:[[0,[70,66,104]],[18,[112,112,164]],[45,[236,176,150]],[80,[246,206,186]],[150,[255,238,224]],[255,[255,250,240]]],bark:[1.25,1.08,1.12],lift:.8,add:[16,8,14],bg:'/assets/oak-bg-morning-5623a701c9.webp',fr:'/assets/oak-fr-morning-d2f9f33878.webp'},
+  day:{sky:[[0,[70,92,118]],[18,[126,176,218]],[45,[176,208,232]],[80,[214,230,242]],[150,[248,252,255]],[255,[255,255,255]]],bark:[1.5,1.42,1.36],lift:.68,add:[20,22,24],bg:'/assets/oak-bg-day-8a4d7f5495.webp',fr:'/assets/oak-fr-day-b93f8103bd.webp'},
+  evening:{sky:[[0,[34,20,52]],[18,[86,46,98]],[45,[196,88,82]],[80,[240,132,92]],[150,[255,190,140]],[255,[255,226,190]]],bark:[1.18,.92,.88],lift:.88,add:[12,2,8],bg:'/assets/oak-bg-evening-120e974aa5.webp',fr:'/assets/oak-fr-evening-30347597dc.webp'}};
+ const bgI=$('.oak-bg'),frI=$('.oak-glass'),nightSrc=[bgI.getAttribute('src'),frI.getAttribute('src')],setTod=()=>{const k=window.TOD?TOD.k:'night',T=TODS[k],w=T?[T.bg,T.fr]:nightSrc;dlg.dataset.tod=k;[bgI,frI].forEach((e,n)=>{if(e.getAttribute('src')!==w[n])e.src=w[n]});oak.ready.then(()=>oak.tod(k))};
  const oak=(()=>{
   const W=253,H=248,g=cvT.getContext('2d'),X0=95,X1=160,Y0=62,Y1=160,R=Math.round,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>(t=cl(t,0,1),t*t*(3-2*t)),env=(i,a,b,c,d)=>sm(Math.min((i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1)));
   const hash=new Float32Array(W*H);{let q=11;for(let i=0;i<hash.length;i++){q=q*1103515245+12345&0x7fffffff;hash[i]=(q>>8&0xffff)/65536}}
   const EYES=[[115,96.5,9.5,93,100],[143.5,95.5,10.5,91,99]];
-  let A=null,out=null,O=null,leaf=null,ph=0,on=false,timer=0,k=0,m=0,mt=0,talkOn=false,act=null,blink=24,gz=0,gzT=0,bw=0,bwT=0,wd=.2,wdT=0;
-  const im=new Image(),ready=new Promise((ok,no)=>{im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');q.drawImage(im,0,0);A=q.getImageData(0,0,W,H).data;out=g.createImageData(W,H);O=out.data;O.set(A);leaf=[];
+  let A=null,A0=null,tk='night',out=null,O=null,leaf=null,ph=0,on=false,timer=0,k=0,m=0,mt=0,talkOn=false,act=null,blink=24,gz=0,gzT=0,bw=0,bwT=0,wd=.2,wdT=0;
+  const im=new Image(),ready=new Promise((ok,no)=>{im.onload=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');q.drawImage(im,0,0);A=q.getImageData(0,0,W,H).data;out=g.createImageData(W,H);O=out.data;A0=A;O.set(A);leaf=[];
    for(let y=0;y<124;y++)for(let x=0;x<W;x++){const i=y*W+x,l=(A[i*4]+A[i*4+1]+A[i*4+2])/3;if(A[i*4+3]&&l>14&&l<120&&!(x>98&&x<166&&y>70)&&!(x>62&&x<100&&y>78&&y<106&&l>70))leaf.push(i)}ok()};im.onerror=no});im.src='/assets/oak-tree-5341134c55.webp';
+  // время суток: ночная синева уходит, кора теплеет, снег на ветках берёт цвет неба (фон — tools/tod/oak_bg.py)
+  function tod(k){if(!A0||k===tk)return;tk=k;const T=TODS[k];if(!T)A=A0;else{A=new Uint8ClampedArray(A0);const c=[1.04,1,.9];for(let i=0;i<A.length;i+=4){if(!A[i+3])continue;const L=.3*A0[i]+.59*A0[i+1]+.11*A0[i+2],w=cl((L-118)/50,0,1),v=[0,1,2].map(j=>(A0[i+j]/255)**T.lift*255),q=.3*v[0]+.59*v[1]+.11*v[2];let n=1;while(n<T.sky.length-1&&L>T.sky[n][0])n++;const a=T.sky[n-1],b=T.sky[n],f=(L-a[0])/(b[0]-a[0]);for(let j=0;j<3;j++)A[i+j]=((q+(v[j]-q)*.35)*T.bark[j]*c[j]+T.add[j])*(1-w)+(a[1][j]+(b[1][j]-a[1][j])*f)*w}}O.set(A)}
   const ry=y=>cl(R(y),0,H-1),rx=x=>cl(R(x),0,W-1);
   function draw(p){if(!A)return;
    for(const i of leaf){const x=i%W,y=i/W|0,h=hash[i],w=Math.sin(ph-x/19-y/31)+.5*Math.sin(ph*2-x/11+h*4),q=1+p.wind*cl(w,-1,1.3)*h*1.3;O[i*4]=A[i*4]*q;O[i*4+1]=A[i*4+1]*q;O[i*4+2]=A[i*4+2]*q}
@@ -61,7 +68,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
    if(--blink<=0){p.lid=[.5,1,.45][-blink]||0;if(blink<=-3)blink=Math.random()<.18?4:28+Math.round(Math.random()*48)}
    gz+=(gzT-gz)*.5;p.look=gz;if(act){const[n,f]=ACTS[act.n];f(act.i,p);if(++act.i>=n)act=null}
    p.gx=R(p.look);draw(p)};
-  return{ready,start(){on=true;m=mt=bw=bwT=gz=gzT=wd=wdT=0;talkOn=false;act=null;blink=30;clearInterval(timer);timer=setInterval(step,80);step()},stop(){on=false;clearInterval(timer);act=null;talkOn=false},
+  return{ready,tod,start(){on=true;m=mt=bw=bwT=gz=gzT=wd=wdT=0;talkOn=false;act=null;blink=30;clearInterval(timer);timer=setInterval(step,80);step()},stop(){on=false;clearInterval(timer);act=null;talkOn=false},
    talk(v){talkOn=v;if(v){act=null;gzT=0}},ch(c){const t=/[аоэуaouw]/i.test(c)?7.5:/[еёиыюяeiy]/i.test(c)?4.3:/[мбпmbp\s]/i.test(c)?0:1.8;mt=Math.max(mt*(/[мбпmbp]/i.test(c)?.3:1),t)},
    punct(c){if(c==='?'||c==='…')bwT=2;else if(c==='.'||c==='!')bwT=1.2},act(n){if(!act&&!talkOn)act={n,i:0}},get busy(){return!!act},look(v){if(!act&&!talkOn)gzT=v},wind(v){wdT=v}}})();
  // речь: текст печатается, губа ходит за буквами, на знаках препинания пауза
@@ -94,9 +101,9 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
   [4,()=>oak.act(Math.random()<.5?'left':'right')],[1.5,()=>oak.act('brow')],[1.5,()=>oak.act('yawn')],[1,()=>oak.act('laugh')],[1.2,()=>oak.act('angry')],
   [2.5,()=>{gust=(Math.random()<.5?-1:1)*.09;oak.wind(.6)}],
   [2.5,clump],
-  [1,()=>{star.style.left=(30+Math.random()*45)+'%';star.style.top=(4+Math.random()*16)+'%';replay(star);later(()=>oak.act('wow'),250)}],
-  [1,()=>replay(cloud)]];
- const idle=()=>{if(!dlg.open)return;if(!talking&&!oak.busy){let r=Math.random()*ACTS.reduce((a,b)=>a+b[0],0);for(const[w,f]of ACTS){if((r-=w)<0){f();break}}}later(idle,3500+Math.random()*4500)};
+  [1,()=>{star.style.left=(30+Math.random()*45)+'%';star.style.top=(4+Math.random()*16)+'%';replay(star);later(()=>oak.act('wow'),250)},1],
+  [1,()=>replay(cloud),1]];
+ const idle=()=>{if(!dlg.open)return;if(!talking&&!oak.busy){let r=Math.random()*ACTS.reduce((a,b)=>a+b[0],0);for(const[w,f,n]of ACTS){if((r-=w)<0){if(!n||dlg.dataset.tod==='night')f();break}}}later(idle,3500+Math.random()*4500)};
  // глаза следят за курсором: левее лица — смотрит влево, правее — вправо
  dlg.addEventListener('pointermove',e=>{const r=cvT.getBoundingClientRect(),d=(e.clientX-r.left-r.width*.51)/(r.width*.2);oak.look(Math.max(-2.6,Math.min(2.6,d*1.6)))});
  dlg.addEventListener('pointerleave',()=>oak.look(0));
@@ -104,7 +111,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  const breathe=e=>{const r=frame.getBoundingClientRect();fog.style.left=((e.clientX-r.left)/r.width*100)+'%';fog.style.top=((e.clientY-r.top)/r.height*100)+'%';fog.classList.remove('is-on');void fog.offsetWidth;fog.classList.add('is-on')};
  // наезд из окошка в комнате к стеклу и обратно
  const fromWin=()=>{const a=hit.getBoundingClientRect(),b=frame.getBoundingClientRect();return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,a.height/b.height)})`};
- const open=()=>{if(dlg.open)return;show(0);dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();oak.start();
+ const open=()=>{if(dlg.open)return;show(0);setTod();dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();oak.start();
   frame.animate([{transform:fromWin(),opacity:.4,borderRadius:'4px'},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
   last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(idle,9000)};
  const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;gust=0;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
