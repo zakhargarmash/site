@@ -57,7 +57,7 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
    await wait(110);G.hit=0;await wait(rhythm[i%rhythm.length]+rnd(-40,40))}}
  async function run(){await settingsReady;GUEST=choose();if(!GUEST)return;
   const instant=cfg.instant||params.has('guest'),arrive=instant?400:rnd(5,28)*1000,t0=performance.now(),leave=Math.min(instant?36000:58000,arrive+rnd(22000,30000));
-  await wait(arrive);sheet.src=GUEST.sheet;G.setShadow(GUEST.key);set('walk');pos(14,1);await walk(14,0,1,1,instant?3:6,instant?1200:2400);set('here');
+  await wait(arrive);fetchImg(sheet,GUEST.sheet);loadDay();G.setShadow(GUEST.key);set('walk');pos(14,1);await walk(14,0,1,1,instant?3:6,instant?1200:2400);set('here');
   // разговор не прерываем: гость уходит, когда договорили (или сразу после ответа)
   const until=t=>gone?false:talking||performance.now()-t0<leave-t;
   await wait(rnd(800,1800));await knock();
@@ -75,29 +75,28 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
  let timer=0,f=0,clip=null,onEnd=null;
  // время суток в глазке. Ночью — старые листы. Утром, днём и вечером — «дневные» листы (tools/peep/day): чистый силуэт гостя, значение пикселя — яркость, 0 — пусто. За ним рисуется лес нужного цвета
  const DAYS={long:'/assets/peep-day-long-2e0a50555f.png',cloak:'/assets/peep-day-cloak-8f13d415f9.png',post:'/assets/peep-day-post-c12dc69a48.png',listener:'/assets/peep-day-listener-0c0e56c2fb.png',quartal:'/assets/peep-day-quartal-34d3656ea1.png',salesman:'/assets/peep-day-salesman-dc5d567a07.png',tall:'/assets/peep-day-tall-2b08843149.png',guide:'/assets/peep-day-guide-4e394ce147.png',jug:'/assets/peep-day-jug-bfe34c0262.png',qu:'/assets/peep-day-qu-93d3fb33a4.png',uriel:'/assets/peep-day-uriel-7d617106aa.png',curly:'/assets/peep-day-curly-da8512e115.png',coin:'/assets/peep-day-coin-03c6d9118a.png',mama:'/assets/peep-day-mama-3d697df250.png',krol:'/assets/peep-day-krol-48cc3a8c3d.png',judge:'/assets/peep-day-judge-656fb7cb34.png',beast:'/assets/peep-day-beast-ef3c19a464.png',krikun:'/assets/peep-day-krikun-30381d816e.png',orga:'/assets/peep-day-orga-86cd44fe79.png',hun:'/assets/peep-day-hun-58cdee26f7.png',skips:'/assets/peep-day-skips-939031b58f.png'};
- const LIT={morning:{top:[126,130,186],low:[255,200,160],tree:[112,98,138],snow:[236,206,206],snow2:[178,154,184],rim:1.5,g:[[0,24,18,34],[20,52,42,66],[46,112,88,106],[80,172,130,128],[120,230,182,158],[165,255,234,210]]},
-  day:{top:[108,166,216],low:[212,230,242],tree:[104,132,154],snow:[240,246,252],snow2:[188,208,228],rim:2.1,g:[[0,14,18,26],[20,44,50,62],[46,94,98,110],[80,150,148,152],[120,212,206,200],[165,255,250,240]]},
-  evening:{top:[74,48,108],low:[246,124,76],tree:[82,42,80],snow:[204,114,104],snow2:[126,68,106],rim:1.25,g:[[0,12,6,18],[20,38,20,44],[46,92,46,68],[80,152,78,80],[120,230,134,92],[165,255,208,152]]}};
+ const LIT={morning:{wood:'/assets/peep-wood-morning-dca319d819.png',top:[126,130,186],low:[255,200,160],tree:[112,98,138],snow:[236,206,206],snow2:[178,154,184],rim:1.5,g:[[0,24,18,34],[20,52,42,66],[46,112,88,106],[80,172,130,128],[120,230,182,158],[165,255,234,210]]},
+  day:{wood:'/assets/peep-wood-day-f19dc90167.png',top:[108,166,216],low:[212,230,242],tree:[104,132,154],snow:[240,246,252],snow2:[188,208,228],rim:2.1,g:[[0,14,18,26],[20,44,50,62],[46,94,98,110],[80,150,148,152],[120,212,206,200],[165,255,250,240]]},
+  evening:{wood:'/assets/peep-wood-evening-c50fad70c5.png',top:[74,48,108],low:[246,124,76],tree:[82,42,80],snow:[204,114,104],snow2:[126,68,106],rim:1.25,g:[[0,12,6,18],[20,38,20,44],[46,92,46,68],[80,152,78,80],[120,230,134,92],[165,255,208,152]]}};
  const PW=112,PN=PW*PW,cut=v=>v<0?0:v>1?1:v,mix=(a,b,t)=>a+(b-a)*t,forest=new Image(),dsheet=new Image();let fd=null,dkey='';const SKY={};
  const lamp=()=>window.TOD&&LIT[TOD.k],small=()=>{const c=document.createElement('canvas');c.width=c.height=PW;return c.getContext('2d',{willReadFrequently:true})},dc=small();
- // пустой лес нужного времени: небо там, где ночью светлее, ели в дымке, снег у двери; обод светлеет вместе с комнатой
- function sky(k){if(SKY[k])return SKY[k];const q=LIT[k],o=new Uint8ClampedArray(PN*4),L=new Float32Array(PN),ins=new Uint8Array(PN);
-  for(let i=0;i<PN;i++)L[i]=.3*fd[i*4]+.59*fd[i*4+1]+.11*fd[i*4+2];
-  for(let i=0;i<PN;i++){const p=i*4,x=i%PW,y=i/PW|0,R=Math.hypot(x-56,y-54.5);o[p+3]=255;ins[i]=R<47.2&&fd[p+2]>=fd[p]||fd[p+2]>fd[p]+20&&R<50?1:0;
-   if(!ins[i]){for(let c=0;c<3;c++)o[p+c]=(fd[p+c]/255)**.9*255*q.rim;continue}
-   let a=0;for(let v=-1;v<2;v++)for(let u=-1;u<2;u++)a+=L[Math.min(PW-1,Math.max(0,y+v))*PW+Math.min(PW-1,Math.max(0,x+u))];
-   const h=cut((a/9-7.5)/6),s=y>=77?0:Math.round(h*h*(3-2*h)*4)/4,e=Math.round(cut((y-12)/62)*10)/10,m=Math.round(cut((y-40)/38)*5)/5*.45,z=cut((y-75)/14)*4,t=((x+y)%2?Math.floor(z):Math.ceil(z))/4,v=1-.45*Math.round(cut((R-38)/9)**2*4)/4;
-   for(let c=0;c<3;c++)o[p+c]=(y>=77?mix(q.snow2[c],q.snow[c],t):mix(mix(q.tree[c],q.low[c],m),mix(q.top[c],q.low[c],e),s))*v}
-  return SKY[k]={o,ins}}
+ // лес за дверью нарисован для каждого времени суток отдельно (tools/peep/day/wood.py); ins — где в кадре улица, а не обод
+ const WOOD={};
+ function sky(k){if(SKY[k])return SKY[k];const w=WOOD[k];if(!w||!w.complete||!w.naturalWidth)return null;const ins=new Uint8Array(PN);for(let i=0;i<PN;i++){const p=i*4,R=Math.hypot(i%PW-56,(i/PW|0)-54.5);ins[i]=R<47.2&&fd[p+2]>=fd[p]||fd[p+2]>fd[p]+20&&R<50?1:0}
+  dc.clearRect(0,0,PW,PW);dc.drawImage(w,0,0);return SKY[k]={o:dc.getImageData(0,0,PW,PW).data,ins}}
  const LUTS={};const lut=k=>LUTS[k]||(LUTS[k]=[...Array(256)].map((_,l)=>{const g=LIT[k].g;let n=1;while(n<g.length-1&&l>g[n][0])n++;const A=g[n-1],B=g[n],t=cut((l-A[0])/(B[0]-A[0]));return[1,2,3].map(c=>mix(A[c],B[c],t))}));
  function lit(who){const k=TOD.k,S=sky(k),d=new ImageData(new Uint8ClampedArray(S.o),PW,PW),o=d.data;
-  if(who&&dsheet.complete&&dsheet.naturalWidth){dc.clearRect(0,0,PW,PW);dc.drawImage(dsheet,f*PW,0,PW,PW,0,0,PW,PW);const a=dc.getImageData(0,0,PW,PW).data,T=lut(k);
+  if(who&&guestDay()){dc.clearRect(0,0,PW,PW);dc.drawImage(dsheet,f*PW,0,PW,PW,0,0,PW,PW);const a=dc.getImageData(0,0,PW,PW).data,T=lut(k);
    for(let i=0;i<PN;i++){const p=i*4,l=a[p];if(!l||!S.ins[i])continue;const R=Math.hypot(i%PW-56,(i/PW|0)-54.5),v=1-.45*Math.round(cut((R-38)/9)**2*4)/4,c=T[l];o[p]=c[0]*v;o[p+1]=c[1]*v;o[p+2]=c[2]*v}}
   ctx.putImageData(d,0,0)}
- const loadDay=()=>{if(GUEST&&lamp()&&dkey!==GUEST.key){dkey=GUEST.key;dsheet.src=DAYS[dkey]||''}return dkey&&dsheet.src?dsheet.decode().catch(()=>{}):null};
+ // картинка могла не догрузиться (обрыв сети): пробуем ещё раз, а не показываем пустой лес посреди разговора
+ const ok=i=>i.complete&&i.naturalWidth>0,fetchImg=(i,u)=>{if(!u)return Promise.resolve(false);if(i.want===u&&(ok(i)||i.job))return i.job||Promise.resolve(true);i.want=u;
+  return i.job=(async()=>{for(let n=0;n<4&&i.want===u;n++){await new Promise(r=>{i.onload=i.onerror=r;i.src=n?u+(u.includes('?')?'&':'?')+'r='+n:u});if(ok(i)){await i.decode().catch(()=>{});break}await wait(500*(n+1))}if(i.want===u)i.job=null;return ok(i)})()};
+ const loadDay=()=>{if(!lamp())return Promise.resolve(true);const k=TOD.k,L=[fetchImg(WOOD[k]||(WOOD[k]=new Image()),LIT[k].wood)];if(GUEST)L.push(fetchImg(dsheet,DAYS[GUEST.key]));return Promise.all(L)};
+ const dayOk=()=>lamp()&&fd&&sky(TOD.k),guestDay=()=>GUEST&&dsheet.want===DAYS[GUEST.key]&&ok(dsheet);
  // за дверью никого: ночью — картинка из стилей, в другое время — лес на холсте
- const empty=()=>{const q=lamp()&&fd;img.hidden=!!q;cv.hidden=!q;if(q)lit(false)};
- const draw=()=>{if(lamp()&&fd){loadDay();lit(true);return}if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};
+ const empty=()=>{const q=dayOk();img.hidden=!!q;cv.hidden=!q;if(q)lit(false)};
+ const draw=()=>{if(dayOk()&&guestDay()){lit(true);return}/* дневной лист ещё едет — гость виден хотя бы ночным, но не пропадает */if(lamp())loadDay();if(ok(sheet)){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};
  /* рот по буквам: в клипе talk у таких гостей (lips) лежат 4 рта (закрыт, приоткрыт, широко, «о») и, если есть веки, те же 4 ещё дважды — глаза прикрыты и закрыты. 16 кадров — безумие: 4 рта × 4 вида, вид каждый раз новый (mad) или по кругу. 8 кадров — ступени раскрытия, идём к нужной плавно */
  let lip=null;const MOUTH=c=>/[аяэеae]/i.test(c)?2:/[оуюёouw]/i.test(c)?3:/[a-zа-я]/i.test(c)?1:0;
  const lipFrame=()=>{const [a,b]=GUEST.clips[lip.clip],s=lip.buf;lip.buf='';let m=0;if(s&&!/[.,!?…]$/.test(s)){for(const c of s){const v=MOUTH(c);if([0,1,3,2][v]>[0,1,3,2][m])m=v}if(m===lip.m)m=m===1?0:1}
@@ -132,15 +131,15 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
  const snowOn=()=>{if(snowRaf)return;FL.length=0;for(let i=0;i<7;i++)FL.push(newF(false));snowT=0;snowRaf=requestAnimationFrame(snowTick)};
  new MutationObserver(()=>{if(view.open)snowOn()}).observe(view,{attributes:true,attributeFilter:['open']});
  const lens=view.querySelector('.peep-lens'),bgUrl=()=>(getComputedStyle(img).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1];
- const warmPeep=()=>{const jobs=[];const u=bgUrl();if(u){if(!forest.src)forest.src=u;jobs.push(forest.decode().then(()=>{if(fd)return;const c=document.createElement('canvas');c.width=c.height=PW;const g=c.getContext('2d');g.drawImage(forest,0,0);fd=g.getImageData(0,0,PW,PW).data}).catch(()=>{}))}if(state!=='off'&&GUEST){if(!sheet.src)sheet.src=GUEST.sheet;jobs.push(sheet.decode().catch(()=>{}));jobs.push(loadDay())}return Promise.all(jobs)};
+ const warmPeep=()=>{const jobs=[];const u=bgUrl();if(u){if(!forest.src)forest.src=u;jobs.push(forest.decode().then(()=>{if(fd)return;const c=document.createElement('canvas');c.width=c.height=PW;const g=c.getContext('2d');g.drawImage(forest,0,0);fd=g.getImageData(0,0,PW,PW).data}).catch(()=>{}))}jobs.push(loadDay());if(state!=='off'&&GUEST)jobs.push(fetchImg(sheet,GUEST.sheet));return Promise.all(jobs)};
  (window.requestIdleCallback||setTimeout)(()=>{if(!document.body.classList.contains('inner-page'))warmPeep()},{timeout:4000});hit.addEventListener('pointerenter',()=>warmPeep(),{once:true});
  hit.onclick=()=>{clearTimeout(goT);clearInterval(timer);const guest=state!=='off'&&GUEST&&!dlg.over&&!gone;if(guest){img.hidden=true;cv.hidden=false}else empty();talk.hidden=true;view.classList.remove('is-talk');
-  if(guest){if(!sheet.src)sheet.src=GUEST.sheet;ctx.imageSmoothingEnabled=false;
+  const begin=()=>{ctx.imageSmoothingEnabled=false;
    if(GUEST.clips){timer=setInterval(tick,125);if(TALKS[GUEST.talk]&&!dlg.over){talk.hidden=false;lineEl.hidden=true;choicesEl.replaceChildren();view.classList.add('is-talk')}
     if(!dlg.started){dlg.started=true;talking=true;dlg.pose=TALKS[GUEST.talk]?.pose||'F';play('intro',false,async()=>{try{play(idleClip(),true);const st=TALKS[GUEST.talk]?.start,first=st?.say;if(st?.pre){dlg.busy=true;showTalk();await play(st.pre,false);play(idleClip(),true)}if(first){dlg.busy=true;showTalk();await say(first)}dlg.busy=false;showTalk()}catch(e){hush(e)}})}
     else{if(!clip||!clip[2]&&!dlg.busy)play(idleClip(),true);showTalk()}}
-   else{f=0;clip=null;let dir=1;const last=GUEST.frames-1,loop=GUEST.loop;draw();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}}
-  lens?.classList.add('is-wait');warmPeep().then(()=>{if(cv.hidden||!guest)empty();else draw();lens?.classList.remove('is-wait')});view.showModal();dispatchEvent(new Event('peepopen'))};
+   else{f=0;clip=null;let dir=1;const last=GUEST.frames-1,loop=GUEST.loop;draw();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}};
+  lens?.classList.add('is-wait');const my=hit.n=(hit.n||0)+1;Promise.race([warmPeep(),wait(9000)]).then(()=>{if(my!==hit.n||!view.open)return;if(guest&&!gone)begin();else empty();lens?.classList.remove('is-wait')});view.showModal();dispatchEvent(new Event('peepopen'))};
  view.addEventListener('click',e=>{if(!e.composedPath().some(n=>n.classList?.contains('peep-talk')))view.close()});/* вышел из глазка — гость уходит всегда: договорили — сразу, не договорили — ждёт 5 с, вдруг вернёшься */
  let goT=0;view.addEventListener('close',()=>{clearInterval(timer);if(!dlg.busy)talking=false;clearTimeout(goT);if(state==='off'||gone||!GUEST)return;
   goT=setTimeout(()=>{if(view.open)return;gone=true;drop()},dlg.over?0:5000)});
