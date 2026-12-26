@@ -570,8 +570,23 @@ def build(k,fs=None):
         for i in(2,10,20):out[i]=out[i-1] if out[i-1].max()>9 or i==2 else out[i-2]
         out[2]=0;out[51]=out[50];out[58]=out[59]=out[60]
         for i in(29,30):out[i]=out[28]
+        # вблизи: то же тело, что подходило, — силуэт из far.py, увеличенный так, что крыло и медальон совпадают с освещёнными ночью кусками
+        h=200;f_=FR.figure('uriel',2.6,h,1);H_,W_=f_.shape;B_=np.zeros((112,112),int);X0=int(round(57-W_/2));Y0=int(round(33+.93*h-H_))
+        for y in range(112):
+            for q in range(112):
+                if 0<=y-Y0<H_ and 0<=q-X0<W_:B_[y,q]=f_[y-Y0,q-X0]
+        c_=(np.abs(xx-57)<24)&(yy<36);B_[c_]=0;B_[(np.abs(xx-57)<17)&(yy>60)&((B_==3)|(B_==5)|(B_==2)|(np.hypot(xx-57,yy-92)<9))]=1                                  # нимб и капюшон вблизи свои
+        BV=np.array([0,30,66,112,96,120,48])[B_].astype(float);g_=1-.28*np.clip((yy-40)/55,0,1);BV=np.where(B_>0,np.maximum(BV*g_,14),0)
+        w_=np.where((xx>=13)&(xx<34)&(yy>=32)&(yy<79),out[60],0).astype(float);w_=np.where(comps(w_>0,60),w_,0)[:,::-1];w_=np.roll(w_,3,1)   # перья правого крыла — ночное левое, отражённое
+        BV=np.where((w_>0)&(B_>0),np.maximum(w_*.74,16),BV)
+        for q in range(64,92):                                                           # вторая половина цепи
+            y=int(round(np.interp(q,(64,76,91),(82,77,75))));BV[y,q]=112 if q%3 else 40;BV[y+1,q]=20
+        e=(B_>0)&nd.binary_dilation(B_==0);BV[e]=np.minimum(BV[e],26);BV=np.where(inside_,BV,0).astype(np.uint8)
+        for i in range(60,220):
+            if out[i].max()>12:out[i]=np.where(out[i]>0,out[i],np.where((i>=150)&(xx>52)&(xx<70)&(yy>58)&(yy<80),10,BV))   # раскрытая голова внутри чёрная
         fade(219,(220,));out[221]=out[222]=out[223]=np.where(inside_,9,0);out[228]=0
         for i in(224,225,226,227):out[i]=0
+        out[58]=out[59]=out[60]
         for i in list(range(36,58))+[230,231]:
             if out[i].max()>12:out[i]=np.where(out[60]>0,np.maximum(out[60]*(.72 if i%4<2 and i<58 else 1),4),0)
     return out,meta
