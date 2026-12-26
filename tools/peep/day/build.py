@@ -4,6 +4,11 @@ import sys,re
 import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from peep import *
 from PIL import ImageDraw
+def night_src(k): # дневная сборка смотрит на ночной лист до добавок (night_add.py), если он сохранён
+    for d in(os.path.join(os.path.dirname(os.path.abspath(__file__)),'src'),'/home/claude/site/tools/peep/day/src'):
+        if os.path.exists(f'{d}/{k}.png'):
+            a=np.array(Image.open(f'{d}/{k}.png').convert('RGB'));return np.stack([a[:,i:i+112] for i in range(0,a.shape[1],112)]).astype(load(k).dtype)
+    return load(k)
 SRC=open(A+'guests.js').read()
 NOISY={'long','cloak','post','listener','quartal','salesman','guide','coin'}
 D={k:(u,int(a)) for k,u,_,a in G}
@@ -15,7 +20,7 @@ def clips(k):
     t=t[t.index('frames:'):];t=t[:t.index('}}')+1] if '}}' in t else t[:1500]
     return {a:(int(b),int(c)) for a,b,c in re.findall(r"(\w+):\[(\d+),(\d+)",t)}
 # старый лес, оставшийся за частью гостей: одинаковые у нескольких гостей пиксели
-_v=[load(k)[D[k][1]] for k in('krikun','orga','hun','skips','beast')]
+_v=[night_src(k)[D[k][1]] for k in('krikun','orga','hun','skips','beast')]
 F2=F.copy()
 for i in range(5):
     for j in range(i):
@@ -93,7 +98,7 @@ def mouth(H,l2,y,cx):
     if len(c)>1 and c[-1]-c[0]>3:z[int(cx)-18+c[0]:int(cx)-18+c[-1]+1]=True
     return z
 def build(k,fs=None):
-    fs=load(k) if fs is None else fs;n=len(fs);cl=clips(k);a0=D[k][1];out=np.zeros((n,112,112),np.uint8);L=np.stack([lum(f) for f in fs])
+    fs=night_src(k) if fs is None else fs;n=len(fs);cl=clips(k);a0=D[k][1];out=np.zeros((n,112,112),np.uint8);L=np.stack([lum(f) for f in fs])
     p99=np.array([np.percentile(l[inside_],99) for l in L]);noisy=k in NOISY;meta=[]
     refs=sorted({b for c,(b,e) in cl.items() if c.startswith('idle')}|{a0})
     big1=lambda H:(lambda lb,nn:lb==np.bincount(lb.ravel())[1:].argmax()+1 if nn else H)(*nd.label(H));H0=big1(head(L[a0]));bb=lambda H:(np.where(H.sum(1)>8)[0],np.where(H.sum(0)>8)[0])
@@ -376,7 +381,14 @@ def build(k,fs=None):
         for a,b in((67,68),(74,75),(81,80),(89,90)):out[a]=out[b]
         for i in range(14,103):
             o=out[i];o[(o<22)&(xx<48)&(yy<48)&nd.binary_dilation(o==0,iterations=6)]=0;m=(o>0)&~nd.binary_opening(o>0,np.ones((4,4)))&(xx>74)&(yy<52);o[m]=0
-        zoom(16,range(3,16),gain=.5);zoom(97,range(98,103))
+        # в прыжке клинья между гривой и плечами — просвет, а не чернота
+        for i in range(66,97):
+            o=out[i];q=(o>0)&(o<20)&((xx<34)|(xx>78)|(xx>68)&(yy<34)|(xx>74)&(yy<54))&(yy<80);lb,q_=nd.label(q|(o==0));z=np.isin(lb,np.unique(lb[(o==0)&inside_&(yy<60)]))&q;z&=comps(q,3);o[z]=0
+        import importlib.util as U2
+        q_=U2.spec_from_file_location('skips',next(p for p in(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../skips.py'),'/home/claude/site/tools/peep/skips.py') if os.path.exists(p)));SK=U2.module_from_spec(q_);q_.loader.exec_module(SK)
+        D0=out[40].copy();out[1]=out[2]=0
+        for i,(s_,st,d_) in SK.path().items():out[i]=np.where(inside_,SK.place(SK.master(D0,st),s_,56,58+4*s_),0).clip(0,178).astype(np.uint8)
+        out[111]=0
     if k=='krikun':zoom(17,range(3,17),106,.5);zoom(117,range(119,126),106)
     if k=='jug':
         # Бледный: лицо на груди. Сверху шея, по бокам руки, снизу торс и ноги — тело уходит за край глазка, а не обрывается
@@ -453,6 +465,8 @@ def build(k,fs=None):
             l_=np.array(L[i],float);w_=np.where(((l_>70)&(xx>40)&(xx<56)&(yy>18)&(yy<34)).any(1))[0];d_=int(np.clip(w_[0]-25,0,1)) if len(w_) else 0
             h_=np.roll(HR,d_,0)&inside_;o=out[i].astype(float);m=h_&(o==0);v=np.full((112,112),12.)
             sk=h_|(o>0);v=np.where(m&~nd.binary_erosion(sk,iterations=3),17,v);v=np.where(m&~nd.binary_erosion(sk),24,v);o=np.where(m,v,o);out[i]=np.where(inside_,o,0).astype(np.uint8)
+            np.save(f'/tmp/hn-{i}.npy',m)
+            if i==30:np.save('/tmp/hn-face.npy',(o>0)&~m)
     if k=='orga':
         # четыре глаза: два боковых стоят по краям головы, ночью почти сливаются с лесом
         for i in range(14,74):
@@ -614,7 +628,7 @@ def build(k,fs=None):
     if k=='judge':fade(19,range(18,14,-1));fade(146,range(147,159))
     if k=='beast':fade(130,range(131,141))
     if k=='krikun':fade(125,range(126,131))
-    if k=='skips':fade(102,range(103,110))
+    if k=='skips':fade(107,range(108,111))
     def down(src,fr,step,sx=0):
         for z,i in enumerate(fr):
             y=(z+1)*step;x=(z+1)*sx;o=np.zeros((112,112),np.uint8);S_=out[src]
@@ -668,6 +682,8 @@ def build(k,fs=None):
             y=int(round(np.interp(q,(64,76,91),(82,77,75))));BV[y,q]=112 if q%3 else 40;BV[y+1,q]=20
         e=(B_>0)&nd.binary_dilation(B_==0);BV[e]=np.minimum(BV[e],26);BV=np.where(inside_,BV,0).astype(np.uint8)
         for i in range(60,220):
+            if i==60:np.savez_compressed('/tmp/uriel-night.npz',B=BV)
+            np.save(f'/tmp/ur-{i}.npy',(out[i]>0))
             if out[i].max()>12:out[i]=np.where(out[i]>0,out[i],np.where((i>=150)&(xx>52)&(xx<70)&(yy>58)&(yy<80),10,BV))   # раскрытая голова внутри чёрная
         fade(219,(220,));out[221]=out[222]=out[223]=np.where(inside_,9,0);out[228]=0
         for i in(224,225,226,227):out[i]=0
@@ -693,4 +709,4 @@ def show(fr,o,n):
 if __name__=='__main__':
     ks=sys.argv[1].split(',') if len(sys.argv)>1 else list(D)
     for k in ks:
-        fs=load(k);o,m=build(k,fs);os.makedirs('/tmp/peepday',exist_ok=True);np.savez_compressed(f'/tmp/peepday/{k}.npz',o=o);print(k,len(m),m[::9][:26])
+        fs=night_src(k);o,m=build(k,fs);os.makedirs('/tmp/peepday',exist_ok=True);np.savez_compressed(f'/tmp/peepday/{k}.npz',o=o);print(k,len(m),m[::9][:26])
