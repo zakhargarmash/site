@@ -349,6 +349,29 @@ def build(k,fs=None):
     if k=='judge':
         despur(range(66,143),30,64)
         for i in(17,18,19,20,21,143,144,145,146):o=out[i];o[(o>0)&(o<16)&(xx>80)&(yy>32)&(yy<60)]=0
+        # без шума: строки и точки ночного экрана сглажены, чёткие черты (глаза, рот, зубы, нос) оставлены; шляпа — складки с ночной
+        GS=nd.gaussian_filter
+        for i in range(17,147):
+            l_=np.array(L[i],float);o=out[i].astype(float)
+            if o.max()<13:continue
+            fc=comps((GS(l_,(1.7,1.1))>46)&inside_&(yy>31),300);fc=nd.binary_opening(nd.binary_closing(np.pad(fc,6),np.ones((5,5)),iterations=2)[6:-6,6:-6],np.ones((3,3)));fc=nd.binary_fill_holes(fc)&inside_&(o>0)
+            fb=fc&(l_>36)&~nd.binary_dilation(fc&(l_<26));rw=np.array([l_[y][fb[y]].mean() if fb[y].sum()>8 else 0 for y in range(112)]);k_=rw>0;tg=GS(rw,1.8)/np.maximum(GS(k_.astype(float),1.8),.05);l0=l_.copy()
+            l_=np.where(fc&k_[:,None],l_*np.clip(tg/np.maximum(rw,1),.6,1.6)[:,None],l_)                    # строки экрана выровнены по яркости
+            loc=GS(l_*fc,(2.6,2.6))/np.maximum(GS(fc.astype(float),(2.6,2.6)),.05)
+            DK_=fc&(l0<np.where(yy<50,np.minimum(.66*loc,47),np.maximum(np.minimum(.5*loc,34),14)))&(yy<80)&~((yy<41)&(np.abs(xx-57)<6));lb,nn=nd.label(DK_,np.ones((3,3)));sz=np.bincount(lb.ravel());DK_&=sz[lb]>=6
+            EY_=fc&(l0>150)&(yy<50)&nd.binary_dilation(DK_,iterations=2)
+            w=(fc&~DK_&~EY_).astype(float);sm_=GS(l_*w,(.75,1.15))/np.maximum(GS(w,(.75,1.15)),.02);sm_=tg.max()*(sm_/tg.max())**1.12
+            q=(fc&~DK_&~EY_);g_=104/max(np.median(sm_[q&(yy>52)]),40);f=np.where(DK_,np.minimum(l0*.7,22),np.where(EY_,178,np.clip(sm_*g_,30,150)))
+            h=(o>0)&~fc&(yy<44);w=h.astype(float);hs=GS(l_*w,(1.2,.8))/np.maximum(GS(w,(1.2,.8)),.02)
+            r=np.where(fc,f,np.where(h,17+.85*hs,o));e=h&nd.binary_dilation(o==0);r[e]=np.minimum(r[e],22)
+            if i==22:HT=np.where(h,r,0);LT=GS(l0,.8)
+            if 131<=i<142:                                                                              # кивок: шляпа целиком съезжает на глаза
+                lg=GS(l0,.8);T=LT[12:36,34:82]-LT[12:36,34:82].mean();cc=[]
+                for d in range(0,24):S=lg[12+d:36+d,34:82];S=S-S.mean();cc.append((S*T).sum()/np.sqrt((S*S).sum()*(T*T).sum()))
+                d=int(np.argmax(cc));print('кивок',i,d,round(max(cc),2));r=np.where(h&(yy<44),0,r);m=np.zeros_like(HT);m[d:]=HT[:112-d] if d else HT
+                r=np.where(fc|(yy>=44),r,0);r=np.where(m>0,m,r);r=np.where((l0>150)&(yy>42)&(yy<52),178,r)
+            out[i]=np.where(inside_,r,0).clip(0,178).astype(np.uint8)
+        for i in list(range(17,22))+list(range(143,147)):out[i]=out[22]
     if k=='skips':
         for a,b in((67,68),(74,75),(81,80),(89,90)):out[a]=out[b]
         for i in range(14,103):
