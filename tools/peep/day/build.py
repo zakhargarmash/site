@@ -424,6 +424,16 @@ def build(k,fs=None):
             out[i]=max(W_,key=lambda w:((w>12)&q).sum()/((w>12)|q).sum())
     if k=='beast':out[7]=put(out[9],1,14,-14)
     if k=='qu':
+        # только сам Ку: всё тёмное вокруг крыльев — лес и тени, их не берём
+        for i in range(42,176):
+            p_=[L[i][q::3][8:32,20:92].mean() for q in range(3)];q0=int(np.argmin(p_));l_=np.where((yy%3==q0)&(min(p_)<.86*np.median(p_)),np.minimum(L[i]/.72,168),L[i]);b_=nd.gaussian_filter(l_,.8);m=(b_>50)&inside_&(R<45.5);m=nd.binary_closing(np.pad(m,3),np.ones((2,2)))[3:-3,3:-3]&inside_
+            m=comps(nd.binary_opening(m,np.ones((2,2)))|(m&(l_>75)),24);h_=nd.binary_fill_holes(m)&~m;h_&=~comps(h_,95);m|=h_          # прорези глаз, рот и кольцо у лица — внутри, большие просветы — небо
+            t=0 if i<112 or i>=158 else min(1,(i-111)/5.) if i<118 else 1
+            for ex_,ey_ in((38.5-7*t,25-1*t),(70.3+5.7*t,25-1*t)):                                            # глаза целиком, и закрытые тоже
+                ky=max((-1,0,1,2),key=lambda b:((l_>120)&(np.hypot(xx-ex_,yy-ey_-b)<=3.5+.8*t)).sum()-.4*abs(b));m|=np.hypot(xx-ex_,yy-ey_-ky)<=3.6+1.0*t
+            sl=(xx>46-t)&(xx<66+t)&(yy>28)&(yy<46+2*t)&(L[i]<10)&(((((xx-50.8)/(3.6+.6*t))**2+((yy-36-t)/7.6)**2)<=1)|((((xx-60.3-1.2*t)/(3.6+.6*t))**2+((yy-36-t)/7.6)**2)<=1));m|=sl                      # глазницы — чёрные прорези, не небо
+            lv=np.where(l_>12,np.maximum(l_,.55*b_+.45*l_),l_);o=np.where(m,np.clip(np.where(l_<12,np.where(b_<30,7,np.maximum(.7*b_,20)),18+.93*lv),6,178),0)
+            e=nd.binary_dilation(m)&~m;o[e]=12;out[i]=np.where(inside_,o,0).astype(np.uint8)
         S_=out[42].copy();h=[where_(S_,out[i],(0,),range(-104,4))[1] for i in range(12,23)];h=np.minimum(np.maximum.accumulate(h),0)
         for i,d in zip(range(12,23),h):out[i]=put(S_,1,0,int(d))
         for i in range(23,42):out[i]=S_.copy()
@@ -431,6 +441,7 @@ def build(k,fs=None):
             S_=out[src].copy();h=[where_(S_,out[i],(0,),range(-104,4))[1] for i in fr];h=np.minimum(np.minimum.accumulate(h),0)
             for i,d in zip(fr,h):out[i]=put(S_,1,0,int(d))
         out[204]=out[205]=out[42]
+        for i in list(range(186,190))+list(range(200,204)):out[i]=0
     if k=='guide':
         # лысая голова-шар: пиксели ночного кадра, светлее; тень на макушке остаётся тенью, а не волосами
         HP=[(15,50),(16.5,38),(21,28),(29,19),(39,14),(50,12),(61,13),(70,17),(78,24),(84,34),(87,46),(87.5,58),(86,66),(76,74),(69,80),(64,87),(60,93),(55,96.5),(47,95.5),(36,91),(28,87),(22,78),(17,66),(15.3,58)]
