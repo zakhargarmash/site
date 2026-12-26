@@ -445,6 +445,14 @@ def build(k,fs=None):
                 if out[i].max()>12:out[i]=0
                 continue
             out[i]=max(W_,key=lambda w:((w>12)&q).sum()/((w>12)|q).sum())
+    if k=='hun':
+        # волосы: чёрные, над лбом между залысинами и по бокам до ушей — ночью сливаются с лесом
+        HR=poly([(36,56),(34,49),(34,42),(34,33),(37,25),(42,19),(49,15),(55,14),(64,14),(75,18),(81,24),(85,32),(86,41),(84,49),(80,55),(76,58)],lambda x,y:(x,y))
+        for i in range(n):
+            if out[i].max()<13:continue
+            l_=np.array(L[i],float);w_=np.where(((l_>70)&(xx>40)&(xx<56)&(yy>18)&(yy<34)).any(1))[0];d_=int(np.clip(w_[0]-25,0,1)) if len(w_) else 0
+            h_=np.roll(HR,d_,0)&inside_;o=out[i].astype(float);m=h_&(o==0);v=np.full((112,112),12.)
+            sk=h_|(o>0);v=np.where(m&~nd.binary_erosion(sk,iterations=3),17,v);v=np.where(m&~nd.binary_erosion(sk),24,v);o=np.where(m,v,o);out[i]=np.where(inside_,o,0).astype(np.uint8)
     if k=='orga':
         # четыре глаза: два боковых стоят по краям головы, ночью почти сливаются с лесом
         for i in range(14,74):
@@ -457,6 +465,10 @@ def build(k,fs=None):
                 if not(i in(53,54,55,56) or i==(42 if lf else 43)):                             # блик: куда смотрит; при моргании гаснет, как ночью
                     u_=xx-(41.2 if lf else 70.9)-vx-(0 if lf else .8);w_=yy-(37.2 if lf else 40.2)-d_-vy;u_=u_+(.42 if lf else -.42)*w_
                     o=np.where(m&((u_/1.35)**2+(w_/2.6)**2<=1),168,o)
+            ad=(o==0)&inside_&(R<45)&(xx<33)&(xx>15)&(yy>50+d_)&(yy<60+d_)&(l_>30)&(l_>lum(F)+7);ad=comps(ad|((o>0)&(yy>40)),40)&(o==0);ad&=comps(ad,5);o=np.where(ad,18+.93*l_,o)
+            nk=poly([(73,55),(84,58),(78,64),(72,71),(63,83),(59,82),(69,64)],lambda x,y:(x,y+d_))&(o==0)&inside_;o=np.where(nk,np.where(l_>34,18+.93*l_,18),o)            # правая сторона шеи без дырок
+            #   # плечо и рука той же толщины, что ночью
+            gp=(xx>18)&(xx<30)&(yy>46+d_)&(yy<56+d_)&(o==0)&(nd.gaussian_filter((o>0).astype(float),1.)>.55);o[gp]=24
             z=(o==0)&inside_;z&=~comps(z,24);o[z]=20
             out[i]=np.where(inside_,o,0).clip(0,178).astype(np.uint8)
     if k=='beast':
