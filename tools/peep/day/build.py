@@ -323,11 +323,28 @@ def build(k,fs=None):
         yl=77-8*((xx-47)/27.)**2;o[(np.abs(yy-yl)<1.1)&(xx>19)&(xx<75)]=10
         out[179]=out[180]
     if k=='long':
-        # нитка, на которой он спускается: видна, только когда макушка ниже края глазка
-        for i in range(20,35):
-            r=np.where((out[i]>0).sum(1)>3)[0]
-            if len(r) and r[0]>13:
-                x=int(np.where(out[i][r[0]]>0)[0].mean());o=out[i];z=np.zeros((112,112),bool);z[:r[0]+1,x]=True;o[z&inside_&(o==0)]=120
+        # шея сверху, как на исходнике (кадры 24-32: блик по левому краю и серая ткань 9 точек шириной), во всех кадрах, где видна макушка
+        yi=np.where(inside_[:,55])[0][0]
+        crown=lambda o:(lambda r:int(r[0]) if len(r) else 0)(np.where((o>0).sum(1)>5)[0])
+        W0={i:(11 if 83<=i<131 or 183<=i<188 else 10 if 81<=i<83 else 9) for i in range(n)}
+        want=lambda i:18 if 29<=i<81 or i>=207 else 18 if 81<=i<131 else {131:16,132:14,171:18,172:16,173:14,183:18,184:17,185:15}.get(i,0)
+        for i in range(20,n):
+            o=out[i];r0=crown(o)
+            if not r0:continue
+            if r0<want(i):o=put(o,1,0,want(i)-r0);r0=crown(o)
+            if r0>yi and (i<133 or 171<=i<187 or i>=207):
+                c=np.where(o[r0+1]>0)[0];cx=int(round(c.mean()))+2;w=W0[i];a=cx-w//2;N=np.zeros((112,112),np.uint8)
+                for y in range(yi-6,r0+4):
+                    e=3 if y>=r0+1 else 2 if y>=r0 else 1 if y>=r0-2 else 0          # у макушки шире
+                    for x in range(a-e,a+w+e):
+                        t=(x-a)/(w-1.);v=104-58*max(0,t)+8*BAY[y,x]
+                        q=r0-y;f=(q in(3,)and t>.35)or(q in(7,)and t<.7)or(q in(10,)and t>.15)or(q in(15,)and .2<t<.9)or(q in(18,)and t<.55)or(q in(23,)and t>.4)
+                        if f:v-=24                                                  # складки кожи, каждая своей длины; едут вместе с головой
+                        if y>=r0-1:v-=14
+                        N[y,x]=v
+                    N[y,a-e]=126 if (r0-y)%7!=3 else 96;N[y,a-e-1]=12;N[y,a+w+e]=12
+                m=(N>0)&(o==0)&inside_;o[m]=N[m]
+            out[i]=o
     if k=='judge':fade(19,range(18,14,-1));fade(146,range(147,159))
     if k=='beast':fade(130,range(131,141))
     if k=='krikun':fade(125,range(126,131))
