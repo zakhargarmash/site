@@ -254,23 +254,32 @@ def build(k,fs=None):
             for q in range(1,c+1):
                 if (l==q).sum()<60 and c>1:out[i][l==q]=0
         out[170][(yy>79)&(out[170]>110)]=42;out[178]=put(out[177],1,0,-9)
-    if k in('listener','post'):
-        # то, что ночью видно у самого края: пальцы Слушателя с двух сторон, письмо Почтальона
-        P_={'listener':[[(8,51),(11.5,52.5),(18,58),(18.5,60.5),(15,60.5),(8,56.5)],[(8,60),(11,60.5),(15,64.5),(14.5,67),(12,66),(8,64)]],'post':[[(18,82.5),(33.5,83.5),(34.5,94),(30,94)]]}[k]
-        for i in range(41,134 if k=='listener' else 86):
-            o=out[i];ms=[poly(p,lambda x,y:(x,y)) for p in P_]
-            if k=='listener':ms+=[m[:,::-1] for m in ms]
-            if k=='listener':
-                for sd,ba in((0,112),(1,86)):                                         # пальцы: круглые, свет слева сверху, тон и зерно лица
-                    for ax,ay,bx,by,ra,rb in((6,62,13.2,65.2,2.3,1.7),(6,52.5,16.6,59,3.2,2.3)):
-                        if sd:ax,bx=111-ax,111-bx
-                        dx,dy=bx-ax,by-ay;t=np.clip(((xx-ax)*dx+(yy-ay)*dy)/(dx*dx+dy*dy),0,1);r=ra+(rb-ra)*t;px,py=xx-ax-dx*t,yy-ay-dy*t;d_=np.hypot(px,py);m=(d_<=r)&inside_
-                        e=(d_<=r+1.05)&~(d_<=r)&inside_;o[e]=12
-                        v=ba-32*px/r-26*py/r-24*np.clip(d_/r-.5,0,1)+22*(BAY-.5);v=np.where(np.abs(t-.55)*np.hypot(dx,dy)<.5,v-22,v);v=np.where(np.hypot(xx-bx,yy-by+.6)<1.3,v+26,v);o[m]=np.clip(v,44,160)[m]
-                continue
-            for m in ms:
-                m=m&inside_;v=118+10*BAY-14*np.clip((R-40)/6,0,1) if k=='listener' else 150+12*BAY-26*((np.abs(yy-86)<.6)&(xx<31)|(np.abs(yy-89)<.6)&(xx<32));o[m]=v[m];e=nd.binary_dilation(m)&~m&inside_;o[e]=12
-        out[187 if k=='post' else 183]=out[42]
+    VG_=1+1.5*np.clip((R-38)/7.5,0,1)**1.5                                                # у края ночной кадр затемнён: возвращаем яркость
+    def shape_(fr,box,t=24,mn=20,mir=True,bl=.9):
+        # форма из ночных кадров, общая для клипа; руки зеркальные, поэтому левую и правую усредняем — шум фона уходит
+        d_=np.mean([np.minimum(L[i],110) for i in fr],0)*VG_;d_=np.where(box&inside_,d_,0);d_=(d_+d_[:,::-1].copy()[:,np.arange(112)])/2 if mir else d_
+        q=comps((nd.gaussian_filter(d_,bl)>t)&box&inside_,mn)
+        if mir:                                                                           # рука уходит за край глазка — доводим до него
+            q=nd.binary_closing(np.pad(q,4),np.ones((5,3)))[4:-4,4:-4]
+            for y in range(112):
+                a_,b_=np.where(q[y,:40])[0],np.where(q[y,72:])[0]
+                if len(a_):q[y,:a_[-1]]=True
+                if len(b_):q[y,72+b_[0]:]=True
+        return nd.binary_fill_holes(q&inside_)
+    def copy_(i,box,m,g_=1.5,add=20):
+        # пиксели из ночного кадра как есть, только светлее
+        o=out[i];m=m&inside_;p_=[L[i][q::3][m[q::3]].mean() if m[q::3].any() else 99 for q in range(3)];l_=np.where(yy%3==int(np.argmin(p_)),L[i]/.72,L[i])*VG_
+        w_=(m&(l_>12)).astype(float);sm_=nd.gaussian_filter(l_*w_,1.6)/np.maximum(nd.gaussian_filter(w_,1.6),1e-3);l_=np.where((l_<.5*sm_)&(R>42.5),sm_*.75,np.maximum(l_,.3*sm_));l_=.72*l_+.28*sm_
+        o[m]=np.clip(add+l_*g_,30,170)[m];e=nd.binary_dilation(m)&~m&inside_&(o==0);o[e]=12
+    if k=='listener':
+        b_=((xx<20)|(xx>91))&(yy>51)&(yy<68);m_=shape_(range(44,130,7),b_,23,8,True,.7)
+        for i in range(41,134):copy_(i,b_,m_,1.45,24)
+        out[183]=out[42]
+    if k=='post':
+        b_=(xx<36)&(yy>80);m_=shape_(range(44,84,5),b_,45,12,False,.5)
+        for i in range(41,86):copy_(i,b_,m_,1.05,20)
+        out[187]=out[42]
+    if k=='salesman':SM_H=shape_(range(90,130,5),((xx<28)|(xx>83))&(yy>27)&(yy<64),21,30)
     if k=='salesman':
         fl_=lum(F)
         def own(i,t=11):
@@ -278,22 +287,6 @@ def build(k,fs=None):
             return nd.gaussian_filter(np.clip(np.minimum(L[i],80)-fl_,-40,60),.8)>t
         def tone(i,k_=1.):
             l_=L[i];v=np.maximum(l_,.5*(np.roll(l_,1,0)+np.roll(l_,-1,0)));return np.clip(v*k_,30,185)
-        def hand(right):
-            # ладонь у стекла: части рисуются друг поверх друга, свет слева сверху, тона и зерно как на лице
-            H_=np.zeros((112,112));base=88 if right else 112;MX=lambda x:111-x if right else x
-            def cap(ax,ay,bx,by,ra,rb,add=0,nail=False,crease=()):
-                ax,bx=MX(ax),MX(bx);dx,dy=bx-ax,by-ay;l2_=dx*dx+dy*dy;t=np.clip(((xx-ax)*dx+(yy-ay)*dy)/l2_,0,1);r=ra+(rb-ra)*t;px=xx-ax-dx*t;py=yy-ay-dy*t;d_=np.hypot(px,py)
-                m=d_<=r;nx,ny=px/np.maximum(r,.1),py/np.maximum(r,.1);v=base+add-34*nx-24*ny-26*np.clip(d_/np.maximum(r,.1)-.5,0,1)-1.15*np.clip(yy-44,0,20)+24*(BAY-.5);v=np.where(yy%3==0,v*.9,v)
-                rim_=(d_<=r+1.05)&~m;H_[rim_&(H_>0)]=34;H_[m]=np.clip(v,44,160)[m]
-                for c in crease:
-                    q=m&(np.abs(t-c)*np.sqrt(l2_)<.55)&(np.abs(nx)+np.abs(ny)<1.15);H_[q]-=26
-                if nail:q=m&(np.hypot(xx-(bx-dx*.03),yy-(by+1.1))<1.5);H_[q]=np.maximum(H_[q],128 if right else 152)
-            cap(8,60,12,50,7.2,6.4,-6)                     # запястье и ладонь
-            cap(9,48,13.4,33.5,2.9,2.3,-8,False,(.5,))       # средний, наполовину за краем
-            cap(13.2,48,20,30.2,3.1,2.3,4,True,(.36,.66))   # указательный
-            cap(14,55,25.6,40.2,3.8,2.5,8,True,(.6,))       # большой, ближе всех
-            return H_
-        LH,RH=hand(0),hand(1)
         for i in range(44,152):
             o=out[i];q=own(i)
             (x0_,y0_),(x1_,y1_)=((49,16),(51,29)) if i<88 else ((46.5,12),(49.5,24)) if i<132 else ((43,11),(45.5,18))
@@ -302,15 +295,14 @@ def build(k,fs=None):
                 m=nd.binary_opening(own(i,13)&(xx>73)&(xx<93)&(yy>80)&inside_,np.ones((2,2)));o[m]=np.clip(tone(i,1.5),60,120)[m];e=nd.binary_dilation(m)&~m&inside_&(yy>78)&(xx>72);o[e]=9
             elif i<132:                                              # ладони по обе стороны головы
                 o[(xx>79)&(yy>30)&(yy<66)&(o>0)&~nd.binary_opening(o>0,np.ones((11,11)))]=0
-                for h_ in(LH,RH):
-                    m=(h_>0)&inside_&~((o>40)&(xx>28)&(xx<83));vg=np.round(np.clip((R-38)/9,0,1)**2*4)/4;o[m]=np.clip(h_*(1+.2*vg),20,170)[m];e=nd.binary_dilation(m)&~m&inside_&((o==0)|(o<40));o[e]=12
+                copy_(i,((xx<28)|(xx>83))&(yy>27)&(yy<64)&~((o>40)&(xx>27)&(xx<84)),SM_H)
             else:                                                    # своя нижняя челюсть и свои зубы, ничего дорисованного
                 a_1=((xx-58)/36.)**2+((yy-70)/32.)**2<1;low=(yy>70)&inside_
                 sk=low&nd.binary_opening(own(i,15),np.ones((2,2)))&(xx>27)&(xx<93);lf=np.maximum.accumulate(sk&(xx<50),1);rt=np.maximum.accumulate((sk&(xx>66))[:,::-1],1)[:,::-1];un=np.maximum.accumulate((o>62)&(yy<92),0);both=(lf.any(1)&rt.any(1))[:,None];hole=low&a_1&~sk&~(o>62)&un&(np.where(both,lf&rt,False));o[hole]=7
                 g_=sk&~(o>62);o[g_]=np.clip(tone(i),34,185)[g_];e=nd.binary_dilation(sk|hole)&~(sk|hole)&(o<62)&low;o[e]=9
         def wide(S0):
             # плечо, которое в кадре срезал край глазка: дорисовать, чтобы при сдвиге не было дуги
-            W_=np.zeros((112,170),np.uint8);W_[:,58:]=S0;E=[np.where(S0[y]>0)[0] for y in range(112)];ys=[y for y in range(60,104) if len(E[y]) and R[y,E[y][0]]>41]
+            W_=np.zeros((112,170),np.uint8);W_[:,58:]=S0;E=[np.where(S0[y]>0)[0] for y in range(112)];ys=[y for y in range(64,104) if len(E[y]) and R[y,E[y][0]]>41]
             yT=ys[0]-3;xe=min(E[y][0] for y in ys)
             for y in range(yT,112):
                 a=int(xe-14*min(1,((y-yT)/26.))**.5);row=np.where(W_[y]>0)[0];b=row[0] if len(row) and y<104 else 170
