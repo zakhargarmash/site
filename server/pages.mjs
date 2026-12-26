@@ -9,7 +9,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 export const ORIGIN='https://zakhargarmash.com';
 const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
 // пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
-export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/privacy/*','/terms/*','/drawings','/robots.txt','/sitemap.xml','/admin','/v2','/v2/*'];
+export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/privacy/*','/terms/*','/drawings','/robots.txt','/sitemap.xml','/rss.xml','/admin','/v2','/v2/*'];
 
 // robots.txt и sitemap.xml — чтобы поисковики нашли все страницы на своём домене.
 // Карта собирается из базы: проекты и опубликованные вести появляются в ней сами, без правки файлов.
@@ -36,6 +36,18 @@ export async function sitemapXml(db){
  return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+out.join('\n')+'\n</urlset>\n';
 }
 
+// Лента блога: /rss.xml и /rss.xml?lang=en (английская — только записи с готовым переводом)
+export async function rssXml(db,lang='ru'){
+ const en=lang==='en',q=en?'?lang=en':'';let rows=[];
+ const pick=meta=>`SELECT p.id,p.title,p.body,p.created_at${meta?",COALESCE(m.title_en,'') AS title_en,COALESCE(m.body_en,'') AS body_en":''} FROM posts p ${meta?'LEFT JOIN post_meta m ON m.post_id=p.id ':''}WHERE p.status='published' ORDER BY p.created_at DESC LIMIT 30`;
+ try{rows=(await db.prepare(pick(true)).all()).results||[]}catch{if(!en)try{rows=(await db.prepare(pick(false)).all()).results||[]}catch{}}
+ if(en)rows=rows.filter(r=>r.title_en&&r.body_en).map(r=>({...r,title:r.title_en,body:r.body_en}));
+ const html=b=>String(b||'').replace(/\r/g,'').split(/\n{2,}/).map(x=>{const i=x.trim().match(/^!\[([^\]]*)\]\(\/?([^)\s]+)\)$/);return i?'<p><img src="'+esc(/^https:/.test(i[2])?i[2]:ORIGIN+'/'+i[2])+'" alt="'+esc(i[1])+'"></p>':/^#{2,3}\s/.test(x)?'<h2>'+esc(x.replace(/^#+\s+/,''))+'</h2>':'<p>'+esc(x).replace(/\n/g,'<br>')+'</p>'}).join('');
+ const date=v=>{const d=new Date(v);return isNaN(d)?'':'<pubDate>'+d.toUTCString()+'</pubDate>'};
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>'+(en?'Zakhar Garmash — blog':'Захар Гармаш — блог')+'</title><link>'+ORIGIN+'/news'+q+'</link><description>'+(en?'Apps, games and how they are made':'Приложения, игры и как они делаются')+'</description><language>'+(en?'en':'ru')+'</language><atom:link href="'+ORIGIN+'/rss.xml'+q+'" rel="self" type="application/rss+xml"/>\n'+
+  rows.map(r=>{const u=ORIGIN+'/news/'+r.id+q;return '<item><title>'+esc(r.title)+'</title><link>'+u+'</link><guid isPermaLink="true">'+u+'</guid>'+date(r.created_at)+'<description>'+esc(html(r.body))+'</description></item>'}).join('\n')+'\n</channel></rss>\n';
+}
+
 // Общий ответ на адрес страницы: и для воркера Cloudflare, и для локального сервера
 // opts.publicContent(lang) и opts.posts — готовые данные для предпросмотра «как на домене» (tools/live_preview.mjs)
 export async function pageResponse(url,db,opts={}){
@@ -46,6 +58,8 @@ export async function pageResponse(url,db,opts={}){
   const robots=url.pathname==='/robots.txt';
   return new Response(robots?robotsTxt():await sitemapXml(db),{status:200,headers:{'Content-Type':robots?'text/plain; charset=utf-8':'application/xml; charset=utf-8','Cache-Control':'public, max-age=3600'}});
  }
+ if(url.pathname==='/rss.xml'){if(OLD_HOSTS.includes(url.hostname))return new Response(null,{status:301,headers:{Location:ORIGIN+'/rss.xml'+url.search}});
+  return new Response(await rssXml(db,url.searchParams.get('lang')==='en'?'en':'ru'),{status:200,headers:{'Content-Type':'application/rss+xml; charset=utf-8','Cache-Control':'public, max-age=900'}})}
  // старые адреса: /v2/… → без префикса, /drawings, /index.html, /profile → главная
  const pth=url.pathname.replace(/\/+$/,'')||'/';
  const old=pth==='/v2'||pth.startsWith('/v2/')?pth.slice(3)||'/':['/drawings','/index.html','/profile'].includes(pth)?'/':null;

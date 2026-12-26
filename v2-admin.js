@@ -35,7 +35,7 @@ function shell(){
  stateEl=h('span',{class:'state',role:'status'},'Сохранено');saveBtn=h('button',{class:'btn pri',type:'button',disabled:true,onclick:save},'Сохранить');
  const out=h('button',{class:'btn sm',type:'button',onclick:async()=>{await api('/logout','POST',{});location.reload()}},'Выйти');
  pane=h('div',{class:'pane'});
- const tabs=h('div',{class:'tabs',role:'tablist'},...[['projects','Проекты'],['profile','Профиль'],['posts','Записи']].map(([k,t])=>h('button',{type:'button',role:'tab','data-t':k,class:k===tab?'on':'',onclick:()=>{tab=k;draw()}},t)),
+ const tabs=h('div',{class:'tabs',role:'tablist'},...[['projects','Проекты'],['profile','Профиль'],['posts','Записи'],['stats','Посещения']].map(([k,t])=>h('button',{type:'button',role:'tab','data-t':k,class:k===tab?'on':'',onclick:()=>{tab=k;draw()}},t)),
   h('span',{class:'lang',role:'group','aria-label':'Язык полей'},...['ru','en'].map(l=>h('button',{type:'button','data-l':l,class:l===lang?'on':'',onclick:()=>{lang=l;draw();if(pv.en!==(l==='en')){pv.en=l==='en';const sel=root.querySelector('.pvt select[aria-label="Язык сайта"]');if(sel)sel.value=l;loadPreview()}}},l.toUpperCase()))));
  frame=h('iframe',{title:'Предпросмотр сайта'});
  const ed=h('section',{class:'ed'},tabs,pane);
@@ -85,7 +85,7 @@ function upload(label,onDone,o){const inp=h('input',{type:'file',accept:'image/p
 function draw(keep){
  for(const b of root.querySelectorAll('.tabs [data-t]'))b.classList.toggle('on',b.dataset.t===tab);
  for(const b of root.querySelectorAll('.tabs [data-l]'))b.classList.toggle('on',b.dataset.l===lang);
- const top=pane.scrollTop;pane.replaceChildren(tab==='projects'?projectsPane():tab==='profile'?profilePane():postsPane());if(keep)pane.scrollTop=top}
+ const top=pane.scrollTop;pane.replaceChildren(tab==='projects'?projectsPane():tab==='profile'?profilePane():tab==='stats'?statsPane():postsPane());if(keep)pane.scrollTop=top}
 
 const SHOT_KEYS=['shot','shot2','shot3','shot4','shotLeft','shotRight'];
 function projectsPane(){
@@ -156,6 +156,23 @@ function profilePane(){
   ...(()=>{p.socials=p.socials||{};return [['telegram','Телеграм','https://t.me/…'],['github','GitHub','https://github.com/…'],['instagram','Инстаграм','https://www.instagram.com/…'],['x','X','https://x.com/…'],['mail','Почта','name@example.com']].map(([k,l,ph])=>fld(l,p.socials,k,{ph,type:k==='mail'?'email':'url'}))})(),
   h('small',{class:'note'},'Пустое поле — остаётся ссылка, которая стоит сейчас.'),
   h('p',{class:'note'},'Гости у двери, их реплики и разговоры Виктора и дуба пока задаются в коде, форм для них нет.'))}
+
+// ---------- посещения: суммы за период, без данных о людях
+let stDays=30;
+function statsPane(){
+ const box=h('div',{class:'form'}),pick=h('div',{class:'chips'},...[7,30,90].map(d=>h('button',{class:'chip'+(d===stDays?' on':''),type:'button',onclick:()=>{stDays=d;draw()}},d+' дней')));
+ box.append(pick,h('p',{class:'state'},'Загрузка…'));
+ const page=k=>{const m=k.match(/^\/(projects|news|privacy|terms)\/(.+)$/);if(k==='/')return 'Главная';if(k==='/projects')return 'Проекты';if(k==='/news')return 'Блог';if(!m)return k;
+  if(m[1]==='news')return 'Запись: '+((posts.find(x=>x.id===m[2])||{}).title||'удалена');return (m[1]==='privacy'?'Политика: ':m[1]==='terms'?'Условия: ':'')+m[2]};
+ const names=(()=>{try{return new Intl.DisplayNames(['ru'],{type:'region'})}catch{return null}})(),land=k=>{if(k==='??')return 'Неизвестно';try{return names?names.of(k):k}catch{return k}};
+ const list=(title,rows,name,key)=>{const max=Math.max(1,...rows.map(r=>r[key]));return h('div',{},h('h2',{class:'sec'},title),rows.length?h('ol',{class:'st-l'},...rows.map(r=>h('li',{},h('span',{},name(r.k)),h('meter',{min:0,max,value:r[key],'aria-hidden':'true'}),h('b',{},String(r[key]))))):h('p',{class:'note'},'Пока пусто.'))};
+ api('/admin/stats?days='+stDays).then(d=>{if(tab!=='stats'||d.days!==stDays)return;
+  box.replaceChildren(pick,h('div',{class:'st-n'},h('p',{},h('b',{},String(d.total.visits)),' заходов'),h('p',{},h('b',{},String(d.total.views)),' просмотров')),
+   list('По дням, заходы',d.byDay.slice().reverse(),k=>k.slice(8)+'.'+k.slice(5,7),'visits'),list('Откуда пришли',d.sources,k=>k==='direct'?'Напрямую':k,'visits'),list('Страницы, просмотры',d.pages,page,'views'),
+   list('Страны, заходы',d.countries,land,'visits'),list('Устройства, заходы',d.devices,k=>k==='phone'?'Телефон':'Планшет и компьютер','visits'),
+   h('p',{class:'note'},'Заход — открыл сайт, просмотр — каждая страница. Считаются только суммы за день: без куки, адресов и имён. Пока вы вошли в управление, ваши заходы на основной сайт не считаются.'))
+ }).catch(e=>box.replaceChildren(pick,h('p',{class:'state err'},e.message)));
+ return box}
 
 function postsPane(){
  const list=h('div',{class:'chips'},...posts.map(x=>h('button',{class:'chip'+(curPost===x.id?' on':'')+(x.status!=='published'?' off':''),type:'button',onclick:()=>{curPost=x.id;draw()}},(x.status==='published'?'':'черновик · ')+x.title)),

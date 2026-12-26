@@ -55,3 +55,8 @@ h2.sec{margin:8px 0 0;font-size:13px;letter-spacing:.06em;text-transform:upperca
 .legal-doc{display:flex;flex-direction:column;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
 .tv-s{display:inline-block;flex:0 0 auto;width:24px;height:24px;vertical-align:middle;margin-right:-2px}
 .tv-s[hidden]{display:none}
+/* посещения */
+.st-n{display:flex;gap:28px}.st-n p{margin:0;color:var(--mu)}.st-n b{display:block;font-size:32px;line-height:1.1;font-weight:600;color:var(--tx)}
+.st-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:14px}.st-l li{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:12px;align-items:center}.st-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-l b{text-align:right;font-weight:600}
+.st-l meter{width:100%;height:8px;appearance:none;background:var(--line);border:0;border-radius:4px;overflow:hidden}.st-l meter::-webkit-meter-bar{background:var(--line);border:0;border-radius:4px;height:8px}.st-l meter::-webkit-meter-optimum-value{background:var(--a);border-radius:4px}
+.st-l meter::-moz-meter-bar{background:var(--a);border-radius:4px}

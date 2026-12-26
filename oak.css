@@ -38,3 +38,5 @@
 .oak-more{font-size:16px;padding:0 18px;border:0;border-radius:8px;background:var(--a);color:#1a0f08;cursor:pointer}.oak-more:hover{background:var(--a2)}
 .oak-hint{color:#8a96b0;font:13px/1.4 'JetBrains Mono',monospace;text-align:center}
 .ghost-stack{display:grid!important}.ghost-stack>*{grid-area:1/1!important}.ghost-line{visibility:hidden}
+/* луна, облако и падающая звезда — только ночью */
+.oak-view:not([data-tod=night]) :is(.oak-moon,.oak-cloud,.oak-star){display:none}
