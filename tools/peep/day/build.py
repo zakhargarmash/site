@@ -84,6 +84,7 @@ def cloth(k,m,cx,H):
         t=np.where((np.abs(x-1)<.6)&(h>3),8,t)
         for bx in((-3,) if st=='uniform' else (-7,8)):t=np.where((np.abs(x-bx)<1.1)&(h%8>=5)&(h%8<7)&(h>3),70,t)
         q=np.abs(x+(h+12)*1.6-30)<1.8;t=np.where(q&(h>-12)&(st=='uniform'),44,t)         # ремень сумки
+    if k=='mama':t=t*.8+20                                                              # на рисунке плечи светлые, почти как платок
     return t
 def a_(l):fl=lum(F);w=(fl>14)&inside_;return np.median(l[w]/fl[w])
 def mouth(H,l2,y,cx):
@@ -253,14 +254,37 @@ def build(k,fs=None):
             for q in range(1,c+1):
                 if (l==q).sum()<60 and c>1:out[i][l==q]=0
         out[170][(yy>79)&(out[170]>110)]=42;out[178]=put(out[177],1,0,-9)
+    if k in('listener','post'):
+        # то, что ночью видно у самого края: пальцы Слушателя с двух сторон, письмо Почтальона
+        P_={'listener':[[(8,51),(11.5,52.5),(18,58),(18.5,60.5),(15,60.5),(8,56.5)],[(8,60),(11,60.5),(15,64.5),(14.5,67),(12,66),(8,64)]],'post':[[(18,82.5),(33.5,83.5),(34.5,94),(30,94)]]}[k]
+        for i in range(41,134 if k=='listener' else 86):
+            o=out[i];ms=[poly(p,lambda x,y:(x,y)) for p in P_]
+            if k=='listener':ms+=[m[:,::-1] for m in ms]
+            for m in ms:
+                m=m&inside_;v=118+10*BAY-14*np.clip((R-40)/6,0,1) if k=='listener' else 150+12*BAY-26*((np.abs(yy-86)<.6)&(xx<31)|(np.abs(yy-89)<.6)&(xx<32));o[m]=v[m];e=nd.binary_dilation(m)&~m&inside_;o[e]=12
+        out[187 if k=='post' else 183]=out[42]
     if k=='salesman':
-        for i in list(range(132,152))+list(range(165,175)):
-            pass
-        J_=((xx-57)/37.)**2+((yy-74)/29.)**2;Q=(J_<1)&(yy>72)
-        for i in range(132,152):
-            o=out[i];br=(L[i]>np.percentile(L[i][inside_],82))&Q;skin=nd.binary_fill_holes(nd.binary_closing(o>62,np.ones((3,3))));low=Q&~skin
-            o[low]=8;rg_=low&(J_>.84);o[rg_]=(58+10*BAY)[rg_];o[Q&(J_>.96)]=9
-            t=((xx-22)%7<4)&(yy>92+3*((xx-57)/26.)**2*-1)&(J_<.84)&low&(yy>=90);o[t&((xx-22)%7+yy%99>93)]=205
+        fl_=lum(F)
+        def own(i,t=11):
+            # что в кадре принадлежит ему: ночной кадр минус пустой лес
+            return nd.gaussian_filter(np.clip(np.minimum(L[i],80)-fl_,-40,60),.8)>t
+        def tone(i,k_=1.):
+            l_=L[i];v=np.maximum(l_,.5*(np.roll(l_,1,0)+np.roll(l_,-1,0)));return np.clip(v*k_,30,185)
+        LH=poly([(20.5,28),(16,33),(12.5,39),(10,46),(9,54),(10,62),(13.5,62),(15,56.5),(18,51.5),(21,47.5),(25,43.5),(26.5,39.5),(24.5,37),(21.5,39.5),(19,42),(19.6,37),(22,31)],lambda x,y:(x,y));RH=LH[:,::-1];RH=np.roll(RH,0,1)
+        for i in range(44,152):
+            o=out[i];q=own(i)
+            (x0_,y0_),(x1_,y1_)=((49,16),(51,29)) if i<88 else ((46.5,12),(49.5,24)) if i<132 else ((43,11),(45.5,18))
+            p_=np.abs(xx-(x0_+(x1_-x0_)*(yy-y0_)/(y1_-y0_)))<=1.05;f=p_&(yy>=y0_)&(yy<y1_)&(o>0)&(o<70);o[f]=np.where(xx[f]>x0_+(x1_-x0_)*(yy[f]-y0_)/(y1_-y0_)+.4,104,146)   # перо на шляпе
+            if i<88:
+                m=nd.binary_opening(own(i,13)&(xx>73)&(xx<93)&(yy>80)&inside_,np.ones((2,2)));o[m]=np.clip(tone(i,1.5),60,120)[m];e=nd.binary_dilation(m)&~m&inside_&(yy>78)&(xx>72);o[e]=9
+            elif i<132:                                              # ладони по обе стороны головы
+                o[(xx>79)&(yy>30)&(yy<66)&(o>0)&~nd.binary_opening(o>0,np.ones((11,11)))]=0
+                for m in(LH,RH):
+                    m=m&inside_&~((o>40)&(xx>27)&(xx<84));b=nd.gaussian_filter(L[i],1.1);o[m]=np.clip(62+b*.85+5*BAY,66,122)[m];e=nd.binary_dilation(m)&~m&inside_&((o==0)|(o<40));o[e]=12
+            else:                                                    # своя нижняя челюсть и свои зубы, ничего дорисованного
+                a_1=((xx-58)/36.)**2+((yy-70)/32.)**2<1;low=(yy>70)&inside_
+                sk=low&nd.binary_opening(own(i,15),np.ones((2,2)))&(xx>27)&(xx<93);lf=np.maximum.accumulate(sk&(xx<50),1);rt=np.maximum.accumulate((sk&(xx>66))[:,::-1],1)[:,::-1];un=np.maximum.accumulate((o>62)&(yy<92),0);both=(lf.any(1)&rt.any(1))[:,None];hole=low&a_1&~sk&~(o>62)&un&(np.where(both,lf&rt,False));o[hole]=7
+                g_=sk&~(o>62);o[g_]=np.clip(tone(i),34,185)[g_];e=nd.binary_dilation(sk|hole)&~(sk|hole)&(o<62)&low;o[e]=9
         def wide(S0):
             # плечо, которое в кадре срезал край глазка: дорисовать, чтобы при сдвиге не было дуги
             W_=np.zeros((112,170),np.uint8);W_[:,58:]=S0;E=[np.where(S0[y]>0)[0] for y in range(112)];ys=[y for y in range(60,104) if len(E[y]) and R[y,E[y][0]]>41]
