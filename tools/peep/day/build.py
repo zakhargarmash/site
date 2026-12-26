@@ -1,3 +1,4 @@
+import os
 """Дневные листы гостей: чистый силуэт (голова + волосы + одежда) без ночного фона. Значение пикселя — яркость, 0 — пусто."""
 import sys,re
 import os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -276,17 +277,14 @@ def build(k,fs=None):
         for src,fr in((119,range(152,161)),(150,range(165,175))):
             m_=len(fr)
             for z,i in enumerate(fr):out[i]=slide(w1 if src==119 else w2,int(round(112*((z+1)/m_)**1.7)))
-        out[27]=put(out[26],1.09,0,0,56,103);out[28]=put(out[26],1.2,0,0,56,103)
-    if k=='post':out[28]=put(out[27],1.1,0,0,56,103)
     if k=='listener':
-        out[26]=put(out[25],1.08,0,0,56,103);out[27]=put(out[25],1.17,0,0,56,103);out[28]=put(out[25],1.27,0,0,56,103);out[183]=out[41]
+        out[183]=out[41]
         for i in range(134,171):
             o=out[i];md=nd.median_filter(o,(7,3));m=(o>150)&(yy>25)&(yy<92)&((xx<27)|(xx>88))&(o>md.astype(int)+35)&(md>0);o[m]=md[m]
     if k=='mama':
-        out[23]=put(out[21],1.2,0,0,56,103);despur(range(43,58));out[52]=out[51]=out[53]=out[55]
+        despur(range(43,58));out[52]=out[51]=out[53]=out[55]
         for i in(171,183,194,198,201,202,206):
             e=((xx-57)/15.)**2+((yy-75)/11.)**2;o=out[i];o[(e<1)&(o<100)]=6
-    if k=='coin':out[23]=put(out[22],1.1,0,0,56,103)
     if k in('coin','cloak'):
         for i in range(24,n):
             if k=='cloak' and not(130<=i<170 or 183<=i<195):continue
@@ -297,8 +295,6 @@ def build(k,fs=None):
                 md=nd.median_filter(o,(5,5));m=((yy<20)|(yy>86))&(o>md.astype(int)+28);o[m]=md[m]
     if k=='curly':
         despur(range(24,62))
-        for i in range(14,24):
-            o=out[i];m=o>0;top=np.maximum.accumulate(m,0);bot=np.maximum.accumulate(m[::-1],0)[::-1];g_=top&bot&~m&(yy>70)&(np.abs(xx-56)<16);o[g_]=24
     if k=='judge':
         despur(range(66,143),30,64)
         for i in(17,18,19,20,21,143,144,145,146):o=out[i];o[(o>0)&(o<16)&(xx>80)&(yy>32)&(yy<60)]=0
@@ -345,6 +341,24 @@ def build(k,fs=None):
                     N[y,a-e]=126 if (r0-y)%7!=3 else 96;N[y,a-e-1]=12;N[y,a+w+e]=12
                 m=(N>0)&(o==0)&inside_;o[m]=N[m]
             out[i]=o
+    # ---- вдали, в лесу: та же фигура, что рисует ночью far.py, точка в точку, без заливки просветов между рукой и телом ----
+    import importlib.util as U_,glob as g_
+    q_=U_.spec_from_file_location('far',next(p for p in(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../far.py'),'/home/claude/site/tools/peep/far.py') if os.path.exists(p)));FR=U_.module_from_spec(q_);q_.loader.exec_module(FR)
+    def walk(i,h,fe,x0,w):
+        o=FR.figure(k,w,h,1);H_,W_=o.shape;a=np.zeros((112,112),int);X0=int(round(x0-W_/2));Y0=int(round(fe-H_))
+        for y in range(H_):
+            for q in range(W_):
+                if o[y,q] and 0<=y+Y0<112 and 0<=q+X0<112:a[y+Y0,q+X0]=o[y,q]
+        v=np.array([0,12,34,58,96,165,22])[a];z=(a>0)&((a<3)|(a==6));e=z&((np.roll(a,-1,1)==0)|(np.roll(a,1,0)==0))&((yy-fe+h)/h<.5);v[e]=np.maximum(v,40)[e]
+        out[i]=np.where(inside_,v,0)
+    if k=='uriel':
+        for z,(h,fe) in enumerate(((44,90),(74,104),(118,126))):
+            for j in(0,1):walk(8+10*z+j,h,fe,58-z,1.3*z)
+    elif k in FR.WALK:
+        a_0,b_0=FR.WALK[k];m_=b_0-a_0+1;st=int(m_*(.3 if m_>20 else .15))
+        for i in range(a_0,b_0+1):
+            if i>=FAR[k] or k=='judge' and i>14 or not str(meta[i]).startswith('far'):continue
+            t=max(0,(i-a_0-st)/(m_-1-st))*(.72 if k=='judge' else 1);h,fe=FR.path(t);walk(i,h,fe,61-5*t,0 if i-a_0<st else (i-a_0-st)*1.15)
     if k=='judge':fade(19,range(18,14,-1));fade(146,range(147,159))
     if k=='beast':fade(130,range(131,141))
     if k=='krikun':fade(125,range(126,131))
