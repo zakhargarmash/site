@@ -257,4 +257,10 @@ function ddset(dd,o){$('.ddm',dd).hidden=!o;$('.ddb',dd).setAttribute('aria-expa
 document.addEventListener('click',ev=>{const b=ev.target.closest('.ddb');$$('.dd').forEach(dd=>{if(b&&dd.contains(b))ddset(dd,$('.ddm',dd).hidden);else if(!dd.contains(ev.target)||ev.target.closest('.ddm a'))ddset(dd,false)})});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')$$('.dd').forEach(dd=>ddset(dd,false))});
 show();
+// счётчик посещений: какая страница, откуда пришли и телефон ли это. Ни куки, ни номера посетителя; в предпросмотре управления не считаем
+{const H=MIR?'https://zakhargarmash.com':'';let first=1;
+ const hit=()=>{if(self!==top||navigator.webdriver||$('.view.nf:not([hidden])'))return;let p=location.pathname.replace(/\/+$/,'')||'/';if(MIR)p=p.replace(/^\/en(?=\/|$)/,'')||'/';
+  let r=document.referrer;try{if(r&&/(^|\.)zakhargarmash\.com$/.test(new URL(r).hostname)){r='';if(first)first=0}}catch{r=''}
+  const b=JSON.stringify({p,v:first,r:first?r.slice(0,200):'',m:innerWidth<700?1:0});first=0;try{navigator.sendBeacon(H+'/api/hit',b)}catch{}};
+ hit();addEventListener('sitenav',()=>setTimeout(hit));addEventListener('popstate',()=>setTimeout(hit))}
 })();

@@ -85,6 +85,20 @@ export async function handleApi(request,env){
   const withCard=c=>{const ru=friendCard(c.name,'ru');if(!ru)return c;const f=items.find(x=>x.name===c.name)||{};return {...c,card:{ru,en:friendCard(c.name,'en')},state:f.state||'online',status:(f.statuses||[])[0]||'',status_en:(f.statuses_en||[])[0]||''}};
   return json({comments:[...real,...WALL_SEED.map(withCard)].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)))});
  }
+ // Счётчик посещений: только суммы за день — страница, откуда пришли, страна, телефон или компьютер. Без куки, без адресов и имён посетителей.
+ const ensureHits=()=>query("CREATE TABLE IF NOT EXISTS hits(day TEXT NOT NULL,path TEXT NOT NULL,src TEXT NOT NULL,country TEXT NOT NULL,device TEXT NOT NULL,views INTEGER NOT NULL DEFAULT 0,visits INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(day,path,src,country,device))").run();
+ if(method==='POST'&&path==='/api/hit'){
+  const done=()=>new Response(null,{status:204}),from=request.headers.get('origin');
+  // принимаем с самого сайта и с копии для России; себя и роботов не считаем
+  if(![url.origin,'https://ru.zakhargarmash.com'].includes(from)||session||/bot|crawl|spider|preview|headless/i.test(request.headers.get('user-agent')||''))return done();
+  let d;try{const raw=await request.text();if(raw.length>400)return done();d=JSON.parse(raw)}catch{return done()}
+  const p=String(d?.p||''),known=/^\/(?:$|projects$|news$|projects\/[a-z0-9-]{1,40}$|news\/[a-f0-9-]{36}$|(?:privacy|terms)\/[a-z0-9-]{1,40}$)/;if(!known.test(p))return done();
+  try{await limit(db,`hit:${clientKey}`,200,3600)}catch(e){if(e instanceof HttpError)return done();throw e}
+  let src='';if(d.v===1){src='direct';try{if(d.r){const h=new URL(String(d.r)).hostname.replace(/^(?:www|m|l|lm)\./,'').toLowerCase();if(/^[a-z0-9.-]{3,60}$/.test(h))src=h}}catch{}}
+  const c=request.cf?.country||request.headers.get('CF-IPCountry')||'',country=/^[A-Z]{2}$/.test(c)?c:'??';
+  await ensureHits();
+  await query('INSERT INTO hits(day,path,src,country,device,views,visits) VALUES(?,?,?,?,?,1,?) ON CONFLICT(day,path,src,country,device) DO UPDATE SET views=views+1,visits=visits+excluded.visits',now().slice(0,10),p,src,country,d.m===1?'phone':'desktop',d.v===1?1:0).run();
+  return done()}
  if(!['POST','PATCH','DELETE'].includes(method)&&!path.startsWith('/api/admin/'))throw new HttpError(404,'Не найдено.');
  if(['POST','PATCH','DELETE'].includes(method)&&!viaLogovo)sameOrigin(request);
  if(method==='POST'&&path==='/api/setup'){
@@ -159,6 +173,11 @@ export async function handleApi(request,env){
  if(method==='GET'&&path==='/api/admin/settings')return json({...await readContent(db),versions:(await query('SELECT revision,created_at FROM content_versions ORDER BY revision DESC LIMIT 20').all()).results,media:(await query('SELECT id,name,mime FROM media ORDER BY created_at DESC LIMIT 100').all()).results});
  if(method==='PATCH'&&path==='/api/admin/settings'){const data=await body(request);let content;if(data.restore){const version=await query('SELECT body FROM content_versions WHERE revision=?',data.restore).first();if(!version)throw new HttpError(404,'Версия не найдена.');content=JSON.parse(version.body)}else content=validateContent(data.content);return json({ok:true,revision:await saveContent(db,data.revision,content)})}
  if(method==='POST'&&path==='/api/admin/media'){const data=await body(request),name=field(data,'name',1,120);if(!['image/png','image/jpeg','image/webp'].includes(data.mime)||typeof data.data!=='string'||data.data.length>700000||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(data.data))throw new HttpError(400,'Загрузите PNG, JPEG или WebP до 500 КБ.');const bytes=Uint8Array.from(atob(data.data),c=>c.charCodeAt(0));const png=bytes[0]===137&&bytes[1]===80&&bytes[2]===78&&bytes[3]===71,jpeg=bytes[0]===255&&bytes[1]===216&&bytes[2]===255,webp=String.fromCharCode(...bytes.slice(0,4))==='RIFF'&&String.fromCharCode(...bytes.slice(8,12))==='WEBP';if(bytes.length>512000||!(data.mime==='image/png'&&png||data.mime==='image/jpeg'&&jpeg||data.mime==='image/webp'&&webp))throw new HttpError(400,'Формат или размер файла не подходит.');const id=crypto.randomUUID();await query('INSERT INTO media VALUES(?,?,?,?,?)',id,name,data.mime,data.data,now()).run();return json({ok:true,id},201)}
+ if(method==='GET'&&path==='/api/admin/stats'){
+  const days=[7,30,90].includes(Number(url.searchParams.get('days')))?Number(url.searchParams.get('days')):30,since=new Date(Date.now()-(days-1)*86400000).toISOString().slice(0,10);await ensureHits();
+  const by=async(col,extra='')=>(await query(`SELECT ${col} AS k,SUM(views) AS views,SUM(visits) AS visits FROM hits WHERE day>=? ${extra} GROUP BY ${col} ORDER BY ${col==='path'?'views':'visits'} DESC,views DESC LIMIT 20`,since).all()).results||[];
+  return json({days,since,total:await query('SELECT COALESCE(SUM(views),0) AS views,COALESCE(SUM(visits),0) AS visits FROM hits WHERE day>=?',since).first(),
+   byDay:(await query('SELECT day AS k,SUM(views) AS views,SUM(visits) AS visits FROM hits WHERE day>=? GROUP BY day ORDER BY day',since).all()).results||[],pages:await by('path'),sources:await by('src',"AND src<>''"),countries:await by('country'),devices:await by('device')})}
  if(method==='GET'&&path==='/api/admin/content'){await ensureMeta();return json({posts:(await query("SELECT p.*,COALESCE(m.tags,'') AS tags,COALESCE(m.views,0) AS views FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id ORDER BY p.created_at DESC LIMIT 200").all()).results,comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results})}
  const cleanTags=v=>typeof v!=='string'?'':[...new Set(v.split(/[,#\n]+/).map(t=>t.trim().toLowerCase().replace(/\s+/g,' ')).filter(t=>t&&t.length<=30))].slice(0,8).join(', ');
  const saveTags=async(id,v)=>{await ensureMeta();await query("INSERT INTO post_meta(post_id,tags) VALUES(?,?) ON CONFLICT(post_id) DO UPDATE SET tags=excluded.tags",id,cleanTags(v)).run()};

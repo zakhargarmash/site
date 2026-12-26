@@ -636,6 +636,8 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
 @media (max-width:1149px),(max-height:539px){.prj .pnl{padding-top:18px}}
 /* К2: значки магазинов и «Следить в блоге» ссылкой */
 .prj .follow{display:inline-flex;align-self:flex-start;align-items:center;min-height:32px;color:var(--a);font-size:14px;text-decoration:none}
+.prj .tgl{align-self:flex-start;display:inline-flex;align-items:center;min-height:24px;font-size:13px;color:var(--mu);text-decoration:underline;text-decoration-color:#ffffff33;text-underline-offset:3px}
+.prj .tgl:hover{color:var(--tx)}.prj .tgl:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:4px}
 .prj .follow:hover{color:var(--tx,#ededef)}
 .prj .follow:focus-visible{outline:2px solid var(--a);outline-offset:3px;border-radius:4px}
 .prj .bdgs{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
