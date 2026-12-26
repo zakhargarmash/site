@@ -279,6 +279,18 @@ def build(k,fs=None):
             for z,i in enumerate(fr):out[i]=slide(w1 if src==119 else w2,int(round(112*((z+1)/m_)**1.7)))
     if k=='listener':
         out[183]=out[41]
+        for i in range(42,171):                                      # раскрытый рот и дыры ушей — чёрные, как ночью
+            o=out[i];l_,c_=nd.label(nd.binary_opening((L[i]<9)&inside_,np.ones((3,3))))
+            hd=nd.binary_erosion(o>26,np.ones((3,3)),iterations=1)|(nd.binary_fill_holes(o>26)&(o>0))
+            for q in range(1,c_+1):
+                m=l_==q
+                if m.sum()>=14 and R[m].max()<44.5 and (hd&m).sum()>.8*m.sum() and yy[m].max()<98:o[m]=7
+        for i in range(134,171):                                     # вблизи уши у самого края: кожа вокруг дыры и сама дыра
+            o=out[i]
+            for cx,cy,rx,ry in((24,42.5,6.2,10.4),(87,51.3,6.8,5.6),(87,31,6,5.4)):
+                e=lambda k_:((xx-cx)/(rx+k_))**2+((yy-cy)/(ry+k_))**2<1
+                sk=e(5)&(o<74)&(o>0)&(R<46);o[sk]=np.clip(58+L[i][sk]*.5-14*np.clip((R[sk]-38)/8,0,1),40,96)
+                hl=e(1)&(L[i]<11);hl=nd.binary_opening(hl,np.ones((2,2)));o[hl&(o>0)]=7;rg=nd.binary_dilation(hl)&~hl&(o>0);o[rg]=np.minimum(o[rg],44)
         for i in range(134,171):
             o=out[i];md=nd.median_filter(o,(7,3));m=(o>150)&(yy>25)&(yy<92)&((xx<27)|(xx>88))&(o>md.astype(int)+35)&(md>0);o[m]=md[m]
     if k=='mama':
