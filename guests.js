@@ -71,9 +71,33 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
   G.peeking=0;set('walk');await walk(0,-14,1,0);set('off')}
  if(!params.has('preview'))run();
  // Глазок
- const img=view.querySelector('.peep-img'),cv=view.querySelector('.peep-canvas'),ctx=cv.getContext('2d'),talk=view.querySelector('.peep-talk'),lineEl=view.querySelector('.peep-line'),choicesEl=view.querySelector('.peep-choices');
+ const img=view.querySelector('.peep-img'),cv=view.querySelector('.peep-canvas'),ctx=cv.getContext('2d',{willReadFrequently:true}),talk=view.querySelector('.peep-talk'),lineEl=view.querySelector('.peep-line'),choicesEl=view.querySelector('.peep-choices');
  let timer=0,f=0,clip=null,onEnd=null;
- const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};
+ // время суток в глазке: рисунки ночные, утром, днём и вечером кадр красится здесь. Гость — сплошные светлые пиксели, небо — где светло вокруг него, остальное (лес, пальто, волосы) остаётся тёмным
+ const LIT={morning:{top:[120,126,182],low:[252,190,150],dark:[40,34,58],snow:[196,160,172],rim:1.5,g:[[0,22,18,34],[14,44,36,58],[40,104,80,98],[70,158,118,120],[120,228,178,154],[165,255,232,206]]},
+  day:{top:[112,168,216],low:[206,226,240],dark:[38,50,66],snow:[190,208,226],rim:2.1,g:[[0,16,20,30],[14,42,50,64],[40,92,98,112],[70,146,146,152],[120,214,210,204],[165,255,251,242]]},
+  evening:{top:[70,46,104],low:[240,116,72],dark:[26,16,38],snow:[120,62,92],rim:1.25,g:[[0,14,8,22],[14,34,20,44],[40,88,46,70],[70,142,74,80],[120,226,128,90],[165,255,202,146]]}};
+ const PW=112,PN=PW*PW,cut=v=>v<0?0:v>1?1:v,forest=new Image();let fd=null;
+ const sum3=(a,o)=>{for(let y=0;y<PW;y++)for(let x=0;x<PW;x++){let v=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<PW&&Y<PW)v+=a[Y*PW+X]}o[y*PW+x]=v}return o};
+ const grow=(m,r)=>{let a=m;for(let k=0;k<2;k++){const b=new Uint8Array(PN);for(let i=0;i<PN;i++)if(a[i]){const p=k?i/PW|0:i%PW,q=k?PW:1;for(let d=-r;d<=r;d++)if(p+d>=0&&p+d<PW)b[i+d*q]=1}a=b}return a},inv=m=>m.map(v=>1-v),shrink=(m,r)=>inv(grow(inv(m),r));
+ // убрать пятна меньше min (для вывернутой маски — закрыть дырки внутри гостя: зрачки, рот)
+ const clean=(m,v,min)=>{const seen=new Uint8Array(PN);for(let i=0;i<PN;i++)if(m[i]===v&&!seen[i]){const q=[i];seen[i]=1;for(let k=0;k<q.length;k++){const c=q[k];for(const n of[c-1,c+1,c-PW,c+PW])if(n>=0&&n<PN&&m[n]===v&&!seen[n]){seen[n]=1;q.push(n)}}if(q.length<min)for(const c of q)m[c]=1-v}return m};
+ // d — кадр 112×112; whole — гость тёмный весь (кролик, шляпа Судьи): берём всё, чем кадр отличается от пустого леса; soft — тёмный капюшон, порог ниже
+ function lit(d,q,whole){const o=d.data,l=new Float32Array(PN),ins=new Uint8Array(PN),ne=new Uint8Array(PN),t=new Float32Array(PN),a=new Float32Array(PN),b=new Float32Array(PN);
+  for(let i=0;i<PN;i++){const p=i*4,x=i%PW-56,y=(i/PW|0)-54.5;l[i]=.3*o[p]+.59*o[p+1]+.11*o[p+2];ins[i]=Math.hypot(x,y)<46&&o[p+2]>=o[p]||o[p+2]>o[p]+24?1:0;ne[i]=ins[i]&&(o[p]!==fd[p]||o[p+1]!==fd[p+1]||o[p+2]!==fd[p+2])?1:0;t[i]=ne[i]||l[i]>60?Math.min(l[i],90):0;if(!ne[i]&&fd[p+2]>=o[p+2])t[i]=ne[i]?t[i]:Math.min(t[i],12)}
+  sum3(t,a);let S=new Uint8Array(PN);for(let i=0;i<PN;i++)S[i]=ins[i]&&a[i]>(whole==='soft'?170:288)?1:0;S=grow(shrink(S,1),1);
+  S=clean(S,1,40);
+  S=grow(S,1);if(whole===true){const w=clean(shrink(grow(ne,1),1),1,60);for(let i=0;i<PN;i++)if(w[i])S[i]=1}
+  S=inv(clean(inv(S),1,420));
+  for(let i=0;i<PN;i++){S[i]&=ins[i];t[i]=S[i]?0:l[i]}sum3(t,a);sum3(S.map(v=>1-v),b);const near=grow(S.map((v,i)=>v|ne[i]),4);
+  for(let i=0;i<PN;i++){const p=i*4,x=i%PW,y=i/PW|0,R=Math.hypot(x-56,y-54.5);if(!ins[i]){for(let k=0;k<3;k++)o[p+k]=Math.min(255,(o[p+k]/255)**.9*255*q.rim);continue}
+   const c=[0,0,0];if(S[i]){let n=1;while(n<q.g.length-1&&l[i]>q.g[n][0])n++;const A=q.g[n-1],B=q.g[n],e=cut((l[i]-A[0])/(B[0]-A[0]));for(let k=0;k<3;k++)c[k]=A[k+1]+(B[k+1]-A[k+1])*e}
+   else{const e=Math.round(cut((y-12)/60)*10)/10,h=cut((a[i]/Math.max(b[i],1)-7.5)/7),w=y<78?Math.round(h*h*(3-2*h)*4)/4:0,z=y>=77&&R<43&&!near[i]?cut((y-74)/16)*4:0,u=((x+y)%2?Math.floor(z):Math.ceil(z))/4;for(let k=0;k<3;k++){const v=q.dark[k]*(1-w)+(q.top[k]*(1-e)+q.low[k]*e)*w;c[k]=v*(1-u)+q.snow[k]*u}}
+   const v=1-.5*Math.round(cut((R-37)/9)**2*4)/4;o[p]=c[0]*v;o[p+1]=c[1]*v;o[p+2]=c[2]*v}return d}
+ const lamp=()=>window.TOD&&LIT[TOD.k],paint=whole=>{const q=lamp();if(q&&fd)ctx.putImageData(lit(ctx.getImageData(0,0,PW,PW),q,whole),0,0)};
+ // за дверью никого: ночью — картинка из стилей, в другое время — она же, перекрашенная на холсте
+ const empty=()=>{const q=lamp()&&fd;img.hidden=!!q;cv.hidden=!q;if(q){ctx.clearRect(0,0,PW,PW);ctx.drawImage(forest,0,0);paint(false)}};
+ const draw=()=>{if(sheet.complete&&sheet.naturalWidth){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112);paint(GUEST.key==='mama'?'soft':/^(krol|judge)$/.test(GUEST.key))}};
  /* рот по буквам: в клипе talk у таких гостей (lips) лежат 4 рта (закрыт, приоткрыт, широко, «о») и, если есть веки, те же 4 ещё дважды — глаза прикрыты и закрыты. 16 кадров — безумие: 4 рта × 4 вида, вид каждый раз новый (mad) или по кругу. 8 кадров — ступени раскрытия, идём к нужной плавно */
  let lip=null;const MOUTH=c=>/[аяэеae]/i.test(c)?2:/[оуюёouw]/i.test(c)?3:/[a-zа-я]/i.test(c)?1:0;
  const lipFrame=()=>{const [a,b]=GUEST.clips[lip.clip],s=lip.buf;lip.buf='';let m=0;if(s&&!/[.,!?…]$/.test(s)){for(const c of s){const v=MOUTH(c);if([0,1,3,2][v]>[0,1,3,2][m])m=v}if(m===lip.m)m=m===1?0:1}
@@ -94,7 +118,7 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
  async function answer(ch){if(dlg.busy)return;dlg.busy=true;talking=true;showTalk();
   if(ch.act){await play(ch.act,false);dlg.pose=ch.pose||'S';play(idleClip(),true)}
   for(const l of Array.isArray(ch.say)?ch.say:ch.say?[{t:ch.say}]:[]){if(l.act){dlg.line='';showTalk();if(l.fx)fx(l.fx);await play(l.act,false)}if(l.pose){dlg.pose=l.pose;play(idleClip(),true)}if(l.fx)fx(l.fx);if(l.t)await say(l.t);if(l.pause)await hold(l.pause)}
-  if(ch.leave){await hold(1600);await play(typeof ch.leave==='string'?ch.leave:'leave',false);view.classList.remove('is-rage');dlg.over=true;dlg.busy=false;gone=true;talking=false;await wait(900);dlg.line='';showTalk();img.hidden=false;cv.hidden=true;clearInterval(timer);return}
+  if(ch.leave){await hold(1600);await play(typeof ch.leave==='string'?ch.leave:'leave',false);view.classList.remove('is-rage');dlg.over=true;dlg.busy=false;gone=true;talking=false;await wait(900);dlg.line='';showTalk();clearInterval(timer);empty();return}
   dlg.step=ch.go;dlg.busy=false;showTalk()}
  /* гость и вид за дверью грузятся заранее (в простое и при наведении), а в глазке появляются только целиком — без кадра, нарисованного наполовину */
  /* снег в глазке: редкие хлопья по пикселю арта, падают и перед гостями; только внутри круга */
@@ -103,20 +127,20 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
  /* только ближние хлопья, в паре метров от двери: крупнее и быстрее дальнего леса */
  let snowRaf=0,snowT=0;const snowTick=t=>{if(!view.open){snowRaf=0;return}const dt=Math.min(.1,(t-(snowT||t))/1000);snowT=t;sx.clearRect(0,0,112,112);
   for(const f of FL){f.y+=f.v*dt;f.p+=dt*1.3;const x=Math.round(f.x+Math.sin(f.p)*2.2),y=Math.round(f.y);if(y>100){Object.assign(f,newF(true));continue}
-   if(Math.hypot(x-56,y-54)<=42){sx.fillStyle='rgba(176,200,238,'+f.a+')';if(f.s===2)sx.fillRect(x,y,2,2);else{sx.fillRect(x,y-1,1,3);sx.fillRect(x-1,y,3,1)}}}
+   if(Math.hypot(x-56,y-54)<=42){sx.fillStyle='rgba('+(lamp()?{morning:'255,238,228',day:'255,255,255',evening:'255,206,168'}[TOD.k]:'176,200,238')+','+f.a+')';if(f.s===2)sx.fillRect(x,y,2,2);else{sx.fillRect(x,y-1,1,3);sx.fillRect(x-1,y,3,1)}}}
   snowRaf=requestAnimationFrame(snowTick)};
  const snowOn=()=>{if(snowRaf)return;FL.length=0;for(let i=0;i<7;i++)FL.push(newF(false));snowT=0;snowRaf=requestAnimationFrame(snowTick)};
  new MutationObserver(()=>{if(view.open)snowOn()}).observe(view,{attributes:true,attributeFilter:['open']});
  const lens=view.querySelector('.peep-lens'),bgUrl=()=>(getComputedStyle(img).backgroundImage.match(/url\("?([^")]+)"?\)/)||[])[1];
- const warmPeep=()=>{const jobs=[];const u=bgUrl();if(u){const im=new Image();im.src=u;jobs.push(im.decode().catch(()=>{}))}if(state!=='off'&&GUEST){if(!sheet.src)sheet.src=GUEST.sheet;jobs.push(sheet.decode().catch(()=>{}))}return Promise.all(jobs)};
+ const warmPeep=()=>{const jobs=[];const u=bgUrl();if(u){if(!forest.src)forest.src=u;jobs.push(forest.decode().then(()=>{if(fd)return;const c=document.createElement('canvas');c.width=c.height=PW;const g=c.getContext('2d');g.drawImage(forest,0,0);fd=g.getImageData(0,0,PW,PW).data}).catch(()=>{}))}if(state!=='off'&&GUEST){if(!sheet.src)sheet.src=GUEST.sheet;jobs.push(sheet.decode().catch(()=>{}))}return Promise.all(jobs)};
  (window.requestIdleCallback||setTimeout)(()=>{if(!document.body.classList.contains('inner-page'))warmPeep()},{timeout:4000});hit.addEventListener('pointerenter',()=>warmPeep(),{once:true});
- hit.onclick=()=>{clearTimeout(goT);clearInterval(timer);const guest=state!=='off'&&GUEST&&!dlg.over&&!gone;img.hidden=guest;cv.hidden=!guest;talk.hidden=true;view.classList.remove('is-talk');
+ hit.onclick=()=>{clearTimeout(goT);clearInterval(timer);const guest=state!=='off'&&GUEST&&!dlg.over&&!gone;if(guest){img.hidden=true;cv.hidden=false}else empty();talk.hidden=true;view.classList.remove('is-talk');
   if(guest){if(!sheet.src)sheet.src=GUEST.sheet;ctx.imageSmoothingEnabled=false;
    if(GUEST.clips){timer=setInterval(tick,125);if(TALKS[GUEST.talk]&&!dlg.over){talk.hidden=false;lineEl.hidden=true;choicesEl.replaceChildren();view.classList.add('is-talk')}
     if(!dlg.started){dlg.started=true;talking=true;dlg.pose=TALKS[GUEST.talk]?.pose||'F';play('intro',false,async()=>{try{play(idleClip(),true);const st=TALKS[GUEST.talk]?.start,first=st?.say;if(st?.pre){dlg.busy=true;showTalk();await play(st.pre,false);play(idleClip(),true)}if(first){dlg.busy=true;showTalk();await say(first)}dlg.busy=false;showTalk()}catch(e){hush(e)}})}
     else{if(!clip||!clip[2]&&!dlg.busy)play(idleClip(),true);showTalk()}}
    else{f=0;clip=null;let dir=1;const last=GUEST.frames-1,loop=GUEST.loop;draw();timer=setInterval(()=>{if(f>=last)dir=-1;else if(f<=loop&&dir<0)dir=1;f+=dir;draw()},125)}}
-  lens?.classList.add('is-wait');warmPeep().then(()=>lens?.classList.remove('is-wait'));view.showModal();dispatchEvent(new Event('peepopen'))};
+  lens?.classList.add('is-wait');warmPeep().then(()=>{if(cv.hidden||!guest)empty();else draw();lens?.classList.remove('is-wait')});view.showModal();dispatchEvent(new Event('peepopen'))};
  view.addEventListener('click',e=>{if(!e.composedPath().some(n=>n.classList?.contains('peep-talk')))view.close()});/* вышел из глазка — гость уходит всегда: договорили — сразу, не договорили — ждёт 5 с, вдруг вернёшься */
  let goT=0;view.addEventListener('close',()=>{clearInterval(timer);if(!dlg.busy)talking=false;clearTimeout(goT);if(state==='off'||gone||!GUEST)return;
   goT=setTimeout(()=>{if(view.open)return;gone=true;drop()},dlg.over?0:5000)});
