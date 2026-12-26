@@ -124,7 +124,7 @@ window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view==='post'?'news':r.view;
  $$('.view').forEach(v=>v.hidden=r.view==='post'||r.view==='legal'?!(v.dataset.view===r.view&&v.dataset.id===r.id):v.dataset.view!==cur);closePanel();setScene(cur==='inv'?'win':cur==='news'?'desk':'door');
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
- if(r.view==='p'){const sl=$('.slot[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}else $$('.slot.on').forEach(s=>s.classList.remove('on'));/* закрыл проект — плитка снова обычная */
+ if(r.view==='p'){const sl=$('.sqp .sq[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}else $$('.sqp .sq.on').forEach(s=>s.classList.remove('on'));/* закрыл проект — плитка снова обычная */
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
  pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=MIR?a.dataset.to==='en'?'/en'+(location.pathname==='/'?'':location.pathname):location.pathname.slice(3)||'/':location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 const SITE=document.documentElement.dataset.site,HT=document.documentElement.dataset.ht;
@@ -173,11 +173,12 @@ function heads(){const act=$('.prj:not([hidden])')||$('.view:not([hidden])');let
  const pj=$('.prj:not([hidden])');$$('.view,.sfoot,.stage').forEach(e=>{e.inert=!!pj});if(pj&&pj.dataset.slug==='zaperto')loadZd()}
 heads();
 $('.skip')&&$('.skip').addEventListener('click',e=>{e.preventDefault();const h=$('h1.hx');h&&(h.tabIndex=-1,h.focus())});
-function pick(i){$$('.slot[data-i]').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));$$('.det').forEach(d=>d.classList.toggle('on',+d.dataset.i===i))}
+function pick(i){$$('.sqp .sq[data-i]').forEach(s=>s.classList.toggle('on',+s.dataset.i===i));$$('.det').forEach(d=>d.classList.toggle('on',+d.dataset.i===i))}
 // описание проекта: закрыто, пока не нажали на предмет; открывается поверх экрана, закрывается нажатием мимо, крестиком или Esc
 const panel=$('.inv-panel');
-function closePanel(){if(panel.hidden)return;panel.hidden=true;document.body.classList.remove('pn-open');$$('.slot.on').forEach(s=>s.classList.remove('on'))}
-$$('.fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;$$('.fc').forEach(x=>x.classList.toggle('on',x===b));$$('.bn').forEach(s=>{s.hidden=f!=='all'&&s.dataset.kind!==f})}));
+function closePanel(){if(panel.hidden)return;panel.hidden=true;document.body.classList.remove('pn-open');$$('.sqp .sq.on').forEach(s=>s.classList.remove('on'))}
+const allTiles=$$('.sqp .sq');
+$$('.fc').forEach(b=>b.addEventListener('click',()=>{const f=b.dataset.f;$$('.fc').forEach(x=>x.classList.toggle('on',x===b));$('.sqp').replaceChildren(...allTiles.filter(s=>f==='all'||s.dataset.kind===f))}));
 panel.addEventListener('click',ev=>{if(ev.target===panel||ev.target.closest('.pclose'))closePanel()});
 addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!panel.hidden)closePanel()});
 
@@ -206,10 +207,10 @@ const pops=$$('.pop2');
 // а пока мышь движется к окну (внутри «безопасного треугольника» от курсора к краю окна), другие плитки его не меняют сразу
 let openI=-1,closeT=0,intentT=0,mx=0,my=0,px=0,py=0;
 const popOf=i=>pops.find(p=>+p.dataset.i===i);
-// картинки окон грузятся, когда мышь дошла до плиток (главный кадр у всех) и когда окно открылось (мелкие кадры)
+// картинки окон грузятся, когда мышь дошла до плиток или когда окно открылось
 const popImg=e=>{if(e&&!e.src&&e.dataset.src)e.src=e.dataset.src};
 $('.sqs')&&['pointerenter','focusin'].forEach(t=>$('.sqs').addEventListener(t,()=>{if(ST.matches)$$('.pop2 .gm').forEach(popImg)},{once:true}));
-const popShow=i=>{openI=i;if(ST.matches){const p=popOf(i);popImg($('.gm',p));$$('.g2 img',p).forEach(popImg)}pops.forEach(p=>p.classList.toggle('on',+p.dataset.i===i))};
+const popShow=i=>{openI=i;if(ST.matches){const p=popOf(i);popImg($('.gm',p))}pops.forEach(p=>p.classList.toggle('on',+p.dataset.i===i))};
 const hideNow=()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT);openI=-1;pops.forEach(p=>p.classList.remove('on'))};
 const hideSoon=()=>{clearTimeout(closeT);closeT=setTimeout(hideNow,400)};
 addEventListener('mousemove',e=>{px=mx;py=my;mx=e.clientX;my=e.clientY;if(closeT&&openI>=0&&towardPop())hideSoon()},{passive:true});
@@ -219,13 +220,13 @@ const inTri=(p,a,b,c)=>{const d1=side(p,a,b),d2=side(p,b,c),d3=side(p,c,a);retur
 const towardPop=()=>{const p=popOf(openI);if(!p)return false;const r=p.getBoundingClientRect(),x=(mx<r.left)?r.left:r.right;return inTri([mx,my],[px||mx,py||my],[x,r.top],[x,r.bottom])||inTri([mx,my],[px,py],[x,r.top],[x,r.bottom])};
 pops.forEach(p=>{p.addEventListener('mouseenter',()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT)});p.addEventListener('mouseleave',hideSoon)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&openI>=0)hideNow()});
-$$('.gal').forEach(g=>$$('.g2',g).forEach(b=>b.addEventListener('click',()=>{$('.gm',g).src=b.dataset.src;{const v=$('.gv',g);if(v){v.pause();g.classList.remove('vid')}}$$('.g2',g).forEach(x=>x.classList.toggle('on',x===b))})));
 // пиксельная заливка плитки: сетка клеток запоминается и пересоздаётся, когда окно сменило размер
 function pxfill(t,on){let c=$('canvas.pf',t);if(!c){c=document.createElement('canvas');c.className='pf';t.prepend(c)}const r=t.getBoundingClientRect(),dpr=devicePixelRatio||1,S=8*dpr;c.width=r.width*dpr;c.height=r.height*dpr;const g=c.getContext('2d');
  const nx=Math.ceil(c.width/S),ny=Math.ceil(c.height/S);if(!t._o||t._nx!==nx||t._ny!==ny){t._nx=nx;t._ny=ny;t._o=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)t._o.push([x,y,Math.random(),Math.random()])}
  cancelAnimationFrame(t._raf);const t0=performance.now(),from=t._k||0,D=260;
  (function step(n){const k=Math.min(1,(n-t0)/D);t._k=from+(on-from)*k;g.clearRect(0,0,c.width,c.height);for(const q of t._o)if(q[2]<t._k){g.fillStyle=acc('--a')+Math.round((.07+q[3]*.13)*255).toString(16).padStart(2,'0');g.fillRect(q[0]*S,q[1]*S,S-dpr,S-dpr)}if(k<1)t._raf=requestAnimationFrame(step)})(t0)}
-$$('.sq[data-i]').forEach(t=>{const i=+t.dataset.i;
+allTiles.forEach(t=>{t.addEventListener('mouseenter',()=>pxfill(t,1));t.addEventListener('mouseleave',()=>pxfill(t,0))});
+$$('.sqs:not(.sqp) .sq').forEach(t=>{const i=+t.dataset.i;
  t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);closeT=0;clearTimeout(intentT);
   if(openI===i)return;
   if(openI<0)intentT=setTimeout(()=>popShow(i),120);              // ничего не открыто: небольшая задержка, чтобы не мигать при пролёте мыши
