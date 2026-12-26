@@ -28,7 +28,6 @@ P={'uriel':[('ink',[(42,29),(56,25),(73,29),(79,46),(77,63),(64,80),(48,76),(37,
 'skips':[('ink',[(38,48),(76,48),(80,86),(34,86)])],
 'beast':[('ink',ARM((45,60),(34,62),(28,57),(20,58))),('ink',ARM((68,56),(76,60),(80,54),(86,50))),('ink',[(47,20),(56,20),(56,34),(63,36),(63,39),(45,39),(45,36),(47,34)])],
 'krol':[('fur',KR)],
-'long':[(C,[(8,113),(8,84),(20,75),(30,76),(38,80),(74,80),(82,77),(92,75),(104,84),(104,113)])],
 'cloak':[(H_,[(35,24),(40,18),(48,13),(64,13),(70,18),(77,26),(80,40),(81,58),(80,74),(76,78),(72,70),(40,70),(37,76),(32,74),(32,56),(33,40)]),(C,[(49,79),(40,80),(24,87),(6,98),(6,113),(106,113),(106,98),(90,87),(74,80),(62,79)])],
 'post':[('ink',[(38,28),(76,28),(79,46),(74,68),(64,78),(48,78),(38,68),(33,48)]),(H_,[(34,30),(34,24),(42,17),(50,13),(62,12),(72,15),(80,21),(82,30),(76,31),(40,31)]),(C,[(49,80),(36,81),(20,86),(6,98),(6,113),(106,113),(106,98),(90,86),(76,81),(62,80)])],
 'listener':[('skin',[(24,50),(22,36),(28,24),(38,16),(50,12),(66,12),(78,17),(86,28),(89,42),(86,56),(70,70),(40,70)]),(C,[(46,84),(36,86),(20,92),(6,102),(6,113),(106,113),(106,102),(92,92),(76,86),(64,84)])],
@@ -62,7 +61,35 @@ FAR={k:29 for k in('cloak','post','listener','quartal','salesman','guide','uriel
 _n=[(np.abs(v-F).max(-1)>0)&(lum(v)<56)&(lum(v)>8) for v in _v[:4]]
 NZ=nd.binary_dilation(sum(_n)>=3,np.ones((3,3)))&(yy<74)
 ring=lambda fr:(fr[...,2]>=fr[...,0])&(R<49)
+BAY=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])[yy%4,xx%4]/16-.5
+# одежда — по принятым силуэтам в лесу (far.py): кто во что одет
+STY={'cloak':'robe','coin':'robe','mama':'robe','judge':'robe','post':'uniform','quartal':'double','salesman':'suit','hun':'suit','listener':'suit','guide':'plain','krikun':'plain','orga':'plain','curly':'canvas'}
+def cloth(k,m,cx,H):
+    st=STY.get(k,'plain');ys=np.where(m[:,max(0,int(cx)-16):int(cx)+17].any(1))[0];top=ys[0] if len(ys) else 80
+    hb=np.where(H[:,max(0,int(cx)-6):int(cx)+7].sum(1)>3)[0];top=max(top,min(hb[-1],104) if len(hb) else top)
+    x=xx-cx;d=np.abs(x);h=yy-top;t=23-9*np.clip(d/48,0,1)-3*np.clip(h/30,0,1)+5*BAY
+    if st=='canvas':t=74-26*np.clip(d/48,0,1)-10*np.clip(h/30,0,1)+10*BAY
+    lo,hi=(34,96) if st=='canvas' else (9,32)
+    if st=='robe':                                                                       # мягкие складки дугами под шеей
+        for q,sl in((9,.15),(20,.3),(33,.2),(45,.1)):t=np.where(np.abs(d-q-(h+14)*sl-1.2*np.sin(yy/5.+q))<.7,lo,t)
+        rr=np.hypot(x/1.5,(yy-(top-10)));t=np.where((np.abs(rr-15)<.9)&(h>-8),lo,np.where((rr<15)&(rr>10)&(h>-9),hi-3+4*BAY,t))
+    elif st!='plain':
+        for q,sl in((17,.35),(31,.22)):t=np.where(np.abs(d-q-h*sl)<.7,lo,t)
+    if st=='canvas':                                                                    # смирительная рубашка: ворот и ремень
+        t=np.where((h>=-6)&(h<0)&(d<18),88+8*BAY,t);t=np.where((h==0)&(d<19),lo,t);t=np.where((h>=8)&(h<11),52+6*BAY,t);t=np.where((d<4)&(h>=7)&(h<12),lo,t);t=np.where((d<2)&(h>=8)&(h<11),110,t)
+    if st in('suit','uniform','double'):
+        c=(d>3+(h+9)*.12)&(d<15-(h+9)*.45)&(h>-9)&(h<16);t=np.where(c,30+4*BAY,t);t=np.where(c&~nd.binary_erosion(c),11,t)
+    if st in('uniform','double'):
+        t=np.where((np.abs(x-1)<.6)&(h>3),8,t)
+        for bx in((-3,) if st=='uniform' else (-7,8)):t=np.where((np.abs(x-bx)<1.1)&(h%8>=5)&(h%8<7)&(h>3),70,t)
+        q=np.abs(x+(h+12)*1.6-30)<1.8;t=np.where(q&(h>-12)&(st=='uniform'),44,t)         # ремень сумки
+    return t
 def a_(l):fl=lum(F);w=(fl>14)&inside_;return np.median(l[w]/fl[w])
+def mouth(H,l2,y,cx):
+    # полость рта: между зубами одной строки (плюс-минус две строки)
+    z=np.zeros(112,bool);a=max(0,y-2);b=l2[a:y+3,int(cx)-18:int(cx)+19]>95;c=np.where(b.any(0))[0]
+    if len(c)>1 and c[-1]-c[0]>3:z[int(cx)-18+c[0]:int(cx)-18+c[-1]+1]=True
+    return z
 def build(k,fs=None):
     fs=load(k) if fs is None else fs;n=len(fs);cl=clips(k);a0=D[k][1];out=np.zeros((n,112,112),np.uint8);L=np.stack([lum(f) for f in fs])
     p99=np.array([np.percentile(l[inside_],99) for l in L]);noisy=k in NOISY;meta=[]
@@ -130,12 +157,25 @@ def build(k,fs=None):
         H=nd.binary_closing(np.pad(H,3),np.ones((3,3)))[3:-3,3:-3]&ins
         Z=~H&ins;Z2=Z&~comps(Z,40 if k=='qu' else 900 if k in('beast','quartal','judge','jug') else 260)
         lb,nn=nd.label(Z2);rim_=nd.binary_dilation(~inside_)&Z2;bad=np.unique(lb[rim_]);Z2&=~np.isin(lb,bad[bad>0]);H=H|(Z2&((xx>38)&(xx<74) if k=='orga' else True))
-        if k=='long' and (131<=i<=170 or i>=196 and i<207) or k=='quartal' and (132<=i<168 or 200<=i<=205):H=H|((np.maximum.accumulate(H,1)&np.maximum.accumulate(H[:,::-1],1)[:,::-1]))&ins
+        if k=='long' and i<32:H=nd.binary_opening(H,np.ones((3,5)))
+        if k=='long' and (131<=i<=170 or i>=196 and i<207 or 13<=i<=24 or 173<=i<=179 or 186<=i<=192) or k=='quartal' and (132<=i<168 or 200<=i<=205):H=H|((np.maximum.accumulate(H,1)&np.maximum.accumulate(H[:,::-1],1)[:,::-1]))&ins
         if k in('krikun','skips','beast','mama','judge','orga'):
             sm_=H&~comps(H,70);H&=~(sm_&((yy<46)&(xx>58)|(k!='orga')&(yy<40)))
         if k=='salesman':H=comps(H,110)
         if (noisy and k not in('coin','guide','salesman')) or k=='guide' and not 126<=i<=175 or k=='curly' and (i<30 or i>126):
             lb,nn=nd.label(H);H=lb==np.bincount(lb.ravel())[1:].argmax()+1 if nn else H
+        if k=='long' and (131<=i<=170 or 196<=i<=201):
+            rows=np.where(H.sum(1)>5)[0];cc=np.where(H.any(0))[0]
+            if len(rows):
+                yb=rows[-1];wd=H.sum(1);y1=max(rows[0]+4,yb-34);cx_=np.mean(np.where(H[y1])[0]);W_=wd[y1]/2+1;ye=yb+(9 if i<=170 else 6);ch=np.zeros((112,112),bool)
+                for y in range(y1,min(ye,112)):w=W_*np.sqrt(max(0,1-((y-y1)/(ye-y1))**2.4));ch[y]=np.abs(xx[y]-cx_)<=w
+                ch&=ins;add=ch&~H;teeth=(l2>105)&(yy>y1-12)&(np.abs(xx-cx_)<16)
+                ref=np.clip(2*y1-np.arange(112),rows[0]+2,111)
+                for y in range(y1,min(ye,112)):
+                    src=nd.uniform_filter1d(np.where(H[ref[y]],l2[ref[y]],60),13)+10*BAY[y];f=.86-.4*(y-y1)/(ye-y1);sk=np.where(src>30,src,55)*f
+                    dk=add[y]|(ch[y]&(l2[y]<30)&~mouth(H,l2,y,cx_));l2[y]=np.where(dk,np.clip(sk,30,120),l2[y])
+                H=H|ch
+        if noisy and k!='coin' and not(k=='long' and i>130):H=nd.binary_opening(H,np.ones((3,1)))
         full=k=='quartal' and (168<=i<=199 or 213<=i<=218) or k=='post' and 130<=i<=161 or not(k=='jug' and i>=54) and H.sum()>(.985 if k in('jug','mama','skips','krol') else .9)*ins.sum()
         dx,dy,r=track(i)
         best=(0,dx,dy,r)
@@ -150,18 +190,13 @@ def build(k,fs=None):
                     ys_=np.where(H[:,40:72].sum(1)>3)[0];r_=np.clip((ys_[-1]-ys_[0])/66,.3,1) if len(ys_) else 1;yb=ys_[-1] if len(ys_) else 88;p=[(56+(x-56)*r_,(yb-6+(y-88)*r_) if y<112 else 113) for x,y in p]
                 if k=='guide' and kind==H_ and (i<42 or i>=188):
                     t_=np.where(H.sum(1)>10)[0];t0=t_[0] if len(t_) else 13;p=[(x,y-13+t0-dy-b[1]+b[4]) for x,y in p]
-                if k=='long':
-                    bt=np.where(H.sum(1)>6)[0].max()
-                    if 131<=i<=170:p=[(x,y-max(0,92-bt)) if y<112 else (x,y) for x,y in p]
-                    else:p=[(x,y+max(0,87-bt)*4) if y<112 else (x,y+40) for x,y in p]
-                    if bt<78 and not 131<=i<=170:continue
                 if kind==C:
                     f2=lambda x,y:(f(x,y)[0],(y if y<112 else 150)*1.+dy+(b[1]-b[4])*.5 if not dy>8 else y+dy);m=poly(p,f2)
                 else:m=poly(p,f)
                 m&=ins
                 if k=='skips':m&=np.maximum.accumulate(H,1)&np.maximum.accumulate(H[:,::-1],1)[:,::-1]
                 e=m&~np.roll(m,1,0);e2=np.roll(e,1,0)&m
-                if kind==C:t=17+5*(np.abs(xx-(b[0]+dx))<14)+3*(((yy-dy)//5+(xx-int(dx))//7)%2)
+                if kind==C:t=cloth(k,m,b[0]+dx,H)
                 elif kind=='skin':t=nd.uniform_filter(np.where(H,l2,0),15)/np.maximum(nd.uniform_filter(H.astype(float),15),.05)*.45
                 elif kind=='ink':t=np.full((112,112),7.)
                 elif kind=='fur':t=np.clip(l2*1.5+14,14,80)
@@ -178,6 +213,121 @@ def build(k,fs=None):
     def fade(src,fr):
         for z,i in enumerate(fr):
             v=1-(z+1)/(len(fr)+1);out[i]=np.where(bay<v,out[src],0)
+    # ---- правки по покадровому просмотру ----
+    def put(S_,s=1.,dx=0,dy=0,ax=56,ay=56,g=1.):
+        # кадр S_ в масштабе s вокруг точки (ax,ay) со сдвигом
+        X=np.round((xx-dx-ax)/s+ax).astype(int);Y=np.round((yy-dy-ay)/s+ay).astype(int);ok=(X>=0)&(X<112)&(Y>=0)&(Y<112)
+        o=np.where(ok,S_[np.clip(Y,0,111),np.clip(X,0,111)],0);o=np.where(o>0,np.maximum(o*g,4),0);return np.where(inside_,o,0).astype(np.uint8)
+    def where_(S_,o,X,Y):
+        # куда сдвинут кадр S_ в кадре o
+        b=(-1,0,0)
+        for dx in X:
+            for dy in Y:
+                q=put(S_,1,dx,dy);v=0
+                for t in(0,100):
+                    a,c=q>t,o>t;v+=(a&c).sum()/max(1,(a|c).sum())
+                if v>b[0]:b=(v,dx,dy)
+        return b[1:]
+    def big_(o):
+        l,c=nd.label(nd.binary_opening(o>0,np.ones((3,3))));z=nd.sum(np.ones_like(l),l,range(1,c+1)) if c else [0];m=l==1+int(np.argmax(z)) if c else o>0
+        ys,xs=np.where(m);return (xs.max()-xs.min()+1,xs.mean(),ys.mean()) if len(xs) else None
+    def zoom(src,fr,anchor=None,gain=None):
+        # подход и отход: один чистый кадр в плавно меняющемся масштабе
+        fr=list(fr);b0=big_(out[src]);S_=out[src].copy();P_=[(j,)+big_(out[i]) for j,i in enumerate(fr) if big_(out[i])]
+        J=np.array([p[0] for p in P_]);W=np.array([p[1]/b0[0] for p in P_]);CX=np.array([p[2]-b0[1] for p in P_]);CY=np.array([p[3]-b0[2] for p in P_])
+        f=lambda v:np.poly1d(np.polyfit(J,v,2))
+        fw,fx,fy=f(W),f(CX),f(CY)
+        for j,i in enumerate(fr):
+            s=float(np.clip(fw(j),.12,1.02));g=1 if gain is None else min(1,gain+.18*j)
+            out[i]=put(S_,s,0,0,56,anchor,g) if anchor else put(S_,s,fx(j),fy(j),b0[1],b0[2],g)
+    def despur(fr,y0=0,y1=112):
+        for i in fr:
+            o=out[i];m=(o>0)&~nd.binary_opening(o>0,np.ones((3,1)));m[:y0]=0;m[y1:]=0;o[m]=0
+    if k=='long':
+        S_=out[24].copy();h=[(where_(S_,out[i],(-1,0,1),range(0,34)))[1] for i in range(25,35)]
+        for i,d in zip(range(25,35),h):
+            if i<33:out[i]=put(S_,1,0,d)
+        for i in range(n):
+            l,c=nd.label(out[i]>0,np.ones((3,3)))
+            for q in range(1,c+1):
+                if (l==q).sum()<60 and c>1:out[i][l==q]=0
+        out[170][(yy>79)&(out[170]>110)]=42;out[178]=put(out[177],1,0,-9)
+    if k=='salesman':
+        for i in list(range(132,152))+list(range(165,175)):
+            pass
+        J_=((xx-57)/37.)**2+((yy-74)/29.)**2;Q=(J_<1)&(yy>72)
+        for i in range(132,152):
+            o=out[i];br=(L[i]>np.percentile(L[i][inside_],82))&Q;skin=nd.binary_fill_holes(nd.binary_closing(o>62,np.ones((3,3))));low=Q&~skin
+            o[low]=8;rg_=low&(J_>.84);o[rg_]=(58+10*BAY)[rg_];o[Q&(J_>.96)]=9
+            t=((xx-22)%7<4)&(yy>92+3*((xx-57)/26.)**2*-1)&(J_<.84)&low&(yy>=90);o[t&((xx-22)%7+yy%99>93)]=205
+        def wide(S0):
+            # плечо, которое в кадре срезал край глазка: дорисовать, чтобы при сдвиге не было дуги
+            W_=np.zeros((112,170),np.uint8);W_[:,58:]=S0;E=[np.where(S0[y]>0)[0] for y in range(112)];ys=[y for y in range(60,104) if len(E[y]) and R[y,E[y][0]]>41]
+            yT=ys[0]-3;xe=min(E[y][0] for y in ys)
+            for y in range(yT,112):
+                a=int(xe-14*min(1,((y-yT)/26.))**.5);row=np.where(W_[y]>0)[0];b=row[0] if len(row) and y<104 else 170
+                W_[y,58+a:b]=np.where((np.arange(58+a,b)+y)%2,24,20) if b>58+a else W_[y,58+a:b]
+                if y>=yT:W_[y,58+a]=8
+            return W_
+        def slide(W_,d):
+            X=xx-d+58;ok=(X>=0)&(X<170);return np.where(inside_&ok,W_[yy.astype(int),np.clip(X,0,169).astype(int)],0).astype(np.uint8)
+        S_=out[44].copy();w4,w1,w2=wide(S_),wide(out[119]),wide(out[150]);sl=[where_(S_,out[i],range(0,80,1),(0,))[0] for i in range(33,44)];sl=np.minimum.accumulate(sl)
+        for i,d in zip(range(33,44),sl):out[i]=slide(w4,int(d))
+        for src,fr in((119,range(152,161)),(150,range(165,175))):
+            m_=len(fr)
+            for z,i in enumerate(fr):out[i]=slide(w1 if src==119 else w2,int(round(112*((z+1)/m_)**1.7)))
+        out[27]=put(out[26],1.09,0,0,56,103);out[28]=put(out[26],1.2,0,0,56,103)
+    if k=='post':out[28]=put(out[27],1.1,0,0,56,103)
+    if k=='listener':
+        out[26]=put(out[25],1.08,0,0,56,103);out[27]=put(out[25],1.17,0,0,56,103);out[28]=put(out[25],1.27,0,0,56,103);out[183]=out[41]
+        for i in range(134,171):
+            o=out[i];md=nd.median_filter(o,(7,3));m=(o>150)&(yy>25)&(yy<92)&((xx<27)|(xx>88))&(o>md.astype(int)+35)&(md>0);o[m]=md[m]
+    if k=='mama':
+        out[23]=put(out[21],1.2,0,0,56,103);despur(range(43,58));out[52]=out[51]=out[53]=out[55]
+        for i in(171,183,194,198,201,202,206):
+            e=((xx-57)/15.)**2+((yy-75)/11.)**2;o=out[i];o[(e<1)&(o<100)]=6
+    if k=='coin':out[23]=put(out[22],1.1,0,0,56,103)
+    if k in('coin','cloak'):
+        for i in range(24,n):
+            if k=='cloak' and not(130<=i<170 or 183<=i<195):continue
+            o=out[i];br=o>70;m=br&~nd.binary_opening(br,np.ones((3,1)))&(yy>72)&(np.abs(xx-56)>(12 if k=='cloak' else 20));o[m]=20
+            if k=='cloak':
+                g_=nd.binary_closing(o>0,np.ones((5,1)))&(o==0)&(yy>66)&inside_;o[g_]=20
+                md=nd.median_filter(o,(7,1));m=(yy>66)&(np.abs(xx-56)>9)&(o>md.astype(int)+22);o[m]=md[m]
+                md=nd.median_filter(o,(5,5));m=((yy<20)|(yy>86))&(o>md.astype(int)+28);o[m]=md[m]
+    if k=='curly':
+        despur(range(24,62))
+        for i in range(14,24):
+            o=out[i];m=o>0;top=np.maximum.accumulate(m,0);bot=np.maximum.accumulate(m[::-1],0)[::-1];g_=top&bot&~m&(yy>70)&(np.abs(xx-56)<16);o[g_]=24
+    if k=='judge':
+        despur(range(66,143),30,64)
+        for i in(17,18,19,20,21,143,144,145,146):o=out[i];o[(o>0)&(o<16)&(xx>80)&(yy>32)&(yy<60)]=0
+    if k=='skips':
+        for a,b in((67,68),(74,75),(81,80),(89,90)):out[a]=out[b]
+        for i in range(14,103):
+            o=out[i];o[(o<22)&(xx<48)&(yy<48)&nd.binary_dilation(o==0,iterations=6)]=0;m=(o>0)&~nd.binary_opening(o>0,np.ones((4,4)))&(xx>74)&(yy<52);o[m]=0
+        zoom(16,range(3,16),gain=.5);zoom(97,range(98,103))
+    if k=='krikun':zoom(17,range(3,17),106,.5);zoom(117,range(119,126),106)
+    if k=='jug':zoom(122,range(123,134))
+    if k=='beast':out[7]=put(out[9],1,14,-14)
+    if k=='qu':
+        S_=out[42].copy();h=[where_(S_,out[i],(0,),range(-104,4))[1] for i in range(12,23)];h=np.minimum(np.maximum.accumulate(h),0)
+        for i,d in zip(range(12,23),h):out[i]=put(S_,1,0,int(d))
+        for i in range(23,42):out[i]=S_.copy()
+        for src,fr in((175,range(176,186)),(157,range(190,200))):
+            S_=out[src].copy();h=[where_(S_,out[i],(0,),range(-104,4))[1] for i in fr];h=np.minimum(np.minimum.accumulate(h),0)
+            for i,d in zip(fr,h):out[i]=put(S_,1,0,int(d))
+        out[204]=out[205]=out[42]
+    if k=='guide':
+        o=out[188];e=(yy>62)&(yy<88)&(xx>14)&(xx<80);md=nd.percentile_filter(o,70,13);m=e&(o<150)&(o>0)&(((xx-47)/36.)**2+((yy-72)/16.)**2<1);o[m]=md[m]
+        yl=77-8*((xx-47)/27.)**2;o[(np.abs(yy-yl)<1.1)&(xx>19)&(xx<75)]=10
+        out[179]=out[180]
+    if k=='long':
+        # нитка, на которой он спускается: видна, только когда макушка ниже края глазка
+        for i in range(20,35):
+            r=np.where((out[i]>0).sum(1)>3)[0]
+            if len(r) and r[0]>13:
+                x=int(np.where(out[i][r[0]]>0)[0].mean());o=out[i];z=np.zeros((112,112),bool);z[:r[0]+1,x]=True;o[z&inside_&(o==0)]=120
     if k=='judge':fade(19,range(18,14,-1));fade(146,range(147,159))
     if k=='beast':fade(130,range(131,141))
     if k=='krikun':fade(125,range(126,131))
@@ -188,10 +338,21 @@ def build(k,fs=None):
             o[y:]=S_[:112-y] if y else S_
             if x:o=np.roll(o,x,1);o[:, x:]=0 if x<0 else o[:,x:]
             out[i]=np.where(inside_,o,0)
-    if k=='post':down(181,(182,183,184),15)
-    if k=='listener':down(176,range(177,181),13)
-    if k=='orga':down(79,range(80,86),12)
-    if k=='quartal':down(205,range(206,211),13)
+    def ride(src,fr,rev=False):
+        # уход и приход: один чистый кадр едет вниз (вверх) по тем же шагам, что и в старом листе
+        fr=list(fr);d=[max(0,TR.get(i,(0,0,0))[1]-TR.get(src,(0,0,0))[1]) for i in fr]
+        if rev:fr=fr[::-1];d=d[::-1]
+        d=list(np.maximum.accumulate(d));n=len(fr);S_=out[src].copy();topy=np.where((S_>0).sum(1)>4)[0][0];need=106-topy
+        lin=[need*((z+1)/n)**1.35 for z in range(n)]
+        for z,i in enumerate(fr):
+            y=int(round(.35*min(d[z],need)+.65*lin[z])) if z<n-1 else need;y=max(y,0);o=np.zeros((112,112),np.uint8);o[y:]=S_[:112-y] if y else S_;out[i]=np.where(inside_,o,0)
+    RD={'cloak':[(39,range(32,39),1),(171,range(172,182),0),(183,range(184,195),0)],'post':[(40,range(32,40),1),(163,range(164,174),0),(178,range(179,186),0)],
+     'listener':[(40,range(32,40),1),(170,range(171,182),0)],'quartal':[(40,range(32,40),1),(202,range(203,212),0)],'coin':[(34,range(24,34),1),(157,range(158,168),0)],'guide':[(39,range(33,39),1),(188,range(189,199),0)],'mama':[(31,range(24,31),1),(208,range(209,220),0)]}
+    for a,b,c in RD.get(k,[]):ride(a,b,c)
+    if k=='orga':ride(16,range(3,16),1);ride(72,range(73,84))
+    if k=='orga':
+        for i in(83,84,85):
+            if i<n:out[i]=0
     if k=='guide':out[184]=0
     if k=='salesman':out[161]=0
     if k=='hun':
@@ -207,6 +368,8 @@ def build(k,fs=None):
         for i in(29,30):out[i]=out[28]
         fade(219,(220,));out[221]=out[222]=out[223]=np.where(inside_,9,0);out[228]=0
         for i in(224,225,226,227):out[i]=0
+        for i in list(range(36,58))+[230,231]:
+            if out[i].max()>12:out[i]=np.where(out[60]>0,np.maximum(out[60]*(.72 if i%4<2 and i<58 else 1),4),0)
     return out,meta
 T={'morning':dict(top=(126,130,186),low=(255,200,160),tree=(112,98,138),snow=(236,206,206),snow2=(178,154,184),rim=1.5,g=[(0,(24,18,34)),(20,(52,42,66)),(46,(112,88,106)),(80,(172,130,128)),(120,(230,182,158)),(165,(255,234,210))]),
 'day':dict(top=(108,166,216),low=(212,230,242),tree=(104,132,154),snow=(240,246,252),snow2=(188,208,228),rim=2.1,g=[(0,(14,18,26)),(20,(44,50,62)),(46,(94,98,110)),(80,(150,148,152)),(120,(212,206,200)),(165,(255,250,240))]),
