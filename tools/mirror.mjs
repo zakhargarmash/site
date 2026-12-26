@@ -20,7 +20,7 @@ export async function collect(from){
  const get=async(p,codes=[200])=>{for(let i=0;;i++){try{const r=await fetch(from+p,{headers:{'User-Agent':'zakhargarmash-mirror'},redirect:'manual',signal:AbortSignal.timeout(30000)});if(!codes.includes(r.status))throw new Error(p+': ответ '+r.status);return r}catch(e){if(i>=2)throw e;await new Promise(ok=>setTimeout(ok,2000))}}};
  const files=new Map(),media=new Set();
  const put=(key,body,type,cache)=>files.set(key,{body:Buffer.from(body),type,cache});
- const pages=[...(await(await get('/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname);
+ const pages=[...new Set([...(await(await get('/sitemap.xml')).text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>new URL(m[1]).pathname))];
  if(!pages.includes('/')||pages.length<4)throw new Error('Карта сайта подозрительно пустая, копию не трогаю');
  const page=async(p,key,codes)=>{const h=mirrorHtml(await(await get(p,codes)).text());for(const m of h.matchAll(/\/api\/media\/[A-Za-z0-9._-]+/g))media.add(m[0]);put(key,h,TYPES.html,'no-cache')};
  for(const p of pages){await page(p,p==='/'?'index.html':p.slice(1));await page(p+'?lang=en','en'+(p==='/'?'':p))}
