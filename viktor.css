@@ -41,10 +41,10 @@
 .vk-shot.is-wait .vk-fig{opacity:0}
 
 /* крупный план в свете своего времени суток: днём ровный свет из окна, утром и вечером теплее, свеча слабее; без свечи днём лишь чуть темнее */
-[data-tod=morning] .vk-fig{filter:brightness(.95) sepia(.16) saturate(1.08)}
-[data-tod=day] .vk-fig{filter:brightness(1) contrast(.95) saturate(.98)}
-[data-tod=evening] .vk-fig{filter:brightness(.86) sepia(.3) saturate(1.3) hue-rotate(-12deg)}
-[data-tod=morning] body .vk-shot[data-dark="1"] .vk-fig{filter:brightness(.8) sepia(.08) saturate(.95)}
-[data-tod=day] body .vk-shot[data-dark="1"] .vk-fig{filter:brightness(.9) contrast(.95) saturate(.9)}
-[data-tod=evening] body .vk-shot[data-dark="1"] .vk-fig{filter:brightness(.62) sepia(.2) saturate(1.1) hue-rotate(-12deg)}
+[data-tod=morning] .vk-fig{filter:brightness(.86) sepia(.16) saturate(1.08)}
+[data-tod=day] .vk-fig{filter:brightness(.95) contrast(.95) saturate(.98)}
+[data-tod=evening] .vk-fig{filter:brightness(.76) sepia(.3) saturate(1.3) hue-rotate(-12deg)}
+[data-tod=morning] body .vk-shot[data-dark="1"] .vk-fig{filter:brightness(.66) sepia(.08) saturate(.95)}
+[data-tod=day] body .vk-shot[data-dark="1"] .vk-fig{filter:brightness(.82) contrast(.95) saturate(.9)}
+[data-tod=evening] body .vk-shot[data-dark="1"] .vk-fig{filter:brightness(.5) sepia(.2) saturate(1.1) hue-rotate(-12deg)}
 [data-tod=morning] .vk-plight{opacity:.4!important}[data-tod=day] .vk-plight{opacity:.18!important}
