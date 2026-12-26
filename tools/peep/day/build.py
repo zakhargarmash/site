@@ -390,8 +390,8 @@ def build(k,fs=None):
         def man(i,dx,dy,hp=HP,hand=True):
             f=lambda x,y:(x+dx,y+dy);o=np.zeros((112,112));H1=poly(hp,f);B1=poly(BP,f)&~H1;v=cloth('guide',B1|H1,54+dx,H1);o[B1]=np.clip(v,14,30)[B1];e=nd.binary_dilation(H1|B1)&~(H1|B1);o[e]=12
             if hand:
-                im_=Image.new('L',(112,112));ImageDraw.Draw(im_).line([f(x,y) for x,y in((74,21),(82,23.5),(88,28),(91,34),(92,42))],fill=255,width=2);o[(np.array(im_)>0)]=30   # прядь от макушки
-                P0=poly(PP,f)&(yy>=40+dy);o[P0]=np.where(xx<92+dx,118,84)[P0];P1=((xx-92-dx)/4.9)**2+((yy-68-dy)/7.8)**2<1;e=nd.binary_dilation(P1)&~P1&~H1;o[e]=12;l_=desc(i);o[P1]=np.clip(24+.9*nd.gaussian_filter(l_,.7),60,160)[P1]
+                P0=(np.abs(xx-91.5-dx)<1.1)&(yy<64+dy);e=(np.abs(xx-91.5-dx)<2.1)&(yy<64+dy)&~P0&~H1;o[e]=14;o[P0]=np.where(xx<92+dx,112,78)[P0]   # древко флага: из кулака вверх за край глазка
+                P1=((xx-92-dx)/5.)**2+((yy-68-dy)/7.6)**2<1;e=nd.binary_dilation(P1)&~P1&~H1;o[e]=12;l_=desc(i);l_=np.where(l_<.45*nd.gaussian_filter(l_,1.5),nd.gaussian_filter(l_,1.),l_);o[P1]=np.clip(20+.95*(.6*l_+.4*nd.gaussian_filter(l_,.8)),44,160)[P1]
             sk=skin(i);o[H1]=sk[H1];e=H1&~nd.binary_erosion(H1,np.ones((3,3)));o[e]=np.minimum(o[e],62);e=nd.binary_dilation(H1)&~H1;o[e]=12
             out[i]=np.where(inside_,o,0).astype(np.uint8)
         px_=0
@@ -474,7 +474,13 @@ def build(k,fs=None):
     if k=='orga':
         for i in(83,84,85):
             if i<n:out[i]=0
-    if k=='guide':out[184]=0
+    if k=='guide':
+        out[184]=0
+        for i in range(34,39):                                                              # древко видно целиком и пока он поднимается
+            o=out[i];q=np.where(o[:,91]>60)[0];q=q[q<100]
+            if len(q):
+                for x,v in((89,14),(90,14),(91,112),(92,78),(93,14)):
+                    m=(xx==x)&(yy<=q[0]+1)&inside_&(o==0);o[m]=v if x!=89 else 0
     if k=='salesman':out[161]=0
     if k=='hun':
         for a in range(100,107):out[a]=0
