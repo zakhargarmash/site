@@ -71,7 +71,10 @@ def slide_to(O,L,n,base,fr,ref): # уход вбок тем же шагом, ч�
         last=d;O[i]=sh(S,d,0)
     return O
 def g_salesman(O,L,n):
+    P=O.copy()
     O=headgear(O,[i for i in range(34,n) if not(157<=i<165 or 171<=i<177)],hat,54,15)
+    for i in range(132,n): # крупный план: висок под полями остаётся как был
+        b=np.maximum.accumulate(O[i]>0,0);r=(P[i]>0)&(O[i]==0)&b;O[i]=np.where(r,P[i],O[i])
     O[32]=sh(O[33],15,0)
     for i in range(132,n): # строчные полосы на коже
         o=O[i];w=(o>50)&nd.binary_opening(o>50,np.ones((3,3)))&~nd.binary_dilation((o>0)&(o<34),iterations=1)&(o<165)
