@@ -821,8 +821,8 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
  body .oak-frame{position:absolute;inset:0;width:100%;height:100%;box-shadow:none}
  body .oak-frame::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(180deg,transparent,rgba(2,4,11,.55) 45%,rgba(2,4,11,.92));pointer-events:none}
  body .oak-scene{top:-14dvh;width:var(--sw);height:calc(var(--sw) / 1.7768);left:calc((var(--ow) - var(--sw)) / 2)}
- /* дерево на три четверти: видно крону, лицо целиком и корни, плашка не закрывает рот */
- body .oak-tree{--tw:calc(var(--sw) * .5675);left:calc(var(--sw) * .5103 - var(--tw) * .51);width:var(--tw);height:calc(var(--tw) * .9802)}
+ /* дерево на три четверти: вся крона и лицо, ствол уходит за плашку, корней не видно (решение автора 26 дек) */
+ body .oak-tree{--tw:calc(var(--sw) * .5675);left:calc(var(--sw) * .5103 - var(--tw) * .51);width:var(--tw);height:calc(var(--tw) * .9802);top:calc(14dvh - var(--tw) * .05);-webkit-mask-image:linear-gradient(#000 72%,transparent 79%);mask-image:linear-gradient(#000 72%,transparent 79%)}
  body .oak-talk,body .oak-view .oak-hint,body .oak-view .dlg-x{z-index:1}
  body .oak-talk{position:relative}
  body .vk-view[open]{padding-bottom:calc(46px * var(--pz))}
