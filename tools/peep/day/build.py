@@ -445,6 +445,20 @@ def build(k,fs=None):
                 if out[i].max()>12:out[i]=0
                 continue
             out[i]=max(W_,key=lambda w:((w>12)&q).sum()/((w>12)|q).sum())
+    if k=='orga':
+        # четыре глаза: два боковых стоят по краям головы, ночью почти сливаются с лесом
+        for i in range(14,74):
+            l_=np.array(L[i],float);c_=np.where((l_[12:40,53:58]>75).any(1))[0]
+            if not len(c_) or out[i].max()<13:continue
+            d_=c_[0]+12-22;o=out[i].astype(float)
+            for ex,ey,rx,ry,an in((40.6,40.,5.9,8.6,.2),(72.6,43.6,5.4,8.8,-.08)):
+                X_=(xx-ex)*np.cos(an)+(yy-ey-d_)*np.sin(an);Y_=-(xx-ex)*np.sin(an)+(yy-ey-d_)*np.cos(an);e_=(X_/rx)**2+(Y_/ry)**2;m=e_<=1
+                br=l_>62;o=np.where(m&~br,np.where((e_>.55)&(X_<0),26,11),o);lf=ex<56;vx,vy=(-2.6,0) if i in(30,31,32,57,58,61) else (2.4,0) if i in(34,35,36,59,60,62) else (0,-2.4) if i in(63,64) else (0,0)
+                if not(i in(53,54,55,56) or i==(42 if lf else 43)):                             # блик: куда смотрит; при моргании гаснет, как ночью
+                    u_=xx-(41.2 if lf else 70.9)-vx-(0 if lf else .8);w_=yy-(37.2 if lf else 40.2)-d_-vy;u_=u_+(.42 if lf else -.42)*w_
+                    o=np.where(m&((u_/1.35)**2+(w_/2.6)**2<=1),168,o)
+            z=(o==0)&inside_;z&=~comps(z,24);o[z]=20
+            out[i]=np.where(inside_,o,0).clip(0,178).astype(np.uint8)
     if k=='beast':
         # цилиндр и руки — по ночной: слева чёрное, справа серое, блик посередине, светлая кромка полей; руки тёмные со светом сверху, правая согнута вниз
         for i in range(8,131):
