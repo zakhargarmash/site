@@ -355,7 +355,73 @@ def build(k,fs=None):
             o=out[i];o[(o<22)&(xx<48)&(yy<48)&nd.binary_dilation(o==0,iterations=6)]=0;m=(o>0)&~nd.binary_opening(o>0,np.ones((4,4)))&(xx>74)&(yy<52);o[m]=0
         zoom(16,range(3,16),gain=.5);zoom(97,range(98,103))
     if k=='krikun':zoom(17,range(3,17),106,.5);zoom(117,range(119,126),106)
-    if k=='jug':zoom(122,range(123,134))
+    if k=='jug':
+        # Бледный: лицо на груди. Сверху шея, по бокам руки, снизу торс и ноги — тело уходит за край глазка, а не обрывается
+        TP=[(49,-90),(49,15),(46.5,19),(40,22),(31,25.5),(22,29),(20,40),(21,60),(23,75),(28,89),(32,100),(34,114),(34,130),(37,200),(40,258),(35,264),(35,268),(51,268),(51.5,200),(52,138),(60,138),(60.5,200),(61,268),(76,268),(76,264),(71,258),(75,200),(78,130),(77,112),(79,96),(83,82),(88,70),(91,60),(92,40),(91,31),(84,28),(77,24.5),(70,21),(66.5,16),(66,-90)]
+        AL_=[(26,27.5),(18,31),(11,38),(6,50),(3,70),(1,110),(0,160),(3,176),(10,176),(13,160),(15,112),(18,84),(21.5,66),(23,48)];AR_=[(88,29.5),(95,33.5),(102,42),(106,56),(108,74),(109,110),(110,160),(107,176),(100,176),(98,160),(97.5,112),(96,82),(93,68),(91,58),(90,46)]
+        YB,XB=np.mgrid[-14:286,-20:132]
+        def pb(p,sc=1):
+            i_=Image.new('L',(152,300));ImageDraw.Draw(i_).polygon([(x+20,y+14) for x,y in p],fill=255);return np.array(i_)>0
+        TB,LB_,RB=pb(TP),pb(AL_),pb(AR_)
+        def dsc(i):
+            l_=L[i]*np.minimum(VG_,2.2);p_=[l_[q::3][10:26].mean() for q in range(3)];return np.where(yy%3==int(np.argmin(p_)),np.minimum(l_/.72,165),l_)
+        def tn(l_):
+            B_=nd.gaussian_filter(np.minimum(l_,162),4);b_=nd.gaussian_filter(l_,1.);k_=np.clip((B_-45)/45,0,1);q=b_*(1-k_)+l_*k_;return np.clip((40+.68*B_)*np.clip(q/np.maximum(B_,8),0,1.2)**(.45+.75*k_),8,166)
+        def body(i):
+            # полная фигура в масштабе 1: в глазке — пиксели ночного кадра, дальше продолжение той же кожи
+            V_=np.zeros((300,152));al=TB|LB_|RB
+            for m,ed in((TB,0),(LB_,1),(RB,2)):
+                c_=np.cumsum(m,1);w_=np.maximum(m.sum(1,keepdims=True),1);t=c_/w_;yb=np.clip((YB-60)/200.,0,1);v=(118 if ed<2 else 96)-46*np.abs(t-.35)**1.3*1.6-18*yb;V_[m]=v[m]
+            l_=dsc(i);g=tn(l_);sub_=V_[14:126,20:132];mm=al[14:126,20:132];hl=nd.binary_opening((L[i]<9)&(R<38)&(yy>38)&(xx<86)&(xx>25),np.ones((2,2)));k_=np.clip((40.5-R)/9,0,1)*np.clip((94-yy)/14,0,1);k_=np.where(hl,1,k_);r_=np.where(hl,7,g)*k_+sub_*(1-k_);V_[14:126,20:132]=np.where(mm,r_,0)
+            for p in([(24.5,45),(22.5,54),(21.8,63),(22.4,70)],[(90.4,43),(91.2,52),(91.8,60)]):                       # складка между рукой и торсом, как на рисунке
+                i_=Image.new('L',(152,300));ImageDraw.Draw(i_).line([(x+20,y+14) for x,y in p],fill=255,width=1);q=np.array(i_)>0;V_[q]=np.minimum(V_[q],50)
+            return np.where(al,np.clip(V_,7,170),0)
+        def lay(V_,z,ay,xc=56,uy=None,ux=56):
+            uy=ay if uy is None else uy;X=np.round((xx-xc)/z+ux).astype(int)+20;Y=np.round((yy-ay)/z+uy).astype(int)+14;ok=(X>=0)&(X<152)&(Y>=0)&(Y<300);o=np.where(ok,V_[np.clip(Y,0,299),np.clip(X,0,151)],0)
+            o=np.where(o>20,np.clip(o+13*BAY,22,166),o);e=nd.binary_dilation(o>0)&(o==0);o[e]=12;return np.where(inside_,o,0).astype(np.uint8)
+        def shp(z):                                                                         # маска фигуры для кадра, где она стоит
+            X=np.round((xx-56)/z+56).astype(int)+20;Y=np.round((yy-54)/z+54).astype(int)+14;return (TB|LB_|RB)[np.clip(Y,0,299),np.clip(X,0,151)]
+        c0=clips(k);T0=lambda q:min(1,max(0,(q-2)/16)) if q<21 else (24-q)/3.5
+        for i in list(range(46,122))+[135,136]:
+            if i>133:z=1.
+            elif i<54:z=1+.055*(54-i)
+            elif i<86:z=1+.022*np.sin((i-54)*2*np.pi/32)
+            elif i<98:z=1.
+            else:z=1+.2*T0(i-98)
+            if i>=n or c0.get('leave',(0,0))[0]<=i<c0.get('leave',(0,0))[1]:continue
+            m=shp(z);l_=dsc(i);g=tn(l_);good=m&((nd.gaussian_filter(l_,1.)>17)|(nd.gaussian_filter(L[i],3)>30))&(R<45.5);w=nd.gaussian_filter(good.astype(float),2.2);ex=nd.gaussian_filter(np.where(good,g,0),2.2)/np.maximum(w,1e-3)
+            o=np.where(good,g,np.maximum(ex,46));hl=nd.binary_opening((L[i]<9)&(R<41)&(yy>38)&(xx<85+7*(z-1)*5)&(xx>25-7*(z-1)*5),np.ones((2,2)));o[hl&(i>=54)&(i<122)]=7;o=np.where(m,np.clip(o,7,170),0)
+            for p in([(24.5,45),(22.5,54),(21.8,63),(22.4,70)],[(90.4,43),(91.2,52),(91.8,60)]):
+                i_=Image.new('L',(112,112));ImageDraw.Draw(i_).line([(56+(x-56)*z,54+(y-54)*z) for x,y in p],fill=255,width=1);q=np.array(i_)>0;o[q&m]=np.minimum(o[q&m],50)
+            e=nd.binary_dilation(m)&~m;o[e]=12;out[i]=np.where(inside_,o,0).astype(np.uint8)
+        a0,b0=c0['leave'];FB=body(98);m_=11
+        for i in range(a0,b0):
+            q=i-a0
+            if q>m_:out[i]=0;continue
+            z=1-.66*(q/m_)**.85;fb=FB.copy()
+            if q:
+                dk=(FB>0)&(FB<30);pt=(XB>28)&(XB<84)&(YB>38)&(YB<80);fb=np.where(FB>0,nd.gaussian_filter(np.where(FB>0,np.maximum(FB,60),70),.9 if z>.7 else 1.6),0);dk=dk&pt
+                if z<.8:dk=nd.binary_dilation(dk,np.ones((2,2)))
+                fb=np.where(dk&(FB>0),7,fb)
+            out[i]=lay(fb,z,12)
+        S1,S2=out[a0+m_-1].copy(),out[a0+m_].copy();out[a0+m_-1]=np.where(BAY<.75,S1,0);out[a0+m_]=np.where(BAY<.4,S2,0)
+        # приход: длинные ноги проходят мимо — ровные столбы, без рваных краёв
+        # издалека он так высок, что верх всегда за краем: видны длинный торс, руки вдоль тела и ноги
+        LG=np.zeros((300,152));LN=np.zeros((300,152))
+        LT=[(34,-90),(34,-22),(37,50),(40,108),(35,114),(35,118),(50,118),(51,50),(51.5,-12),(60,-12),(60.5,50),(61.5,118),(76,118),(76,114),(71,108),(75,50),(78,-22),(78,-90)]
+        for p,b_ in(([(22,-90),(21,-20),(23,24),(25,27),(31,27),(33,20),(32.5,-20),(33,-90)],112),([(79,-90),(79.5,-20),(79,20),(81,27),(87,27),(89,24),(91,-20),(90,-90)],92),(LT,114)):
+            m=pb([(x,y+60) for x,y in p]);c_=np.cumsum(m,1);t=c_/np.maximum(m.sum(1,keepdims=True),1);e=nd.binary_dilation(m)&~m;LG[e]=12;LG[m]=(b_-60*np.abs(t-.35)**1.3)[m]
+            if p is LT:LN[e]=12;LN[m]=LG[m]
+        def lay2(z,xc,yc,LG=LG):
+            X=np.round((xx-xc)/z+55.5).astype(int)+20;Y=np.clip(np.round((yy-yc)/z-12).astype(int)+74,16,299);ok=(X>=0)&(X<152);o=np.where(ok,LG[Y,np.clip(X,0,151)],0);o=np.where((yy-yc)/z-12>118.5,0,o);m=o>20;o=np.where(m,np.clip(o+13*BAY,22,150),0);e=nd.binary_dilation(m)&~m;o[e]=12;return np.where(inside_,o,0).astype(np.uint8)
+        W_=[lay2(.235,30,68),lay2(.41,71,51),lay2(.64,45,22),lay2(.98,55.5,-4,LN)]
+        for i in range(5,42):
+            fm=(lum(F)>14)&inside_;d_=L[i]-lum(F)*np.median(L[i][fm]/lum(F)[fm]);q=nd.gaussian_filter(np.clip(d_,-30,60),(3.5,.8))>7;q=comps(q&inside_,40)
+            if L[i][inside_].max()<14:continue
+            if q.sum()<60:
+                if out[i].max()>12:out[i]=0
+                continue
+            out[i]=max(W_,key=lambda w:((w>12)&q).sum()/((w>12)|q).sum())
     if k=='beast':out[7]=put(out[9],1,14,-14)
     if k=='qu':
         S_=out[42].copy();h=[where_(S_,out[i],(0,),range(-104,4))[1] for i in range(12,23)];h=np.minimum(np.maximum.accumulate(h),0)
