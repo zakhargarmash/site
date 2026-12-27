@@ -109,7 +109,11 @@ function izSpill(){const D=FXD.door,S=D.spill;if(SC!=='door'||!FXS.lay)return;co
    for(const F of D.flames||[])if(F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y)){const o=FXS.out[SC]=!FXS.out[SC];if(o)for(let i=0;i<6;i++)FXS.sm.push({t:performance.now()+i*180,x:F.x+1,y:F.y-5,p:i});if(SC==='desk')VKS.nf=0;return}
    for(const o of SPR[SC]||[])if(inR(o.box,x,y)){o.t0=performance.now();return}if(D.wheel&&Math.hypot(x-D.wheel[0],y-D.wheel[1])<D.wheel[2]){FXS.spv=.2;return}})}}
 
-const ready=()=>{fit();tags();requestAnimationFrame(frame);(window.requestIdleCallback||setTimeout)(loadVk,{timeout:1500});(window.requestIdleCallback||setTimeout)(loadGuests,{timeout:2500});if(SC==='win')setTimeout(loadOak,600)};img.complete&&img.naturalWidth?ready():img.onload=ready;
+// сцена открывается целиком: ждём картинку комнаты и всё, что в ней стоит (Виктора, луну, пучки трав, полотенце, шрифт табличек), и только потом показываем разом
+const stg=$('.stage'),got=i=>i.complete&&i.naturalWidth?Promise.resolve():new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true})}).then(()=>{}),moonLoad=sc=>{const M=(FXD[sc]||{}).moon;if(!M)return[];if(!M.bi){M.bi=new Image();M.bi.src=M.base;M.li=new Image();M.li.src=M.light}return[got(M.bi),got(M.li)]};
+const partsOf=sc=>{const L=[];for(const o of SPR[sc]||[]){if(!o.si.src){o.si.src=o.s;o.ui.src=o.u}L.push(got(o.si),got(o.ui))}if(sc==='desk'){if(!vkImg.src)vkImg.src='/assets/vk-seat-074dd7b1db.png';L.push(got(vkImg))}L.push(...moonLoad(sc));if(document.fonts)L.push(document.fonts.ready);return Promise.race([Promise.all(L),new Promise(r=>setTimeout(r,6000))])};
+const opened=()=>stg&&stg.classList.remove('is-load');setTimeout(opened,9000);/* картинка не пришла вовсе — таблички всё равно нужны */
+const ready=async()=>{await partsOf(SC);fit();tags();setTimeout(opened,520);/* таблички — когда картинка проявилась */setTimeout(()=>{for(const k of['door','win','desk'])if(k!==SC&&ST.matches){const d=cv.dataset['sc'+k[0].toUpperCase()+k.slice(1)];if(d)new Image().src=d.split('|')[0];partsOf(k)}},1200);requestAnimationFrame(frame);(window.requestIdleCallback||setTimeout)(loadVk,{timeout:1500});(window.requestIdleCallback||setTimeout)(loadGuests,{timeout:2500});if(SC==='win')setTimeout(loadOak,600)};img.complete&&img.naturalWidth?ready():img.onload=ready;
 addEventListener('resize',()=>{fit();tags()});
 
 // ---- адреса: /, /projects, /projects/<проект>, /news, /news/<запись>; сервер отдаёт нужный экран открытым, здесь только переключение
@@ -118,7 +122,7 @@ const parse=()=>{const p=location.pathname.replace(/\/+$/,'')||'/',r=p.slice(BAS
  return d?{view:'legal',id:d[1]+'-'+d[2]}:n?{view:'post',id:n[1]}:m?{view:'p',slug:m[1]}:r==='/projects'?{view:'inv'}:r==='/news'?{view:'news'}:{view:'home'}};
 
 // сцена зависит от экрана: «Проекты» — комната с окном, остальные — горница; подсказки-точки показываются только своей сцены
-function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|');if(!ST.matches){SC=sc;GW=+d[1];GH=+d[2];cv.dataset.img=d[0];$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);return}const n=new Image();n.onload=()=>{img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
+function setScene(sc){if(sc===SC)return;const d=cv.dataset['sc'+sc[0].toUpperCase()+sc.slice(1)].split('|');if(!ST.matches){SC=sc;GW=+d[1];GH=+d[2];cv.dataset.img=d[0];$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);return}const n=new Image(),my=setScene.n=(setScene.n||0)+1;n.onload=async()=>{await partsOf(sc);if(my!==setScene.n)return;/* успели перейти дальше */setTimeout(opened,520);img=n;GW=+d[1];GH=+d[2];SC=sc;start=0;fit();$$('.hs').forEach(t=>t.hidden=t.dataset.sc!==sc);tags();if(sc==='win')loadOak()};n.src=d[0]}
 let oakLoaded=0;function loadOak(){if(oakLoaded)return;oakLoaded=1;part('oak')}
 window.SITE_LANG=document.documentElement.lang;
 function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view==='post'?'news':r.view;
