@@ -141,7 +141,7 @@ export async function v2Page({url,route,db,opts={}}){
   return badge('gp',p.gplay,t.gp,t.gpSoon)+badge('rs',p.rustore,t.rs,t.rsSoon);
  };
  // значки магазинов по образцу официальных: «Доступно в» со ссылкой, «Скоро в» без ссылки
- const BD={'gp-ru-soon':'badge-gp-ru-soon-24890ce1d9.svg','gp-ru-on':'badge-gp-ru-on-138e12e174.svg','rs-ru-soon':'badge-rs-ru-soon-758fe34861.svg','rs-ru-on':'badge-rs-ru-on-fba6c561e6.svg','gp-en-soon':'badge-gp-en-soon-1f802cf1b6.svg','gp-en-on':'badge-gp-en-on-ebaf5c0f3c.svg','rs-en-soon':'badge-rs-en-soon-2936f61401.svg','rs-en-on':'badge-rs-en-on-a4af9662b8.svg'},bimg=(k,on,name)=>`<img src="/assets/${BD[k+'-'+lang+'-'+(on?'on':'soon')]}" alt="${esc(name)}" width="180" height="54">`;
+ const BD={'gp-ru-soon':'badge-gp-ru-soon-24890ce1d9.svg','gp-ru-on':'badge-gp-ru-on-138e12e174.svg','rs-ru-soon':'badge-rs-ru-soon-758fe34861.svg','rs-ru-on':'badge-rs-ru-on-b117b5a997.svg','gp-en-soon':'badge-gp-en-soon-1f802cf1b6.svg','gp-en-on':'badge-gp-en-on-ebaf5c0f3c.svg','rs-en-soon':'badge-rs-en-soon-2936f61401.svg','rs-en-on':'badge-rs-en-on-5810df0b18.svg'},bimg=(k,on,name)=>`<img src="/assets/${BD[k+'-'+lang+'-'+(on?'on':'soon')]}" alt="${esc(name)}" width="180" height="54">`;
  const badge=(k,href,name,soon)=>href?`<a class="st bdg" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${bimg(k,1,name)}</a>`:`<span class="st bdg is-soon" aria-disabled="true">${bimg(k,0,soon)}</span>`;
  // в окне — только первая фраза пункта: длинный текст не влезает в окно на ноутбуке, целиком он на странице проекта
  const first=x=>String(x).split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ])/)[0],nb=x=>String(x).replace(/(\d) (?=\d{3})/g,'$1\u00a0');
