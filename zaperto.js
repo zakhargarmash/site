@@ -63,4 +63,4 @@ const KS={"intro":[0,0,0,0,0,1,1,1,1,1,1,1,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,1
  // первый взгляд: пару секунд смотрит в пол, потом поднимает глаза на тебя
  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting&&e.intersectionRatio>.5))go()},{threshold:[.5,.8]});io.observe(cv);
  // «Сыграть» на странице: сразу начинает, если ещё не начали
- document.addEventListener('click',e=>{if(e.target.closest('a[href="#zdemo"]')){e.preventDefault();box.scrollIntoView({block:'nearest',behavior:'smooth'});if(started){choices.querySelector('button')?.focus()}else{started=true;io.disconnect();begin()}}});})();
+ document.addEventListener('click',e=>{if(e.target.closest('a[href="#zdemo"]')){e.preventDefault();/* прокручивается само окно проекта; фокус не должен сбивать прокрутку */const pj=box.closest('.prj');if(pj)pj.scrollTo({top:Math.max(0,pj.scrollTop+box.getBoundingClientRect().top-pj.getBoundingClientRect().top-12),behavior:'smooth'});if(started){choices.querySelector('button')?.focus({preventScroll:true})}else{started=true;io.disconnect();begin()}}});})();
