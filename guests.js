@@ -71,12 +71,12 @@ krol:{start:{choices:[{text:'Что с тобой?',act:'turn',say:'НЕ ПОН�
   G.peeking=0;set('walk');await walk(0,-14,1,0);set('off')}
  if(!params.has('preview'))run();
  // Глазок
- const img=view.querySelector('.peep-img'),cv=view.querySelector('.peep-canvas'),ctx=cv.getContext('2d'),talk=view.querySelector('.peep-talk'),lineEl=view.querySelector('.peep-line'),choicesEl=view.querySelector('.peep-choices');
+ const img=view.querySelector('.peep-img'),cv=view.querySelector('.peep-canvas'),even=evenCanvas(cv,112,112),ctx=even.off.getContext('2d'),talk=view.querySelector('.peep-talk'),lineEl=view.querySelector('.peep-line'),choicesEl=view.querySelector('.peep-choices');
  let timer=0,f=0,clip=null,onEnd=null;
  // картинка могла не догрузиться (обрыв сети): пробуем ещё раз, а не показываем пустой лес посреди разговора
  const ok=i=>i.complete&&i.naturalWidth>0,fetchImg=(i,u)=>{if(i.want===u&&(ok(i)||i.job))return i.job||Promise.resolve(true);i.want=u;
   return i.job=(async()=>{for(let n=0;n<4;n++){await new Promise(r=>{i.onload=i.onerror=r;i.src=n?u+'?r='+n:u});if(ok(i)){await i.decode().catch(()=>{});break}await wait(500*(n+1))}i.job=null;return ok(i)})()};
- const draw=()=>{if(ok(sheet)){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112)}};
+ const draw=()=>{if(ok(sheet)){ctx.clearRect(0,0,112,112);ctx.drawImage(sheet,f*112,0,112,112,0,0,112,112);even.show()}};
  /* рот по буквам: в клипе talk у таких гостей (lips) лежат 4 рта (закрыт, приоткрыт, широко, «о») и, если есть веки, те же 4 ещё дважды — глаза прикрыты и закрыты. 16 кадров — безумие: 4 рта × 4 вида, вид каждый раз новый (mad) или по кругу. 8 кадров — ступени раскрытия, идём к нужной плавно */
  let lip=null;const MOUTH=c=>/[аяэеae]/i.test(c)?2:/[оуюёouw]/i.test(c)?3:/[a-zа-я]/i.test(c)?1:0;
  const lipFrame=()=>{const [a,b]=GUEST.clips[lip.clip],s=lip.buf;lip.buf='';let m=0;if(s&&!/[.,!?…]$/.test(s)){for(const c of s){const v=MOUTH(c);if([0,1,3,2][v]>[0,1,3,2][m])m=v}if(m===lip.m)m=m===1?0:1}

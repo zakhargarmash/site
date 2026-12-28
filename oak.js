@@ -9,9 +9,9 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t},stopAll=()=>{timers.forEach(clearTimeout);timers=[]};
  // дуб рисуется на холсте. Он деревянный: ствол, крона и голова стоят, живут только зрачки, веки, брови (до 2 пикселей) и нижняя губа цельной плашкой;
  // листва переливается на ветру, не сдвигаясь. Макет и те же формулы на питоне — tools/oakvik/oak.py
- const cvT=document.createElement('canvas');cvT.width=253;cvT.height=248;tree.replaceChildren(cvT);
+ const cvT=document.createElement('canvas');tree.replaceChildren(cvT);const even=evenCanvas(cvT,253,248);
  const oak=(()=>{
-  const W=253,H=248,g=cvT.getContext('2d'),X0=95,X1=160,Y0=62,Y1=160,R=Math.round,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>(t=cl(t,0,1),t*t*(3-2*t)),env=(i,a,b,c,d)=>sm(Math.min((i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1)));
+  const W=253,H=248,g=even.off.getContext('2d'),X0=95,X1=160,Y0=62,Y1=160,R=Math.round,cl=(v,a,b)=>v<a?a:v>b?b:v,sm=t=>(t=cl(t,0,1),t*t*(3-2*t)),env=(i,a,b,c,d)=>sm(Math.min((i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1)));
   const hash=new Float32Array(W*H);{let q=11;for(let i=0;i<hash.length;i++){q=q*1103515245+12345&0x7fffffff;hash[i]=(q>>8&0xffff)/65536}}
   const EYES=[[115,96.5,9.5,93,100],[143.5,95.5,10.5,91,99]];
   let A=null,out=null,O=null,leaf=null,ph=0,on=false,timer=0,k=0,m=0,mt=0,talkOn=false,act=null,blink=24,gz=0,gzT=0,bw=0,bwT=0,wd=.2,wdT=0;
@@ -29,17 +29,18 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
     if(q>1){c0=Math.min(255,c0*q);c1=Math.min(255,c1*q);c2=Math.min(255,c2*q)}
     for(let e=0;e<2;e++){const[xc,yc,hw,yt,yb]=EYES[e],X=x-xc,rb=Math.max(e?p.br:p.bl,0);if(Math.abs(X)>=hw||y<84||y>106)continue;const kk=(1-(X/hw)**2)**.75;if(kk<=.12)continue;
      const top=yt+2.2-4.6*kk-.8*rb*kk,op=yt+2.6-2.2*kk,bot=yb-3.4+3.6*kk,ed=op+(bot-op)*p.lid;
-     if((p.lid>.04||rb>.8)&&y>=top&&y<ed){const f=cl((y-top)/Math.max(ed-top,1.5),0,1),sh=(.4+.62*Math.sin(f*2.2)*kk)*(e?1:.82),fd=cl((y-top+1.2)/2.4,0,1)*cl(kk*2.6,0,1),t=(ry(89-(ed-y)*.9)*W+rx(131+X*.9))*4;c0=c0*(1-fd)+A[t]*sh*fd;c1=c1*(1-fd)+A[t+1]*sh*fd;c2=c2*(1-fd)+A[t+2]*sh*fd}
+     if((p.lid>.04||rb>.8)&&y>=top&&y<ed){const f=cl((y-top)/Math.max(ed-top,1.5),0,1),sh=[.3,.52,.74,.92][cl(Math.floor((Math.sin(f*2.3)*kk*(e?1:.8)+.16*(hash[i]-.5))*4),0,3)],fd=cl((y-top+1.2)/2.4,0,1)*cl(kk*2.6,0,1);
+      if(fd>.2+.6*hash[i]){const t=(ry(e?84-(ed-y):85-(ed-y))*W+rx(e?131+X:124+X*.8))*4;c0=A[t]*sh;c1=A[t+1]*sh;c2=A[t+2]*sh}}
      if(p.lid>.04&&Math.abs(y-ed)<.75){c0=3;c1=5;c2=8}
-     if(p.low>.05){const e2=yb+1.6-p.low*3.4*kk;if(y>e2&&y<yb+4){const fd=cl((y-e2)/2,.25,1)*cl(kk*2.4,0,1),t=(ry(109+(y-e2)*.8)*W+rx(146+X*.6))*4;c0=c0*(1-fd)+A[t]*.82*fd;c1=c1*(1-fd)+A[t+1]*.82*fd;c2=c2*(1-fd)+A[t+2]*.82*fd}}}
+     if(p.low>.05){const e2=yb+1.6-p.low*3.4*kk;if(y>e2&&y<yb+4){const fd=cl((y-e2)/2,.25,1)*cl(kk*2.4,0,1);if(fd>.35+.6*hash[i]){const t=(ry(R(109+(y-e2)))*W+rx(146+X))*4;c0=A[t]*.7;c1=A[t+1]*.7;c2=A[t+2]*.7}}}}
     // рот: щель по его же линии губ, нижняя губа опускается поверх бороды и ничего не тянет
     if(J>=1&&y>128){const lip=138.3-3.6*cl(Math.abs(x-127)/21,0,1.3)**2,fx=x-128,gq=1-(fx/21)**2,G=gq>0?R(J*gq**.45):0;
      if(G>0){if(y>lip&&y<=lip+G){const f=(y-lip)/G,t=(ry(y+18)*W+x)*4,d=.1+.2*cl(f,0,1);c0=A[t]*d+3;c1=A[t+1]*d+4;c2=A[t+2]*d+6;
-       if(J>=4){const tt=1-(fx/10)**2-((y-(lip+J+2))/(J*.5))**2;if(tt>0){const l=cl(.35+.7*Math.sqrt(tt),0,1)*(1+.22*(hash[i]-.5));c0=84*l;c1=66*l;c2=70*l}}}
+       if(J>=3){const tt=1-(fx/11)**2-((y-(lip+J+1.5))/(J*.62))**2+.22*(hash[i]-.5);if(tt>0){const s=(tt>.5?2:tt>.2?1:0)-(Math.abs(fx+.5)<1&&tt>.25?1:0),q=[[34,24,31],[58,40,47],[76,54,58]][s];c0=q[0];c1=q[1];c2=q[2]}}}
       else if(y>lip+G){const hq=1-(fx/23)**2,edge=hq>0?9.5*Math.sqrt(hq):0,yy=y-G;if(yy-lip<edge){const t=(yy*W+x)*4;c0=A[t];c1=A[t+1];c2=A[t+2]}else if(yy-lip<edge+2){c0*=.55;c1*=.55;c2*=.55}}}}
     const o=i*4;O[o]=c0;O[o+1]=c1;O[o+2]=c2}
    if(p.scowl)frown(p.scowl);
-   g.putImageData(out,0,0)}
+   g.putImageData(out,0,0);even.show()}
   // злится: брови тяжёлым козырьком к переносице, губы сжаты, углы рта вниз
   const mix=(i,a,r,gg,b)=>{O[i]=O[i]*(1-a)+r*a;O[i+1]=O[i+1]*(1-a)+gg*a;O[i+2]=O[i+2]*(1-a)+b*a};
   function frown(a){

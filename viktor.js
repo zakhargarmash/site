@@ -14,43 +14,15 @@
   more:"Дай мудрость",bye:"Бывай, дед",byeT:"Ступай. Дверь сам найдёшь: она там же, где была, когда ты пришёл.",
   W:["Мне триста лет, отрок. Из них двести девяносто девять я был черновиком.","Нарисовали меня серым, потом раскрасили. Теперь вот глаза одинаковые. Радуюсь, как дитё.","Отрок, чего ты на меня так долго смотришь? Блог — вон, в окне. В окне, говорю.","Свечу не задувай. Задуешь — мастер дорисует, а мне сидеть в темноте до следующего обновления.","Обновишь страницу — дед скажет то же самое. Сие не старость. Сие код.","На узком экране я под блогом прячусь. Не ищи. Надо будет — сам выйду.","Не возжелай лешего, отрок: ярлык дуболожца местного не стоит дупла древесного."]};
  // крупный план: дед рисуется на холсте из своих же пикселей. Каждый кадр пиксели сдвигаются целиком — челюсть, усы, брови, борода, поворот головы;
- // дорисованы только рот внутри и зрачки. Макет и те же формулы на питоне — tools/oakvik/moves.py
- const light=dlg.querySelector('.vk-plight'),fig=dlg.querySelector('.vk-fig'),cv=document.createElement('canvas');cv.width=264;cv.height=272;cv.className='vk-cv';fig.replaceChildren(cv);
+ // рот, глаза и брови — отдельные пиксельные рисунки в его палитре (vkCore ниже), сдвиги гладкие: холст втрое плотнее рисунка
+ const light=dlg.querySelector('.vk-plight'),fig=dlg.querySelector('.vk-fig'),cv=document.createElement('canvas');cv.className='vk-cv';fig.replaceChildren(cv);const even=evenCanvas(cv,792,816);
  const por=(()=>{
-  const g=cv.getContext('2d',{willReadFrequently:true}),HW=144,HH=197,BW=264,BH=272,rgb=(r,q,b)=>(255<<24|b<<16|q<<8|r)>>>0;
-  const lids=[],bodyPx={d:null},buf=new Uint32Array(HW*HH),S=new Uint32Array(HW*HH),out=g.createImageData(BW,BH),O=new Uint32Array(out.data.buffer);
+  const g=even.off.getContext('2d'),HW=144,HH=197,BW=264,BH=272;
+  const lids=[],bodyPx={d:null},out=g.createImageData(792,816),O=new Uint32Array(out.data.buffer);
   const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),px=(i,x,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(i,-x,0);return new Uint32Array(q.getImageData(0,0,w,h).data.buffer)};
   const ready=Promise.all([load('/assets/vk-por-body-a33f2f4cf1.webp'),load('/assets/vk-por-lids-661a2d1d0f.webp')]).then(([a,b])=>{bodyPx.d=px(a,0,BW,BH);for(let k=0;k<3;k++)lids[k]=px(b,k*HW,HW,HH)});
-  const sm=t=>(t=t<0?0:t>1?1:t,t*t*(3-2*t)),R=Math.round,box=(x0,x1,y0,y1,c)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)S[y*HW+x]=c};
-  const SK=rgb(163,104,74),WH=rgb(196,199,214),GR=rgb(120,124,146),DK=rgb(43,8,8),BLK=rgb(8,5,6);
-  // p: j челюсть 0..11, smile 0..1, bl/br брови вверх, ang брови к переносице, lid 0..2, gx −2..2, big глаза шире, happy смеющиеся глаза, turn −5..5, ph фаза бороды, sway размах
-  function head(p){
-   S.set(lids[p.happy?2:p.lid]);
-   if(p.happy){for(const x0 of[58,78])for(let y=103;y<108;y++)for(let x=x0;x<x0+9;x++)S[y*HW+x]=lids[2][(y+5)*HW+x];const c=rgb(110,74,60);box(60,64,101,102,c);box(81,85,101,102,c)}
-   else if(!p.lid&&p.big){for(const[x0,x1]of[[50,64],[81,97]])for(const y of[60,61])for(let x=x0;x<x1;x++)S[y*HW+x]=lids[0][(y+1)*HW+x]}
-   else if(!p.lid&&p.gx)for(const[x0,x1]of[[52,61],[83,92]]){const c=((x0+x1)>>1)-1+p.gx;
-    box(x0+2,x1-1,60,61,DK);box(x0-1,x1+2,61,65,SK);box(x0+1,x1,61,62,DK);box(x0,x1+1,62,64,WH);box(x0,x1+1,62,63,GR);for(const x of[x0,x1])box(x,x+1,62,64,rgb(84,60,62));
-    box(x0+2,x1-1,64,65,WH);for(const x of[x0+1,x1-1])box(x,x+1,64,65,rgb(110,66,52));box(c+1,c+3,62,65,BLK);box(c,c+4,62,65,BLK);box(c+2,c+3,63,64,rgb(214,218,236))}
-   const cx=72+R(p.turn*.95),sh=R(p.turn*.95);
-   for(let x=0;x<HW;x++){const dx=x-72,ad=Math.abs(dx),gq=1-(dx/13)**2,gg=gq>0?Math.sqrt(gq):0,w=1-sm((ad-20)/24),inn=1-sm((ad-6)/20),tq=1-(dx/62)**2,tu=tq>0?p.turn*Math.sqrt(tq):0,
-     sd=Math.exp(-(((ad-17)/9)**2)),sc=Math.exp(-(((ad-22)/12)**2)),side=sm((ad-36)/14),br=dx<0?p.bl:p.br,hp=p.happy&&ad<17?2.6*p.smile*Math.min(ad/12,1.2)**2:0,dk=x-sh,gd=dk-72,gm=1-(gd/13)**2,gap=gm>0?p.j*Math.sqrt(gm):0,mw=Math.abs(x-cx);
-    for(let y=0;y<HH;y++){
-     let v=0;
-     if(y>80&&p.j)v=p.j*w*(1-.45*sm((y-100)/92))*(gg*(y>98?1:0)+(1-gg)*sm((y-88)/26));
-     if(p.smile&&y>50&&y<130)v-=4*p.smile*sd*Math.exp(-(((y-95)/10)**2))+1.5*p.smile*sc*Math.exp(-(((y-74)/8)**2));
-     if(hp)v-=hp*Math.exp(-(((y-100)/5)**2));
-     if(ad<33&&y>41&&y<60)v+=sm((y-41)/12)*(1-sm((y-54)/5))*(-br+p.ang*(.35+inn));
-     const u=tu*(1-.35*sm((y-110)/80))+p.sway*(2.6*Math.sin(p.ph+y/21)*sm((y-112)/70)+1.6*Math.sin(p.ph+y/15+1)*side*sm((y-58)/50));
-     const X=R(x-u),Y=R(y-v);let c=X<0||X>=HW||Y<0||Y>=HH?0:S[Y*HW+X];
-     if(p.j>=1&&y>98&&y<=98+R(gap)&&(!p.happy||mw<11)){c=y<=99?rgb(24,6,8):rgb(46,12,14);
-      if(p.j>=4&&!p.happy&&y>=99&&y<=100+(p.j>7?1:0)&&mw<8)c=rgb(196,184,160);
-      if(p.j>=5&&((x-cx)/8)**2+((y-98-p.j)/(p.j*.42))**2<1)c=rgb(142,58,54)}
-     buf[y*HW+x]=c}}}
-  // весь дед: chest — вдох, nod — голова вниз, by — подскок всей фигуры, shake — вбок
-  function draw(p){if(!lids[2])return;head(p);const B=bodyPx.d;
-   for(let y=0;y<BH;y++){const sy=R(y-p.by+p.chest*sm((190-(y-p.by))/70));for(let x=0;x<BW;x++)O[y*BW+x]=sy>=0&&sy<BH?B[sy*BW+x]:0}
-   const oy=p.nod+p.by;for(let y=0;y<HH;y++){const Y=y+oy;if(Y<0||Y>=BH)continue;for(let x=0;x<HW;x++){const c=buf[y*HW+x];if(c>>>24>127)O[Y*BW+x+60]=c}}
-   g.putImageData(out,0,0)}
+  const sm=t=>(t=t<0?0:t>1?1:t,t*t*(3-2*t)),R=Math.round;let core=null;
+  function draw(p){if(!lids[2])return;if(!core)core=vkCore(lids,bodyPx.d);O.set(core(p));g.putImageData(out,0,0);even.show()}
   // ---- поведение: 12,5 кадра в секунду, каждое движение — функция времени, поверх дыхания и взгляда
   const FR=80,now=()=>performance.now(),rnd=(a,b)=>a+Math.random()*(b-a),env=(i,a,b,c,d)=>Math.max(0,Math.min(1,(i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1))),es=(...k)=>sm(env(...k));
   let on=false,timer=0,raf=0,k=0,act=null,next='',talking=false,doze=0,wakeT=0,lastAct=0,blink=20,dbl=false,idleAt=70,gaze=0,turn=0,ptrT=-9e9,ptr=0,m=0,mQ=-1,mC=0,mHold=0,bw=0,bwT=0,nd=0,ndT=0,aft=0;
@@ -84,7 +56,7 @@
    if(act){const[n,f]=ACTS[act.n];f(act.i,p);if(++act.i>=n){act=null;if(next==='doze'){next='';doze=k;shot.dataset.doze=0}else if(next)run(next)}}
    if(doze){const e=sm((k-doze)/14);p.nod+=9*e;p.lid=e>.3?2:1;p.bl-=1.5*e;p.br-=1.5*e;if(k-doze===16)shot.dataset.doze=1}
    if(wakeT){const e=es(k-wakeT,0,1,6,13);p.big=e>.5;p.bl+=3*e;p.br+=3*e;p.nod-=2*e;p.j=Math.max(p.j,3*e);if(k-wakeT>13)wakeT=0}
-   p.gx=Math.abs(p.look)<.6?0:R(p.look);p.nod=R(p.nod);p.by=R(p.by);p.turn=Math.max(-5,Math.min(5,p.turn));draw(p)};
+   p.gx=Math.abs(p.look)<.6?0:R(p.look);p.turn=Math.max(-5,Math.min(5,p.turn));draw(p)};
   const wake=()=>{lastAct=now();if(next==='doze'&&act)next='';if(!doze)return;doze=0;shot.dataset.doze=0;wakeT=k};
   // свет на лице — в одном ритме со свечой в избе; свеча погашена — тёплого света нет, фигура темнее
   const lightTick=()=>{if(!on)return;const F=window.FXS,out=!!(F&&F.out&&F.out.desk),f=F&&F.f?Math.min(1,Math.max(0,(F.f-.88)/.12)):1;light.style.opacity=out?0:(.45+.3*f).toFixed(3);if(shot.dataset.dark!==(out?'1':'0'))shot.dataset.dark=out?1:0;raf=requestAnimationFrame(lightTick)};
@@ -121,3 +93,66 @@
  dlg.querySelector('.vk-frame').addEventListener('click',vkStep);dlg.querySelector('.vk-line').addEventListener('click',vkStep);
  addEventListener('sitenav',()=>{if(dlg.open)close()});})();
 
+// Портрет Виктора: рот, глаза и брови — пиксельные рисунки в сетке и палитре самого деда; сдвиги гладкие, на треть точки
+function vkCore(lids,B){
+ const HW=144,HH=197,BW=264,BH=272,N=3,W3=HW*N,H3=HH*N,BW3=BW*N,BH3=BH*N,O=new Uint32Array(BW3*BH3),S=new Uint32Array(HW*HH),BR=new Uint32Array(HW*HH);
+ const rgb=(r,q,b)=>(255<<24|b<<16|q<<8|r)>>>0,R=Math.round,sm=t=>(t=t<0?0:t>1?1:t,t*t*(3-2*t));
+ const P={k:[36,27,31],n:[85,48,33],m:[120,66,45],b:[142,84,58],t:[162,106,75],s:[188,126,92],l:[211,151,113],h:[233,187,144],0:[57,57,68],1:[69,69,82],2:[84,88,108],3:[108,113,133],4:[141,146,164],5:[159,164,180],6:[184,188,203],7:[221,224,234],
+  D:[43,8,8],K:[14,5,7],C:[74,24,24],r:[112,44,40],R:[146,66,56],P:[172,90,74],y:[128,108,84],Y:[176,158,126],W:[206,192,160]};
+ for(const c in P)P[c]=rgb(...P[c]);
+ // рот: столбцы x=58..85, первая строка указана числом; low — на сколько опускается борода
+ const top=["..00nDDKKKKKKKKKKKKKKDDn00.."],M={
+ 1:{y:98,low:2,r:["..00nnDDDDDDDDDDDDDDDDnn00..",".0nbDKKKKKKKKKKKKKKKKKKDbn0.",".nbtnDDKKKKKKKKKKKKKKDDntbn.",".mtssbbbttttttttttttbbbsstm.",".mtssslllllhhhllhhllllssstm.","..btssssslllllllllllsssstb..","...mbttbbbbbbbbbbbbbbttbm...","....2mm00000000000000mm2...."]},
+ 2:{y:98,low:6,r:[...top,".0nDDKnyYnYYYnYYYnYynKKDDn0.",".nmDKKKnynyyynyyynynKKKKDmn.",".nbnDKKKKKKKKKKKKKKKKKKDnbn.","..mbnDKKKCrrrrrrrrCKKKDnbm..","..mttnDDrrRRRRRRRRrrDDnttm..","...bssbnnnnrrrrrrnnnnbssb...","....bsslttttttttttttlssb....",".....bslllhhhllhhllllsb.....","......mbssssllllssssbm......",".......2nmbbbbbbbbmn2.......","........220000000022........"]},
+ 3:{y:98,low:9,r:[...top,".0nDDKyYYnYYWnWYYnYYyKKDDn0.",".nmDKKnyYnYYYnYYYnYynKKKDmn.",".nbDKKKnyKnyynyynKynKKKKDbn.",".mbnDKKKKKKKKKKKKKKKKKKDnbm.","..mbDKKKKKCrrrrrrCKKKKKDbm..","..mtnDKKCrRRRRRRRRrCKKDntm..","...btnDCrRRPPPrPPRRrCDntb...","...mstnDrRRPPPrPPRRrDntsm...","....bsstnnrrRRRRrrnntssb....",".....bsslttttttttttlssb.....","......bslllhhllhhlllsb......",".......mbsssslllssssbm......","........2nmbbbbbbbbmn2......",".........2200000000022......"]},
+ 4:{y:98,low:13,r:["...00nDDKKKKKKKKKKKKDDn00...","..0nDDKnyYYnYYYnYYynKKDDn0..","..nbDKKnyYynYYYnyYynKKKDbn..","..mbDKKKnynKnyynKnynKKKDbm..","..mbDKKKKKKKKKKKKKKKKKKDbm..","..mbDKKKKKKKKKKKKKKKKKKDbm..","..mtDKKKKKKKKKKKKKKKKKKDtm..","...bnDKKKKKKCCCCCCKKKKDnb...","...btDKKKKCrrrrrrrrCKKDtb...","...mtnDKKCrRRRRRRRRrCDntm...","....btnDCrRRPPrPPRRrDntb....","....bstnDrRRPPrPPRRrnstb....","....mbstnnrRRPPPRRrnntsb....",".....bssttnnrrrrnnnttssb....","......bsslttttttttlssb......",".......bslllhhllhlllsb......","........mbsssllllssbm.......",".........2nmbbbbbmn2........","..........2200000022........"]},
+ 5:{y:97,low:5,r:[".nn......................nn.",".nmDn00000nnnnnnnn00000nDmn.",".0bmDDnyYnYYYnYYYnYynKDDmb0.","..mbnDKnYnYYYnYYYnYnKKDnbm..","..mstnDKnynyynyynynKKDntsm..","...bstnDDKKKKKKKKKKDDntsb...","....bsstnnDDDDDDDDnntssb....",".....bssltttttttttttlssb.....".slice(0,28),"......bssllhhhllhhllssb.....",".......mbssslllllsssbm......","........2nmbbbbbbbmn2.......",".........220000000022......."]},
+ 6:{y:97,low:8,r:[".nn......................nn.",".nmDn00000nnnnnnnn00000nDmn.",".0bmDDnyYnYYYnYYYnYynKDDmb0.","..mbnDKnYnYYYnYYYnYnKKDnbm..","..mstnDKnynyynyynynKKDntsm..","...bstnDKKKKKKKKKKKKDntsb...","...mbstnDKCrrrrrrrCKDntsbm..","....bsstnDrRRRRRRRrDntssb...",".....bsstnrRRPPPRRrntssb....","......bsslnnrrrrrnnlssb.....",".......bsslltttttllssb......","........bssllhhhllssb.......",".........mbssslsssbm........","..........2nmbbbbmn2........","...........2200000022......."]}};
+ for(const k in M){const m=M[k];m.h=m.r.length;m.d=new Uint32Array(28*m.h);m.r.forEach((s,y)=>{if(s.length!==28)throw k+':'+y+':'+s.length;for(let x=0;x<28;x++)m.d[y*28+x]=s[x]==='.'?0:P[s[x]]})}
+ // усы нависают на рот отдельными волосками
+ for(const k of[2,3,4,5,6])for(const[x,y,c]of[[5,98,'2'],[8,98,'3'],[9,98,'1'],[12,98,'2'],[17,98,'1'],[19,98,'3'],[22,98,'2'],[8,99,'2'],[19,99,'1']])M[k].d[(y-M[k].y)*28+x]=P[c];
+ // без губы и без бровей: под ними борода и кожа, чтобы ничего не тянулось
+ const cp=(l)=>{const a=l.slice();return a},set=(a,x,y,c)=>{a[y*HW+x]=P[c]};
+ const brow=new Uint32Array(HW*HH);
+ {const a=lids[0];for(let y=51;y<60;y++)for(let x=43;x<102;x++){if(x>65&&x<78)continue;const c=a[y*HW+x],r=c&255,b=c>>16&255;
+   const hair=b>r&&(y<58||x<50||x>93)&&!(x<46&&y<55)&&!(x>99&&y<57),sh=(y===57||y===58)&&r<=90&&x>51&&x<93;if(hair||sh)brow[y*HW+x]=c}}
+ const base=k=>{const a=cp(lids[k]);for(let y=51;y<60;y++)for(let x=43;x<102;x++)if(brow[y*HW+x])set(a,x,y,y<54?'l':y<56?((x+y)&3?'s':'l'):y<58?'s':(x>52&&x<62||x>80&&x<91)?'b':'t');return a};
+ const F=[base(0),base(1),base(2)],nolip=a=>{for(let y=99;y<107;y++)for(let x=57;x<87;x++){const d=106-y;a[y*HW+x]=lids[0][(107+(d%6))*HW+x]}return a};
+ // закрытые веки: мягкая дуга вместо щели с просветами
+ const skin=(a,x0,x1,y0,y1,f)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)set(a,x,y,f(x,y))};
+ const eye=(a,mx,rows,y0)=>rows.forEach((s,j)=>[...s].forEach((c,i)=>{if(c!=='.')set(a,mx?143-46-i+0:46+i,y0+j,c)}));
+ // левый глаз x=46..63; правый — зеркально (x=97..80)
+ const SHUT=["....btssssttbbn...","...bttsssssstbbn..","..mbtttttttttbmn..",".nDnmbbbbbbbmnDk..","..mbDDDDDDDDDDn...","...bssttttttssb..."];
+ const HAPPY=["....bttssttbb....","...bmnDDDDDnmb...","..mnDDDDDDDDDnm..","m.nDDnbttttbnDDn.",".mmnbttssssttbnn.","..bttssllllsstb..","m.bttsllllllstb.."];
+ for(const mx of[0,1]){eye(F[2],mx,SHUT,60)}
+ const H=cp(F[2]);for(const mx of[0,1])eye(H,mx,HAPPY,60);
+ // взгляд вбок: зрачок ходит внутри того же глаза, ресницы остаются его
+ const G={};for(const g of[-2,-1,1,2]){const a=cp(F[0]);for(const[x0,ce]of[[51,55],[83,87]]){const c=ce+(g<0?Math.floor(g*1.2):Math.ceil(g*1.2));
+   "0234543200".slice(0,10).split('').forEach((q,i)=>set(a,x0+i,62,q));"D345654320".split('').forEach((q,i)=>set(a,x0+i,63,q));"nbstttstbn".split('').forEach((q,i)=>set(a,x0+i,64,q));
+   for(let x=x0;x<x0+10;x++)set(a,x,61,x===x0?'n':'D');
+   set(a,c-1,62,'0');set(a,c+2,62,'0');set(a,c-1,63,'1');set(a,c+2,63,'1');for(const x of[c,c+1]){set(a,x,62,'K');set(a,x,63,'K');set(a,x,64,'D')}set(a,c,62,'4')}G[g]=a}
+ const BIG=cp(F[0]);for(const[x0,x1]of[[50,64],[81,97]])for(const y of[60,61])for(let x=x0;x<x1;x++)BIG[y*HW+x]=F[0][(y+1)*HW+x];
+ const zig=new Int8Array(BW);for(let x=0,l=0,z=0;x<BW;x++){if(x>=l){l=x+3+(x*7%4);z=(x*37%19)-9}zig[x]=z}
+ const UU=new Float32Array(HW*(HH+1)),VV=new Float32Array(HW*(HH+1)),VB=new Float32Array(HW),TU=new Float32Array(W3),SA=new Float32Array(HH+1),SB=new Float32Array(HH+1),SC=new Float32Array(HH+1),EX=new Float32Array(HH+1),buf=new Uint32Array(W3*H3);
+ function head(p){
+  S.set(p.happy?H:!p.lid&&p.big?BIG:!p.lid&&p.gx?G[Math.max(-2,Math.min(2,p.gx))]:F[p.lid]);
+  if(p.ang>1.4)for(const[x,y,c]of[[69,52,'m'],[69,53,'n'],[69,54,'n'],[69,55,'n'],[69,56,'n'],[70,57,'n'],[74,52,'m'],[74,53,'n'],[74,54,'n'],[74,55,'n'],[74,56,'n'],[73,57,'n'],[71,58,'b'],[72,58,'b']])set(S,x,y,c);
+  const J=p.j*1.18,lv=p.happy&&J>1.5?(J<4.6?5:6):J<1?0:J<4?1:J<7.6?2:J<11?3:4,ms=lv?M[lv]:null;if(ms)nolip(S);
+  const tx=p.turn*.95;
+  for(let y=0;y<=HH;y++){SA[y]=1-.35*sm((y-110)/80);SB[y]=2.6*p.sway*Math.sin(p.ph+y/21)*sm((y-112)/70);SC[y]=1.6*p.sway*Math.sin(p.ph+y/15+1)*sm((y-58)/50);EX[y]=1-.4*sm((y-110)/86)}
+  for(let x=0;x<HW;x++){const dx=x-72,ad=Math.abs(dx),w=1-sm((ad-20)/24),a=1-sm((ad-10)/10),inn=1-sm((ad-6)/20),tq=1-(dx/62)**2,tu=tq>0?p.turn*Math.sqrt(tq):0,sd=3.2*p.smile*Math.exp(-(((ad-17)/9)**2)),sc=1.5*p.smile*Math.exp(-(((ad-22)/12)**2)),side=sm((ad-36)/14),zz=zig[x]*.75*sm((ad-10)/8),br=dx<0?p.bl:p.br;
+   VB[x]=ad<36?Math.min(3.2,-br+p.ang*(.35+inn)):0;
+   for(let y=0,i=x;y<=HH;y++,i+=HW){let v=0;const yz=y+zz;
+    if(J&&w&&y>80)v=J*w*EX[y]*(a*sm((y-97)/(6+J))+(1-a)*sm((yz-88)/26));
+    if(p.smile&&y>50&&y<130)v-=sd*Math.exp(-(((yz-93)/9)**2))+sc*Math.exp(-(((y-74)/8)**2));
+    VV[i]=v;UU[i]=tu*SA[y]+SB[y]+SC[y]*side}}
+  for(let y=0;y<HH;y++)for(let q=0;q<3;q++){const f=(q-1)/3,y2=f<0?(y?y-1:0):y+1,fa=f<0?-f:f,yy=y+f,r1=y*HW,r2=y2*HW,brows=y>40&&y<70,mth=ms&&y>=96&&y<118,my=mth?R(yy)-ms.y:0;let o=(y*3+q)*W3;
+   for(let x=0;x<HW;x++){const u1=UU[r1+x],v1=VV[r1+x],u=u1+(UU[r2+x]-u1)*fa,Y=Math.floor(yy-v1-(VV[r2+x]-v1)*fa+.5),row=Y>=0&&Y<HH?Y*HW:-1,bq=brows&&x>36&&x<108?Math.floor(yy-VB[x]+.5)*HW:-1;
+    for(let s=-1;s<2;s++){const xq=x+s/3,X=Math.floor(xq-u+.5);let c=0;
+     if(X>=0&&X<HW){if(row>=0)c=S[row+X];if(bq>=0){const b=brow[bq+X];if(b)c=b}}
+     if(mth&&my>=0&&my<ms.h){const mx=Math.floor(xq-tx+.5)-58;if(mx>=0&&mx<28){const m=ms.d[my*28+mx];if(m)c=m}}
+     buf[o++]=c}}}}
+ return p=>{head(p);let last=-1;
+  for(let yi=0;yi<BH3;yi++){const y=(yi-1)/N,sy=R(y-p.by+p.chest*sm((190-(y-p.by))/70)),o=yi*BW3;if(sy<0||sy>=BH){O.fill(0,o,o+BW3);last=-1;continue}if(sy===last){O.copyWithin(o,o-BW3,o);continue}last=sy;for(let x=0,i=o,b=sy*BW;x<BW;x++,b++){const c=B[b];O[i++]=c;O[i++]=c;O[i++]=c}}
+  const oy=R((p.nod+p.by)*N);for(let yi=0;yi<H3;yi++){const Y=yi+oy;if(Y<0||Y>=BH3)continue;for(let xi=0,i=yi*W3,o=Y*BW3+60*N;xi<W3;xi++,i++,o++){const c=buf[i];if(c>>>24>127)O[o]=c}}
+  return O}}
