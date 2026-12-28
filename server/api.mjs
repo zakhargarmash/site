@@ -1,4 +1,5 @@
 import {withLegal} from './legal.mjs';
+import {withSlugs} from './posts.mjs';
 import {friendCard} from './friend-cards.mjs';
 import {readContent,publicContent,validateContent,saveContent,projectSlug} from './content.mjs';
 const encoder=new TextEncoder();
@@ -56,7 +57,10 @@ export async function handleApi(request,env){
  /* теги и просмотры записей — в отдельной таблице post_meta, создаётся при первом обращении */
  const ensureMeta=async()=>{await query("CREATE TABLE IF NOT EXISTS post_meta(post_id TEXT PRIMARY KEY,tags TEXT NOT NULL DEFAULT '',views INTEGER NOT NULL DEFAULT 0)").run();
   // английский перевод записи: заполняется автоматически через Claude API (секрет ANTHROPIC_API_KEY), src — отпечаток русского текста, чтобы не переводить одно и то же дважды
-  for(const col of ['title_en','body_en','tags_en','src'])try{await query(`ALTER TABLE post_meta ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`).run()}catch{}};
+  for(const col of ['title_en','body_en','tags_en','src','slug'])try{await query(`ALTER TABLE post_meta ADD COLUMN ${col} TEXT NOT NULL DEFAULT ''`).run()}catch{}};
+ // адреса записей словами (posts.mjs). Перед правкой опубликованной записи закрепляем её адрес, чтобы новый заголовок не сломал ссылки
+ const slugsOf=async()=>withSlugs((await query("SELECT p.id,p.title,p.created_at,COALESCE(m.slug,'') AS slug FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.status='published' ORDER BY p.created_at DESC").all()).results||[]);
+ const keepSlug=async id=>{await ensureMeta();const x=(await slugsOf()).find(p=>p.id===id);if(x)await query('INSERT INTO post_meta(post_id,slug) VALUES(?,?) ON CONFLICT(post_id) DO UPDATE SET slug=excluded.slug',id,x.slug).run()};
  // Перевод записи на английский. Ошибка перевода не мешает сохранить запись — просто английской версии пока не будет
  const translatePost=async(id,force=false)=>{const key=env.ANTHROPIC_API_KEY;if(!key)return 'no-key';
   const p=await query("SELECT p.title,p.body,COALESCE(m.tags,'') AS tags,COALESCE(m.src,'') AS src FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id WHERE p.id=?",id).first();if(!p)return 'missing';
@@ -178,7 +182,7 @@ export async function handleApi(request,env){
   const by=async(col,extra='')=>(await query(`SELECT ${col} AS k,SUM(views) AS views,SUM(visits) AS visits FROM hits WHERE day>=? ${extra} GROUP BY ${col} ORDER BY ${col==='path'?'views':'visits'} DESC,views DESC LIMIT 20`,since).all()).results||[];
   return json({days,since,total:await query('SELECT COALESCE(SUM(views),0) AS views,COALESCE(SUM(visits),0) AS visits FROM hits WHERE day>=?',since).first(),
    byDay:(await query('SELECT day AS k,SUM(views) AS views,SUM(visits) AS visits FROM hits WHERE day>=? GROUP BY day ORDER BY day',since).all()).results||[],pages:await by('path'),sources:await by('src',"AND src<>''"),countries:await by('country'),devices:await by('device')})}
- if(method==='GET'&&path==='/api/admin/content'){await ensureMeta();return json({posts:(await query("SELECT p.*,COALESCE(m.tags,'') AS tags,COALESCE(m.views,0) AS views FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id ORDER BY p.created_at DESC LIMIT 200").all()).results,comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results})}
+ if(method==='GET'&&path==='/api/admin/content'){await ensureMeta();const slugs=new Map((await slugsOf()).map(p=>[p.id,p.slug]));return json({posts:(await query("SELECT p.*,COALESCE(m.tags,'') AS tags,COALESCE(m.views,0) AS views FROM posts p LEFT JOIN post_meta m ON m.post_id=p.id ORDER BY p.created_at DESC LIMIT 200").all()).results.map(p=>({...p,slug:slugs.get(p.id)||''})),comments:(await query('SELECT * FROM comments ORDER BY created_at DESC LIMIT 500').all()).results})}
  const cleanTags=v=>typeof v!=='string'?'':[...new Set(v.split(/[,#\n]+/).map(t=>t.trim().toLowerCase().replace(/\s+/g,' ')).filter(t=>t&&t.length<=30))].slice(0,8).join(', ');
  const saveTags=async(id,v)=>{await ensureMeta();await query("INSERT INTO post_meta(post_id,tags) VALUES(?,?) ON CONFLICT(post_id) DO UPDATE SET tags=excluded.tags",id,cleanTags(v)).run()};
  if(method==='POST'&&path==='/api/admin/posts'){
@@ -189,7 +193,7 @@ export async function handleApi(request,env){
  if(postMatch&&method==='PATCH'){
   const data=await body(request),title=field(data,'title',1,160),text=field(data,'body',1,20000),status=field(data,'status',1,20);if(!['draft','published'].includes(status))throw new HttpError(400,'Неизвестный статус.');
   if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
-  await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();await saveTags(postMatch[1],data.tags);const translated=await translatePost(postMatch[1]);return json({ok:true,translated});
+  await keepSlug(postMatch[1]);await query('UPDATE posts SET title=?,body=?,status=?,updated_at=? WHERE id=?',title,text,status,now(),postMatch[1]).run();await saveTags(postMatch[1],data.tags);const translated=await translatePost(postMatch[1]);return json({ok:true,translated});
  }
  if(postMatch&&method==='DELETE'){
   if(!await query('SELECT id FROM posts WHERE id=?',postMatch[1]).first())throw new HttpError(404,'Запись не найдена.');
