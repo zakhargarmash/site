@@ -48,14 +48,14 @@
    squint:[24,(i,p)=>{const e=es(i,0,4,18,23);p.ang+=2.5*e;if(e>.4)p.lid=Math.max(p.lid,1)}],
    hmm:[26,(i,p)=>{const e=es(i,0,4,20,25);p.ang+=1.5*e;p.br+=2.5*e;p.turn+=2*e;p.look=2*e}],
    candle:look(-1,26),window:look(1,28),
-   draft:[24,(i,p)=>{p.sway+=1.6*es(i,0,5,14,23)}],
-   chuckle:[52,(i,p)=>{const e=es(i,0,8,40,51),h=.5-.5*Math.cos(i*Math.PI/4);p.j=Math.max(p.j,e*(2.4+2.6*h));p.smile+=1.1*e;p.bl+=2*e;p.br+=2*e;p.happy=e>.45;p.by-=R(1.4*h*e);p.nod-=R(1.4*e);p.chest+=1.8*h*e;p.turn+=1.6*Math.sin(i/8)*e}],
+   draft:[24,(i,p)=>{p.sway+=.33*es(i,0,5,14,23)}],
+   chuckle:[52,(i,p)=>{const e=es(i,0,8,40,51),h=.5-.5*Math.cos(i*Math.PI/4);p.j=Math.max(p.j,e*(2.4+2.6*h));p.smile+=1.1*e;p.bl+=2*e;p.br+=2*e;p.happy=e>.45;p.by-=R(1.4*h*e);p.nod-=R(1.4*e);p.chest+=1.8*h*e;p.turn+=.5*Math.sin(i/8)*e}],
    angry:[48,(i,p)=>{const e=es(i,0,5,38,47);p.ang+=3*e;p.bl-=e;p.br-=e;p.nod+=3*e+(i%4<2&&i<28?1:0)*e;p.turn+=2*Math.sin(i/3)*e;p.chest+=2*e}],
    wow:[34,(i,p)=>{const e=es(i,0,3,22,32);p.big=e>.5;p.bl+=3.5*e;p.br+=3.5*e;p.j=Math.max(p.j,4.5*e);p.nod-=3*e;p.chest+=2*e}],
    yawn:[34,(i,p)=>{const e=es(i,0,12,20,32);p.j=Math.max(p.j,11*e);p.lid=e>.45?2:e>.15?Math.max(1,p.lid):p.lid;p.bl+=3*e;p.br+=3*e;p.nod-=4*e;p.chest+=3*e}],
    bye:[26,(i,p)=>{const e=es(i,0,5,14,24);p.nod+=7*e;if(e>.5)p.lid=2;p.smile+=.5*e}]};
   const run=n=>{if(ACTS[n]){act={n,i:0};next=''}};
-  const step=()=>{if(!on)return;k++;const t=now(),p={j:0,smile:0,bl:0,br:0,ang:0,lid:0,gx:0,big:false,happy:false,turn:0,ph:k*.14,sway:1.1,nod:0,by:0,chest:1.6*Math.sin(k*.13),look:null};
+  const step=()=>{if(!on)return;k++;const t=now(),p={j:0,smile:0,bl:0,br:0,ang:0,lid:0,gx:0,big:false,happy:false,turn:0,ph:k*.07,sway:.34,nod:0,by:0,chest:1.6*Math.sin(k*.13),look:null};
    p.nod=.7*Math.sin(k*.13-1);
    // рот за буквами: сам догоняет нужное раскрытие
    if(talking){const o=t<mHold?0:mQ>=0?mQ:mC?0:m*.6;m+=(o-m)*.72;mQ=-1;mC=0}else m*=.4;p.j=m<.8?0:m;
@@ -111,7 +111,7 @@ function vkCore(lids,B){
  const HW=144,HH=197,BW=264,BH=272,N=3,W3=HW*N,H3=HH*N,BW3=BW*N,BH3=BH*N,O=new Uint32Array(BW3*BH3),S=new Uint32Array(HW*HH),BR=new Uint32Array(HW*HH);
  const rgb=(r,q,b)=>(255<<24|b<<16|q<<8|r)>>>0,R=Math.round,sm=t=>(t=t<0?0:t>1?1:t,t*t*(3-2*t));
  const P={k:[36,27,31],n:[85,48,33],m:[120,66,45],b:[142,84,58],t:[162,106,75],s:[188,126,92],l:[211,151,113],h:[233,187,144],0:[57,57,68],1:[69,69,82],2:[84,88,108],3:[108,113,133],4:[141,146,164],5:[159,164,180],6:[184,188,203],7:[221,224,234],
-  D:[43,8,8],K:[14,5,7],C:[74,24,24],r:[112,44,40],R:[146,66,56],P:[172,90,74],y:[128,108,84],Y:[176,158,126],W:[206,192,160]};
+  e:[164,122,102],f:[156,138,138],D:[43,8,8],K:[14,5,7],C:[74,24,24],r:[112,44,40],R:[146,66,56],P:[172,90,74],y:[128,108,84],Y:[176,158,126],W:[206,192,160]};
  for(const c in P)P[c]=rgb(...P[c]);
  // рот: столбцы x=58..85, первая строка указана числом; low — на сколько опускается борода
  const top=["..00nDDKKKKKKKKKKKKKKDDn00.."],M={
@@ -119,8 +119,8 @@ function vkCore(lids,B){
  2:{y:98,low:6,r:[...top,".0nDDKnyYnYYYnYYYnYynKKDDn0.",".nmDKKKnynyyynyyynynKKKKDmn.",".nbnDKKKKKKKKKKKKKKKKKKDnbn.","..mbnDKKKCrrrrrrrrCKKKDnbm..","..mttnDDrrRRRRRRRRrrDDnttm..","...bssbnnnnrrrrrrnnnnbssb...","....bsslttttttttttttlssb....",".....bslllhhhllhhllllsb.....","......mbssssllllssssbm......",".......2nmbbbbbbbbmn2.......","........220000000022........"]},
  3:{y:98,low:9,r:[...top,".0nDDKyYYnYYWnWYYnYYyKKDDn0.",".nmDKKnyYnYYYnYYYnYynKKKDmn.",".nbDKKKnyKnyynyynKynKKKKDbn.",".mbnDKKKKKKKKKKKKKKKKKKDnbm.","..mbDKKKKKCrrrrrrCKKKKKDbm..","..mtnDKKCrRRRRRRRRrCKKDntm..","...btnDCrRRPPPrPPRRrCDntb...","...mstnDrRRPPPrPPRRrDntsm...","....bsstnnrrRRRRrrnntssb....",".....bsslttttttttttlssb.....","......bslllhhllhhlllsb......",".......mbsssslllssssbm......","........2nmbbbbbbbbmn2......",".........2200000000022......"]},
  4:{y:98,low:13,r:["...00nDDKKKKKKKKKKKKDDn00...","..0nDDKnyYYnYYYnYYynKKDDn0..","..nbDKKnyYynYYYnyYynKKKDbn..","..mbDKKKnynKnyynKnynKKKDbm..","..mbDKKKKKKKKKKKKKKKKKKDbm..","..mbDKKKKKKKKKKKKKKKKKKDbm..","..mtDKKKKKKKKKKKKKKKKKKDtm..","...bnDKKKKKKCCCCCCKKKKDnb...","...btDKKKKCrrrrrrrrCKKDtb...","...mtnDKKCrRRRRRRRRrCDntm...","....btnDCrRRPPrPPRRrDntb....","....bstnDrRRPPrPPRRrnstb....","....mbstnnrRRPPPRRrnntsb....",".....bssttnnrrrrnnnttssb....","......bsslttttttttlssb......",".......bslllhhllhlllsb......","........mbsssllllssbm.......",".........2nmbbbbbmn2........","..........2200000022........"]},
- 5:{y:97,low:5,r:[".nn......................nn.",".nmDn00000nnnnnnnn00000nDmn.",".0bmDDnyYnYYYnYYYnYynKDDmb0.","..mbnDKnYnYYYnYYYnYnKKDnbm..","..mstnDKnynyynyynynKKDntsm..","...bstnDDKKKKKKKKKKDDntsb...","....bsstnnDDDDDDDDnntssb....",".....bssltttttttttttlssb.....".slice(0,28),"......bssllhhhllhhllssb.....",".......mbssslllllsssbm......","........2nmbbbbbbbmn2.......",".........220000000022......."]},
- 6:{y:97,low:8,r:[".nn......................nn.",".nmDn00000nnnnnnnn00000nDmn.",".0bmDDnyYnYYYnYYYnYynKDDmb0.","..mbnDKnYnYYYnYYYnYnKKDnbm..","..mstnDKnynyynyynynKKDntsm..","...bstnDKKKKKKKKKKKKDntsb...","...mbstnDKCrrrrrrrCKDntsbm..","....bsstnDrRRRRRRRrDntssb...",".....bsstnrRRPPPRRrntssb....","......bsslnnrrrrrnnlssb.....",".......bsslltttttllssb......","........bssllhhhllssb.......",".........mbssslsssbm........","..........2nmbbbbmn2........","...........2200000022......."]}};
+ 5:{y:97,low:5,r:[".nn......................nn.", ".nmDn00000nnnnnnnn00000nDmn.", ".0bmDDnyYnYYYnYYYnYynKDDmb0.", "..mbnDKnYnYYYnYYYnYnKKDnbm..", "..mstnDKnynyynyynynKKDntsm..", "...estnDDKKKKKKKKKKDDntse...", "...4esstnnDDDDDDDDnntsse4...", "....4esslttttttttttlsse4....", ".....4fesllhhhllhhlsef4.....", "......44fetsslllsstef44.....", ".......454feteeteetf454.....", "........5f4ff5ff4f5f5.......", ".........4.54.45.4.........."]},
+ 6:{y:97,low:8,r:[".nn......................nn.", ".nmDn00000nnnnnnnn00000nDmn.", ".0bmDDnyYnYYYnYYYnYynKDDmb0.", "..mbnDKnYnYYYnYYYnYnKKDnbm..", "..mstnDKnynyynyynynKKDntsm..", "...bstnDKKKKKKKKKKKKDntsb...", "...mbstnDKCrrrrrrrCKDntsbm..", "....esstnDrRRRRRRRrDntsse...", "....4esstnrRRPPPRRrntsse4...", ".....4esslnnrrrrrnnlsse4....", "......4feslltttttllsef4.....", ".......44fesslhlssef44......", "........45feteeteef54.......", ".........5f4ff5ff4f5........", "..........4.54.45.4........."]}};
  for(const k in M){const m=M[k];m.h=m.r.length;m.d=new Uint32Array(28*m.h);m.r.forEach((s,y)=>{if(s.length!==28)throw k+':'+y+':'+s.length;for(let x=0;x<28;x++)m.d[y*28+x]=s[x]==='.'?0:P[s[x]]})}
  // усы нависают на рот отдельными волосками
  for(const k of[2,3,4,5,6])for(const[x,y,c]of[[5,98,'2'],[8,98,'3'],[9,98,'1'],[12,98,'2'],[17,98,'1'],[19,98,'3'],[22,98,'2'],[8,99,'2'],[19,99,'1']])M[k].d[(y-M[k].y)*28+x]=P[c];
@@ -145,18 +145,17 @@ function vkCore(lids,B){
    for(let x=x0;x<x0+10;x++)set(a,x,61,x===x0?'n':'D');
    set(a,c-1,62,'0');set(a,c+2,62,'0');set(a,c-1,63,'1');set(a,c+2,63,'1');for(const x of[c,c+1]){set(a,x,62,'K');set(a,x,63,'K');set(a,x,64,'D')}set(a,c,62,'4')}G[g]=a}
  const BIG=cp(F[0]);for(const[x0,x1]of[[50,64],[81,97]])for(const y of[60,61])for(let x=x0;x<x1;x++)BIG[y*HW+x]=F[0][(y+1)*HW+x];
- const zig=new Int8Array(BW);for(let x=0,l=0,z=0;x<BW;x++){if(x>=l){l=x+3+(x*7%4);z=(x*37%19)-9}zig[x]=z}
  const UU=new Float32Array(HW*(HH+1)),VV=new Float32Array(HW*(HH+1)),VB=new Float32Array(HW),TU=new Float32Array(W3),SA=new Float32Array(HH+1),SB=new Float32Array(HH+1),SC=new Float32Array(HH+1),EX=new Float32Array(HH+1),buf=new Uint32Array(W3*H3);
  function head(p){
   S.set(p.happy?H:!p.lid&&p.big?BIG:!p.lid&&p.gx?G[Math.max(-2,Math.min(2,p.gx))]:F[p.lid]);
   if(p.ang>1.4)for(const[x,y,c]of[[69,52,'m'],[69,53,'n'],[69,54,'n'],[69,55,'n'],[69,56,'n'],[70,57,'n'],[74,52,'m'],[74,53,'n'],[74,54,'n'],[74,55,'n'],[74,56,'n'],[73,57,'n'],[71,58,'b'],[72,58,'b']])set(S,x,y,c);
   const J=p.j*1.18,lv=p.happy&&J>1.5?(J<4.6?5:6):J<1?0:J<4?1:J<7.6?2:J<11?3:4,ms=lv?M[lv]:null;if(ms)nolip(S);
-  const tx=p.turn*.95;
+  const tx=p.turn*.95,soft=p.happy?.35:1;
   for(let y=0;y<=HH;y++){SA[y]=1-.35*sm((y-110)/80);SB[y]=2.6*p.sway*Math.sin(p.ph+y/21)*sm((y-112)/70);SC[y]=1.6*p.sway*Math.sin(p.ph+y/15+1)*sm((y-58)/50);EX[y]=1-.4*sm((y-110)/86)}
-  for(let x=0;x<HW;x++){const dx=x-72,ad=Math.abs(dx),w=1-sm((ad-20)/24),a=1-sm((ad-10)/10),inn=1-sm((ad-6)/20),tq=1-(dx/62)**2,tu=tq>0?p.turn*Math.sqrt(tq):0,sd=3.2*p.smile*Math.exp(-(((ad-17)/9)**2)),sc=1.5*p.smile*Math.exp(-(((ad-22)/12)**2)),side=sm((ad-36)/14),zz=zig[x]*.75*sm((ad-10)/8),br=dx<0?p.bl:p.br;
+  for(let x=0;x<HW;x++){const dx=x-72,ad=Math.abs(dx),w=1-sm((ad-20)/24),a=1-sm((ad-10)/10),inn=1-sm((ad-6)/20),tq=1-(dx/62)**2,tu=tq>0?p.turn*Math.sqrt(tq):0,sd=3.2*p.smile*Math.exp(-(((ad-17)/9)**2)),sc=1.5*p.smile*Math.exp(-(((ad-22)/12)**2)),side=sm((ad-36)/14),zz=0,br=dx<0?p.bl:p.br;
    VB[x]=ad<36?Math.min(3.2,-br+p.ang*(.35+inn)):0;
    for(let y=0,i=x;y<=HH;y++,i+=HW){let v=0;const yz=y+zz;
-    if(J&&w&&y>80)v=J*w*EX[y]*(a*sm((y-97)/(6+J))+(1-a)*sm((yz-88)/26));
+    if(J&&w&&y>80)v=J*soft*w*EX[y]*(a*sm((y-97)/(6+J))+(1-a)*sm((yz-88)/26));
     if(p.smile&&y>50&&y<130)v-=sd*Math.exp(-(((yz-93)/9)**2))+sc*Math.exp(-(((y-74)/8)**2));
     VV[i]=v;UU[i]=tu*SA[y]+SB[y]+SC[y]*side}}
   for(let y=0;y<HH;y++)for(let q=0;q<3;q++){const f=(q-1)/3,y2=f<0?(y?y-1:0):y+1,fa=f<0?-f:f,yy=y+f,r1=y*HW,r2=y2*HW,brows=y>40&&y<70,mth=ms&&y>=96&&y<118,my=mth?R(yy)-ms.y:0;let o=(y*3+q)*W3;
