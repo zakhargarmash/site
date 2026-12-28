@@ -771,7 +771,7 @@ body .pop2.is-mob .gm{transform-origin:0 50%}body .pop2.is-mob .gal{gap:16px}
  body .pop2.is-mob .fl2{display:none!important}
  body .pop2.is-mob .gm{height:min(calc(100cqh - 40px),calc(42cqw * 2.224))}
  body .pop2.is-mob dl{grid-template-columns:1fr;gap:2px}
- body .pop2.is-mob .stores{align-self:start;margin-top:20px}body .pop2 .stores .st.bdg img{height:auto;width:100%;max-width:174px}
+ body .pop2.is-mob .stores{align-self:start;margin-top:20px}body .pop2 .stores .st.bdg img{height:52px;width:auto;max-width:100%;object-fit:contain}
 }
 /* меню разделов поверх открытой страницы проекта: раньше срезалось её верхним краем */
 body:has(.prj:not([hidden])) .side:has(.dd.open){position:relative;z-index:45;border-color:transparent;background:linear-gradient(var(--bg) calc(var(--hb,0px) / var(--z)),transparent 0)}
@@ -828,7 +828,7 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
  .lh .ib{border-radius:8px}.lh .soc2 .lgl{grid-row:1;grid-column:5;border-radius:8px!important;font-size:14px}
  .lh .soc2 .ib svg{width:22px;height:22px}
  .sqs{grid-auto-rows:minmax(var(--tw),auto)}
- .prj .bdgs{flex-wrap:nowrap}.prj .bdgs .st.bdg{flex:0 1 auto;min-width:0}.prj .bdgs .st.bdg img{width:100%;height:auto;max-height:52px}
+ .prj .bdgs{flex-wrap:nowrap}.prj .bdgs .st.bdg{flex:0 1 auto;min-width:0}.prj .bdgs .st.bdg img{width:auto;height:52px;max-width:100%;object-fit:contain}
  
 }
 /* v41: аудит 23 дек (доска 39) */
