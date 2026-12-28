@@ -20,3 +20,4 @@ profile-*.jpg
 Thumbs.db
 
 dist-ru/
+__pycache__/

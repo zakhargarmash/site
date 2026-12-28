@@ -9,7 +9,7 @@ import {staticResponse} from './static.mjs';
 import {pageResponse,notFoundHtml} from './pages.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const runtime=path.join(root,'.runtime');await mkdir(runtime,{recursive:true});
-const env={DB:openDatabase(process.env.SPM_DB_PATH||path.join(runtime,'site.sqlite')),ALLOW_LOCAL_SETUP:true,LOGOVO_TOKEN:process.env.LOGOVO_TOKEN,LOGOVO_ORIGIN:process.env.LOGOVO_ORIGIN,WALL_PASSWORD:process.env.WALL_PASSWORD,FEEDBACK_TO:process.env.FEEDBACK_TO};
+const env={DB:openDatabase(process.env.SPM_DB_PATH||path.join(runtime,'site.sqlite')),ALLOW_LOCAL_SETUP:true,LOGOVO_TOKEN:process.env.LOGOVO_TOKEN,LOGOVO_ORIGIN:process.env.LOGOVO_ORIGIN};
 const port=Number(process.env.PORT||4173);
 
 const server=http.createServer(async(req,res)=>{

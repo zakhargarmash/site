@@ -1,0 +1,2033 @@
+{
+ "friends": [
+  {
+   "name": "Крол",
+   "name_en": "Krol",
+   "state": "playing",
+   "statuses": [
+    "В игре: НЕ ПОНЯЛ",
+    "ДАБ ДАБ ДАБ",
+    "Ищет морковь"
+   ],
+   "statuses_en": [
+    "In-game: DIDN’T GET IT",
+    "DAB DAB DAB",
+    "Looking for a carrot"
+   ],
+   "avatar": "avatars/ava-krol-14db8b39d5.png",
+   "card": {
+    "ru": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "Морковь в шляпу не кладите. Я там живу."
+      }
+     ]
+    },
+    "en": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "Don't put carrots in the hat. I live there."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Керли",
+   "name_en": "Curly",
+   "state": "offline",
+   "statuses": [
+    "Ищет, кто был за штурвалом",
+    "Корабль в никуда",
+    "Не поверил"
+   ],
+   "statuses_en": [
+    "Looking for whoever was at the helm",
+    "A ship to nowhere",
+    "Didn’t believe it"
+   ],
+   "avatar": "avatars/ava-curly-fd3641b53b.png",
+   "card": {
+    "ru": {
+     "lvl": 7,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Улетел в космос. Обед забыл на Земле."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Ополаскиватель: Мятный",
+       "hrs": "900 ч в игре",
+       "n": "Питательный. Если верить этикетке"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Растянул запасы на пять месяцев",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 7,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Flew to space. Left lunch on Earth."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Mouthwash: Mint",
+       "hrs": "900 hrs on record",
+       "n": "Nutritious. If you trust the label"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Made supplies last five months",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Формовщик",
+   "name_en": "Shaper",
+   "state": "online",
+   "statuses": [
+    "Ищет последних людей",
+    "Доделывает",
+    "Тук… тук"
+   ],
+   "statuses_en": [
+    "Looking for the last humans",
+    "Finishing someone",
+    "Tap… tap"
+   ],
+   "avatar": "avatars/ava-qu-0ac0fc8b68.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Основатель клуба умелые рычки"
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Spore",
+       "hrs": "12 000 ч в игре",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Человек 2.0",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Founder of the Handy Hands club"
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Spore",
+       "hrs": "12,000 hrs on record",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Human 2.0",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Бледный",
+   "name_en": "Pale One",
+   "state": "offline",
+   "statuses": [
+    "Дышит",
+    "Ждёт, пока станет один",
+    "…"
+   ],
+   "statuses_en": [
+    "Breathing",
+    "Waiting until it’s one",
+    "…"
+   ],
+   "avatar": "avatars/ava-jug-554fb56f21.png",
+   "card": {
+    "ru": {
+     "lvl": 0,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Гляделки",
+       "hrs": "11 000 ч в игре",
+       "n": ""
+      },
+      {
+       "k": "meta",
+       "t": "Последний раз в сети: у тебя за спиной"
+      }
+     ]
+    },
+    "en": {
+     "lvl": 0,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Staring Contest",
+       "hrs": "11,000 hrs on record",
+       "n": ""
+      },
+      {
+       "k": "meta",
+       "t": "Last online: right behind you"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Почтальон",
+   "name_en": "Postman",
+   "state": "online",
+   "statuses": [
+    "Несёт письмо от вас",
+    "Последняя доставка",
+    "Расписался за вас",
+    "Устроился на Почту России"
+   ],
+   "statuses_en": [
+    "Bringing a letter from you",
+    "Last delivery",
+    "Signed for you",
+    "Got a job at the DMV"
+   ],
+   "avatar": "avatars/ava-post-4cecf5f714.png",
+   "card": {
+    "ru": {
+     "lvl": 404,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "review",
+       "t": "Death Stranding",
+       "hrs": "4 000 ч в игре",
+       "n": "Слишком реалистично. Дома опять никого."
+      }
+     ]
+    },
+    "en": {
+     "lvl": 404,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "review",
+       "t": "Death Stranding",
+       "hrs": "4,000 hrs on record",
+       "n": "Too realistic. Nobody home again."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Судья",
+   "name_en": "The Judge",
+   "state": "playing",
+   "statuses": [
+    "Забавляется: Just Dance",
+    "Танцует и поёт"
+   ],
+   "statuses_en": [
+    "Playing: Just Dance",
+    "Dancing and singing"
+   ],
+   "avatar": "avatars/ava-sudya-1679da22d1.png",
+   "card": {
+    "ru": {
+     "lvl": 999,
+     "blocks": [
+      {
+       "k": "badge",
+       "h": "rare",
+       "t": "Бессонница, ур. 999",
+       "sub": "Получен: всегда"
+      }
+     ]
+    },
+    "en": {
+     "lvl": 999,
+     "blocks": [
+      {
+       "k": "badge",
+       "h": "rare",
+       "t": "Insomnia, Lvl 999",
+       "sub": "Earned: always"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Чигурчик",
+   "name_en": "Chigurkin",
+   "state": "playing",
+   "statuses": [
+    "Забавляется: Coin Flip Simulator",
+    "Был в сети 1 засолку назад"
+   ],
+   "statuses_en": [
+    "Playing: Coin Flip Simulator",
+    "Last online 1 pickling ago"
+   ],
+   "avatar": "avatars/ava-chig-cfc0327406.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Coin Flip Simulator",
+       "hrs": "4 000 ч в игре",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Стрижка года",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Coin Flip Simulator",
+       "hrs": "4,000 hrs on record",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Haircut of the Year",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Кувшин",
+   "name_en": "The Jug",
+   "state": "online",
+   "statuses": [
+    "Листает твою историю браузера"
+   ],
+   "statuses_en": [
+    "Reading your browser history"
+   ],
+   "avatar": "avatars/ava-kuvshin-e1debc6fcf.png",
+   "card": {
+    "ru": {
+     "lvl": 8,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Гончарный круг",
+       "hrs": "4 000 ч в игре",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Сам себя вылепил",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 8,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Potter's Wheel",
+       "hrs": "4,000 hrs on record",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Self-made. Literally",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Пузан Моховой",
+   "name_en": "Mossy Belly",
+   "state": "playing",
+   "statuses": [
+    "Забавляется: Сидение",
+    "Сидит. Пока сидит",
+    "Всё хорошо, не спрашивайте"
+   ],
+   "statuses_en": [
+    "Playing: Sitting",
+    "Sitting. For now",
+    "He’s fine, don’t ask"
+   ],
+   "avatar": "avatars/ava-puzan-efe83b6bb8.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "fav",
+       "t": "Симулятор камня",
+       "hrs": "8 760 ч · достижений 0 из 1",
+       "n": "Осталось: «Встать»"
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "fav",
+       "t": "Rock Simulator",
+       "hrs": "8,760 hrs · 0 of 1 achievements",
+       "n": "Remaining: “Stand Up”"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Одноглазый зверь",
+   "name_en": "One-Eyed Beast",
+   "state": "online",
+   "statuses": [
+    "Предлагает сделку",
+    "Всё видит",
+    "Реальность — иллюзия"
+   ],
+   "statuses_en": [
+    "Offering a deal",
+    "Sees everything",
+    "Reality is an illusion"
+   ],
+   "avatar": "avatars/ava-bill-d1e8809e36.png",
+   "card": {
+    "ru": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Треугольник. Острый во всех смыслах."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Монополия",
+       "hrs": "9 999 ч в игре",
+       "n": "Владеет всем полем"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Прочитал мелкий шрифт",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "A triangle. Sharp in every sense."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Monopoly",
+       "hrs": "9,999 hrs on record",
+       "n": "Owns the whole board"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Read the fine print",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Трусливый пёс",
+   "name_en": "Cowardly Dog",
+   "state": "offline",
+   "statuses": [
+    "Боится",
+    "Стережёт ферму посреди Нигде"
+   ],
+   "statuses_en": [
+    "Scared",
+    "Guarding a farm in Nowhere"
+   ],
+   "avatar": "avatars/ava-courage-211a230dbd.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Хоррор",
+       "hrs": "0,1 ч в игре",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Убежал",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Horror",
+       "hrs": "0.1 hrs on record",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Ran away",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Отчизнаслав",
+   "name_en": "Homelander",
+   "state": "online",
+   "statuses": [
+    "Улыбается",
+    "Хороший мальчик",
+    "Пьёт молоко"
+   ],
+   "statuses_en": [
+    "Smiling",
+    "Good boy",
+    "Drinking milk"
+   ],
+   "avatar": "avatars/ava-homelander-ade22cbf83.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "Я лучший. Опрос это подтвердил. Я его и проводил."
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "I'm the best. A poll confirmed it. I ran the poll."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Сирена",
+   "name_en": "Siren",
+   "state": "online",
+   "statuses": [
+    "Ищет звук",
+    "Крутит громкость",
+    "Объявляет тревогу"
+   ],
+   "statuses_en": [
+    "Looking for a sound",
+    "Turning up the volume",
+    "Sounding the alarm"
+   ],
+   "avatar": "avatars/ava-siren-f4d7ec5661.png",
+   "card": {
+    "ru": {
+     "lvl": 110,
+     "blocks": [
+      {
+       "k": "items",
+       "h": "items",
+       "list": [
+        "Рупор левый",
+        "Рупор правый",
+        "Беруши (не её)"
+       ]
+      }
+     ]
+    },
+    "en": {
+     "lvl": 110,
+     "blocks": [
+      {
+       "k": "items",
+       "h": "items",
+       "list": [
+        "Left horn",
+        "Right horn",
+        "Earplugs (not hers)"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Гарри",
+   "name_en": "Harry",
+   "state": "playing",
+   "statuses": [
+    "Забавляется: ищет свой значок",
+    "Спорит с галстуком",
+    "Не помнит, как его зовут"
+   ],
+   "statuses_en": [
+    "Playing: looking for his badge",
+    "Arguing with his necktie",
+    "Can’t remember his name"
+   ],
+   "avatar": "avatars/ava-harry-fbffb799b0.png",
+   "card": {
+    "ru": {
+     "lvl": 41,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Дискотека",
+       "hrs": "2 000 ч в игре",
+       "n": ""
+      },
+      {
+       "k": "meta",
+       "t": "Ботинок: не найден"
+      }
+     ]
+    },
+    "en": {
+     "lvl": 41,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Disco",
+       "hrs": "2,000 hrs on record",
+       "n": ""
+      },
+      {
+       "k": "meta",
+       "t": "Shoe: not found"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Крикун",
+   "name_en": "Screamer",
+   "state": "online",
+   "statuses": [
+    "Истерит",
+    "НЕПРИЕМЛЕМО"
+   ],
+   "statuses_en": [
+    "Hysterical",
+    "UNACCEPTABLE"
+   ],
+   "avatar": "avatars/ava-krikun-dba33fe88f.png",
+   "card": {
+    "ru": {
+     "lvl": 100,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Говорит только капслоком. Шёпотом — тоже."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Медитация",
+       "hrs": "0,2 ч в игре",
+       "n": "Вышел на первом вдохе"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Сорвал голос",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 100,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Speaks in caps only. Whispers too."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Meditation",
+       "hrs": "0.2 hrs on record",
+       "n": "Quit at the first breath"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Lost his voice",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Женишок",
+   "name_en": "Forever Groom",
+   "state": "online",
+   "statuses": [
+    "Ищет принцессу",
+    "Забавляется: Tinder. Все влево",
+    "Написал принцессе. Прочитано",
+    "Свидание с пингвином",
+    "Был в сети. Принцесс не было"
+   ],
+   "statuses_en": [
+    "Looking for a princess",
+    "Playing: Tinder. 0 matches",
+    "Texted a princess. Seen",
+    "On a date with a penguin",
+    "Last online. No princesses"
+   ],
+   "avatar": "avatars/ava-groom-bb790c1686.webp",
+   "card": {
+    "ru": {
+     "lvl": 1000,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Король. Ледяной. Свободный."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Симулятор свиданий",
+       "hrs": "4 000 ч в игре",
+       "n": "Все концовки плохие"
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1000,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "A king. Of ice. Single."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Dating Sim",
+       "hrs": "4,000 hrs on record",
+       "n": "Every ending is bad"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Апчхоргалорг",
+   "name_en": "Achoogalorg",
+   "state": "online",
+   "statuses": [
+    "Будь здоров",
+    "Оргхъльоргъ. Наверное",
+    "Орга… Орла… Неважно",
+    "Притворяется пингвином",
+    "Венк"
+   ],
+   "statuses_en": [
+    "Bless you",
+    "Orghl'orgh. Probably",
+    "Orga… Orla… Never mind",
+    "Pretending to be a penguin",
+    "Wenk"
+   ],
+   "avatar": "avatars/ava-orga-4fed32dd34.webp",
+   "card": {
+    "ru": {
+     "lvl": 4,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Четыре глаза. Видит тебя насквозь. Четырежды."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Скажи моё имя",
+       "hrs": "",
+       "n": "Засчитано попыток: 0"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Снял маскировку",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 4,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Four eyes. Sees right through you. Four times."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Say My Name",
+       "hrs": "",
+       "n": "Attempts accepted: 0"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Dropped the disguise",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Огнебров",
+   "name_en": "Flamebrow",
+   "state": "online",
+   "statuses": [
+    "Отправил самурая в будущее",
+    "Ведёт стендап. Зал пустой",
+    "Был в сети. Ушёл в прошлое"
+   ],
+   "statuses_en": [
+    "Sent the samurai to the future",
+    "Doing stand-up. Empty room",
+    "Last online. Went to the past"
+   ],
+   "avatar": "avatars/ava-flamebrow-60dc097204.webp",
+   "card": {
+    "ru": {
+     "lvl": 999,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "Я не злой. Я просто горю на работе."
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Тысяча лет без отпуска",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 999,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "I’m not evil. I’m just on fire at work."
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "A thousand years without a vacation",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Гендир",
+   "name_en": "The CEO",
+   "state": "online",
+   "statuses": [
+    "Повысил Тимлида",
+    "Утвердил оптимизацию отряда",
+    "На совещании. Глаза зашиты",
+    "Был в сети. Во время затмения"
+   ],
+   "statuses_en": [
+    "Promoted the Team Lead",
+    "Approved the squad optimization",
+    "In a meeting. Eyes sewn shut",
+    "Last online. During the eclipse"
+   ],
+   "avatar": "avatars/ava-ceo-daef448499.webp",
+   "card": {
+    "ru": {
+     "lvl": 5,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "У нас нет иерархии. Я просто выше."
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Сократил себе зарплату на ноль процентов",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 5,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "We have no hierarchy. I’m just higher."
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Cut his own salary by zero percent",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Эйчар",
+   "name_en": "HR",
+   "state": "online",
+   "statuses": [
+    "Проводит тимбилдинг",
+    "Продаёт курс «Как стать богом»"
+   ],
+   "statuses_en": [
+    "Running a team-building",
+    "Selling a course: Become a God"
+   ],
+   "avatar": "avatars/ava-hr-6e90a43262.webp",
+   "card": {
+    "ru": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "items",
+       "h": "items",
+       "list": [
+        "Спрей «Мотивация»",
+        "Печеньки (не вам)",
+        "Бланк увольнения (заполнен)"
+       ]
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Мы — семья",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "items",
+       "h": "items",
+       "list": [
+        "“Motivation” spray",
+        "Cookies (not for you)",
+        "Termination form (filled in)"
+       ]
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "We’re a family",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Обнимашкин",
+   "name_en": "Hugger",
+   "state": "online",
+   "statuses": [
+    "Обнимает Злыдня. Тот против",
+    "Достаёт всё из шляпы",
+    "Был в сети. Где-то там"
+   ],
+   "statuses_en": [
+    "Hugging the villain. He objects",
+    "Pulling things out of his hat",
+    "Last online. Over yonder"
+   ],
+   "avatar": "avatars/ava-hugger-1402db2e14.png",
+   "card": {
+    "ru": {
+     "lvl": 7,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Дружит со всеми. Все пока не в курсе."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Банджо",
+       "hrs": "4 000 ч в игре",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Подружился с врагом",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 7,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Friends with everyone. Everyone doesn't know yet."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Banjo",
+       "hrs": "4,000 hrs on record",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Befriended an enemy",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Тихоня",
+   "name_en": "The Quiet One",
+   "state": "online",
+   "statuses": [
+    "Ищет руку. Сердце не нужно",
+    "Пожал руку. Оставил себе",
+    "Занимается рукоделием"
+   ],
+   "statuses_en": [
+    "Asking for her hand. Just the hand",
+    "Shook her hand. Kept it",
+    "Into handicrafts"
+   ],
+   "avatar": "avatars/ava-quiet-0793c158f6.png",
+   "card": {
+    "ru": {
+     "lvl": 5,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Член семьи. Не весь."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Пианино",
+       "hrs": "3 000 ч в игре",
+       "n": "Играет в четыре руки. Один"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Дал пять",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 5,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "A family member. Just a member."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Piano",
+       "hrs": "3,000 hrs on record",
+       "n": "Plays four-handed. Alone"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "High five",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Шулер",
+   "name_en": "Card Sharp",
+   "state": "online",
+   "statuses": [
+    "Блефует в лото",
+    "Раздаёт. Себе тузы",
+    "Пасьянс. Жульничает"
+   ],
+   "statuses_en": [
+    "Bluffing at bingo",
+    "Dealing. Aces to himself",
+    "Solitaire. Cheating"
+   ],
+   "avatar": "avatars/ava-sharp-9aef883f35.png",
+   "card": {
+    "ru": {
+     "lvl": 21,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "Я не жульничаю. Мне просто везёт. Всегда."
+      },
+      {
+       "k": "items",
+       "h": "items",
+       "list": [
+        "Туз пиков",
+        "Туз пиков",
+        "Туз пиков"
+       ]
+      }
+     ]
+    },
+    "en": {
+     "lvl": 21,
+     "blocks": [
+      {
+       "k": "quote",
+       "t": "I don’t cheat. I’m just lucky. Always."
+      },
+      {
+       "k": "items",
+       "h": "items",
+       "list": [
+        "Ace of spades",
+        "Ace of spades",
+        "Ace of spades"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Воран Гедзе",
+   "name_en": "Gyozilla",
+   "state": "online",
+   "statuses": [
+    "Ищет, кто его заколдовал",
+    "Сунул голову в рот. Не тот",
+    "Украл гёдзу. Свою же"
+   ],
+   "statuses_en": [
+    "Looking for who cursed him",
+    "Head in a mouth. Wrong one",
+    "Stole a gyoza. His own"
+   ],
+   "avatar": "avatars/ava-caiman-a24534545f.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Ящерица с человеком внутри. Или наоборот."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Кулинарное шоу",
+       "hrs": "3 000 ч в игре",
+       "n": "Готовит из одного ингредиента"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Почистил зубы",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "A lizard with a man inside. Or the other way round."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Cooking Show",
+       "hrs": "3,000 hrs on record",
+       "n": "Cooks with one ingredient"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Brushed his teeth",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Падчерица",
+   "name_en": "Fall Girl",
+   "state": "online",
+   "statuses": [
+    "Меню: детские травмы",
+    "Падкая на травмированных",
+    "Устроилась в «Клод Монэ»"
+   ],
+   "statuses_en": [
+    "Menu: childhood traumas",
+    "Falls for the traumatized",
+    "Thinks she can fix him"
+   ],
+   "avatar": "avatars/ava-falling-c0e1984455.png",
+   "card": {
+    "ru": {
+     "lvl": 13,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Ходит к психологу. Психолог теперь тоже ходит к психологу."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "The Sims",
+       "hrs": "6 000 ч в игре",
+       "n": "Убирает лестницы из бассейна"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Красные флаги",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 13,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Sees a therapist. Now her therapist sees one too."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "The Sims",
+       "hrs": "6,000 hrs on record",
+       "n": "Removes the pool ladders"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Red flags collected",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Велоцирэппер",
+   "name_en": "Velocirapper",
+   "state": "online",
+   "statuses": [
+    "На самом деле в перьях",
+    "Не вайбкодит. Рэпкодит",
+    "Умная девочка. Наверняка",
+    "Любимчик чьего-то брата"
+   ],
+   "statuses_en": [
+    "Actually has feathers",
+    "Not vibe coding. Rap coding",
+    "Clever girl. Probably",
+    "Dropped a mixtape. 65 million years late"
+   ],
+   "avatar": "avatars/ava-raptor-7b0a2e7f95.png",
+   "card": {
+    "ru": {
+     "lvl": 66,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Читает быстрее, чем бегает. А бегает 60 км/ч."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Парк юрского периода",
+       "hrs": "10 ч в игре",
+       "n": "Открывает двери. Сам"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Умная девочка",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 66,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Raps faster than he runs. And he runs 40 mph."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Jurassic Park",
+       "hrs": "10 hrs on record",
+       "n": "Opens doors. By himself"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Clever girl",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Тайно Дергал",
+   "name_en": "Tyler Jerkin'",
+   "state": "online",
+   "statuses": [
+    "Монтирует кино. С сюрпризом",
+    "Солит суп. Своим методом",
+    "Подрался. С собой"
+   ],
+   "statuses_en": [
+    "Editing movies. With a surprise",
+    "Salting the soup. His own way",
+    "Got in a fight. With himself"
+   ],
+   "avatar": "avatars/ava-tyler-344176dd8d.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Друзей в сети: 1. Он же"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Работает руками",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Friends online: 1. Also him"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Good with his hands",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Джонни Белочка",
+   "name_en": "Johnny Shakyhand",
+   "state": "online",
+   "statuses": [
+    "Просыпайся, самурай. Опохмел",
+    "Видит белочек. Говорит, это коты"
+   ],
+   "statuses_en": [
+    "Wake up, samurai. Need a drink",
+    "Sees pink elephants. Says they're cats"
+   ],
+   "avatar": "avatars/ava-johnny-91a475e53b.webp",
+   "card": {
+    "ru": {
+     "lvl": 2077,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Трезв: 0 дней подряд"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Сыграл на бис. Зала не было",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 2077,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Sober: 0 days in a row"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Played an encore. There was no crowd",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Гусёнок",
+   "name_en": "Gosling",
+   "state": "online",
+   "statuses": [
+    "Литерали ю",
+    "Молчит"
+   ],
+   "statuses_en": [
+    "Literally you",
+    "Silent"
+   ],
+   "avatar": "avatars/ava-gosling-5171fdf44f.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Слов за фильм: 9"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Настоящий герой",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Words per movie: 9"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "A real hero",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Сигма Визиткин",
+   "name_en": "Sigma Cardman",
+   "state": "online",
+   "statuses": [
+    "Пресс качат",
+    "Бегит",
+    "Анжуманя"
+   ],
+   "statuses_en": [
+    "Has to return some videotapes",
+    "Walking to phonk",
+    "Listening to Huey Lewis. Loudly"
+   ],
+   "avatar": "avatars/ava-bateman-feb77d891c.png",
+   "card": {
+    "ru": {
+     "lvl": 99,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Утренняя рутина",
+       "hrs": "2 ч в день, без выходных",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Визитка лучше твоей",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 99,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Morning Routine",
+       "hrs": "2 hrs a day, no days off",
+       "n": ""
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "A better card than yours",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Убранный",
+   "name_en": "The Stoned One",
+   "state": "online",
+   "statuses": [
+    "Выбрал синюю. Вставило",
+    "Пошёл за белым кроликом",
+    "Морфеус угостил"
+   ],
+   "statuses_en": [
+    "Took the blue pill. Kicked in",
+    "Following the white rabbit",
+    "Morpheus hooked him up"
+   ],
+   "avatar": "avatars/ava-neo-0f08bfc33a.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "review",
+       "t": "Матрица",
+       "hrs": "1 999 ч в игре",
+       "n": "Выбрал обе таблетки. Не рекомендую"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Освободил разум. Не помнит где",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "review",
+       "t": "The Matrix",
+       "hrs": "1,999 hrs on record",
+       "n": "Took both pills. Not recommended"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Freed his mind. Can’t remember where",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Чудик",
+   "name_en": "Oddball",
+   "state": "online",
+   "statuses": [
+    "Кушает апельсин",
+    "Пытается не застудить ушки"
+   ],
+   "statuses_en": [
+    "Eating an orange",
+    "Keeping his ears warm"
+   ],
+   "avatar": "avatars/ava-oddball-43096a6ce7.png",
+   "ruOnly": true,
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Строим дом друзей",
+       "hrs": "5 000 ч в игре",
+       "n": "Друзей: 1. Крокодил"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Неизвестный науке зверь",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Building a House of Friends",
+       "hrs": "5,000 hrs on record",
+       "n": "Friends: 1. A crocodile"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Unknown to science",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Свой",
+   "name_en": "The Friendly",
+   "state": "online",
+   "statuses": [
+    "Чё вылупился?",
+    "Шуршит"
+   ],
+   "statuses_en": [
+    "Just hatched. Staring.",
+    "Rustling"
+   ],
+   "avatar": "avatars/ava-alien-896bfdf646.png",
+   "card": {
+    "ru": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Последний раз в сети: в вентиляции"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Идеальный организм",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 1,
+     "blocks": [
+      {
+       "k": "meta",
+       "t": "Last online: in the vents"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Perfect organism",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Что-то с чем-то",
+   "name_en": "A Thing or Two",
+   "state": "online",
+   "statuses": [
+    "Ищет себя. Нашёл троих"
+   ],
+   "statuses_en": [
+    "Looking for himself. Found three"
+   ],
+   "avatar": "avatars/ava-thing-3df933c08b.png",
+   "card": {
+    "ru": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Кто там?",
+       "hrs": "3 000 ч в игре",
+       "n": "Анализ крови не сдал"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Сам себе компания",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 3,
+     "blocks": [
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Who Goes There?",
+       "hrs": "3,000 hrs on record",
+       "n": "Failed the blood test"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "His own company",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Ладушкин",
+   "name_en": "Palm Man",
+   "state": "online",
+   "statuses": [
+    "Надел перчатки. Темно"
+   ],
+   "statuses_en": [
+    "Put on gloves. Pitch dark"
+   ],
+   "avatar": "avatars/ava-palm-06f80d0df3.png",
+   "card": {
+    "ru": {
+     "lvl": 10,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Руки чистые. Остальное не спрашивайте."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Ладушки",
+       "hrs": "5 000 ч в игре",
+       "n": "Руки заняты"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Хлопнул",
+       "sub": ""
+      }
+     ]
+    },
+    "en": {
+     "lvl": 10,
+     "blocks": [
+      {
+       "k": "bio",
+       "t": "Clean hands. Don't ask about the rest."
+      },
+      {
+       "k": "game",
+       "h": "last",
+       "t": "Pat-a-Cake",
+       "hrs": "5,000 hrs on record",
+       "n": "Hands busy"
+      },
+      {
+       "k": "badge",
+       "h": "badge",
+       "t": "Clapped",
+       "sub": ""
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "reviews": {
+  "Причал": {
+   "ru": [
+    "Огнебров · был в прошлом: Открыл Shorts на минутку. Очнулся в 2031-м. Теперь с лимитом.",
+    "-Чигурчик · 4 000 ч в Coin Flip Simulator: Подбросил монету: лимит или ещё одно видео. Выпал лимит. Не одобряю.",
+    "Сигма Визиткин · встаёт в 4:00: Лимит на соцсети. Освободилось три часа. Анжуманя.",
+    "-Пузан Моховой · играет в «Сидение»: Поставил лимит на сидение. Теперь стою. Не понравилось.",
+    "Женишок · ищет принцессу: Лимит закрыл Tinder. Принцесса не ответила, зато я выспался."
+   ],
+   "en": [
+    "Flamebrow · was in the past: Opened Shorts for a minute. Woke up in 2031. Now I have a limit.",
+    "-Chigurkin · 4,000 h in Coin Flip Simulator: Flipped a coin: limit or one more video. It landed on limit. Not a fan.",
+    "Sigma Cardman · up at 4 a.m.: Put a limit on social media. Freed up three hours. Push-ups.",
+    "-Mossy Belly · playing “Sitting”: Set a limit on sitting. Now I stand. Did not enjoy.",
+    "Forever Groom · looking for a princess: The limit closed Tinder. The princess never replied, but I got some sleep."
+   ]
+  },
+  "Дальше": {
+   "ru": [
+    "Крол · A1: Выучил слово carrot. Больше ничего не нужно. 10/10.",
+    "-Формовщик · 12 ч в приложении: Выучил английский, чтобы сойти за носителя. Раскусили по акценту.",
+    "Лич · C2, 900 лет практики: Учил английский девять веков. Тут бы справился за полгода. Обидно, но 10/10.",
+    "Кувшин · B1: Теперь читаю твою историю браузера в оригинале.",
+    "-Судья · B2: Двадцать пять карточек в день. Без выходных. Даже для меня это жестоко."
+   ],
+   "en": [
+    "Krol · A1: Learned the word carrot. Nothing else is needed. 10/10.",
+    "-Shaper · 12 h in the app: Learned English to pass as a native. Got caught by the accent.",
+    "Lich · C2, 900 years of practice: Studied English for nine centuries. Here it would take half a year. Hurts, but 10/10.",
+    "The Jug · B1: Now I read your browser history in the original.",
+    "-The Judge · B2: Twenty-five cards a day. No days off. Cruel, even by my standards."
+   ]
+  },
+  "Многоточие": {
+   "ru": [
+    "Пузан Моховой · играет в «Сидение»: Завёл привычку «вставать». Серия — ноль дней. Зато какая стабильная. 10/10.",
+    "Огнебров · сейчас в прошлом: Записал «вернуться» на вчера. Многоточие поняло. Я — нет.",
+    "-Крикун · истерит: Написал «успокоиться». Приложение решило, что это привычка. НЕПРИЕМЛЕМО! Хотя… серия уже два дня.",
+    "Крол · ест: Записал «морковь» сорок раз. Приложение сделало из этого привычку. Оно меня понимает.",
+    "Гусёнок · ночные смены: Завёл одну задачу — «молчать». Серия триста дней. Сказать нечего."
+   ],
+   "en": [
+    "Mossy Belly · playing “Sitting”: Made a habit of “getting up”. Streak: zero days. But so stable. 10/10.",
+    "Flamebrow · currently in the past: Wrote “go back” for yesterday. Ellipsis got it. I didn't.",
+    "-Screamer · hysterical: Wrote “calm down”. The app decided it was a habit. UNACCEPTABLE! Although… the streak is two days now.",
+    "Krol · eating: Wrote “carrot” forty times. The app turned it into a habit. It gets me.",
+    "Gosling · night shifts: Made one task — “stay quiet”. 300-day streak. Nothing to say."
+   ]
+  },
+  "Заперто": {
+   "ru": [
+    "Почтальон · 3 ч у двери: Стучал три часа. Не открыли. Как на работе. 10/10.",
+    "-Трусливый пёс · 0,1 ч в игре: Услышал стук. Дальше не помню.",
+    "Судья · бодрствует: Меня впустили. Зря.",
+    "Одноглазый зверь · смотрит в глазок: Наконец-то игра, где глазок с моей стороны.",
+    "-Свой · 40 ч в игре: Сорок часов притворялся своим. Не открыли. Подозрительные."
+   ],
+   "en": [
+    "Postman · 3 h at the door: Knocked for three hours. Nobody opened. Just like at work. 10/10.",
+    "-Cowardly Dog · 0.1 h played: Heard a knock. Don’t remember the rest.",
+    "The Judge · always awake: They let me in. A mistake.",
+    "One-Eyed Beast · at the peephole: Finally a game where the peephole is on my side.",
+    "-The Friendly · 40 h played: Spent forty hours pretending to be one of you. They didn’t open. Suspicious people."
+   ]
+  },
+  "Soft Meat": {
+   "ru": [
+    "Эйчар · в отпуске: Сотрудники жалуются, что хотят домой. Отметила как вовлечённость. 10/10.",
+    "-Гендир · на совещании: Подопытный сбежал. Кто согласовал побег?",
+    "Обнимашкин · ищет, кого обнять: Обнял мутанта. Мягкий. Название не врёт.",
+    "Бледный · не выходит на свет: Стерильно, тихо, никого не выпускают. Как дома.",
+    "-Велоцирэппер · 2 ч в игре: Сбежал из лаборатории — попал в болото. Сбежал из болота — попал в лабораторию. Трек выйдет грустный."
+   ],
+   "en": [
+    "HR · on leave: Staff keep complaining they want to go home. Logged it as engagement. 10/10.",
+    "-The CEO · in a meeting: The subject escaped. Who signed off on the escape?",
+    "Hugger · looking for someone to hug: Hugged a mutant. Soft. The title doesn’t lie.",
+    "Pale One · avoids the light: Sterile, quiet, nobody gets out. Feels like home.",
+    "-Velocirapper · 2 h played: Escaped the lab, ended up in a swamp. Escaped the swamp, ended up in the lab. This track’s gonna be sad."
+   ]
+  }
+ },
+ "wall": [
+  {
+   "id": "seed-homie",
+   "name": "Свой",
+   "name_en": "The Friendly",
+   "avatar": "avatars/ava-alien-896bfdf646.png",
+   "body": "Первый! Вылупился раньше всех.",
+   "body_en": "First! Hatched before everyone.",
+   "created_at": "2026-09-01T03:00:00.000Z"
+  },
+  {
+   "id": "seed-tyler",
+   "name": "Тайно Дергал",
+   "name_en": "Tyler Jerkin'",
+   "avatar": "avatars/ava-tyler-344176dd8d.png",
+   "body": "Ставлю лайк одной рукой.",
+   "body_en": "Liking this one-handed.",
+   "created_at": "2026-11-20T23:40:00.000Z"
+  },
+  {
+   "id": "seed-quiet",
+   "name": "Тихоня",
+   "name_en": "The Quiet One",
+   "avatar": "avatars/ava-quiet-0793c158f6.png",
+   "body": "Могу подержать вторую.",
+   "body_en": "I can hold the other one.",
+   "created_at": "2026-11-21T07:15:00.000Z"
+  },
+  {
+   "id": "seed-groom",
+   "name": "Женишок",
+   "name_en": "Forever Groom",
+   "avatar": "avatars/ava-groom-bb790c1686.webp",
+   "body": "Принцессы тут есть? Спрашиваю для друга.",
+   "body_en": "Any princesses here? Asking for a friend.",
+   "created_at": "2026-11-23T21:10:00.000Z"
+  },
+  {
+   "id": "seed-ceo",
+   "name": "Гендир",
+   "name_en": "The CEO",
+   "avatar": "avatars/ava-ceo-daef448499.webp",
+   "body": "Тайно Дергал, зайдите ко мне. Обе руки на стол.",
+   "body_en": "Tyler, my office. Both hands on the desk.",
+   "created_at": "2026-11-26T04:20:00.000Z"
+  },
+  {
+   "id": "seed-raptor",
+   "name": "Велоцирэппер",
+   "name_en": "Velocirapper",
+   "avatar": "avatars/ava-raptor-7b0a2e7f95.png",
+   "body": "Зацените мой новый релиз",
+   "body_en": "Check out my new release",
+   "link": {
+    "href": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=43s",
+    "text": "Велоцирэппер — На самом деле в перьях",
+    "text_en": "Velocirapper — Actually Has Feathers"
+   },
+   "created_at": "2026-11-24T19:05:00.000Z"
+  }
+ ],
+ "postComments": {
+  "fd4be870-221e-43b1-ab3b-66dbd772c073": [
+   {
+    "id": "pseed-hr",
+    "name": "Эйчар",
+    "name_en": "HR",
+    "avatar": "avatars/ava-hr-6e90a43262.webp",
+    "body": "Ищем в команду недоразвитого человека. Опыт работы с ИИ обязателен.",
+    "body_en": "Hiring an underdeveloped person for the team. AI experience required.",
+    "created_at": "2026-12-05T10:40:00.000Z"
+   },
+   {
+    "id": "pseed-krikun",
+    "name": "Крикун",
+    "name_en": "Screamer",
+    "avatar": "avatars/ava-krikun-dba33fe88f.png",
+    "body": "ОТСТУПЫ. ВЕСЬ ДЕНЬ. НЕПРИЕМЛЕМО.",
+    "body_en": "PADDINGS. ALL DAY. UNACCEPTABLE.",
+    "created_at": "2026-12-05T10:31:00.000Z"
+   },
+   {
+    "id": "pseed-flamebrow",
+    "name": "Огнебров",
+    "name_en": "Flamebrow",
+    "avatar": "avatars/ava-flamebrow-60dc097204.webp",
+    "body": "Отправил самурая в будущее. Там тоже все вайбкодят.",
+    "body_en": "Sent the samurai to the future. Everyone vibe-codes there too.",
+    "created_at": "2026-12-05T10:24:00.000Z"
+   },
+   {
+    "id": "pseed-groom",
+    "name": "Женишок",
+    "name_en": "Forever Groom",
+    "avatar": "avatars/ava-groom-bb790c1686.webp",
+    "body": "Тоже весь день правлю одно и то же. Только не отступы, а анкету.",
+    "body_en": "I also fix the same thing all day. Not paddings — my dating profile.",
+    "created_at": "2026-12-05T10:18:00.000Z"
+   },
+   {
+    "id": "pseed-sudya",
+    "name": "Судья",
+    "name_en": "The Judge",
+    "avatar": "avatars/ava-sudya-1679da22d1.png",
+    "body": "Агитаторы произносят речи. Я пишу комментарии.",
+    "body_en": "Agitators make speeches. I write comments.",
+    "created_at": "2026-12-05T10:12:00.000Z"
+   }
+  ]
+ }
+}
