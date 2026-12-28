@@ -163,7 +163,7 @@ function statsPane(){
  const box=h('div',{class:'form'}),pick=h('div',{class:'chips'},...[7,30,90].map(d=>h('button',{class:'chip'+(d===stDays?' on':''),type:'button',onclick:()=>{stDays=d;draw()}},d+' дней')));
  box.append(pick,h('p',{class:'state'},'Загрузка…'));
  const page=k=>{const m=k.match(/^\/(projects|news|privacy|terms)\/(.+)$/);if(k==='/')return 'Главная';if(k==='/projects')return 'Проекты';if(k==='/news')return 'Блог';if(!m)return k;
-  if(m[1]==='news')return 'Запись: '+((posts.find(x=>x.id===m[2])||{}).title||'удалена');return (m[1]==='privacy'?'Политика: ':m[1]==='terms'?'Условия: ':'')+m[2]};
+  if(m[1]==='news')return 'Запись: '+((posts.find(x=>(x.id===m[2]||x.slug===m[2]))||{}).title||'удалена');return (m[1]==='privacy'?'Политика: ':m[1]==='terms'?'Условия: ':'')+m[2]};
  const names=(()=>{try{return new Intl.DisplayNames(['ru'],{type:'region'})}catch{return null}})(),land=k=>{if(k==='??')return 'Неизвестно';try{return names?names.of(k):k}catch{return k}};
  const list=(title,rows,name,key)=>{const max=Math.max(1,...rows.map(r=>r[key]));return h('div',{},h('h2',{class:'sec'},title),rows.length?h('ol',{class:'st-l'},...rows.map(r=>h('li',{},h('span',{},name(r.k)),h('meter',{min:0,max,value:r[key],'aria-hidden':'true'}),h('b',{},String(r[key]))))):h('p',{class:'note'},'Пока пусто.'))};
  api('/admin/stats?days='+stDays).then(d=>{if(tab!=='stats'||d.days!==stDays)return;
@@ -227,7 +227,7 @@ function fitFrame(){
  frame.style.width=pv.w+'px';frame.style.height=pv.h+'px';frame.style.transform='scale('+sc+')';
  wIn.value=pv.w;hIn.value=pv.h;rng.value=Math.min(1920,Math.max(320,pv.w));info.textContent=pv.w+'×'+pv.h+' · '+Math.round(sc*100)+'%';
  devBtns.forEach(b=>b.classList.toggle('on',b.dataset.n===pv.name))}
-function routes(){const c=settings.content;return [['/','Главная'],['/projects','Проекты'],...c.projects.filter(p=>p.visible!==false&&p.name).map(p=>['/projects/'+slug(p),'Проект: '+p.name]),['/news','Блог'],...posts.filter(p=>p.status==='published').slice(0,10).map(p=>['/news/'+p.id,'Запись: '+p.title])]}
+function routes(){const c=settings.content;return [['/','Главная'],['/projects','Проекты'],...c.projects.filter(p=>p.visible!==false&&p.name).map(p=>['/projects/'+slug(p),'Проект: '+p.name]),['/news','Блог'],...posts.filter(p=>p.status==='published').slice(0,10).map(p=>['/news/'+(p.slug||p.id),'Запись: '+p.title])]}
 // адрес проекта строится из названия так же, как на сервере (projectSlug в server/content.mjs)
 const TR={а:'a',б:'b',в:'v',г:'g',д:'d',е:'e',ё:'e',ж:'zh',з:'z',и:'i',й:'y',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'h',ц:'ts',ч:'ch',ш:'sh',щ:'sch',ъ:'',ы:'y',ь:'',э:'e',ю:'yu',я:'ya'};
 const slug=p=>p.name?.trim()==='Причал'?'pier':String(p.name||'').toLowerCase().split('').map(c=>TR[c]??c).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'app';

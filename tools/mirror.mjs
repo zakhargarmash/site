@@ -24,6 +24,10 @@ export async function collect(from){
  if(!pages.includes('/')||pages.length<4)throw new Error('Карта сайта подозрительно пустая, копию не трогаю');
  const page=async(p,key,codes)=>{const h=mirrorHtml(await(await get(p,codes)).text());for(const m of h.matchAll(/\/api\/media\/[A-Za-z0-9._-]+/g))media.add(m[0]);put(key,h,TYPES.html,'no-cache')};
  for(const p of pages){await page(p,p==='/'?'index.html':p.slice(1));await page(p+'?lang=en','en'+(p==='/'?'':p))}
+ // содержимое остальных экранов (см. начало server/v2.mjs) и старые адреса записей с номером: на них ведут уже разосланные ссылки
+ await page('/rest','rest');await page('/rest?lang=en','en/rest');
+ for(const [key,f] of [...files])if(/^(en\/)?news\//.test(key)){const id=f.body.toString().match(/<section class="view art" data-view="post" data-id="([a-f0-9-]{36})"[^>]*(?<! hidden)>/)?.[1];
+  if(id&&!key.endsWith(id))put(key.replace(/[^/]+$/,id),`<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="https://zakhargarmash.com/${key.replace(/^en\//,'')}"><meta http-equiv="refresh" content="0;url=/${key}"></head><body><a href="/${key}">→</a></body></html>`,TYPES.html,'no-cache')}
  await page('/takoj-stranicy-net','404.html',[404]);
  for(const f of SCRIPTS)put(f,await(await get('/'+f)).text(),TYPES[f.split('.').pop()],'no-cache');
  for(const m of media){const r=await get(m);put(m.slice(1),Buffer.from(await r.arrayBuffer()),r.headers.get('content-type'),'public, max-age=86400')}
@@ -33,7 +37,7 @@ export async function collect(from){
  for(const k of need){const r=await get('/'+k,[200,404]);if(r.ok)put(k,Buffer.from(await r.arrayBuffer()),r.headers.get('content-type'),'public, max-age=31536000, immutable');else console.warn('Нет картинки: /'+k)}
  put('favicon.ico',await readFile(path.join(root,'favicon.ico')),TYPES.ico,'public, max-age=86400');
  for(const f of ['site-ru.webmanifest','site-en.webmanifest'])put(f,(await readFile(path.join(root,f),'utf8')).replace('/?lang=en','/en'),TYPES.webmanifest,'public, max-age=86400');
- put('robots.txt','User-agent: *\nAllow: /\n',TYPES.txt,'public, max-age=3600');
+ put('robots.txt','User-agent: *\nAllow: /\nDisallow: /rest\nDisallow: /en/rest\n',TYPES.txt,'public, max-age=3600');
  return files;
 }
 
@@ -65,7 +69,7 @@ async function push(files,bucket='ru.zakhargarmash.com'){
  let n=0;const fresh=[];for(const [key,f] of [...files].sort((a,b)=>(a[1].type===TYPES.html)-(b[1].type===TYPES.html))){
   const zip=/^(text\/|application\/json|image\/svg)/.test(f.type),body=zip?gzipSync(f.body,{level:9}):f.body;
   if(have.get(key)===md5(body))continue;
-  await call('PUT',key,{body,headers:{'content-type':f.type,'cache-control':f.cache,...(zip?{'content-encoding':'gzip'}:{})}});n++;if(f.type===TYPES.html&&key!=='404.html')fresh.push(key)}
+  await call('PUT',key,{body,headers:{'content-type':f.type,'cache-control':f.cache,...(zip?{'content-encoding':'gzip'}:{})}});n++;if(f.type===TYPES.html&&!/^(404\.html|(en\/)?rest|(en\/)?news\/[a-f0-9-]{36})$/.test(key))fresh.push(key)}
  // снятые с сайта страницы убираем и из копии; картинки не трогаем
  let d=0;for(const key of have.keys())if(!files.has(key)&&/^(en\/)?(projects|news|privacy|terms)\//.test(key)){await call('DELETE',key);d++}
  await tellSearch(fresh);
