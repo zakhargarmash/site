@@ -28,7 +28,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
     for(const[xc,yc]of EYES){const d=((sx-xc)/6.5)**2+((sy-yc-.5)/4)**2;if(d<2.6)q*=1+big*Math.exp(-d*d)}
     if(q>1){c0=Math.min(255,c0*q);c1=Math.min(255,c1*q);c2=Math.min(255,c2*q)}
     for(let e=0;e<2;e++){const[xc,yc,hw,yt,yb]=EYES[e],X=x-xc,rb=Math.max(e?p.br:p.bl,0);if(Math.abs(X)>=hw||y<84||y>106)continue;const kk=(1-(X/hw)**2)**.75;if(kk<=.12)continue;
-     const top=yt+2.2-4.6*kk-.8*rb*kk,op=yt+2.6-2.2*kk,bot=yb-3.4+3.6*kk,ed=op+(bot-op)*p.lid;
+     const top=yt+2.2-4.6*kk-.8*rb*kk,op=yt+2.6-2.2*kk,bot=yb-3.4+3.6*kk,ed=op+(bot-op)*(e?1-(1-p.lid)**1.35:p.lid);
      if((p.lid>.04||rb>.8)&&y>=top&&y<ed){const f=cl((y-top)/Math.max(ed-top,1.5),0,1),sh=[.3,.52,.74,.92][cl(Math.floor((Math.sin(f*2.3)*kk*(e?1:.8)+.16*(hash[i]-.5))*4),0,3)],fd=cl((y-top+1.2)/2.4,0,1)*cl(kk*2.6,0,1);
       if(fd>.2+.6*hash[i]){const t=(ry(e?84-(ed-y):85-(ed-y))*W+rx(e?131+X:124+X*.8))*4;c0=A[t]*sh;c1=A[t+1]*sh;c2=A[t+2]*sh}}
      if(p.lid>.04&&Math.abs(y-ed)<.75){c0=3;c1=5;c2=8}
@@ -36,7 +36,7 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
     // рот: щель по его же линии губ, нижняя губа опускается поверх бороды и ничего не тянет
     if(J>=1&&y>128){const lip=138.3-3.6*cl(Math.abs(x-127)/21,0,1.3)**2,fx=x-128,gq=1-(fx/21)**2,G=gq>0?R(J*gq**.45):0;
      if(G>0){if(y>lip&&y<=lip+G){const f=(y-lip)/G,t=(ry(y+18)*W+x)*4,d=.1+.2*cl(f,0,1);c0=A[t]*d+3;c1=A[t+1]*d+4;c2=A[t+2]*d+6;
-       if(J>=3){const tt=1-(fx/11)**2-((y-(lip+J+1.5))/(J*.62))**2+.22*(hash[i]-.5);if(tt>0){const s=(tt>.5?2:tt>.2?1:0)-(Math.abs(fx+.5)<1&&tt>.25?1:0),q=[[34,24,31],[58,40,47],[76,54,58]][s];c0=q[0];c1=q[1];c2=q[2]}}}
+       if(J>=5){const tt=1-(fx/11)**2-((y-(lip+J+1.5))/(J*.62))**2+.22*(hash[i]-.5);if(tt>0){const s=(tt>.5?2:tt>.2?1:0)-(Math.abs(fx+.5)<1&&tt>.25?1:0),q=[[34,24,31],[58,40,47],[76,54,58]][s];c0=q[0];c1=q[1];c2=q[2]}}}
       else if(y>lip+G){const hq=1-(fx/23)**2,edge=hq>0?9.5*Math.sqrt(hq):0,yy=y-G;if(yy-lip<edge){const t=(yy*W+x)*4;c0=A[t];c1=A[t+1];c2=A[t+2]}else if(yy-lip<edge+2){c0*=.55;c1*=.55;c2*=.55}}}}
     const o=i*4;O[o]=c0;O[o+1]=c1;O[o+2]=c2}
    if(p.scowl)frown(p.scowl);
@@ -50,20 +50,20 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
    for(const x0 of[125,131])for(let y=80;y<93;y++)for(let x=x0-3;x<x0+4;x++)if(Math.abs(x-x0-(y-86)*.12*(x0<128?1:-1))<.8)mix((y*W+x)*4,.55*a,0,0,0)}
   // сцены: [кадров, (кадр, параметры)], 12,5 кадра в секунду
   const ACTS={
-   left:[24,(i,p)=>{p.look=-2.6*env(i,0,3,19,23)}],right:[26,(i,p)=>{p.look=2.6*env(i,0,3,21,25)}],
+   left:[24,(i,p)=>{const e=env(i,0,3,19,23);p.look=p.look*(1-e)-2.6*e}],right:[26,(i,p)=>{const e=env(i,0,3,21,25);p.look=p.look*(1-e)+2.6*e}],
    brow:[18,(i,p)=>{p.br+=2*env(i,0,2,13,17)}],
    laugh:[56,(i,p)=>{const e=env(i,0,5,44,54),h=.5-.5*Math.cos(i*Math.PI/4);p.j=Math.max(p.j,e*(1.5+4.5*h));p.lid=Math.max(p.lid,Math.min(1,1.5*e));p.low=.5*e;p.bl+=1.5*e;p.br+=1.5*e;p.wind+=.3*e;if(i%8===4&&i<46)puff(.22)}],
    yawn:[78,(i,p)=>{const y=env(i,0,16,30,42),z=env(i,46,54,66,76);p.j=Math.max(p.j,9*y);p.lid=Math.max(p.lid,Math.min(1,1.4*y),.85*z);p.bl+=2*y;p.br+=2*y;p.wind+=.25*y;if(i===34)puff(.3)}],
    wow:[42,(i,p)=>{const e=env(i,0,2,31,40);p.big=e>.4;p.bl+=2.2*e;p.br+=2.2*e;p.j=Math.max(p.j,4.5*e);p.wind+=.4*e;if(i===1)puff(.5)}],
-   angry:[58,(i,p)=>{const e=env(i,0,3,46,54);p.scowl=R(e*3)/3;p.look=-2.4*env(i,28,30,40,42);p.lid=i>20&&i<24?[.5,1,.45][i-21]:0;p.wind+=.3*e;if(i===2)puff(.35)}]};
+   angry:[58,(i,p)=>{const e=env(i,0,3,46,54);p.scowl=R(e*3)/3;const g=env(i,28,30,40,42);p.look=p.look*(1-g)-2.4*g;p.lid=i>20&&i<24?[.5,1,.45][i-21]:0;p.wind+=.3*e;if(i===2)puff(.35)}]};
   const step=()=>{k++;ph+=.13;const p={scowl:0,j:0,lid:0,low:0,bl:0,br:0,gx:0,big:false,wind:.2,look:null};
    if(talkOn){m+=(mt-m)*.75;mt*=.55}else m*=.35;p.j=m<.7?0:m;
    bw+=(bwT-bw)*.5;bwT*=.88;p.bl+=bw;p.br+=bw*1.15;wd+=(wdT-wd)*.12;wdT*=.96;p.wind+=wd;
    if(--blink<=0){p.lid=[.5,1,.45][-blink]||0;if(blink<=-3)blink=Math.random()<.18?4:28+Math.round(Math.random()*48)}
-   gz+=(gzT-gz)*.5;p.look=gz;if(act){const[n,f]=ACTS[act.n];f(act.i,p);if(++act.i>=n)act=null}
+   gz+=(gzT-gz)*.5;p.look=gz;if(act){const[n,f]=ACTS[act.n];if(!act.out){f(act.i,p);act.last={...p,look:p.look-gz};if(++act.i>=n)act=null}else{act.w*=.6;if(act.w<.06)act=null;else{const q=act.last,w=act.w;p.j=Math.max(p.j,q.j*w);p.lid=Math.max(p.lid,q.lid*w);p.low=q.low*w;p.bl+=q.bl*w;p.br+=q.br*w;p.wind+=q.wind*w;p.scowl=R(q.scowl*w*3)/3;p.look+=q.look*w;p.big=q.big&&w>.5}}}
    p.gx=R(p.look);draw(p)};
   return{ready,start(){on=true;m=mt=bw=bwT=gz=gzT=wd=wdT=0;talkOn=false;act=null;blink=30;clearInterval(timer);timer=setInterval(step,80);step()},stop(){on=false;clearInterval(timer);act=null;talkOn=false},
-   talk(v){talkOn=v;if(v){act=null;gzT=0}},ch(c){const t=/[аоэуaouw]/i.test(c)?7.5:/[еёиыюяeiy]/i.test(c)?4.3:/[мбпmbp\s]/i.test(c)?0:1.8;mt=Math.max(mt*(/[мбпmbp]/i.test(c)?.3:1),t)},
+   talk(v){talkOn=v;if(v){if(act&&act.last){act.out=1;act.w=1}else act=null;gzT=0}},ch(c){const t=/[аоэуaouw]/i.test(c)?7.5:/[еёиыюяeiy]/i.test(c)?4.3:/[мбпmbp\s]/i.test(c)?0:1.8;mt=Math.max(mt*(/[мбпmbp]/i.test(c)?.3:1),t)},
    punct(c){if(c==='?'||c==='…')bwT=2;else if(c==='.'||c==='!')bwT=1.2},act(n){if(!act&&!talkOn)act={n,i:0}},get busy(){return!!act},look(v){if(!act&&!talkOn)gzT=v},wind(v){wdT=v}}})();
  // речь: текст печатается, губа ходит за буквами, на знаках препинания пауза
  const vis=document.createTextNode(''),rest=document.createElement('i');{const flow=document.createElement('span');flow.append(vis,rest);txt.replaceChildren(flow,...ghostLines(W));txt.classList.add('ghost-stack')}const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
