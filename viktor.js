@@ -22,7 +22,20 @@
   const load=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u}),px=(i,x,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const q=c.getContext('2d');q.drawImage(i,-x,0);return new Uint32Array(q.getImageData(0,0,w,h).data.buffer)};
   const ready=Promise.all([load('/assets/vk-por-body-a33f2f4cf1.webp'),load('/assets/vk-por-lids-661a2d1d0f.webp')]).then(([a,b])=>{bodyPx.d=px(a,0,BW,BH);for(let k=0;k<3;k++)lids[k]=px(b,k*HW,HW,HH)});
   const sm=t=>(t=t<0?0:t>1?1:t,t*t*(3-2*t)),R=Math.round;let core=null;
-  function draw(p){if(!lids[2])return;if(!core)core=vkCore(lids,bodyPx.d);O.set(core(p));g.putImageData(out,0,0);even.show()}
+  // свет избы на фигуре: затемнение и цветные каёмки (лунная справа сверху, свечная слева) считаются прямо в кадре — фильтр поверх холста браузер без видеокарты тянул 7 кадров в секунду.
+  // t: 0 — свеча горит, 1 — погашена; числа те же, что были в фильтре
+  const wide=matchMedia('(min-width:1150px) and (min-height:540px)'),W=792,H=816,cl=v=>v<0?0:v>255?255:v;let lit=-1;
+  const shade=(S,t)=>{const mix=(a,b)=>a+(b-a)*t,br=mix(.72,.46),s=mix(.92,.7),a1=mix(.3,.34),a2=mix(.22,0),z=W/(cv.clientWidth||W),dx=R(3*z),dy=R(2*z);
+   const r0=.213+.787*s,r1=.715-.715*s,r2=.072-.072*s,g0=.213-.213*s,g1=.715+.285*s,b2=.072+.928*s,con=v=>cl((cl(v*br)-127.5)*1.04+127.5),T=Float32Array.from({length:256},(_,v)=>con(v));
+   const px=(q,q2,q3,a)=>(R(a*255)<<24|R(q3)<<16|R(q2)<<8|R(q))>>>0,E=[0,0,0,0];
+   for(const m of[0,1,2,3]){const a=m&1?a1:0,b=m&2?a2:0,A=a+b*(1-a);if(A>0)E[m]=px((110*a+255*b*(1-a))/A,(160*a+150*b*(1-a))/A,(255*a+70*b*(1-a))/A,A)}
+   // каёмка от каёмки: свечной контур ложится и от лунного, ослабленный
+   const b3=a2*a1,E3=b3>0?px(255,150,70,b3):0;let was=0,res=0;
+   for(let y=0,i=0;y<H;y++)for(let x=0;x<W;x++,i++){const c=S[i];
+    if(c>>>24>127){if(c!==was){was=c;const q=T[c&255],w=T[c>>8&255],e=T[c>>16&255];res=(255<<24|R(cl(g0*q+r1*w+b2*e))<<16|R(cl(g0*q+g1*w+r2*e))<<8|R(cl(r0*q+r1*w+r2*e)))>>>0}O[i]=res;continue}
+    const up=y+dy<H?i+dy*W:-1,m=(up>=0&&x>=dx&&S[up-dx]>>>24>127?1:0)|(x+dx<W&&S[i+dx]>>>24>127?2:0);
+    O[i]=m?E[m]:E3&&up>=0&&S[up]>>>24>127?E3:0}};
+  function draw(p){if(!lids[2])return;if(!core)core=vkCore(lids,bodyPx.d);const to=shot.dataset.dark==='1'?1:0;lit=lit<0?to:Math.max(0,Math.min(1,lit+(to>lit?.134:to<lit?-.134:0)));if(Math.abs(lit-to)<.01)lit=to;const S=core(p);if(wide.matches)shade(S,sm(lit));else O.set(S);g.putImageData(out,0,0);even.show()}
   // ---- поведение: 12,5 кадра в секунду, каждое движение — функция времени, поверх дыхания и взгляда
   const FR=80,now=()=>performance.now(),rnd=(a,b)=>a+Math.random()*(b-a),env=(i,a,b,c,d)=>Math.max(0,Math.min(1,(i-a)/Math.max(b-a,1),(d-i)/Math.max(d-c,1))),es=(...k)=>sm(env(...k));
   let on=false,timer=0,raf=0,k=0,act=null,next='',talking=false,doze=0,wakeT=0,lastAct=0,blink=20,dbl=false,idleAt=70,gaze=0,turn=0,ptrT=-9e9,ptr=0,m=0,mQ=-1,mC=0,mHold=0,bw=0,bwT=0,nd=0,ndT=0,aft=0;
@@ -63,7 +76,7 @@
   const WIDE='аоэaoАОЭAO',MID='еёиуыюяeiuyЕЁИУЫЮЯEIUY',SHUT='мбпmbpМБПMBP';
   dlg.addEventListener('pointermove',ev=>{wake();ptrT=now();const r=cv.getBoundingClientRect(),d=(ev.clientX-r.left-r.width/2)/(r.width*.5);ptr=Math.abs(d)<.3?0:Math.max(-2,Math.min(2,d*2.2))});
   ['keydown','pointerdown'].forEach(t=>dlg.addEventListener(t,wake));
-  return{ready,start(){on=true;act=null;next='';talking=false;doze=wakeT=0;m=bw=bwT=nd=ndT=gaze=turn=0;blink=30;idleAt=k+80;lastAct=now();ptrT=-9e9;shot.dataset.doze=0;clearInterval(timer);timer=setInterval(step,FR);step();lightTick()},
+  return{ready,start(){on=true;lit=-1;act=null;next='';talking=false;doze=wakeT=0;m=bw=bwT=nd=ndT=gaze=turn=0;blink=30;idleAt=k+80;lastAct=now();ptrT=-9e9;shot.dataset.doze=0;clearInterval(timer);timer=setInterval(step,FR);lightTick();step()},
    stop(){on=false;clearInterval(timer);cancelAnimationFrame(raf);talking=false;act=null;doze=0;shot.dataset.doze=0},
    act(n){wake();if(!ACTS[n])return;if(!act||act.i>ACTS[act.n][0]-8)run(n);else next=n},
    talk(v){talking=v;if(v)wake();mQ=-1;mC=0;mHold=0},
