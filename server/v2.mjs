@@ -140,7 +140,7 @@ export async function v2Page({url,route,db,opts={},rest=false}){
  const tile=(m,i)=>`<a class="sq" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}" data-kind="${m.pc?'game':'app'}"><img src="${esc(m.p.icon)}" alt="" width="48" height="48" decoding="async"><b>${esc(m.p.name)}</b><span>${esc(m.short)}</span></a>`;
  const sqs=homeM.map(tile).join('');
  const rowOf=x=>`<a class="nr" href="${U('/news/'+x.slug)}" data-nav><time class="mono">${esc(dateOf(x.created_at))}</time><span class="tg mono">${esc(t.post)}</span><b>${esc(x.title)}</b></a>`;
- const last=posts.slice(0,3).map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
+ const last=posts.slice(0,1).map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
  const stores=m=>{
   const p=m.p;if(p.page==='zaperto')return `<a class="st st-main" href="${U('/projects/zaperto')}" data-nav>${esc(t.playWeb)}</a>`;
