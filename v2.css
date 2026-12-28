@@ -758,7 +758,7 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
  body .oak-frame::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(180deg,transparent,rgba(2,4,11,.55) 45%,rgba(2,4,11,.92));pointer-events:none}
  body .oak-scene{top:-14dvh;width:var(--sw);height:calc(var(--sw) / 1.7768);left:calc((var(--ow) - var(--sw)) / 2)}
  /* размер посередине между «впритык» и «вся крона»: крупное лицо и почти вся крона, ствол уходит за плашку, корней не видно (решение автора 26 дек) */
- body .oak-tree{--tw:calc(var(--sw) * .662);left:calc(var(--sw) * .5103 - var(--tw) * .51);width:var(--tw);height:calc(var(--tw) * .9802);top:calc(14dvh - var(--tw) * .092);-webkit-mask-image:linear-gradient(#000 72%,transparent 79%);mask-image:linear-gradient(#000 72%,transparent 79%)}
+ body .oak-tree{--tw:calc(var(--sw) * .662);left:calc(var(--sw) * .5103 - var(--tw) * .51);width:var(--tw);height:calc(var(--tw) * .9802);top:calc(14dvh - var(--tw) * .092 + min(0px,100dvh - 256px * var(--pz) - var(--tw) * .5365));/* рот не уходит под плашку даже при зевке */-webkit-mask-image:linear-gradient(#000 72%,transparent 79%);mask-image:linear-gradient(#000 72%,transparent 79%)}
  body .oak-talk,body .oak-view .oak-hint,body .oak-view .dlg-x{z-index:1}
  body .oak-talk{position:relative}
  body .vk-view[open]{padding-bottom:calc(46px * var(--pz))}
@@ -771,7 +771,7 @@ body .pop2.is-mob .gm{transform-origin:0 50%}body .pop2.is-mob .gal{gap:16px}
  body .pop2.is-mob .fl2{display:none!important}
  body .pop2.is-mob .gm{height:min(calc(100cqh - 40px),calc(42cqw * 2.224))}
  body .pop2.is-mob dl{grid-template-columns:1fr;gap:2px}
- body .pop2.is-mob .stores{align-self:start;margin-top:20px}body .pop2 .stores .st.bdg img{height:auto;width:100%;max-width:174px}
+ body .pop2.is-mob .stores{align-self:start;margin-top:20px}body .pop2 .stores .st.bdg img{height:52px;width:auto;max-width:100%;object-fit:contain}
 }
 /* меню разделов поверх открытой страницы проекта: раньше срезалось её верхним краем */
 body:has(.prj:not([hidden])) .side:has(.dd.open){position:relative;z-index:45;border-color:transparent;background:linear-gradient(var(--bg) calc(var(--hb,0px) / var(--z)),transparent 0)}
@@ -828,7 +828,7 @@ body:has(.prj:not([hidden])) .side:has(.dd.open)>:not(.lh){visibility:hidden}
  .lh .ib{border-radius:8px}.lh .soc2 .lgl{grid-row:1;grid-column:5;border-radius:8px!important;font-size:14px}
  .lh .soc2 .ib svg{width:22px;height:22px}
  .sqs{grid-auto-rows:minmax(var(--tw),auto)}
- .prj .bdgs{flex-wrap:nowrap}.prj .bdgs .st.bdg{flex:0 1 auto;min-width:0}.prj .bdgs .st.bdg img{width:100%;height:auto;max-height:52px}
+ .prj .bdgs{flex-wrap:nowrap}.prj .bdgs .st.bdg{flex:0 1 auto;min-width:0}.prj .bdgs .st.bdg img{width:auto;height:52px;max-width:100%;object-fit:contain}
  
 }
 /* v41: аудит 23 дек (доска 39) */

@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=f=>readFile(path.join(root,f),'utf8');
 // файлы, которые попадают на сайт или задают его содержимое (cloudflare/prepare.mjs копирует их + assets/)
-const CODE=['site-ru.webmanifest','site-en.webmanifest','v2.css','v2.js','v2-admin.css','v2-admin.js','server/v2.mjs','server/pages.mjs','server/content.mjs','server/api.mjs','cloudflare/worker.mjs'];
+const CODE=['site-ru.webmanifest','site-en.webmanifest','v2.css','v2.js','v2-admin.css','v2-admin.js','oak.css','oak.js','viktor.css','viktor.js','guests.css','guests.js','zaperto.css','zaperto.js','server/v2.mjs','server/v2-icons.mjs','server/pages.mjs','server/content.mjs','server/start-content.mjs','server/api.mjs','cloudflare/worker.mjs'];
 const migrations=async()=>(await readdir(path.join(root,'migrations'))).map(f=>'migrations/'+f);
 const allCode=async()=>(await Promise.all([...CODE,...await migrations()].map(read))).join('\n');
 
@@ -40,8 +40,8 @@ test('assets: нет файлов, на которые ничего не ссы�
 test('assets: все упомянутые в коде картинки существуют',async()=>{
   const code=await allCode();
   const have=new Set(await readdir(path.join(root,'assets')));
-  // старые значения в цепочке обновлений базы: при чтении сразу заменяются на текущий фон, сами файлы не нужны
-  for(const f of ['profile-background-255cd2ea10.webm','profile-video-poster-c61ba73d8d.webp','hallway-2152c94a7a.webp','izba-f2c94fe160.webp','izba-c2f884da1e.webp','ava-krol-fe55308c2c.png'])have.add(f);
+  // первая запись базы (0003) упоминает картинки старого сайта: при чтении она целиком заменяется на start-content.mjs
+  for(const f of ['profile-background-255cd2ea10.webm','profile-video-poster-c61ba73d8d.webp'])have.add(f);
   const refs=new Set([...code.matchAll(/assets\/([A-Za-z0-9._-]+\.(?:png|webp|gif|jpg|jpeg|svg|mp4|webm|woff2?|ico))/g)].map(m=>m[1]));
   assert.deepEqual([...refs].filter(f=>!have.has(f)),[],'ссылки на несуществующие файлы');
 });

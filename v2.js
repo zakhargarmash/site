@@ -31,8 +31,11 @@ function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(M
 
 // части сайта грузятся по надобности; имя с отпечатком могло устареть (вкладка открыта с прошлой выкладки) — тогда берём обычное
 const FILES=JSON.parse(document.documentElement.dataset.files||'{}');
-function part(n){const add=(tag,key,f,attrs)=>{const e=document.createElement(tag);Object.assign(e,attrs);e[key]=FILES[f]||'/'+f;if(FILES[f])e.onerror=()=>{e.remove();delete FILES[f];add(tag,key,f,attrs)};(tag==='link'?document.head:document.body).appendChild(e)};
+// нажали на окно, деда или глазок раньше, чем загрузился их скрипт: запоминаем и открываем, как только он готов
+const PART={};let LATE=null;
+function part(n){let left=2;const done=()=>{if(--left)return;PART[n]=1;const l=LATE;if(l&&l[0]===n){LATE=null;if(!l[1].hidden&&l[1].offsetParent!==null)l[1].click()}};const add=(tag,key,f,attrs)=>{const e=document.createElement(tag);Object.assign(e,attrs);e[key]=FILES[f]||'/'+f;e.onload=done;if(FILES[f])e.onerror=()=>{e.remove();delete FILES[f];add(tag,key,f,attrs)};(tag==='link'?document.head:document.body).appendChild(e)};
  add('link','href',n+'.css',{rel:'stylesheet'});add('script','src',n+'.js',{})}
+document.addEventListener('click',e=>{const h=e.target.closest&&e.target.closest('.hs'),w=h&&{rwin:['oak',()=>loadOak()],vik:['viktor',()=>loadVk()],peep:['guests',()=>loadGuests()]}[h.dataset.hs];if(!w||PART[w[0]])return;e.preventDefault();e.stopPropagation();LATE=[w[0],h];w[1]()},true);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.dlg-x');if(b)b.closest('dialog').close()});
 const GST=window.GST={fx:14,fo:0,hit:0,peeking:0,here:false,shadow:null,setShadow(k){const u=(window.GST_SHADOWS||{})[k];if(!u)return;const i=new Image();i.src=u;GST.shadow=i}},peepImg=new Image();whenStage(()=>{peepImg.src='/assets/peep-dark-3329fe1242.png'});
 let zdLoaded=0;function loadZd(){if(zdLoaded||!document.getElementById('zdemo'))return;zdLoaded=1;part('zaperto')}let gsLoaded=0;function loadGuests(){if(gsLoaded)return;gsLoaded=1;part('guests')}

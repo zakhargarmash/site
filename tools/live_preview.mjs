@@ -1,7 +1,7 @@
 // Предпросмотр «как будет на домене»: новый код сервера и файлы из рабочей папки + настоящий контент живого сайта.
 // Так проверки видят ровно то, что увидит посетитель после выкладки, а не демо-данные локальной базы.
 // Запуск: node tools/live_preview.mjs <порт> <content-ru.json> [content-en.json]
-//   content-*.json — то, что лежит в <script id="site-data"> живой страницы (его достаёт tools/audit_check.py)
+//   content-*.json — ответ https://zakhargarmash.com/api/site?lang=ru (или en)
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -24,10 +24,8 @@ http.createServer(async(req,res)=>{
    const p=url.pathname;
    if(/^\/(v2\.css|v2\.js|oak\.css|oak\.js|viktor\.css|viktor\.js|guests\.css|guests\.js|zaperto\.css|zaperto\.js|v2-admin\.css|v2-admin\.js|favicon\.ico|site-ru\.webmanifest|site-en\.webmanifest)$/.test(p)||/^\/assets\/[a-z0-9.-]+$/.test(p))response=await staticResponse(path.join(root,p),new Request(url,{method:req.method,headers:req.headers}));
    else if(p.startsWith('/api/')){
-    // GET /api/comments и /api/posts — настоящие ответы домена, если audit_check их скачал; иначе пусто
-    let body=JSON.stringify({posts:[],comments:[],items:[]});
-    const m=/^\/api\/(comments|posts)$/.exec(p);
-    if(m&&req.method==='GET'&&!url.search)try{body=await readFile(`/tmp/live-api-${m[1]}.json`,'utf8')}catch{}
+    // записи с домена, если их скачали в /tmp/live-api-posts.json; иначе пусто
+    const body=JSON.stringify({posts:p==='/api/posts'?allPosts:[]});
     response=new Response(body,{status:200,headers:{'Content-Type':'application/json'}});
    }
    else response=new Response(notFoundHtml(),{status:404,headers:{'Content-Type':'text/html; charset=utf-8'}});

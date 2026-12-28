@@ -1,5 +1,6 @@
 # Глазок: синий цвет (вариант Б), без столбов, ёлка в разрыве, снег на ветках и на гостях.
 # python3 -I tools/peep/winter.py <site>  → пишет новые файлы в assets/ и печатает карту старое→новое
+# Исходные листы гостей теперь лежат в stash/guests-before-winter/: перед запуском скопируй их в assets/.
 import sys,glob,os,hashlib,colorsys,json
 from PIL import Image
 S=sys.argv[1];A=S+'/assets/'

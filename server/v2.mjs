@@ -27,23 +27,23 @@ const sceneOf=v=>v==='inv'?'win':v==='news'?'desk':'door';
 // Подписи интерфейса. Тексты проектов, профиля и записей приходят из контента сайта уже на нужном языке
 const T={
  ru:{site:'Захар Гармаш',home:'Главная',homeSub:'кто я и что делаю',projects:'Проекты',projectsSub:'все приложения и игры',blog:'Блог',blogSub:'записи и рисунки',
-  langSwitch:'Сменить язык на английский',toHome:'Захар Гармаш, на главную',window:'Окно',close:'Закрыть',allInv:'Все →',all:'Все →',inv:'Проекты',invLead:n=>(['Ноль','Один','Два','Три','Четыре','Пять','Шесть','Семь','Восемь','Девять','Десять'][n]||n)+' '+(n%10===1&&n!==11?'предмет':n%10>1&&n%10<5&&(n<10||n>20)?'предмета':'предметов')+'. Нажми на предмет — откроется описание.',
-  blogLead:'Ведёт Виктор Корнеплод.',fAll:'Все',fApp:'Приложения',fGame:'Игры',soon:'скоро',post:'релиз',noPosts:'Записей пока нет.',
+  langSwitch:'Сменить язык на английский',toHome:'Захар Гармаш, на главную',window:'Окно',close:'Закрыть',allInv:'Все →',all:'Все →',inv:'Проекты',
+  blogLead:'Ведёт Виктор Корнеплод.',fAll:'Все',fApp:'Приложения',fGame:'Игры',post:'релиз',noPosts:'Записей пока нет.',
   app:'приложение',game:'игра',gameSite:'игра · на сайте',platAndroid:'Android',platBrowser:'Браузер',platPc:'ПК',
-  status:'Статус',release:'Выйдет',ads:'РЕКЛАМА',noAds:'нет и не будет',
-  pageLink:'Страница проекта →',nfTitle:'Такой страницы нет',nfText:'Адрес набран с ошибкой или страница переехала.',nfHome:'На главную',nfWhere:'Куда пойти',loading:'Загружаю…',privacy:'Политика конфиденциальности',terms:'Условия использования',updated:'обновлено',skip:'Перейти к содержанию',ogDesc:'Приложения, игры и блог разработчика',invDesc:'Мои приложения и игры: что уже есть и что в разработке.',blogDesc:'Блог о моих приложениях, играх и щитпостинге.',zdGuest:'Гость за дверью',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',openPage:'Открыть страницу',more:'Все подробности',back:'← Все проекты',
-  hint:'Нажми на плитку — откроется страница',close:'Закрыть',shot:n=>'Скриншот '+n,follow:'Следить в блоге →',followTg:'Следить в Телеграме',latest:'Свежее из блога',platRow:'Платформа',langRow:'Язык',prevShot:'Предыдущий кадр',nextShot:'Следующий кадр',
-  about:'О проекте',aboutApp:'О приложении',aboutGame:'Об игре',langs:'Языки',features:'Что умеет',specs:'Характеристики',reviews:'Отзывы гостей избы',reviewsTab:'Отзывы',
-  scene:'Изба изнутри: дверь, окно, стол со свечой',write:'Написать',talk:'Поговорить',menu:'Разделы сайта',crumbs:'Вы здесь',homeTitle:'Захар Гармаш — приложения и игры',rights:'© {Y} Захар Гармаш'},
+  status:'Статус',
+  pageLink:'Страница проекта →',nfTitle:'Такой страницы нет',nfText:'Адрес набран с ошибкой или страница переехала.',nfHome:'На главную',nfWhere:'Куда пойти',privacy:'Политика конфиденциальности',terms:'Условия использования',updated:'обновлено',skip:'Перейти к содержанию',ogDesc:'Приложения, игры и блог разработчика',invDesc:'Мои приложения и игры: что уже есть и что в разработке.',blogDesc:'Блог о моих приложениях, играх и щитпостинге.',zdGuest:'Гость за дверью',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · скоро',rsSoon:'RuStore · скоро',pcSoon:'ПК · когда допилю',playWeb:'Сыграть в браузере',play:'Сыграть',
+  close:'Закрыть',shot:n=>'Скриншот '+n,follow:'Следить в блоге →',followTg:'Следить в Телеграме',latest:'Свежее из блога',platRow:'Платформа',langRow:'Язык',prevShot:'Предыдущий кадр',nextShot:'Следующий кадр',
+  aboutApp:'О приложении',aboutGame:'Об игре',
+  scene:'Изба изнутри: дверь, окно, стол со свечой',talk:'Поговорить',crumbs:'Вы здесь',homeTitle:'Захар Гармаш — приложения и игры',rights:'© {Y} Захар Гармаш'},
  en:{site:'Zakhar Garmash',homeTitle:'Zakhar Garmash — apps and games',home:'Home',homeSub:'who I am and what I do',projects:'Projects',projectsSub:'all apps and games',blog:'Blog',blogSub:'posts and drawings',
-  langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',window:'Window',close:'Close',allInv:'All →',all:'All →',inv:'Projects',invLead:n=>n+(n===1?' item':' items')+'. Tap one to open its description.',
-  blogLead:'Written by Viktor Korneplod.',fAll:'All',fApp:'Apps',fGame:'Games',soon:'soon',post:'release',noPosts:'No posts yet.',
+  langSwitch:'Switch language to Russian',toHome:'Zakhar Garmash, home',window:'Window',close:'Close',allInv:'All →',all:'All →',inv:'Projects',
+  blogLead:'Written by Viktor Korneplod.',fAll:'All',fApp:'Apps',fGame:'Games',post:'release',noPosts:'No posts yet.',
   app:'app',game:'game',gameSite:'game · on the site',platAndroid:'Android',platBrowser:'Browser',platPc:'PC',
-  status:'Status',release:'Release',ads:'ADS',noAds:'none, ever',
-  pageLink:'Project page →',nfTitle:'This page does not exist',nfText:'The address has a typo or the page has moved.',nfHome:'Home',nfWhere:'Where to go',loading:'Loading…',privacy:'Privacy policy',terms:'Terms of use',updated:'updated',skip:'Skip to content',ogDesc:'Apps, games and a developer blog',invDesc:'My apps and games: what is out and what is in progress.',blogDesc:'A blog about my apps, games and shitposting.',zdGuest:'A guest behind the door',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',openPage:'Open the page',more:'All the details',back:'← All projects',
-  hint:'Click a tile to open its page',close:'Close',shot:n=>'Screenshot '+n,follow:'Follow on the blog →',followTg:'Follow on Telegram',latest:'Latest from the blog',platRow:'Platform',langRow:'Language',prevShot:'Previous shot',nextShot:'Next shot',
-  about:'About',aboutApp:'About the app',aboutGame:'About the game',langs:'Languages',features:'What it does',specs:'Specs',reviews:'Reviews from the guests',reviewsTab:'Reviews',
-  scene:'Inside the hut: door, window, desk with a candle',write:'Write',talk:'Talk',menu:'Site sections',crumbs:'You are here',rights:'© {Y} Zakhar Garmash'}
+  status:'Status',
+  pageLink:'Project page →',nfTitle:'This page does not exist',nfText:'The address has a typo or the page has moved.',nfHome:'Home',nfWhere:'Where to go',privacy:'Privacy policy',terms:'Terms of use',updated:'updated',skip:'Skip to content',ogDesc:'Apps, games and a developer blog',invDesc:'My apps and games: what is out and what is in progress.',blogDesc:'A blog about my apps, games and shitposting.',zdGuest:'A guest behind the door',gp:'Google Play',rs:'RuStore',gpSoon:'Google Play · soon',rsSoon:'RuStore · soon',pcSoon:'PC · when it’s done',playWeb:'Play in the browser',play:'Play',
+  close:'Close',shot:n=>'Screenshot '+n,follow:'Follow on the blog →',followTg:'Follow on Telegram',latest:'Latest from the blog',platRow:'Platform',langRow:'Language',prevShot:'Previous shot',nextShot:'Next shot',
+  aboutApp:'About the app',aboutGame:'About the game',
+  scene:'Inside the hut: door, window, desk with a candle',talk:'Talk',crumbs:'You are here',rights:'© {Y} Zakhar Garmash'}
 };
 
 // Запасные значения: цвет окна по полю page проекта; готовность, короткая строка плитки и шутка берутся из данных проекта (админка), а если там пусто — отсюда.
@@ -100,9 +100,9 @@ export async function v2Page({url,route,db,opts={},rest=false}){
  if(route.view==='admin')return adminPage();
  const lang=url.searchParams.get('lang')==='en'?'en':'ru',t={...T[lang],rights:T[lang].rights.replace('{Y}',new Date().getFullYear())},q=lang==='en'?'?lang=en':'';
  const U=path=>(BASE+path||'/')+q,U0=path=>BASE+path||'/';
- const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,new Date(),lang);
+ const pub=opts.publicContent?opts.publicContent(lang):publicContent((await readContent(db)).content,lang);
  // тексты проекта на английском лежат рядом, в полях <поле>_en: их публичный контент сам не подставляет
- const loc=p=>{if(lang!=='en')return p;const o={...p};for(const k of ['name','description','status','release','traits','tags','about','features','specs','reviews','languages','joke','short'])if(p[k+'_en'])o[k]=p[k+'_en'];return o};
+ const loc=p=>{if(lang!=='en')return p;const o={...p};for(const k of ['name','description','status','tags','about','features','languages','joke','short'])if(p[k+'_en'])o[k]=p[k+'_en'];return o};
  const projects=(pub.projects||[]).filter(p=>p.visible!==false).map(p=>({...loc(p),icon:abs(p.icon)}));
  let posts=[];
  if('posts' in opts)posts=opts.posts||[];
@@ -140,7 +140,7 @@ export async function v2Page({url,route,db,opts={},rest=false}){
  const tile=(m,i)=>`<a class="sq" href="${U('/projects/'+m.slug)}" data-nav data-i="${i}" data-slug="${esc(m.slug)}" data-kind="${m.pc?'game':'app'}"><img src="${esc(m.p.icon)}" alt="" width="48" height="48" decoding="async"><b>${esc(m.p.name)}</b><span>${esc(m.short)}</span></a>`;
  const sqs=homeM.map(tile).join('');
  const rowOf=x=>`<a class="nr" href="${U('/news/'+x.slug)}" data-nav><time class="mono">${esc(dateOf(x.created_at))}</time><span class="tg mono">${esc(t.post)}</span><b>${esc(x.title)}</b></a>`;
- const last=posts.slice(0,3).map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
+ const last=posts.slice(0,1).map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
  const stores=m=>{
   const p=m.p;if(p.page==='zaperto')return `<a class="st st-main" href="${U('/projects/zaperto')}" data-nav>${esc(t.playWeb)}</a>`;
@@ -148,7 +148,7 @@ export async function v2Page({url,route,db,opts={},rest=false}){
   return badge('gp',p.gplay,t.gp,t.gpSoon)+badge('rs',p.rustore,t.rs,t.rsSoon);
  };
  // значки магазинов по образцу официальных: «Доступно в» со ссылкой, «Скоро в» без ссылки
- const BD={'gp-ru-soon':'badge-gp-ru-soon-24890ce1d9.svg','gp-ru-on':'badge-gp-ru-on-138e12e174.svg','rs-ru-soon':'badge-rs-ru-soon-758fe34861.svg','rs-ru-on':'badge-rs-ru-on-b117b5a997.svg','gp-en-soon':'badge-gp-en-soon-1f802cf1b6.svg','gp-en-on':'badge-gp-en-on-ebaf5c0f3c.svg','rs-en-soon':'badge-rs-en-soon-2936f61401.svg','rs-en-on':'badge-rs-en-on-5810df0b18.svg'},bimg=(k,on,name)=>`<img src="/assets/${BD[k+'-'+lang+'-'+(on?'on':'soon')]}" alt="${esc(name)}" width="180" height="54">`;
+ const BD={'gp-ru-soon':'badge-gp-ru-soon-24890ce1d9.svg','gp-ru-on':'badge-gp-ru-on-138e12e174.svg','rs-ru-soon':'badge-rs-ru-soon-3a632cd59f.svg','rs-ru-on':'badge-rs-ru-on-756b3d51d9.svg','gp-en-soon':'badge-gp-en-soon-1f802cf1b6.svg','gp-en-on':'badge-gp-en-on-ebaf5c0f3c.svg','rs-en-soon':'badge-rs-en-soon-73ce2d98db.svg','rs-en-on':'badge-rs-en-on-b9ba18fcf0.svg'},bimg=(k,on,name)=>`<img src="/assets/${BD[k+'-'+lang+'-'+(on?'on':'soon')]}" alt="${esc(name)}" width="180" height="54">`;
  const badge=(k,href,name,soon)=>href?`<a class="st bdg" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${bimg(k,1,name)}</a>`:`<span class="st bdg is-soon" aria-disabled="true">${bimg(k,0,soon)}</span>`;
  // в окне — только первая фраза пункта: длинный текст не влезает в окно на ноутбуке, целиком он на странице проекта
  const first=x=>String(x).split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁ])/)[0],nb=x=>String(x).replace(/(\d) (?=\d{3})/g,'$1\u00a0');
