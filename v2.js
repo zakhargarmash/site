@@ -231,7 +231,7 @@ let openI=-1,closeT=0,intentT=0,mx=0,my=0,px=0,py=0;
 const popOf=i=>pops.find(p=>+p.dataset.i===i);
 // картинки окон грузятся, когда мышь дошла до плиток или когда окно открылось
 const popImg=e=>{if(e&&!e.src&&e.dataset.src)e.src=e.dataset.src};
-const wirePopImg=root=>$('.sqs:not(.sqp)',root)&&['pointerenter','focusin'].forEach(t=>$('.sqs:not(.sqp)',root).addEventListener(t,()=>{if(ST.matches)$$('.pop2 .gm').forEach(popImg)},{once:true}));
+const wirePopImg=root=>$('.sqs',root)&&['pointerenter','focusin'].forEach(t=>$('.sqs',root).addEventListener(t,()=>{if(ST.matches)$$('.pop2 .gm').forEach(popImg)},{once:true}));
 const popShow=i=>{openI=i;if(ST.matches){const p=popOf(i);popImg($('.gm',p))}pops.forEach(p=>p.classList.toggle('on',+p.dataset.i===i))};
 const hideNow=()=>{clearTimeout(closeT);closeT=0;clearTimeout(intentT);openI=-1;pops.forEach(p=>p.classList.remove('on'))};
 const hideSoon=()=>{clearTimeout(closeT);closeT=setTimeout(hideNow,400)};
@@ -247,8 +247,7 @@ function pxfill(t,on){let c=$('canvas.pf',t);if(!c){c=document.createElement('ca
  const nx=Math.ceil(c.width/S),ny=Math.ceil(c.height/S);if(!t._o||t._nx!==nx||t._ny!==ny){t._nx=nx;t._ny=ny;t._o=[];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)t._o.push([x,y,Math.random(),Math.random()])}
  cancelAnimationFrame(t._raf);const t0=performance.now(),from=t._k||0,D=260;
  (function step(n){const k=Math.min(1,(n-t0)/D);t._k=from+(on-from)*k;g.clearRect(0,0,c.width,c.height);for(const q of t._o)if(q[2]<t._k){g.fillStyle=acc('--a')+Math.round((.07+q[3]*.13)*255).toString(16).padStart(2,'0');g.fillRect(q[0]*S,q[1]*S,S-dpr,S-dpr)}if(k<1)t._raf=requestAnimationFrame(step)})(t0)}
-const wireSlots=root=>$$('.sqp .sq',root).forEach(t=>{t.addEventListener('mouseenter',()=>pxfill(t,1));t.addEventListener('mouseleave',()=>pxfill(t,0))});
-const wireTiles=root=>$$('.sqs:not(.sqp) .sq',root).forEach(t=>{const i=+t.dataset.i;
+const wireTiles=root=>$$('.sqs .sq',root).forEach(t=>{const i=+t.dataset.i;
  t.addEventListener('mouseenter',()=>{pxfill(t,1);clearTimeout(closeT);closeT=0;clearTimeout(intentT);
   if(openI===i)return;
   if(openI<0)intentT=setTimeout(()=>popShow(i),120);              // ничего не открыто: небольшая задержка, чтобы не мигать при пролёте мыши
@@ -275,7 +274,7 @@ const wireShots=root=>$$('.cr',root).forEach(cr=>{
  cr.addEventListener('animationend',ev=>{if(!auto||!ev.target.closest('.cs.on'))return;if(--steps>0)set(a+1);else{auto=false;set(0)}});
  cr.reset()});
 // обработчики экрана: у открытого — сразу, у остальных — когда пришло их содержимое
-function wire(root){wireChips(root);wirePopImg(root);wirePops(root);wireSlots(root);wireTiles(root);wireVideo(root);wireShots(root);pops=$$('.pop2');if($('.sqp',root))allTiles=$$('.sqp .sq')}
+function wire(root){wireChips(root);wirePopImg(root);wirePops(root);wireTiles(root);wireVideo(root);wireShots(root);pops=$$('.pop2');if(openI>=0&&!$('.pop2.on'))popShow(openI);/* навели раньше, чем окна приехали */if($('.sqp',root))allTiles=$$('.sqp .sq')}
 wire(document);
 // ---- выпадающий список страниц (есть и в шапке страниц проектов)
 function ddset(dd,o){$('.ddm',dd).hidden=!o;$('.ddb',dd).setAttribute('aria-expanded',o);dd.classList.toggle('open',o)}

@@ -158,7 +158,7 @@ export async function v2Page({url,route,db,opts={},rest=false}){
  // окна при наведении на плитку
  // короткая фраза для заголовка вкладки
  const tileText=m=>{const s=String(m.short||m.p.description).replace(/^[^:]{0,28}: /,'').split(/\.\s/)[0];return s[0].toUpperCase()+s.slice(1)};
- const pops=homeM.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" data-src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}</div><div class="pb">${head3(m)}<p class="sd">${esc(nb(m.p.description))}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="stores">${stores(m)}</div><a class="more" href="${U('/projects/'+m.slug)}" data-nav>${esc(t.pageLink)}</a></div></div>`).join('');
+ const pops=M.map((m,i)=>`<div class="pop2 t-${m.theme} ${m.pc?'is-pc':'is-mob'}" data-i="${i}"><div class="gal"><img class="gm" data-src="${esc(m.shots[0])}" alt="${esc(t.shot(1))}">${m.video?`<video class="gv" muted loop playsinline preload="none" data-src="${esc(m.video)}" aria-hidden="true" tabindex="-1"></video>`:''}</div><div class="pb">${head3(m)}<p class="sd">${esc(nb(m.p.description))}</p>${m.joke?`<p class="joke">${esc(m.joke)}</p>`:''}${fl(m,m.pc?3:6)}<dl><dt>${esc(t.status)}</dt><dd>${esc(m.p.status)}</dd></dl><div class="stores">${stores(m)}</div><a class="more" href="${U('/projects/'+m.slug)}" data-nav>${esc(t.pageLink)}</a></div></div>`).join('');
 
  // «Проекты»: сетка предметов и описание справа
  const slots=M.map(tile).join('');
