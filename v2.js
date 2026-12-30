@@ -29,6 +29,8 @@ function vkLight(fl,closed){const out=window.FXS&&FXS.out.desk;const a=(closed?V
  VKS.lit.getContext('2d').putImageData(d,0,0);const g=VKS.px.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.clearRect(0,0,VKS.px.width,VKS.px.height);g.drawImage(VKS.lit,0,0,VKS.px.width,VKS.px.height)}
 function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(Math.abs(nf-VKS.fl)>.012){VKS.fl=nf;ch=1}}const bl=t>VKS.nb&&t<VKS.nb+130?1:0;if(t>=VKS.nb+130)VKS.nb=t+2600+Math.random()*4200;if(bl!==VKS.bl){VKS.bl=bl;ch=1}VKS.br=Math.sin(t/1900)>.5?1:0;if(ch||!VKS.did){VKS.did=1;vkLight(VKS.fl,VKS.bl)}}
 
+// сколько точек экрана в одном пикселе страницы: по нему v2.css ровняет пиксельную стрелку меню
+const setDpr=()=>document.documentElement.style.setProperty('--dpr',devicePixelRatio||1);setDpr();addEventListener('resize',setDpr);
 // части сайта грузятся по надобности; имя с отпечатком могло устареть (вкладка открыта с прошлой выкладки) — тогда берём обычное
 const FILES=JSON.parse(document.documentElement.dataset.files||'{}');
 // нажали на окно, деда или глазок раньше, чем загрузился их скрипт: запоминаем и открываем, как только он готов
