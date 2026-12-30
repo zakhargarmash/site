@@ -198,7 +198,7 @@ export async function v2Page({url,route,db,opts={},rest=false}){
  // подписи-точки: [сцена, ключ, адрес (null — кнопка), прямоугольник в долях картинки, подпись]
  const HS=[['door','chest',U('/projects'),FR('door',[205,120,250,152]),t.projects],['door','peep',null,FR('door',[284,78,291,85]),lang==='en'?'Peephole':'Глазок'],['door','lantern',U('/news'),FR('door',[235,17,260,44]),t.blog],
   ['win','towel',U(''),FR('win',[212,58,232,110]),t.home],['win','herbs',U('/news'),FR('win',[305,30,325,86]),t.blog],['win','rwin',null,FR('win',[251,37,290,96]),t.window],
-  ['desk','shelf',U('/projects'),FR('desk',[107,40,171,160]),t.projects],['desk','dwin',U(''),FR('desk',[275,31,330,94]),t.home],['desk','vik',null,FR('desk',[284,90,330,176]),t.talk]];
+  ['desk','shelf',U('/projects'),FR('desk',[231,35,262,61]),t.projects],['desk','dwin',U(''),FR('desk',[275,31,330,94]),t.home],['desk','vik',null,FR('desk',[284,90,330,176]),t.talk]];
  const hs=HS.map(([sc,k,h,r,n])=>{const vis=sceneOf(cur)===sc?'':' hidden',lb=`<span class="lb mono">${esc(n)}</span>`,a=`class="hs${k==='rwin'?' rl-win-hit':''}" data-sc="${sc}" data-hs="${k}" data-r="${r.join(',')}"${vis}`;return h===null?`<button type="button" ${a}${k==='rwin'?` aria-label="${esc(t.window)}"`:''}>${lb}</button>`:`<a ${a} href="${esc(h)}"${h.startsWith('/')?' data-nav':''}>${lb}</a>`}).join('')
  const nrows=posts.map(rowOf).join('')||`<p class="nr-empty">${esc(t.noPosts)}</p>`;
 
