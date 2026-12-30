@@ -938,3 +938,6 @@ body .peep-choice{padding-block:8px;line-height:1.2}
 @media (min-width:561px) and (max-width:1149px),(min-width:561px) and (max-height:539px){.sqs.sqp{flex:0 0 auto;max-height:none;grid-auto-rows:max(150px,min(var(--tw),calc(22.8dvh / var(--z))))}}
 /* сцена открывается целиком: пока грузится хоть что-то, видна только тёмная комната без табличек */
 .stage.is-load .hs{visibility:hidden!important}
+/* пиксельная стрелка меню: каждый её пиксель занимает целое число точек экрана при любом масштабе страницы и Windows; --dpr ставит v2.js */
+@supports (width:calc(round(1.4,1) * 1px)){.chev{width:calc(max(1,round(2 * var(--z) * var(--dpr,1),1)) * 7px / (var(--z) * var(--dpr,1)));height:auto;aspect-ratio:7/4}}
+.ib svg{overflow:visible}/* при дробном масштабе край логотипа иначе срезается на пиксель */
