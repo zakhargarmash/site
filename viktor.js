@@ -91,7 +91,7 @@
  const fin=()=>{if(!after)return;const a=after;after='';setTimeout(()=>por.act(a),250);if(a==='bye')byeW=setTimeout(close,1500)};
  const say=t=>{clearTimeout(typing);cur=t;busyT=true;line.textContent='';let c=0;por.talk(true);
   // речь деда: по букве раз в 26 мс (рот ходит в своём спокойном ритме), на запятых и точках — пауза, рот в паузе закрыт
-  const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.ch(ch);if(c>=t.length){busyT=false;por.talk(false);fin()return}
+  const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.ch(ch);if(c>=t.length){busyT=false;por.talk(false);fin();return}
    const pause=/[.!?…]/.test(ch)?300:/[,—:;]/.test(ch)?150:0;if(pause){por.hold(pause);por.punct(ch)}typing=setTimeout(tick,26+pause)};tick()};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
  const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===1?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()},true),btn(L.bye,()=>{say(L.byeT);after='bye';box.replaceChildren()}))};
