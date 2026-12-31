@@ -958,9 +958,9 @@ body .pop2 .sd,body .pop2.is-mob .sd{margin:22px 0 0;font-size:17px;line-height:
 body .pop2 .fl2,body .pop2.is-mob .fl2{margin:20px 0 0;font-size:14px;line-height:1.45;color:var(--wm2)}
 body .pop2 .fl2 li,body .pop2.is-mob .fl2 li{margin:0 0 6px}
 body .pop2 .joke,body .pop2.is-mob .joke{margin:14px 0 0;font-size:14px;line-height:1.4;font-weight:400}
-body .pop2 .stores,body .pop2.is-mob .stores,body .pop2.is-pc .stores{margin:auto 0 0;padding-top:16px;gap:8px;align-self:stretch}
+body .pop2 .stores,body .pop2.is-mob .stores,body .pop2.is-pc .stores{order:2;margin:12px 0 0;gap:8px;align-self:stretch}
 body .pop2 .stores .st.bdg img{height:40px}
-body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:12px;flex:none}
+body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{order:1;margin-top:24px;flex:none}
 @container pv (max-width:600px){
  body .pop2 .ph3{gap:12px}
  body .pop2 .ph3 img{width:52px;height:52px;border-radius:12px}
@@ -970,3 +970,8 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:12px;flex:none
  body .pop2 .sd,body .pop2.is-mob .sd{margin-top:16px;font-size:16px}
  body .pop2 .fl2,body .pop2.is-mob .fl2{margin-top:14px}
 }
+/* окно проекта ростом со своё содержимое: под скриншотом и кнопками нет пустой полосы */
+body .pop2.is-mob{bottom:auto;height:min(100%,calc((100cqw - 48px) * 1.0231 + 48px))}
+body .pop2.is-mob .gm{height:min(100cqh,calc(46cqw * 2.224))}
+body .pop2.is-pc{bottom:auto;height:auto;max-height:100%}
+@container pv (max-width:540px){body .pop2.is-mob{height:min(100%,calc((100cqw - 40px) * .9341 + 40px))}body .pop2.is-mob .gm{height:min(100cqh,calc(42cqw * 2.224))}}
