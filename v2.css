@@ -941,3 +941,32 @@ body .peep-choice{padding-block:8px;line-height:1.2}
 /* пиксельная стрелка меню: каждый её пиксель занимает целое число точек экрана при любом масштабе страницы и Windows; --dpr ставит v2.js */
 @supports (width:calc(round(1.4,1) * 1px)){.chev{width:calc(max(1,round(2 * var(--z) * var(--dpr,1),1)) * 7px / (var(--z) * var(--dpr,1)));height:auto;aspect-ratio:7/4}}
 .ib svg{overflow:visible}/* при дробном масштабе край логотипа иначе срезается на пиксель */
+
+/* статус проекта: точка и слово */
+.stt{display:inline-flex;align-items:center;gap:.5em;font-weight:600;white-space:nowrap}
+.stt i{width:9px;height:9px;border-radius:50%;flex:none;background:#e0a100}.stt.s-g i{background:#1fa463}.stt.s-r i{background:#e5484d}
+
+/* окно проекта читается сверху вниз: 1) иконка и название, 2) короткое описание, 3) особенности, 4) шутка; кнопки прижаты к низу */
+body .pop2.is-mob{grid-template-rows:minmax(0,1fr)}
+body .pop2.is-mob .pb{display:flex;flex-direction:column;grid-column:2;grid-row:1;padding:0;min-width:0;min-height:0;overflow:visible}
+body .pop2 .ph3{gap:16px;align-items:center}
+body .pop2 .ph3 img{width:68px;height:68px;border-radius:16px}
+body .pop2 .ph3 b{font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.01em}
+body .pop2 .ph3 small{margin-top:6px;font-size:14px;line-height:1.3}
+body .pop2 .stt{color:var(--wi)}
+body .pop2 .sd,body .pop2.is-mob .sd{margin:22px 0 0;font-size:17px;line-height:1.4;font-weight:500}
+body .pop2 .fl2,body .pop2.is-mob .fl2{margin:20px 0 0;font-size:14px;line-height:1.45;color:var(--wm2)}
+body .pop2 .fl2 li,body .pop2.is-mob .fl2 li{margin:0 0 6px}
+body .pop2 .joke,body .pop2.is-mob .joke{margin:14px 0 0;font-size:14px;line-height:1.4;font-weight:400}
+body .pop2 .stores,body .pop2.is-mob .stores,body .pop2.is-pc .stores{margin:auto 0 0;padding-top:16px;gap:8px;align-self:stretch}
+body .pop2 .stores .st.bdg img{height:40px}
+body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:12px;flex:none}
+@container pv (max-width:600px){
+ body .pop2 .ph3{gap:12px}
+ body .pop2 .ph3 img{width:52px;height:52px;border-radius:12px}
+ body .pop2 .ph3 b{font-size:24px}
+ body .pop2 .ph3 small{margin-top:4px;font-size:13px;white-space:nowrap}
+ body .pop2 .stt i{width:8px;height:8px}
+ body .pop2 .sd,body .pop2.is-mob .sd{margin-top:16px;font-size:16px}
+ body .pop2 .fl2,body .pop2.is-mob .fl2{margin-top:14px}
+}
