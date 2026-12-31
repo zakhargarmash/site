@@ -6,13 +6,13 @@
   hi:"Be well, youth. Sit, since thou camest: standing in a hut brings a draught into the head. Ask while the candle burns.",
   q:[["What's where here, grandpa?","Hearken. On the main page — the master himself. In “Projects” — what he made with his hands. In “Blog” — what he made but finished not, and what he drew when words failed him. Lost? Come to me. I have not left this place in a long while."],
    ["When are there new posts?","When the master writes them. And he will write them when he finishes. And he will finish when he starts. This wisdom is round as a wheel: grab it from any side — it rolls."]],
-  more:"Give me wisdom",bye:"Farewell, grandpa",byeT:"Go. Thou wilt find the door thyself: it is where it was when thou camest.",
-  W:["I am three hundred years old, youth. Two hundred and ninety-nine of them I was a draft.","They drew me grey, then coloured me in. Now my eyes match. I rejoice like a babe.","Youth, why starest thou at me so long? The blog is in the window. In the window, I say.","Blow not out the candle. Blow it out — the master will draw it anew, and I shall sit in the dark till the next update.","Reload the page — grandpa will say the same. That is not old age. That is code.","On a narrow screen I hide beneath the blog. Seek me not. When needed, I shall come out myself."]}
+  more:"Give me wisdom",bye:"Farewell, grandpa",byeT:"Leaving? Go, then. Put thy hat on.",
+  W:["I am three hundred years old, youth. Two hundred and ninety-nine of them I was a draft.","They drew me grey, then coloured me in. Now my eyes match. I rejoice like a babe.","Youth, why starest thou at me so long? The blog is in the window. In the window, I say.","Blow not out the candle. Blow it out — the master will draw it anew, and I shall sit in the dark till the next update.","Reload the page — grandpa will say the same. That is not old age. That is code.","On a narrow screen I hide beneath the blog. Seek me not. When needed, I shall come out myself.","A guest at the door said he was my grandson. Youth, I was drawn without children.","I looked through the peephole once. Someone was looking back. We nodded and went our ways.","This candle hath burned three winters and grows no shorter. I ask not. Ask not thou either.","My password is a strong one. I remember it not myself.","I grumble not from spite. ’Tis so thou wouldst stay longer.","I need not much to be happy. But there is a list.","At thine age I already sat upon this stool."]}
  :{hi:"Здрав будь, отрок. Садись, коли пришёл: в избе стоять — к сквозняку в голове. Спрашивай, пока свеча горит.",
   q:[["Что тут где, дед?","Слушай. На главной — сам мастер. В «Проектах» — что он руками наделал. В «Блоге» — что наделал, да не доделал, и что нарисовал, коли словами не смог. Заблудишься — ко мне. Я отсюда давно не выхожу."],
    ["Когда новые записи?","Когда мастер напишет. А напишет, когда допишет. А допишет, когда начнёт. Мудрость сия круглая, как колесо: с какой стороны ни возьмись — едет."]],
-  more:"Дай мудрость",bye:"Бывай, дед",byeT:"Ступай. Дверь сам найдёшь: она там же, где была, когда ты пришёл.",
-  W:["Мне триста лет, отрок. Из них двести девяносто девять я был черновиком.","Нарисовали меня серым, потом раскрасили. Теперь вот глаза одинаковые. Радуюсь, как дитё.","Отрок, чего ты на меня так долго смотришь? Блог — вон, в окне. В окне, говорю.","Свечу не задувай. Задуешь — мастер дорисует, а мне сидеть в темноте до следующего обновления.","Обновишь страницу — дед скажет то же самое. Сие не старость. Сие код.","На узком экране я под блогом прячусь. Не ищи. Надо будет — сам выйду.","Не возжелай лешего, отрок: ярлык дуболожца местного не стоит дупла древесного."]};
+  more:"Дай мудрость",bye:"Бывай, дед",byeT:"Уходишь? Ну и иди. Шапку надень.",
+  W:["Мне триста лет, отрок. Из них двести девяносто девять я был черновиком.","Нарисовали меня серым, потом раскрасили. Теперь вот глаза одинаковые. Радуюсь, как дитё.","Отрок, чего ты на меня так долго смотришь? Блог — вон, в окне. В окне, говорю.","Свечу не задувай. Задуешь — мастер дорисует, а мне сидеть в темноте до следующего обновления.","Обновишь страницу — дед скажет то же самое. Сие не старость. Сие код.","На узком экране я под блогом прячусь. Не ищи. Надо будет — сам выйду.","Гость за дверью сказал, что он мой внук. Отрок, меня нарисовали без детей.","Глядел я раз в глазок. Оттуда тоже глядели. Кивнули и разошлись.","Свеча третью зиму горит и не убывает. Я не спрашиваю. И ты не спрашивай.","Пароль у меня надёжный. Я сам его не помню.","Ругаюсь я не со зла. Это чтоб ты подольше не уходил.","Для счастья мне много не надо. Но список есть.","Я в твои годы уже сидел на этом табурете.","Не возжелай лешего, отрок: ярлык дуболожца местного не стоит дупла древесного."]};
  // крупный план: дед рисуется на холсте из своих же пикселей. Каждый кадр пиксели сдвигаются целиком — челюсть, усы, брови, борода, поворот головы;
  // рот, глаза и брови — отдельные пиксельные рисунки в его палитре (vkCore ниже), сдвиги гладкие: холст втрое плотнее рисунка
  const light=dlg.querySelector('.vk-plight'),fig=dlg.querySelector('.vk-fig'),cv=document.createElement('canvas');cv.className='vk-cv';fig.replaceChildren(cv);const even=evenCanvas(cv,792,816);
@@ -84,25 +84,27 @@
    punct(c){if(c==='?')bwT=3.2;else if(c==='!')ndT=3.5;else if(c==='.'||c==='…')(aft^=1)?ndT=2.6:bwT=1.8;else if(c==='—'||c===':')bwT=1.6},
    hold(ms){mHold=now()+ms}}})();
  let w=Math.floor(Math.random()*L.W.length),typing=0,after='';
- // после мудрости — подходящая сцена: про чего уставился и свечу сердится, про узкий экран удивляется, остальное ему смешно
- const nextAft=()=>['chuckle','chuckle','squint','angry','hmm','wow','chuckle'][w];
- let cur='',busyT=false;
+ // после мудрости — подходящая сцена: про чего уставился и свечу сердится, про узкий экран удивляется, про внука хмыкает, про глазок щурится, про «не со зла» кивает, остальное ему смешно
+ const nextAft=()=>['chuckle','chuckle','squint','angry','hmm','wow','hmm','squint','hmm','chuckle','nod','chuckle','brow','chuckle'][w];
+ let cur='',busyT=false,byeW=0;
+ // договорил: сцена к реплике; после прощания даёт дочитать и отпускает
+ const fin=()=>{if(!after)return;const a=after;after='';setTimeout(()=>por.act(a),250);if(a==='bye')byeW=setTimeout(close,1500)};
  const say=t=>{clearTimeout(typing);cur=t;busyT=true;line.textContent='';let c=0;por.talk(true);
   // речь деда: по букве раз в 26 мс (рот ходит в своём спокойном ритме), на запятых и точках — пауза, рот в паузе закрыт
-  const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.ch(ch);if(c>=t.length){busyT=false;por.talk(false);if(after){const a=after;after='';setTimeout(()=>por.act(a),250)}return}
+  const tick=()=>{const ch=t[c];line.textContent=t.slice(0,++c);por.ch(ch);if(c>=t.length){busyT=false;por.talk(false);fin()return}
    const pause=/[.!?…]/.test(ch)?300:/[,—:;]/.test(ch)?150:0;if(pause){por.hold(pause);por.punct(ch)}typing=setTimeout(tick,26+pause)};tick()};
  const btn=(t,f,primary)=>{const b=document.createElement('button');b.type='button';b.className='peep-choice'+(primary?' primary':'');b.textContent=t;b.addEventListener('click',e=>{e.stopPropagation();f()});return b};
- const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===1?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()},true),btn(L.bye,()=>{say(L.byeT);after='bye';box.replaceChildren();setTimeout(close,L.byeT.length*30+1600)}))};
+ const menu=()=>{box.replaceChildren(...L.q.map(([q,a],i)=>btn(q,()=>{por.act(i===1?'shifty':'nod');say(a)})),btn(L.more,()=>{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()},true),btn(L.bye,()=>{say(L.byeT);after='bye';box.replaceChildren()}))};
  /* плашка высотой с самую длинную реплику: невидимые копии всех реплик в той же ячейке сетки (ghost-stack), без замеров */
  {const p=line.parentElement,flow=document.createElement('span'),nm=p.querySelector('b');flow.append(...p.childNodes);p.replaceChildren(flow,...ghostLines([L.hi,L.byeT,...L.q.map(x=>x[1]),...L.W],nm));p.classList.add('ghost-stack')}
   /* портрет показываем только целиком: дед и комната за ним загружены */
  const warm=()=>por.ready.catch(()=>{});
  hit.addEventListener('pointerenter',warm,{once:true});hit.addEventListener('focus',warm,{once:true});
  const open=()=>{if(dlg.open)return;shot.classList.add('is-wait');warm().then(()=>shot.classList.remove('is-wait'));dlg.showModal();por.start();por.act('greet');menu();line.textContent='';clearTimeout(typing);typing=setTimeout(()=>{if(dlg.open)say(L.hi)},420);box.querySelector('button')?.focus()};
- const close=()=>{clearTimeout(typing);por.stop();if(dlg.open)dlg.close();hit.focus({preventScroll:true})};
+ const close=()=>{clearTimeout(typing);clearTimeout(byeW);after='';por.stop();if(dlg.open)dlg.close();hit.focus({preventScroll:true})};
  hit.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();open()});
  dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('vk-hint'))close()});
- const vkStep=e=>{e.stopPropagation();if(!dlg.open)return;if(busyT){clearTimeout(typing);busyT=false;line.textContent=cur;por.talk(false);if(after){const a=after;after='';setTimeout(()=>por.act(a),250)}}else{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()}};
+ const vkStep=e=>{e.stopPropagation();if(!dlg.open)return;if(busyT){clearTimeout(typing);busyT=false;line.textContent=cur;por.talk(false);fin()}else{por.act('brow');say(L.W[w=(w+1)%L.W.length]);after=nextAft()}};
  dlg.querySelector('.vk-frame').addEventListener('click',vkStep);dlg.querySelector('.vk-line').addEventListener('click',vkStep);
  addEventListener('sitenav',()=>{if(dlg.open)close()});})();
 
