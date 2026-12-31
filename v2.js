@@ -15,7 +15,7 @@ const SCN=JSON.parse(cv.dataset.scn||'{}'),K=6;let W,H,s,ox,oy=0,VL=0,start=0,bl
 window.evenCanvas=(cv,w,h)=>{const off=document.createElement('canvas');off.width=w;off.height=h;const show=()=>{const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);g.drawImage(off,0,0,cv.width,cv.height)};
  const fit=()=>{const r=cv.clientWidth*devicePixelRatio/w;if(!r)return;const n=Math.max(1,Math.min(Math.ceil(r-.01),Math.floor(2600/w)));cv.style.imageRendering=Math.abs(r-n)<.01?'pixelated':'auto';if(cv.width!==w*n){cv.width=w*n;cv.height=h*n}show()};
  cv.width=w;cv.height=h;new ResizeObserver(fit).observe(cv);return{off,show}};
-const vkImg=new Image(),VKS={lx:33,ly:29,ready:0,fl:1,br:0,bl:0,nf:0,nb:3000,did:0};
+const vkImg=new Image(),VKS={lx:33,ly:29,ready:0,fl:1,br:0,bl:0,nb:3000,did:0};
 // Виктор в сцене: свет от свечи слева (подсветка + мерцание), дыхание, моргание, тень под табуреткой
 vkImg.onload=()=>{const c=document.createElement('canvas');c.width=107;c.height=189;const g=c.getContext('2d');g.drawImage(vkImg,0,0);VKS.o=g.getImageData(0,0,107,189);const b=new ImageData(new Uint8ClampedArray(VKS.o.data),107,189);[[46,23,7,4],[56,23,8,4]].forEach(([x,y,w,h])=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const p=((y+j)*107+x+i)*4,l=j===2;b.data[p]=l?70:223;b.data[p+1]=l?38:151;b.data[p+2]=l?28:108}});VKS.b=b;VKS.px=document.createElement('canvas');{const h=2*Math.round((SCN.desk&&SCN.desk.vk||[0,0,56])[2]);VKS.px.height=h;VKS.px.width=Math.round(h*107/189)}VKS.lit=document.createElement('canvas');VKS.lit.width=107;VKS.lit.height=189;VKS.ready=1};
 {const c=SCN.desk;if(c&&c.vk&&c.cd){const k=189/c.vk[2];VKS.lx=53.5-Math.abs(c.cd[0]-c.vk[0])*k;VKS.ly=189-(c.vk[1]-c.cd[1])*k}}whenStage(()=>{vkImg.src='/assets/vk-seat-074dd7b1db.png'});
@@ -27,7 +27,7 @@ function vkLight(fl,closed){const out=window.FXS&&FXS.out.desk;const a=(closed?V
  const E=VKS.edg;for(let y=0;y<189;y++)for(let x=0;x<107;x++){const p=(y*107+x)*4;if(!a[p+3])continue;const q=y*107+x,lo=y<118?1:1-.62*Math.min(1,(y-118)/60)**1.3,f=out?0:fl*E.S[q]*lo,W=f*(.38+.9*E.L[q]),B=E.R[q],amb=.18;
   o[p]=Math.min(255,a[p]*(amb+1.05*W)+18*B);o[p+1]=Math.min(255,a[p+1]*(amb*.92+.7*W)+40*B);o[p+2]=Math.min(255,a[p+2]*(amb*1.1+.3*W)+85*B);o[p+3]=a[p+3]}
  VKS.lit.getContext('2d').putImageData(d,0,0);const g=VKS.px.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.clearRect(0,0,VKS.px.width,VKS.px.height);g.drawImage(VKS.lit,0,0,VKS.px.width,VKS.px.height)}
-function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(Math.abs(nf-VKS.fl)>.012){VKS.fl=nf;ch=1}}const bl=t>VKS.nb&&t<VKS.nb+130?1:0;if(t>=VKS.nb+130)VKS.nb=t+2600+Math.random()*4200;if(bl!==VKS.bl){VKS.bl=bl;ch=1}VKS.br=Math.sin(t/1900)>.5?1:0;if(ch||!VKS.did){VKS.did=1;vkLight(VKS.fl,VKS.bl)}}
+function vkTick(t){let ch=0;{const nf=window.FXS&&FXS.out.desk?1:FXS.f*1.08;if(Math.abs(nf-VKS.fl)>.012){VKS.fl=nf;ch=1}const o=!!(window.FXS&&FXS.out.desk);if(o!==!!VKS.out){VKS.out=o;ch=1}/* свечу погасили или зажгли — свет на деде меняется сразу, не дожидаясь моргания */}const bl=t>VKS.nb&&t<VKS.nb+130?1:0;if(t>=VKS.nb+130)VKS.nb=t+2600+Math.random()*4200;if(bl!==VKS.bl){VKS.bl=bl;ch=1}VKS.br=Math.sin(t/1900)>.5?1:0;if(ch||!VKS.did){VKS.did=1;vkLight(VKS.fl,VKS.bl)}}
 
 // сколько точек экрана в одном пикселе страницы: по нему v2.css ровняет пиксельную стрелку меню
 const setDpr=()=>document.documentElement.style.setProperty('--dpr',devicePixelRatio||1);setDpr();addEventListener('resize',setDpr);
@@ -117,7 +117,7 @@ function izSpill(){const D=FXD.door,S=D.spill;if(SC!=='door'||!FXS.lay)return;co
  if(st){st.addEventListener('mousemove',e=>{[FXS.hx,FXS.hy]=pos(e);const D=FXD[SC]||{},x=FXS.hx,y=FXS.hy;let p=(SPR[SC]||[]).some(o=>inR(o.box,x,y))||(D.wheel&&Math.hypot(x-D.wheel[0],y-D.wheel[1])<D.wheel[2])||(D.flames||[]).some(F=>F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y));cv.style.cursor=p?'pointer':''});
   st.addEventListener('mouseleave',()=>{FXS.hx=FXS.hy=-1});
   st.addEventListener('click',e=>{if(e.target.closest('a,button,.hs,dialog'))return;const[x,y]=pos(e),D=FXD[SC]||{};
-   for(const F of D.flames||[])if(F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y)){const o=FXS.out[SC]=!FXS.out[SC];if(o)for(let i=0;i<6;i++)FXS.sm.push({t:performance.now()+i*180,x:F.x+1,y:F.y-5,p:i});if(SC==='desk')VKS.nf=0;return}
+   for(const F of D.flames||[])if(F.c&&inR([F.x-1,F.y-8,F.x+4,F.y+10],x,y)){const o=FXS.out[SC]=!FXS.out[SC];if(o)for(let i=0;i<6;i++)FXS.sm.push({t:performance.now()+i*180,x:F.x+1,y:F.y-5,p:i});return}
    for(const o of SPR[SC]||[])if(inR(o.box,x,y)){o.t0=performance.now();return}if(D.wheel&&Math.hypot(x-D.wheel[0],y-D.wheel[1])<D.wheel[2]){FXS.spv=.2;return}})}}
 
 // сцена открывается целиком: ждём картинку комнаты и всё, что в ней стоит (Виктора, луну, пучки трав, полотенце, шрифт табличек), и только потом показываем разом
