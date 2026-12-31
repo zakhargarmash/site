@@ -975,3 +975,21 @@ body .pop2.is-mob{bottom:auto;height:min(100%,calc((100cqw - 48px) * 1.0231 + 48
 body .pop2.is-mob .gm{height:min(100cqh,calc(46cqw * 2.224))}
 body .pop2.is-pc{bottom:auto;height:auto;max-height:100%}
 @container pv (max-width:540px){body .pop2.is-mob{height:min(100%,calc((100cqw - 40px) * .9341 + 40px))}body .pop2.is-mob .gm{height:min(100cqh,calc(42cqw * 2.224))}}
+
+/* окна игр: кадр или видео целиком 16:9 от края до края; если окно низкое, кадр уступает высоту тексту */
+body .pop2.is-pc .gal{padding:0;overflow:hidden}
+body .pop2.is-pc .gm{width:100%;aspect-ratio:16/9;max-height:max(130px,calc(100cqh - var(--txt,384px)));border-radius:0;box-shadow:none}
+body .pop2.is-pc .gv{border-radius:0}
+body .pop2.is-pc .pb{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;padding:20px 24px 24px;gap:0}
+body .pop2.is-pc .pb>:not(.stores,.more){flex:0 0 100%;min-width:0}
+body .pop2.is-pc .sd{margin-top:16px}
+body .pop2.is-pc .fl2{margin-top:14px}
+body .pop2 .tg2{margin:14px 0 0;font-size:14px;line-height:1.45;color:var(--wm2)}
+body .pop2.is-pc .joke{margin:14px 0 0}
+/* кнопки игр в одну строку, одного роста; «когда допилю» — надпись, а не кнопка */
+body .pop2.is-pc .pb>.more{margin:20px 12px 0 0;height:44px}
+body .pop2.is-pc .stores{margin:20px 0 0;align-self:auto;flex:none}
+body .pop2.is-pc .st-main{height:44px;padding:0 18px;font-size:15px}
+body .pop2.is-pc .st-off{height:44px;padding:0 4px;background:none;color:var(--wm2);font-size:14px}
+@container pv (max-width:600px){body .pop2.is-pc{--txt:360px}}
+@container pv (max-height:600px){body .pop2.is-pc .fl2 li:nth-child(n+3){display:none}body .pop2.is-pc{--txt:340px}}
