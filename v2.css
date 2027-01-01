@@ -511,15 +511,15 @@ body .oak-frame{width:calc(var(--vh)*.97);height:var(--vh);aspect-ratio:auto;bor
 body .oak-scene{inset:auto;top:0;left:calc(var(--vh)*-.4177);width:calc(var(--vh)*1.7768);height:var(--vh)}
 body .peep-talk,body .vk-talk,body .oak-talk{width:100%;max-width:470px;min-height:0}
 body .oak-talk{grid-template-columns:1fr}
-body .peep-hint,body .vk-hint,body .oak-view .oak-hint{position:absolute;left:0;right:0;bottom:14px;margin:0}
+body .peep-hint{position:absolute;left:0;right:0;bottom:14px;margin:0}
 .dlg-x{position:absolute;top:14px;right:14px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;background:#2b1d12;color:#efe3cf;font:22px/1 Arial,sans-serif;cursor:pointer;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));box-shadow:inset 0 0 0 2px #452c18}
 /* крестик живёт в избе: при наведении светлеет сам, без бирюзового */
 .dlg-x:hover,.dlg-x:focus-visible{background:#4a3320;color:#fff;outline:none;box-shadow:inset 0 0 0 2px #7a5534}
 .dlg-x:focus-visible{box-shadow:inset 0 0 0 2px #efe3cf}
 /* пиксельные кнопки и реплики в стиле подписей избы */
-body .peep-choice,body .oak-more{font-family:'Tiny5',monospace;font-size:16px;letter-spacing:.05em;text-transform:uppercase;font-weight:400;border:0;border-radius:0;min-height:44px;padding:0 14px;background:var(--a);color:#1a0f08;cursor:pointer;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));box-shadow:inset 0 -4px 0 var(--a0),inset 0 4px 0 var(--a2);transition:background .1s}
-body .peep-choice:hover,body .oak-more:hover{background:var(--a2)}
-body .peep-choice:active,body .oak-more:active{box-shadow:inset 0 -2px 0 var(--a0),inset 0 4px 0 #d06f2c;transform:translateY(2px)}
+body .peep-choice{font-family:'Tiny5',monospace;font-size:16px;letter-spacing:.05em;text-transform:uppercase;font-weight:400;border:0;border-radius:0;min-height:44px;padding:0 14px;background:var(--a);color:#1a0f08;cursor:pointer;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));box-shadow:inset 0 -4px 0 var(--a0),inset 0 4px 0 var(--a2);transition:background .1s}
+body .peep-choice:hover{background:var(--a2)}
+body .peep-choice:active{box-shadow:inset 0 -2px 0 var(--a0),inset 0 4px 0 #d06f2c;transform:translateY(2px)}
 body .vk-choices .peep-choice:not(.primary){background:#2b1d12;color:#efe3cf;box-shadow:inset 0 0 0 2px #452c18,inset 0 -4px 0 #1a100a}
 body .vk-choices .peep-choice:not(.primary):hover{background:#3a2819}
 body .peep-line,body .vk-line,body .oak-line{border:0;border-radius:0;background:#1a100a;color:#f1e4cf;box-shadow:inset 0 0 0 2px #4a3020;clip-path:polygon(0 4px,4px 4px,4px 0,calc(100% - 4px) 0,calc(100% - 4px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 4px) calc(100% - 4px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 4px),0 calc(100% - 4px));padding:12px 18px}
@@ -597,7 +597,7 @@ body .oak-line b,body .vk-line b{font-family:'Tiny5',monospace;font-size:15px;le
  body .vk-view::after{content:"";position:absolute;inset:auto 0 0 0;height:42%;background:linear-gradient(180deg,rgba(5,3,2,0),rgba(5,3,2,.82));pointer-events:none;z-index:0}
  body:has(#vk-view[open]) .hs{opacity:0}
  body .vk-talk{position:relative;z-index:1;max-width:560px}
- body .vk-view .vk-hint,body .vk-view .dlg-x{z-index:1}
+ body .vk-view .dlg-x{z-index:1}
 }
 
 /* окно проекта v2 (19 дек, доска 27б): без тегов и подсказки, статус под названием, значки магазинов, «Страница проекта» */
@@ -749,7 +749,7 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
  .pops{zoom:var(--pz);left:calc(max(0px,var(--cw) - 640px) / var(--pz) + 24px)}
  .prj .pnl{zoom:var(--pz)}
  .crs{height:clamp(240px,calc((100vh - var(--hb,0px)) / var(--pz) - 360px),620px)}
- body .peep-talk,body .vk-talk,body .oak-talk,body .peep-hint,body .vk-hint,body .oak-view .oak-hint,.dlg-x{zoom:var(--pz)}
+ body .peep-talk,body .vk-talk,body .oak-talk,body .peep-hint,.dlg-x{zoom:var(--pz)}
  body .peep-view{--vh:max(240px,min(calc(100vw - var(--cw) - 96px),calc(100dvh - 330px * var(--pz)),calc(760px * var(--pz))))}
  /* дуб за окном занимает всю избу: картинка заполняет её целиком, дерево по центру, реплика снизу */
  body .oak-view{width:calc(100vw - var(--cw));--ow:calc(100vw - var(--cw));--sw:max(var(--ow),calc(110dvh * 1.7768));background:#02040b;box-shadow:none}
@@ -759,7 +759,7 @@ body .pop2.is-mob .pb>.more,body .pop2.is-pc .pb>.more{margin-top:24px}
  body .oak-scene{top:-14dvh;width:var(--sw);height:calc(var(--sw) / 1.7768);left:calc((var(--ow) - var(--sw)) / 2)}
  /* размер посередине между «впритык» и «вся крона»: крупное лицо и почти вся крона, ствол уходит за плашку, корней не видно (решение автора 26 дек) */
  body .oak-tree{--tw:calc(var(--sw) * .662);left:calc(var(--sw) * .5103 - var(--tw) * .51);width:var(--tw);height:calc(var(--tw) * .9802);top:calc(14dvh - var(--tw) * .092 + min(0px,100dvh - 256px * var(--pz) - var(--tw) * .5365));/* рот не уходит под плашку даже при зевке */-webkit-mask-image:linear-gradient(#000 72%,transparent 79%);mask-image:linear-gradient(#000 72%,transparent 79%)}
- body .oak-talk,body .oak-view .oak-hint,body .oak-view .dlg-x{z-index:1}
+ body .oak-talk,body .oak-view .dlg-x{z-index:1}
  body .oak-talk{position:relative}
  body .vk-view[open]{padding-bottom:calc(46px * var(--pz))}
 }
@@ -993,3 +993,15 @@ body .pop2.is-pc .st-main{height:44px;padding:0 18px;font-size:15px}
 body .pop2.is-pc .st-off{height:44px;padding:0 4px;background:none;color:var(--wm2);font-size:14px}
 @container pv (max-width:600px){body .pop2.is-pc{--txt:360px}}
 @container pv (max-height:600px){body .pop2.is-pc .fl2 li:nth-child(n+3){display:none}body .pop2.is-pc{--txt:340px}}
+
+/* дед и дуб: следующая мудрость — нажатием на плашку; стрелка в углу появляется, когда договорил */
+body .vk-line,body .oak-line{position:relative;padding-bottom:24px}
+body .vk-line.is-more::after,body .oak-line.is-more::after{content:"";position:absolute;right:16px;bottom:11px;width:14px;height:8px;background:var(--a);clip-path:polygon(0 0,14px 0,14px 2px,12px 2px,12px 4px,10px 4px,10px 6px,8px 6px,8px 8px,6px 8px,6px 6px,4px 6px,4px 4px,2px 4px,2px 2px,0 2px)}
+@media (hover:hover){body .vk-line:hover,body .oak-line:hover{background:#261810}}
+body .vk-line:focus,body .oak-line:focus{outline:0}
+body .vk-line:focus-visible,body .oak-line:focus-visible{box-shadow:inset 0 0 0 2px var(--a)}
+body .oak-bye{font-family:'Izba','Russo',Arial,sans-serif;font-size:14px;letter-spacing:0;font-synthesis:none;background:#2b1d12;color:#efe3cf;box-shadow:inset 0 0 0 2px #452c18,inset 0 -4px 0 #1a100a}
+body .oak-bye:hover{background:#3a2819}
+/* после «Бывай» кнопки гаснут на месте, плашка не прыгает */
+.is-bye .vk-choices,.is-bye .oak-bye{visibility:hidden}
+body .vk-view[open],body .oak-view[open]{padding-bottom:calc(24px * var(--pz,1))}
