@@ -95,8 +95,6 @@ function projectsPane(){
  if(!p)return h('div',{},chips,h('p',{class:'note'},'Проектов пока нет.'));
  // скриншоты: общий список; старые поля shot…shotRight читаются по порядку и пишутся обратно только после правки
  if(!p._shots)p._shots=SHOT_KEYS.map(k=>p[k]).filter(Boolean);
- // языки раньше писались «Русский|1|0» — показываем просто названия
- for(const k of ['languages','languages_en'])if(/\|/.test(p[k]||''))p[k]=String(p[k]).split('\n').map(l=>l.split('|')[0].trim()).filter(Boolean).join('\n');
  const maxShots=p.kind==='game'?4:5;
  const syncShots=()=>{SHOT_KEYS.forEach((k,i)=>p[k]=p._shots[i]||'');markDirty();draw(true)};
  const shots=h('div',{class:'shots'},...p._shots.map((u,i)=>h('div',{class:'shot'},h('img',{src:abs(u),alt:'Скриншот '+(i+1)}),h('div',{class:'bar'},
@@ -123,10 +121,10 @@ function projectsPane(){
   h('h2',{class:'sec'},'Страница проекта'),
   T('О проекте','about',{area:true,rows:5,hint:'Абзацы — по строкам.'}),
   T('Что умеет','features',{area:true,rows:5,hint:'Одна строка — один пункт и подпись к скриншоту по порядку: до двоеточия — заголовок, после — пояснение. В окне проекта видны первые три.'}),
-  T('Языки','languages',{area:true,rows:3,hint:'Один язык — одна строка: Русский, Английский…'}),
+  T('Характеристики','facts',{area:true,rows:5,hint:'Одна строка — «Название: значение», лучше не больше пяти. Версию и размер обновляйте после каждого выпуска.'}),
   h('div',{class:'row'},fld('Google Play',p,'gplay',{ph:'https://play.google.com/…'}),fld('RuStore',p,'rustore',{ph:'https://www.rustore.ru/…'})),
   legalPane(p),
-  h('p',{class:'note'},'Записи блога попадают в «Свежее из блога» на странице проекта, если у записи есть тег с названием проекта.')))}
+  h('p',{class:'note'},'Записи блога попадают в самый низ страницы проекта, если у записи есть тег с названием проекта.')))}
 
 // ---------- документы проекта: свои страницы /privacy/… и /terms/… или внешние ссылки
 function legalPane(p){

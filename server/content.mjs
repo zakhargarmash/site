@@ -13,7 +13,7 @@ const mail=v=>{text(v,120);if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))fail('П�
 const shots=v=>list(String(v||'').split('\n').filter(Boolean),6).map(asset).join('\n');
 const videos=v=>list(String(v||'').split('\n').filter(Boolean),6).map(l=>{const [file,poster]=l.split('|');if(!/^\/?assets\/[a-z0-9-]+\.mp4$/.test(file||''))fail('Видео — только из библиотеки.');asset(poster||'');return file+(poster?'|'+poster:'')}).join('\n');
 // тексты проекта и их предельная длина; у каждого есть английская пара <поле>_en
-const TEXTS={name:100,status:100,description:2000,short:160,joke:200,tags:200,about:3000,features:1500,languages:300};
+const TEXTS={name:100,status:100,description:2000,short:160,joke:200,tags:200,about:3000,features:1500,facts:600};
 const PICS=['icon','capsule','shot','shot2','shot3','shot4','shotLeft','shotRight'];
 const LINKS=['gplay','rustore','privacy','terms'];
 // оставляем только то, что сайт показывает: лишние поля из старых сохранений отбрасываются
@@ -25,7 +25,7 @@ function project(p){
  return {...out,shots_en:shots(p.shots_en),videos:videos(p.videos)};
 }
 // номер вида данных; растёт, когда готовый текст или картинку в базе надо заменить из кода
-const VERSION=75;
+const VERSION=76;
 // сохранения с меньшим номером сделаны старым сайтом, новый их не понимает
 export const OLDEST=72;
 export function validateContent(data){
@@ -47,6 +47,8 @@ export async function readContent(db){
  if(v<74){const pr=(content.projects||[]).find(p=>p.page==='dalshe');if(pr){
  pr.about=(pr.about||'').replace(/В его основе — интервальное повторение[^\n]*\nГлавное отличие от других приложений[^\n]*/,'В основе интервальное повторение. Алгоритм FSRS считает, когда вы начнёте забывать карточку, и показывает её как раз к этому моменту.\nУпражнений, которые не подкреплены наукой, здесь нет (привет сове и льву).');
  pr.about_en=(pr.about_en||'').replace(/It is built on spaced repetition[^\n]*\nThe main difference from other apps[^\n]*/,'It is built on spaced repetition. The FSRS algorithm works out when you will start forgetting a card and shows it right about then.\nThere are no exercises without science behind them (hi, owl and lion).')}}
+ // 76: характеристики на странице проекта (одобрено 1 января 2027)
+ if(v<76)for(const pr of content.projects||[]){const f=START.projects.find(x=>x.page===pr.page);if(f&&!pr.facts)Object.assign(pr,{facts:f.facts,facts_en:f.facts_en})}
  // 75: от старого сайта ничего не осталось — юродивые лежат в legacy/yurodivye
  content.guests??=structuredClone(START.guests);
  content.profile={...START.profile,...content.profile};
