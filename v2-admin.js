@@ -64,7 +64,9 @@ function fld(label,obj,key,o={}){
  const v=obj[key]??'',area=o.area,inp=h(area?'textarea':o.type==='select'?'select':'input',{type:o.type&&o.type!=='select'?o.type:area?undefined:'text',rows:o.rows||4,min:o.min,max:o.max,placeholder:o.ph});
  if(o.type==='select')for(const [val,t] of o.options)inp.append(h('option',{value:val},t));
  inp.value=v===null?'':v;inp.oninput=inp.onchange=()=>{let x=inp.value;if(o.type==='number')x=x===''?null:Number(x);obj[key]=x;markDirty();o.after&&o.after()};
- return h('label',{class:'f'},label,inp,o.hint&&h('small',{},o.hint))}
+ // рекомендуемая длина: счётчик желтеет за границами, сохранить можно всё равно
+ let cnt=null;if(o.range){const [a,b]=o.range;cnt=h('small',{class:'cnt'});const upd=()=>{const n=inp.value.trim().length;cnt.textContent=n?`${n} зн. из ${a}–${b}${n<a?': коротковато':n>b?': длинновато':''}`:`Лучше ${a}–${b} знаков`;cnt.classList.toggle('off',!!n&&(n<a||n>b))};inp.addEventListener('input',upd);upd()}
+ return h('label',{class:'f'},label,inp,cnt,o.hint&&h('small',{},o.hint))}
 const sw=(label,obj,key)=>{const c=h('input',{type:'checkbox',checked:obj[key]!==false&&!!obj[key]});c.onchange=()=>{obj[key]=c.checked;markDirty();draw(true)};return h('label',{class:'sw'},c,label)};
 
 async function pickImage(file,{square=false,max=1600}={}){
@@ -111,7 +113,7 @@ function projectsPane(){
   sw('Показывать на сайте',p,'visible'),
   T('Название','name'),
   h('div',{class:'row'},fld('Вид',p,'kind',{type:'select',options:[['app','Приложение'],['game','Игра']]})),
-  T('Короткая строка для плитки','short',{hint:'Под названием в плитке на главной и в «Проектах». Пусто — на сайте стоит запасная строка из кода или начало описания.'}),
+  T('Короткая строка для плитки','short',{range:[40,65],hint:'Одна фраза без точек, в плитке на главной и в «Проектах». Пусто — на сайте стоит запасная строка из кода или начало описания.'}),
   T('Описание','description',{area:true,rows:3}),
   T('Шутка','joke',{hint:'Цветная строка в окне проекта на главной. Пусто — запасная из кода.'}),
   T('Статус','status',{hint:'Точка на сайте красится по слову: «Вышло» — зелёная, «В разработке» — жёлтая, «Демо, судьба решается» — красная.'}),
