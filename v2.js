@@ -263,16 +263,31 @@ const wireTiles=root=>$$('.sqs .sq',root).forEach(t=>{const i=+t.dataset.i;
 const wireVideo=root=>$$('.pop2',root).forEach(pp=>{const v=$('.gv',pp);if(!v)return;const g=$('.gal',pp),m=$('.gm',pp);let t=0;
  new MutationObserver(()=>{clearTimeout(t);if(pp.classList.contains('on'))t=setTimeout(()=>{if(!v.src)v.src=v.dataset.src;v.style.cssText='left:'+m.offsetLeft+'px;top:'+m.offsetTop+'px;width:'+m.offsetWidth+'px;height:'+m.offsetHeight+'px';v.play().then(()=>g.classList.add('vid')).catch(()=>{})},400);else{g.classList.remove('vid');v.pause();v.currentTime=0}}).observe(pp,{attributes:true,attributeFilter:['class']})});
 
+// ---- скриншот крупно: стрелки, клавиши, свайп; закрывают крестик, Esc и нажатие. Карусель под ним листается вместе
+const SHV=$('#shot-view');let shvGo=null;
+function shotView(im,at,sync){if(!SHV)return;const pic=$('img',SHV),n=im.length,show=k=>{at=(k+n)%n;pic.src=im[at].currentSrc||im[at].src;pic.alt=im[at].alt;sync(at)};
+ shvGo=d=>show(at+d);$$('.ca',SHV).forEach(b=>b.hidden=n<2);show(at);SHV.showModal()}
+if(SHV){let x0=null;SHV.addEventListener('dragstart',e=>e.preventDefault());
+ SHV.addEventListener('pointerdown',e=>{x0=e.button||e.target.closest('button')?null:e.clientX});SHV.addEventListener('pointercancel',()=>{x0=null});
+ SHV.addEventListener('pointerup',e=>{if(x0===null)return;const d=e.clientX-x0;x0=null;if(Math.abs(d)>30)shvGo(d<0?1:-1);else if(Math.abs(d)<8)SHV.close()});
+ $('.ca-p',SHV).addEventListener('click',()=>shvGo(-1));$('.ca-n',SHV).addEventListener('click',()=>shvGo(1));$('.pclose2',SHV).addEventListener('click',()=>SHV.close());
+ SHV.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();shvGo(d)}});addEventListener('sitenav',()=>SHV.open&&SHV.close())}
+
 // ---- страница проекта: кадр с соседями, полоса заполняется 6 с и переключает кадр; один круг, потом стоп на первом. Выбрал кадр сам — дальше не листаем
 const wireShots=root=>$$('.cr',root).forEach(cr=>{
  const n=+cr.dataset.n,im=$$('.cf',cr),sg=$$('.cs',cr);let a=0,steps=n,auto=n>1;
- const set=k=>{a=(k+n)%n;im.forEach((x,j)=>{const d=(j-a+n)%n;x.className='cf'+(j===a?' is-c':n>1&&d===1?' is-n':n>2&&d===n-1?' is-p':'')});
+ const set=k=>{a=(k+n)%n;im.forEach((x,j)=>{const d=(j-a+n)%n;x.tabIndex=j===a?0:-1;x.className='cf'+(j===a?' is-c':n>1&&d===1?' is-n':n>2&&d===n-1?' is-p':'')});
   cr.querySelectorAll('.crcap .cc').forEach((c,k)=>c.classList.toggle('on',k===a));
   sg.forEach((s,j)=>{s.classList.toggle('on',j===a);const f=$('s',s);f.style.animation='none';void f.offsetWidth;f.style.animation=''});cr.classList.toggle('stop',!auto)};
  cr.reset=()=>{steps=n;auto=n>1;set(0)};
  sg.forEach((s,j)=>s.addEventListener('click',()=>{auto=false;set(j)}));
  const go=d=>()=>{auto=false;set(a+d)};
  $('.ca-p',cr)&&$('.ca-p',cr).addEventListener('click',go(-1));$('.ca-n',cr)&&$('.ca-n',cr).addEventListener('click',go(1));
+ // свайп, перетаскивание мышью и нажатие на соседний кадр
+ const box=$('.crs',cr);let px=null;box.addEventListener('dragstart',e=>e.preventDefault());
+ box.addEventListener('pointerdown',e=>{px=e.button||e.target.closest('.ca')?null:e.clientX});box.addEventListener('pointercancel',()=>{px=null});
+ box.addEventListener('pointerup',e=>{if(px===null||n<2)return;const d=e.clientX-px,r=im[a].getBoundingClientRect();px=null;if(Math.abs(d)>30)go(d<0?1:-1)();else if(Math.abs(d)<8){if(e.clientX<r.left)go(-1)();else if(e.clientX>r.right)go(1)();else zoom()}});
+ const zoom=()=>{auto=false;set(a);shotView(im,a,set)};box.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===im[a]){e.preventDefault();zoom()}});
  cr.addEventListener('animationend',ev=>{if(!auto||!ev.target.closest('.cs.on'))return;if(--steps>0)set(a+1);else{auto=false;set(0)}});
  cr.reset()});
 // обработчики экрана: у открытого — сразу, у остальных — когда пришло их содержимое

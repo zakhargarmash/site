@@ -53,6 +53,8 @@ export default {
    "name_en": "Pier",
    "kind": "app",
    "page": "prichal",
+   "facts": "Цена: Бесплатно, без рекламы\nПлатформа: Android 8 и новее\nЯзыки: Русский, английский, испанский\nВерсия: 1.46 от 27.12.2026\nРазмер: 507 КБ",
+   "facts_en": "Price: Free, no ads\nPlatform: Android 8 and up\nLanguages: English, Russian, Spanish\nVersion: 1.46, 27 Dec 2026\nSize: 507 KB",
    "visible": true,
    "description": "Лимиты на приложения и сайты. Спокойно, без рекламы и сбора данных.",
    "description_en": "Limits for apps and websites. Calm, no ads, no data collection.",
@@ -79,6 +81,8 @@ export default {
    "name_en": "Dalshe",
    "kind": "app",
    "page": "dalshe",
+   "facts": "Цена: Бесплатно, без рекламы\nПлатформа: Android\nУчить: Английский и испанский\nСлова: Около 10 000 в каждом языке\nВыход: Скоро",
+   "facts_en": "Price: Free, no ads\nPlatform: Android\nLearn: English and Spanish\nWords: About 10,000 per language\nRelease: Soon",
    "visible": true,
    "description": "Английский и испанский: 10 000 слов, грамматика и повторы по науке",
    "description_en": "English and Spanish for Russian speakers: 10,000 words, grammar, science-based reviews",
@@ -103,6 +107,8 @@ export default {
    "name_en": "Ellipsis",
    "kind": "app",
    "page": "plait",
+   "facts": "Цена: Бесплатно, без рекламы\nПлатформа: Android\nАккаунт: Не нужен\nВыход: Скоро",
+   "facts_en": "Price: Free, no ads\nPlatform: Android\nAccount: Not needed\nRelease: Soon",
    "visible": true,
    "description": "Дела, встречи и привычки в одном списке. Пишешь как есть — Многоточие само разберётся.",
    "description_en": "Tasks, meetings and habits in one list. Just type it — Ellipsis knows where it goes.",
@@ -130,6 +136,8 @@ export default {
    "name_en": "Zaperto",
    "kind": "game",
    "page": "zaperto",
+   "facts": "Жанр: Хоррор, диалоги\nПлатформа: Браузер\nЯзыки: Русский, английский\nВыход: Когда допилю",
+   "facts_en": "Genre: Horror, dialogues\nPlatform: Browser\nLanguages: English, Russian\nRelease: When it’s done",
    "visible": true,
    "description": "Хоррор про избу, ночь и тех, кто стучит в дверь. Открывать или нет — решаешь ты.",
    "description_en": "A horror game about a hut, the night and those who knock on the door. Open it or not — your call.",
@@ -148,6 +156,8 @@ export default {
    "name_en": "Soft Meat",
    "kind": "game",
    "page": "g2",
+   "facts": "Жанр: Экшен, хоррор, вид сверху\nПлатформа: ПК\nЯзыки: Русский, английский\nВыход: Когда допилю",
+   "facts_en": "Genre: Action, horror, top-down\nPlatform: PC\nLanguages: English, Russian\nRelease: When it’s done",
    "visible": true,
    "description": "Вы — подопытный в стерильном месте, откуда не выпускают. Рано или поздно придётся решить, чем вы готовы пожертвовать.",
    "description_en": "You are a test subject in a sterile place nobody leaves. Sooner or later you will have to decide what you are willing to sacrifice.",
@@ -164,9 +174,7 @@ export default {
    "tags": "Экшен, Вид сверху, Пиксели, Хоррор, Побег",
    "tags_en": "Action, Top-down, Pixel art, Horror, Escape",
    "about": "Всё, что вам знакомо, — стены закрытого стерильного места. Вас не выпускают оттуда. Вас не выпустят оттуда никогда.\nВы особенные — по крайней мере, так вам говорят. И жизнь у вас особенная: каждый день они что-то делают с вами. Вы не понимаете смысла этих действий, но знаете, что за непослушание наказывают.\nЭти люди… в халатах. Такие далёкие от вас, такие непохожие. Большинство их слов вам незнакомы, но все они то и дело жалуются, что хотят поскорее домой.\nВы тоже хотите домой. Вам говорят, что ваш дом здесь. Но здесь вы оставаться не хотите.\nРано или поздно вам придётся самим решить, чего вы хотите и чем готовы пожертвовать, чтобы это получить.",
-   "about_en": "All you have ever known are the walls of a closed, sterile place. They don’t let you out. They will never let you out.\nYou are special — at least that’s what they tell you. And your life is special: every day they do something to you. You don’t understand why, but you know that disobedience gets punished.\nThese people… in white coats. So distant from you, so unlike you. Most of their words mean nothing to you, but all of them keep complaining that they want to go home.\nYou want to go home too. They tell you this is your home. But you don’t want to stay here.\nSooner or later you will have to decide for yourself what you want — and what you are willing to sacrifice to get it.",
-   "languages": "Русский|1|0\nАнглийский|1|0",
-   "languages_en": "Russian|1|0\nEnglish|1|0"
+   "about_en": "All you have ever known are the walls of a closed, sterile place. They don’t let you out. They will never let you out.\nYou are special — at least that’s what they tell you. And your life is special: every day they do something to you. You don’t understand why, but you know that disobedience gets punished.\nThese people… in white coats. So distant from you, so unlike you. Most of their words mean nothing to you, but all of them keep complaining that they want to go home.\nYou want to go home too. They tell you this is your home. But you don’t want to stay here.\nSooner or later you will have to decide for yourself what you want — and what you are willing to sacrifice to get it."
   }
  ]
 };
