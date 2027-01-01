@@ -25,7 +25,7 @@ function project(p){
  return {...out,shots_en:shots(p.shots_en),videos:videos(p.videos)};
 }
 // номер вида данных; растёт, когда готовый текст или картинку в базе надо заменить из кода
-const VERSION=77;
+const VERSION=78;
 // сохранения с меньшим номером сделаны старым сайтом, новый их не понимает
 export const OLDEST=72;
 export function validateContent(data){
@@ -51,6 +51,8 @@ export async function readContent(db){
  if(v<76)for(const pr of content.projects||[]){const f=START.projects.find(x=>x.page===pr.page);if(f&&!pr.facts)Object.assign(pr,{facts:f.facts,facts_en:f.facts_en})}
  // 77: новый текст о себе (одобрен 1 января 2027); правленый руками не трогаем
  if(v<77&&content.profile){const pr=content.profile;if(/лучший из дешёвых\.$/.test((pr.description||'').trim()))pr.description=START.profile.description;if(/best of the cheap ones\.$/.test((pr.description_en||'').trim()))pr.description_en=START.profile.description_en}
+ // 78: описания проектов — предложения с точкой в конце (в плитках точек нет)
+ if(v<78)for(const pr of content.projects||[])for(const k of ['description','description_en'])if(/[\p{L}\d]$/u.test((pr[k]||'').trim()))pr[k]=pr[k].trim()+'.'
  // 75: от старого сайта ничего не осталось — юродивые лежат в legacy/yurodivye
  content.guests??=structuredClone(START.guests);
  content.profile={...START.profile,...content.profile};
