@@ -149,7 +149,7 @@ function profilePane(){
  return h('div',{class:'form'},
   h('div',{class:'bar'},h('img',{class:'ico',src:abs(p.avatar)||'/assets/profile-photo.webp',alt:''}),upload('Другое фото',u=>{p.avatar=u;draw(true)},{square:true,max:512})),
   fld('Имя',p,'name'),
-  fld('О себе'+(lang==='en'?' (EN)':''),p,L('description'),{area:true,rows:6,hint:'Этот текст стоит рядом с фото на главной. Строка со звёздочкой в начале станет сноской: мелко и серым.'}),
+  fld('О себе'+(lang==='en'?' (EN)':''),p,L('description'),{area:true,rows:6,hint:'Этот текст стоит рядом с фото на главной. Строка со звёздочкой в начале станет сноской в подвале главной.'}),
   h('h2',{class:'sec'},'Соцсети в шапке'),
   ...(()=>{p.socials=p.socials||{};return [['telegram','Телеграм','https://t.me/…'],['github','GitHub','https://github.com/…'],['instagram','Инстаграм','https://www.instagram.com/…'],['x','X','https://x.com/…'],['mail','Почта','name@example.com']].map(([k,l,ph])=>fld(l,p.socials,k,{ph,type:k==='mail'?'email':'url'}))})(),
   h('small',{class:'note'},'Пустое поле — остаётся ссылка, которая стоит сейчас.'),

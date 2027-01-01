@@ -1090,5 +1090,6 @@ body .vk-view[open],body .oak-view[open]{padding-bottom:calc(24px * var(--pz,1))
 .shv .pclose2{position:absolute;right:16px;top:16px;font-size:20px}
 @keyframes shv{from{opacity:0}}
 @media (max-width:700px){.shv img{max-width:calc(100vw - 32px);max-height:calc(100dvh - 148px)}.shv .ca{top:auto;bottom:16px}}
-/* сноска под текстом о себе */
-.me2 .fn{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:#8b8b93}
+/* сноска к тексту о себе — в подвале главной */
+.fnote{display:none;font-size:inherit}
+main:has([data-view=home]:not([hidden])) .fnote{display:inline}
