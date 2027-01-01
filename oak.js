@@ -66,13 +66,17 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
    talk(v){talkOn=v;if(v){if(act&&act.last){act.out=1;act.w=1}else act=null;gzT=0}},ch(c){const t=/[аоэуaouw]/i.test(c)?7.5:/[еёиыюяeiy]/i.test(c)?4.3:/[мбпmbp\s]/i.test(c)?0:1.8;mt=Math.max(mt*(/[мбпmbp]/i.test(c)?.3:1),t)},
    punct(c){if(c==='?'||c==='…')bwT=2;else if(c==='.'||c==='!')bwT=1.2},act(n){if(!act&&!talkOn)act={n,i:0}},get busy(){return!!act},look(v){if(!act&&!talkOn)gzT=v},wind(v){wdT=v}}})();
  // речь: текст печатается, губа ходит за буквами, на знаках препинания пауза
- const vis=document.createTextNode(''),rest=document.createElement('i');{const flow=document.createElement('span');flow.append(vis,rest);txt.replaceChildren(flow,...ghostLines(W));txt.classList.add('ghost-stack')}const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
+ const BYE=EN?'Go, youth. I shall stand here a while.':'Ступай, отрок. Я тут постою.',plate=$('.oak-line');let leaving=false;
+ const vis=document.createTextNode(''),rest=document.createElement('i');{const flow=document.createElement('span');flow.append(vis,rest);txt.replaceChildren(flow,...ghostLines([BYE,...W]));txt.classList.add('ghost-stack')}const show=k=>{vis.data=full.slice(0,k);rest.textContent=full.slice(k)};
  // плашка сразу высотой с самую длинную мудрость: невидимые копии всех реплик (ghost-stack) — без замеров
  let nSaid=0;
- const say=line=>{full=line;talking=true;show(0);let k=0;oak.talk(true);
-  const done=()=>{talking=false;oak.talk(false);if(++nSaid%3===0)later(()=>oak.act('laugh'),500)};
+ // договорил: стрелка «дальше»; после прощания даёт дочитать и отпускает
+ const said=()=>{plate.classList.toggle('is-more',!leaving);if(leaving)later(close,1500);return leaving};
+ const bye=()=>{leaving=true;dlg.classList.add('is-bye');plate.focus({preventScroll:true});stopAll();say(BYE)};
+ const say=line=>{full=line;talking=true;plate.classList.remove('is-more');show(0);let k=0;oak.talk(true);
+  const done=()=>{talking=false;oak.talk(false);if(said())return;if(++nSaid%3===0)later(()=>oak.act('laugh'),500)};
   const step=()=>{if(k>=line.length){done();return}const ch=line[k++];show(k);oak.ch(ch);const stop=/[.,!?…—]/.test(ch);if(stop)oak.punct(ch);later(step,stop?(ch===','?110:200):20)};step();puff(.55)};
- const next=()=>{if(talking){stopAll();talking=false;oak.talk(false);show(full.length);later(idle,5000);return}i=(i+1)%W.length;stopAll();say(W[i]);later(idle,7000)};
+ const next=()=>{if(talking){stopAll();talking=false;oak.talk(false);show(full.length);if(!said())later(idle,5000);return}if(leaving)return close();i=(i+1)%W.length;stopAll();say(W[i]);later(idle,7000)};
  // снег: дальний слой за дубом, ближний перед ним; при реплике с кроны осыпается снег
  const back=[],front=[],bits=[];let cw=0,ch=0,px=1;
  const fit=()=>{const r=scene.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);cw=Math.round(r.width*d);ch=Math.round(r.height*d);px=Math.max(1,Math.round(cw/420));for(const c of[cb,cf]){c.width=cw;c.height=ch}};
@@ -105,15 +109,16 @@ function ghostLines(lines,lead){return lines.map(t=>{const g=document.createElem
  const breathe=e=>{const r=frame.getBoundingClientRect();fog.style.left=((e.clientX-r.left)/r.width*100)+'%';fog.style.top=((e.clientY-r.top)/r.height*100)+'%';fog.classList.remove('is-on');void fog.offsetWidth;fog.classList.add('is-on')};
  // наезд из окошка в комнате к стеклу и обратно
  const fromWin=()=>{const a=hit.getBoundingClientRect(),b=frame.getBoundingClientRect();return `translate(${a.left+a.width/2-(b.left+b.width/2)}px,${a.top+a.height/2-(b.top+b.height/2)}px) scale(${Math.max(.08,a.height/b.height)})`};
- const open=()=>{if(dlg.open)return;show(0);dlg.showModal();dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();oak.start();
+ const open=()=>{if(dlg.open)return;leaving=false;dlg.classList.remove('is-bye');plate.classList.remove('is-more');show(0);dlg.showModal();plate.focus({preventScroll:true});dlg.classList.remove('is-in');void dlg.offsetWidth;dlg.classList.add('is-in');fit();oak.start();
   frame.animate([{transform:fromWin(),opacity:.4,borderRadius:'4px'},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
   last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);i=(i+1)%W.length;later(()=>say(W[i]),1900);later(idle,9000)};
  const close=()=>{if(!dlg.open||dlg.dataset.closing)return;dlg.dataset.closing=1;stopAll();talking=false;gust=0;const a=frame.animate([{transform:'none',opacity:1},{transform:fromWin(),opacity:0}],{duration:420,easing:'cubic-bezier(.5,0,.75,.4)'});
   const done=()=>{if(!dlg.dataset.closing)return;dlg.close();oak.stop();delete dlg.dataset.closing;dlg.classList.remove('is-in');cancelAnimationFrame(raf);bits.length=0};a.onfinish=done;setTimeout(done,480)};
  hit.addEventListener('click',e=>{e.stopPropagation();open()});
  dlg.addEventListener('cancel',e=>{e.preventDefault();close()});
- dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.classList.contains('oak-hint'))close();else if(frame.contains(e.target)){breathe(e);next()}});
+ dlg.addEventListener('click',e=>{if(e.target===dlg)close();else if(frame.contains(e.target)){breathe(e);next()}});
  $('.oak-line').addEventListener('click',e=>{e.stopPropagation();next()}); // клик по плашке: текст сразу целиком, ещё клик — следующая мудрость
- $('.oak-more').addEventListener('click',e=>{e.stopPropagation();next()});
+ plate.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();next()}});
+ $('.oak-bye').addEventListener('click',e=>{e.stopPropagation();bye()});
  addEventListener('resize',()=>{if(dlg.open)fit()});addEventListener('sitenav',close)})();
 
