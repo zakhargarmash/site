@@ -4,8 +4,8 @@ export default {
  "demoStore": 75,
  "profile": {
   "name": "Zakhar Garmash",
-  "description": "Сайт разработчика. Делаю приложения для телефонов, пытаюсь в игры и рисование, а также в дизайн.\nВ общем, делаю всё, но очень плохо, хотя я всё же лучший из дешёвых.",
-  "description_en": "A developer's website. I make phone apps and try my hand at games, drawing and design.\nIn short, I do everything, just badly — but I'm still the best of the cheap ones.",
+  "description": "Сайт разработчика. Делаю мобильные приложения, пытаюсь в игры, рисование и дизайн.\nВ общем, делаю всё, но очень плохо. Лауреат премии «Лучший из дешёвых»*\n* по версии меня",
+  "description_en": "A developer's website. I make mobile apps and attempt games, drawing and design.\nIn short, I do everything, just badly. Winner of the “Best of the Cheap Ones” award*\n* according to me",
   "avatar": "assets/profile-photo.webp",
   "socials": {
    "telegram": "",
