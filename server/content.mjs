@@ -25,7 +25,7 @@ function project(p){
  return {...out,shots_en:shots(p.shots_en),videos:videos(p.videos)};
 }
 // номер вида данных; растёт, когда готовый текст или картинку в базе надо заменить из кода
-const VERSION=76;
+const VERSION=77;
 // сохранения с меньшим номером сделаны старым сайтом, новый их не понимает
 export const OLDEST=72;
 export function validateContent(data){
@@ -49,6 +49,8 @@ export async function readContent(db){
  pr.about_en=(pr.about_en||'').replace(/It is built on spaced repetition[^\n]*\nThe main difference from other apps[^\n]*/,'It is built on spaced repetition. The FSRS algorithm works out when you will start forgetting a card and shows it right about then.\nThere are no exercises without science behind them (hi, owl and lion).')}}
  // 76: характеристики на странице проекта (одобрено 1 января 2027)
  if(v<76)for(const pr of content.projects||[]){const f=START.projects.find(x=>x.page===pr.page);if(f&&!pr.facts)Object.assign(pr,{facts:f.facts,facts_en:f.facts_en})}
+ // 77: новый текст о себе (одобрен 1 января 2027); правленый руками не трогаем
+ if(v<77&&content.profile){const pr=content.profile;if(/лучший из дешёвых\.$/.test((pr.description||'').trim()))pr.description=START.profile.description;if(/best of the cheap ones\.$/.test((pr.description_en||'').trim()))pr.description_en=START.profile.description_en}
  // 75: от старого сайта ничего не осталось — юродивые лежат в legacy/yurodivye
  content.guests??=structuredClone(START.guests);
  content.profile={...START.profile,...content.profile};

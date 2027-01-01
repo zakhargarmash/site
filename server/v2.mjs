@@ -218,8 +218,10 @@ const inl=v=>esc(v).replace(/https?:\/\/[^\s<]+[^\s<.,:;!?)»]/g,u=>'<a href="'+
   return `<section class="view art" data-view="post" data-id="${esc(x.id)}" data-slug="${esc(x.slug)}"${open?'':' hidden'}><div class="ttl"><nav class="bc" aria-label="${esc(t.crumbs)}"><a href="${U('/news')}" data-nav>${esc(t.blog)}</a><span aria-hidden="true">›</span><b aria-current="page">${esc(x.title)}</b></nav><h1 class="hx">${esc(x.title)}</h1><p class="meta mono">${esc(dfull(x.created_at))} · ≈ ${min} ${lang==='en'?'min':'мин'}</p></div><div class="artb">${html}</div>${tags?`<div class="chips">${tags}</div>`:''}</section>`}).join('');
  const sec=(v,extra='')=>`<section class="view${extra}" data-view="${v}"${cur===v&&!['post','legal'].includes(route.view)?'':' hidden'}>`;
  const meBio=nm((lang==='en'&&prof.description_en)||prof.description||'');
+ // строка со звёздочки — сноска: мелко и серым под текстом; в описании для поиска она идёт в скобках
+ const bioNote=lines(meBio).filter(x=>x[0]==='*').join(' '),bioText=lines(meBio).filter(x=>x[0]!=='*').join(' '),bioHtml=esc(bioText)+(bioNote?`<small class="fn">${esc(bioNote)}</small>`:''),bioMeta=bioNote?bioText.replace(/\*$/,'')+' ('+bioNote.replace(/^\*\s*/,'')+')':bioText;
  const body=`<body${route.view==='p'?' class="pp-open"':''}><a class="skip" href="#content">${esc(t.skip)}</a><div class="app"><main class="side" id="content" tabindex="-1">${header}
-${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof.name||t.site))}" width="80" height="80"><div><h1 class="hx">${esc(nm(prof.name||t.site))}</h1><p>${esc(meBio)}</p></div></div>
+${sec('home')}<div class="me2"><img class="ph" src="${photo}" alt="${esc(nm(prof.name||t.site))}" width="80" height="80"><div><h1 class="hx">${esc(nm(prof.name||t.site))}</h1><p>${bioHtml}</p></div></div>
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.projects.toUpperCase())}</span><a href="${U('/projects')}" data-nav class="mono">${esc(t.allInv)}</a></div><div class="sqs">${sqs}</div></div>
 <div class="blk"><div class="bh"><span class="k mono">${esc(t.blog.toUpperCase())}</span><a href="${U('/news')}" data-nav class="mono">${esc(t.all)}</a></div>${last}</div></section>
 ${sec('inv')}<div class="ttl"><span class="k mono"><a href="${U('')}" data-nav>${esc(t.home.toUpperCase())}</a> › ${esc(t.projects.toUpperCase())}</span><h1 class="hx">${esc(t.inv)}</h1></div>${chips}<div class="sqs sqp">${slots}</div></section>
@@ -231,7 +233,7 @@ ${pages}<dialog id="peep-view" class="peep-view" aria-label="${lang==='en'?'Peep
  const title=route.view==='p'?projTitle(M.find(m=>m.slug===route.slug)):route.view==='nf'?t.nfTitle+' · '+t.site:(curDoc?(route.kind==='privacy'?t.privacy:t.terms)+' · '+(M.find(m=>m.slug===route.slug)?.p.name||'')+' · ':route.view==='post'?(posts.find(x=>x.id===route.id)?.title||t.site)+' · ':route.view==='inv'?t.projects+' · ':route.view==='news'?t.blog+' · ':'')+(route.view==='home'?t.homeTitle:t.site);
  // своё описание у каждой страницы и языка — для поисковиков и превью ссылок
  const curPost=route.view==='post'?posts.find(x=>x.id===route.id):null,curProj=route.view==='p'?M.find(m=>m.slug===route.slug):null;
- const desc=meta(curDoc?curDoc.text:curPost?curPost.body:curProj?(curProj.x.seo?.[lang]||curProj.p.description):route.view==='inv'?t.invDesc:route.view==='news'?t.blogDesc+' '+t.blogLead:(lang==='en'?(prof.description_en||t.ogDesc):meBio));
+ const desc=meta(curDoc?curDoc.text:curPost?curPost.body:curProj?(curProj.x.seo?.[lang]||curProj.p.description):route.view==='inv'?t.invDesc:route.view==='news'?t.blogDesc+' '+t.blogLead:(bioMeta||t.ogDesc));
  const canon=url.origin+url.pathname+(lang==='en'?'?lang=en':'');
  // карточка сайта для поисковиков (schema.org): чей сайт, соцсети, у записей — автор и дата
  const me={'@type':'Person',name:t.site,alternateName:lang==='en'?'Захар Гармаш':'Zakhar Garmash',url:url.origin+'/',image:url.origin+photo,sameAs:SOCIAL.filter(([k])=>k!=='mail').map(([k,h])=>(prof.socials||{})[k]||h).filter(x=>/^https:/.test(x))};
