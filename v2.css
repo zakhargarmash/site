@@ -477,7 +477,7 @@ button.hs{background:none;border:0;padding:0;font:inherit;color:inherit}
 .cs i{display:block;height:3px;border-radius:2px;background:#ffffff22;overflow:hidden}.cs s{display:block;height:100%;width:0;background:var(--a);text-decoration:none}
 /* цветной только выбранный кадр: до заполнения он приглушённо-бирюзовый, прошлые и будущие серые */
 .cs.on s{animation:cfill 6s linear forwards}.cr.stop .cs.on s{animation:none;width:100%}
-.cr:hover .cs.on s,.cr:focus-within .cs.on s{animation-play-state:paused}
+.crl:hover .cs.on s{animation-play-state:paused}
 .cs.on i{background:color-mix(in srgb,var(--a) 42%,#0e0e10)}
 .cs b{display:block;margin-top:9px;font-size:14px;line-height:1.25;font-weight:400}.cs.on b{color:#ededef;font-weight:600}
 .cs small{display:none;margin-top:4px;font-size:12.5px;line-height:1.35;color:#777}.cs.on small{display:block}
@@ -1005,3 +1005,6 @@ body .oak-bye:hover{background:#3a2819}
 /* после «Бывай» кнопки гаснут на месте, плашка не прыгает */
 .is-bye .vk-choices,.is-bye .oak-bye{visibility:hidden}
 body .vk-view[open],body .oak-view[open]{padding-bottom:calc(24px * var(--pz,1))}
+/* карусель: пауза только пока читают подписи (курсор над кадром после клика по плитке её останавливал); соседний кадр нажимается, свайп листает */
+.crs{touch-action:pan-y;user-select:none}
+.cf.is-n,.cf.is-p{pointer-events:auto;cursor:pointer;-webkit-user-drag:none}

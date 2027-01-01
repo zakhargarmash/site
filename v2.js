@@ -273,6 +273,10 @@ const wireShots=root=>$$('.cr',root).forEach(cr=>{
  sg.forEach((s,j)=>s.addEventListener('click',()=>{auto=false;set(j)}));
  const go=d=>()=>{auto=false;set(a+d)};
  $('.ca-p',cr)&&$('.ca-p',cr).addEventListener('click',go(-1));$('.ca-n',cr)&&$('.ca-n',cr).addEventListener('click',go(1));
+ // свайп, перетаскивание мышью и нажатие на соседний кадр
+ const box=$('.crs',cr);let px=null;box.addEventListener('dragstart',e=>e.preventDefault());
+ box.addEventListener('pointerdown',e=>{px=e.button||e.target.closest('.ca')?null:e.clientX});box.addEventListener('pointercancel',()=>{px=null});
+ box.addEventListener('pointerup',e=>{if(px===null||n<2)return;const d=e.clientX-px,r=im[a].getBoundingClientRect();px=null;if(Math.abs(d)>30)go(d<0?1:-1)();else if(Math.abs(d)<8&&(e.clientX<r.left||e.clientX>r.right))go(e.clientX<r.left?-1:1)()});
  cr.addEventListener('animationend',ev=>{if(!auto||!ev.target.closest('.cs.on'))return;if(--steps>0)set(a+1);else{auto=false;set(0)}});
  cr.reset()});
 // обработчики экрана: у открытого — сразу, у остальных — когда пришло их содержимое
