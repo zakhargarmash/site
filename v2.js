@@ -149,7 +149,7 @@ function show(){const r=parse(),cur=r.view==='p'||r.view==='legal'?'inv':r.view=
  $$('.prj').forEach(p=>p.hidden=!(r.view==='p'&&p.dataset.slug===r.slug));document.body.classList.toggle('pp-open',r.view==='p');$$('.prj:not([hidden]) .cr').forEach(c=>c.reset&&c.reset());
  if(r.view==='p'){const sl=$('.sqp .sq[data-slug="'+r.slug+'"]');sl&&pick(+sl.dataset.i)}else $$('.sqp .sq.on').forEach(s=>s.classList.remove('on'));/* закрыл проект — плитка снова обычная */
  $$('.dd').forEach(dd=>{const a=$('.ddm a[data-k="'+cur+'"]',dd);if(!a){$('.ddv',dd).textContent='404';$$('.ddm a',dd).forEach(x=>x.classList.remove('cur'));return}$('.ddv',dd).textContent=$('b',a).textContent;$$('.ddm a',dd).forEach(x=>x.classList.toggle('cur',x===a))});
- pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=MIR?a.dataset.to==='en'?'/en'+(location.pathname==='/'?'':location.pathname):location.pathname.slice(3)||'/':location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
+ pops.forEach(p=>p.classList.remove('on'));hbar();heads();waitView();$$('.lgl').forEach(a=>a.href=MIR?$('.view.nf:not([hidden])')?a.dataset.to==='en'?'/en':'/':a.dataset.to==='en'?'/en'+(location.pathname==='/'?'':location.pathname):location.pathname.slice(3)||'/':location.pathname+(a.dataset.to==='en'?'?lang=en':''))}
 const SITE=document.documentElement.dataset.site,HT=document.documentElement.dataset.ht;
 // телевизор-логотип: кадры и тайминги в assets/tv-data-*.json (tools/tv/tv.py), один лист картинок на все места
 const TV={d:null,p:null};

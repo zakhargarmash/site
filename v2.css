@@ -1097,3 +1097,20 @@ main:has([data-view=home]:not([hidden])) .fnote{display:inline}
 @container (max-width:156px){.sq b{font-size:15px;margin-left:-4px}}
 @container (max-width:132px){.sq img{width:32px;height:32px}.sq b{font-size:14px;margin-left:-5px}}
 @container (max-width:116px){.sq img{width:28px;height:28px}.sq b{font-size:13px;margin-left:-6px}}
+/* аудит 2 января 2027 */
+/* закрытые окна проектов были только прозрачными: Tab заходил в их невидимые ссылки, а программы чтения читали их вслух */
+.pop2{visibility:hidden;transition:opacity .16s,transform .16s,visibility 0s .16s}
+.pop2.on{visibility:visible;transition:opacity .16s,transform .16s}
+/* статус и вид проекта: на телефонах уже 411 px вид целиком уходит на вторую строку, точка-разделитель при этом прячется за край */
+.prj .ph3 small{flex-wrap:wrap;gap:2px 0;overflow:hidden}
+.prj .ph3 small .stt{margin-right:15px}
+.prj .ph3 small .knd{margin-left:-15px;white-space:nowrap}
+.prj .ph3 small .knd::before{content:'·';display:inline-block;box-sizing:border-box;width:15px;padding-left:7px}
+/* длинное слово в заголовке записи или документа не раздвигает страницу; «конфиденци-альности» переносится по слогам,
+   только когда слово не помещается в строку целиком (.lw — слово одним блоком) */
+.ttl :is(h1,h2.hx){overflow-wrap:break-word}
+.ttl .lw{display:inline-block;max-width:100%}
+/* метки записи: не мельче 12 px, как весь мелкий текст */
+.chips span{font-size:12px}
+/* «Все →»: зона нажатия больше самой надписи, вид тот же */
+.bh a{padding:8px 0 8px 12px;margin:-8px 0 -8px -12px}
