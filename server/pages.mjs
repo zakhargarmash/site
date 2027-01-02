@@ -9,8 +9,9 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 // Адрес сайта — свой домен. Старый адрес на workers.dev и www ведут сюда же, на ту же страницу
 export const ORIGIN='https://zakhargarmash.com';
 const OLD_HOSTS=['zakhar.garmash.workers.dev','www.zakhargarmash.com'];
-// пути, которые воркер Cloudflare обрабатывает сам (остальное — файлы из assets)
-export const PAGE_PATHS=['/','/index.html','/profile','/projects','/projects/*','/news','/news/*','/privacy/*','/terms/*','/drawings','/robots.txt','/sitemap.xml','/rss.xml','/rest','/admin','/v2','/v2/*'];
+// Воркер Cloudflare отвечает на всё, кроме файлов из /assets/. Раньше тут был список известных путей, и с неизвестным адресом
+// Cloudflare сам отдавал 404.html, не спрашивая воркер: своя страница 404 на живом сайте не показывалась ни разу
+export const WORKER_FIRST=['/*','!/assets/*'];
 
 // robots.txt и sitemap.xml — чтобы поисковики нашли все страницы на своём домене.
 // Карта собирается из базы: проекты и опубликованные вести появляются в ней сами, без правки файлов.
